@@ -99,9 +99,11 @@ def rule_version(level, path_groups, record_flags, model_key="none", llm_key="no
     return digest.hexdigest()[:16]
 
 
-def versions(path_groups, record_flags, model_key="none", llm_key="none"):
-    return {level: rule_version(level, path_groups, record_flags, model_key, llm_key)
-            for level in (*levels.WEAKNESS, "merge", "merge-llm")}
+def versions(path_groups, record_flags, model_key="none", llm_key="none", llm_merge_key="none"):
+    found = {level: rule_version(level, path_groups, record_flags, model_key, llm_key)
+             for level in (*levels.WEAKNESS, "merge")}
+    found["merge-llm"] = rule_version("merge-llm", path_groups, record_flags, model_key, llm_merge_key)
+    return found
 
 
 def load_certified(path):
@@ -130,7 +132,8 @@ def _strata(args):
     if not path.is_file():
         raise CertifyError(f"không có {path}; chạy build trước")
     summary = json.loads(path.read_text(encoding="utf-8"))
-    current = versions(args.path_groups, args.record_flags, summary["model_key"], summary["llm_key"])
+    current = versions(args.path_groups, args.record_flags,
+                       summary["model_key"], summary["llm_key"], summary["llm_merge_key"])
     if current != summary["rule_versions"]:
         raise CertifyError("luật hoặc input đã đổi từ lần build trước; chạy lại build rồi mới lấy mẫu hay chấm")
     return summary

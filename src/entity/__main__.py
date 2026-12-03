@@ -2,7 +2,7 @@
 import argparse
 import sys
 
-from src.entity import build, certify, models
+from src.entity import build, certify, llm, models
 
 
 def _common():
@@ -35,6 +35,11 @@ def parser():
     command.add_argument("--device", choices=["auto", "cpu", "cuda"], default="auto")
     command.add_argument("--batch-size", type=int, default=32)
     command.add_argument("--cache", help="cache kết quả model (mặc định <out>/entity/model_cache.jsonl)")
+    command.add_argument("--llm", choices=["off", "cache", "on"], default="cache",
+                         help="cache: chỉ dùng câu trả lời đã lưu; on: gọi 9router cho phần chưa có")
+    command.add_argument("--llm-max-calls", type=int, default=llm.MAX_CALLS, help="trần lượt gọi mỗi lần build")
+    command.add_argument("--llm-cache", help="mặc định <out>/entity/llm_cache.jsonl")
+    command.add_argument("--env", help="file chứa CLOUD_BASE_URL, CLOUD_API_KEY (mặc định .env)")
     command.add_argument("--update-ontology", action="store_true", help="ghi số đếm vào node_types.yaml")
     command.set_defaults(run=build.main)
 

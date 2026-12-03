@@ -10,10 +10,11 @@ import yaml
 from contract import ids
 from contract.make_path_groups import path_levels, read_jsonl, read_path_groups
 from contract.validate import read_record_flags
-from src.entity import cache, certify, files, levels, models, names, signals
+from src.entity import cache, certify, files, levels, llm, models, names, signals
 
 CERTIFIED = Path(__file__).resolve().parent / "certified.yaml"
 SENTENCE_LIMIT = 400      # độ dài câu đầu mô tả đưa cho model
+DESCRIPTION_LIMIT = 400   # độ dài đoạn mô tả gửi cho LLM
 STAGES = ("cheap", "model", "llm")
 NO_PATH = "(không có path)"
 EXAMPLES = 5
@@ -37,6 +38,7 @@ class Item:
     name: str
     flag: signals.RecordFlag
     stages: dict             # chặng -> levels.Decision sau chặng đó
+    llm: dict | None = None  # câu trả lời của LLM, kể cả khi không đổi được mức
 
     @property
     def id(self):
@@ -107,14 +109,38 @@ def group_problems(records, context):
 
 
 def _sentence(item):
-    """Câu đầu mô tả dùng cho model; bỏ mô tả của bản ghi bị cờ lệch tên."""
+    """Câu đầu mô tả dùng cho model cục bộ."""
+    return signals.first_sentence(_description(item, None))[:SENTENCE_LIMIT]
+
+
+def _description(item, limit):
+    """Đoạn đầu mô tả; bỏ mô tả của bản ghi bị cờ lệch tên."""
     if signals.MISMATCH_FLAG in item.flag.flags:
         return ""
-    return signals.first_sentence(signals.description(item.record))[:SENTENCE_LIMIT]
+    return signals.description(item.record)[:limit]
 
 
-def analyze(records, context, model=None, progress=None):
-    """Item cho mỗi bản ghi, theo thứ tự id. model: models.Runner, None thì bỏ chặng model."""
+def _llm_input(item):
+    attrs = item.record.get("attrs") or {}
+    return {"id": item.id, "name": item.name, "path": attrs.get("path") or "", "dang": attrs.get("dang") or "",
+            "description": _description(item, DESCRIPTION_LIMIT)}
+
+
+def _adjudicate(items, adjudicator):
+    """Hỏi LLM về các bản ghi mức C; bản ghi liên quan người hỏi trước để trần lượt gọi ưu tiên node người."""
+    targets = sorted((item for item in items if item.decision.level == "C"),
+                     key=lambda i: (not any("Person" in s.types for s in i.decision.signals), i.id))
+    verdicts = adjudicator.classify([_llm_input(item) for item in targets])
+    for item in targets:
+        item.llm = verdicts.get(item.id)
+        if item.llm:
+            extra = llm.llm_signal(item.llm)
+            item.stages["llm"] = levels.decide([*item.decision.signals, extra]) if extra else item.decision
+
+
+def analyze(records, context, model=None, adjudicator=None, progress=None):
+    """Item cho mỗi bản ghi, theo thứ tự id. model (models.Runner) hoặc adjudicator (llm.Adjudicator)
+    là None thì bỏ chặng tương ứng."""
     items = []
     for record in sorted(records, key=lambda r: r["id"]):
         flag = context.flags.get(record["id"], signals.RecordFlag())
@@ -127,6 +153,8 @@ def analyze(records, context, model=None, progress=None):
         found = model.run([(item.name, _sentence(item)) for item in targets], progress)
         for item, extra in zip(targets, found, strict=True):
             item.stages["model"] = levels.decide([*item.stages["cheap"].signals, *extra])
+    if adjudicator:
+        _adjudicate(items, adjudicator)
     return items
 
 
@@ -173,8 +201,9 @@ def assemble(items, confirmed=frozenset()):
         flags = set(item.flag.flags)
         if decision.level == "C":
             flags.add("type_conflict")
-            review.append({"kind": "type_conflict", "record_id": item.id, "node_type": decision.node_type,
-                           "signals": signal_texts(decision)})
+            entry = {"kind": "type_conflict", "record_id": item.id, "node_type": decision.node_type,
+                     "signals": signal_texts(decision)}
+            review.append({**entry, "llm": item.llm} if item.llm else entry)
         id_map.append({"record_id": item.id, "node_id": node["node_id"], "method": "identity", "confidence": 1.0,
                        "reason": "", "flags": sorted(flags)})
         record_rows.append({"record_id": item.id, "node_type": decision.node_type, "type_level": decision.level})
@@ -230,6 +259,29 @@ def _progress(stage, done, total):
     print(f"  {stage}: {done}/{total}", flush=True)
 
 
+def _adjudicator(args):
+    """(llm.Adjudicator hoặc None, khóa phiên bản của LLM)."""
+    if args.llm == "off":
+        return None, {"llm_key": "none", "llm_merge_key": "none"}
+    settings = llm.load_settings(args.env)
+    transport = None
+    if args.llm == "on":
+        if not settings.configured:
+            raise BuildError("--llm on cần CLOUD_BASE_URL và CLOUD_API_KEY (trong .env hoặc biến môi trường)")
+        transport = llm.http_transport(settings)
+    store = cache.JsonlCache(args.llm_cache or Path(args.out) / "entity" / "llm_cache.jsonl")
+    keys = {"llm_key": llm.llm_key(settings, "type"), "llm_merge_key": llm.llm_key(settings, "pair")}
+    return llm.Adjudicator(settings, store, transport, args.llm_max_calls), keys
+
+
+def _report_llm(adjudicator):
+    stats = adjudicator.stats
+    print(f"LLM: {stats['calls']} lượt gọi, {stats['answered']} câu trả lời mới, {stats['cached']} lấy từ cache, "
+          f"{stats['failed']} hỏng, {stats['over_budget']} chưa hỏi vì hết trần hoặc ngừng gọi")
+    if adjudicator.last_error:
+        print(f"LLM lỗi gần nhất: {adjudicator.last_error}")
+
+
 def run(args):
     context = load_context(args.path_groups, args.record_flags, args.ontology)
     records = load_records(args.data)
@@ -241,17 +293,20 @@ def run(args):
         predictor = models.GlinerPredictor(args.device, args.batch_size)
         model = models.Runner(predictor, cache.JsonlCache(args.cache or Path(args.out) / "entity" / "model_cache.jsonl"))
         model_key = models.model_key()
-    items = analyze(records, context, model, _progress)
-    llm_key = "none"
-    versions = certify.versions(args.path_groups, args.record_flags, model_key, llm_key)
+    adjudicator, keys = _adjudicator(args)
+    items = analyze(records, context, model, adjudicator, _progress)
+    keys = {"model_key": model_key, **keys}
+    versions = certify.versions(args.path_groups, args.record_flags, **keys)
     output = assemble(items, certify.confirmed_strata(certify.load_certified(args.certified), versions))
-    write_outputs(output, args.out, {"model_key": model_key, "llm_key": llm_key, "rule_versions": versions})
+    write_outputs(output, args.out, {**keys, "rule_versions": versions})
     if args.update_ontology:
         update_ontology(Path(args.ontology) / "node_types.yaml", items, output.nodes)
     if model:
         peak = predictor.peak_memory_mb() if hasattr(predictor, "peak_memory_mb") else None
         print(f"model: {model.stats['predicted']} văn bản mới, {model.stats['cached']} lấy từ cache, "
               f"{model.stats['seconds']:.0f} giây" + (f", đỉnh GPU {peak} MB" if peak else ""))
+    if adjudicator:
+        _report_llm(adjudicator)
     print(f"{output.strata['total_records']} bản ghi -> {len(output.nodes)} node, "
           f"{output.strata['confirmed_records']} bản ghi đã chốt, {len(output.review)} mục chờ xét ({args.out})")
 

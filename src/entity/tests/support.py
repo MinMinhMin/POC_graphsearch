@@ -81,7 +81,7 @@ class Workspace:
         return code, output.getvalue()
 
     def build(self, *extra):
-        return self.run("build", "--no-model", *extra)
+        return self.run("build", "--no-model", "--llm", "off", *extra)
 
     def rows(self, relative):
         path = self.root / relative
