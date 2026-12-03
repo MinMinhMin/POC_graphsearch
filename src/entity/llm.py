@@ -187,14 +187,18 @@ class Adjudicator:
         return self._ask("pair", [pair["id"] for pair in pairs], payloads, PAIR_BATCH)
 
     def _ask(self, task, ids, payloads, batch):
-        keys = [self.store.key("llm", llm_key(self.settings, task), payload) for payload in payloads]
+        """Mỗi nội dung hỏi đúng một lần; mọi id cùng nội dung nhận cùng câu trả lời, giống khi đọc lại từ cache."""
+        questions = {}                                      # khóa -> (nội dung, [id])
+        for item_id, payload in zip(ids, payloads):
+            key = self.store.key("llm", llm_key(self.settings, task), payload)
+            questions.setdefault(key, (payload, []))[1].append(item_id)
         found, missing = {}, []
-        for item_id, key, payload in zip(ids, keys, payloads):
+        for key, (payload, same) in questions.items():
             cached = self.store.get(key)
             if cached is None:
-                missing.append((item_id, key, payload))
+                missing.append((key, payload, same))
             else:
-                found[item_id] = cached
+                found.update(dict.fromkeys(same, cached))
                 self.stats["cached"] += 1
         if self.transport is None:
             return found
@@ -205,7 +209,7 @@ class Adjudicator:
                 continue
             self.stats["calls"] += 1
             try:
-                reply = self.transport(request_body(self.settings, task, [payload for _, _, payload in chunk]))
+                reply = self.transport(request_body(self.settings, task, [payload for _, payload, _ in chunk]))
                 answers = parse_reply(task, reply, len(chunk))
             except (LlmError, OSError, ValueError, KeyError, TypeError, AttributeError) as error:
                 self.last_error = str(error)[:300]
@@ -214,9 +218,10 @@ class Adjudicator:
                 continue
             self._broken = 0
             entries = {}
-            for index, (item_id, key, _) in enumerate(chunk):
+            for index, (key, _, same) in enumerate(chunk):
                 if index in answers:
-                    found[item_id] = entries[key] = answers[index]
+                    entries[key] = answers[index]
+                    found.update(dict.fromkeys(same, answers[index]))
                     self.stats["answered"] += 1
                 else:
                     self.stats["failed"] += 1

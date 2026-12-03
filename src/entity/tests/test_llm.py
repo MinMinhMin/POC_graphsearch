@@ -107,6 +107,18 @@ class Classify(unittest.TestCase):
         self.assertEqual(len(calls), 3)
         self.assertIn("tắt", adjudicator.last_error)
 
+    def test_identical_questions_are_asked_once_and_replayed_alike(self):
+        first = items(1)[0]
+        others = [dict(row, name=f"Khác {row['id']}") for row in items(llm.TYPE_BATCH, "other")]
+        questions = [first, dict(first, id="twin"), *others, dict(first, id="late")]
+        transport = Transport(lambda rows: [
+            {"i": r["i"], "type": "Person", "certain": True, "reason": f"mục {r['i']}"} for r in rows])
+        online = self.adjudicator(transport, max_calls=1).classify(questions)
+        sent = [row["name"] for body in transport.bodies for row in asked(body)]
+        self.assertEqual(len(sent), len(set(sent)))
+        self.assertEqual([online[key]["reason"] for key in ("rec-0", "twin", "late")], ["mục 0"] * 3)
+        self.assertEqual(llm.Adjudicator(SETTINGS, self.store, None).classify(questions), online)
+
     def test_pairs(self):
         transport = Transport(lambda rows: [{"i": 0, "verdict": "same", "reason": "cùng năm sinh"}])
         pair = {"id": "p1", "a": {"name": "A", "path": "", "description": "x"},
