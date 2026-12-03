@@ -43,6 +43,15 @@ class CleanName(unittest.TestCase):
     def test_html_entities_are_decoded_even_without_flag(self):
         self.assertEqual(names.clean_name(record("TH&amp;THCS"), False, {}), "TH&THCS")
 
+    def test_entity_that_lost_its_ampersand(self):
+        cases = [("Trường THamp;THCS Vũ Trung", "Trường TH&THCS Vũ Trung"),
+                 ("Trường THCSamp;THPT Xuân Trường", "Trường THCS&THPT Xuân Trường"),
+                 ("Trường TH amp; THCS Gia Bắc", "Trường TH & THCS Gia Bắc"),
+                 ("Bootcamp; Hà Nội", "Bootcamp; Hà Nội")]
+        for raw, expected in cases:
+            with self.subTest(raw=raw):
+                self.assertEqual(names.clean_name(record(raw), False, {}), expected)
+
     def test_name_is_never_empty(self):
         self.assertEqual(names.clean_name(record("(trùng)"), True, {}), "(trùng)")
         self.assertEqual(names.clean_name(record("", aliases=["Bé Bi"]), False, {}), "Bé Bi")

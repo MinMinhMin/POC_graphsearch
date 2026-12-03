@@ -23,6 +23,7 @@ _NOTE = re.compile(r"(?<!\w)(?:trùng|bỏ|nếu)(?!\w)|\?", re.IGNORECASE)
 _KEEP_MARK = re.compile(r"(?<!\w)giữ$", re.IGNORECASE)
 _SEPARATOR = re.compile(r"(\s*,\s*|\s+-\s+)")
 _REPEATED = re.compile(r"^Trường\s+Trường(?=\s+\S)")
+_LOST_AMP = re.compile(r"amp;(?=\s*TH(?:CS|PT)(?!\w))")     # "&amp;" mất dấu & trong tên trường
 
 
 def collapse(text):
@@ -49,7 +50,7 @@ def clean_name(record, noisy, fixes):
     """Tên node của một bản ghi; không bao giờ rỗng. noisy = bản ghi có cờ name_noise."""
     if record["id"] in fixes:
         return collapse(fixes[record["id"]])
-    name = collapse(html.unescape(record.get("canonical_name") or ""))
+    name = collapse(_LOST_AMP.sub("&", html.unescape(record.get("canonical_name") or "")))
     if not name:
         aliases = (collapse(alias) for alias in record.get("aliases") or [])
         return next((alias for alias in aliases if alias), record["id"])
