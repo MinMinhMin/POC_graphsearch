@@ -309,7 +309,7 @@ UTF-8, mỗi `record_id` một dòng, sắp theo `record_id`; nhiều cờ ngăn
 - Có cờ vẫn không xóa: mọi bản ghi vào `id_map`.
 - `feat/entity` chép `flags` vào `id_map`; `contract.check` báo lỗi nếu thiếu. `node_type` không bị `contract.check` ép; muốn đổi thì sửa file này.
 - Sửa file này theo quy tắc sửa `contract/` (mục 1). Không sinh lại tự động.
-- `contract.validate` ở bước 2 chưa đọc file này. Hiện `path_groups.csv` toàn `unknown` nên chưa ảnh hưởng; trước khi điền loại cho nhóm có bản ghi mang `node_type` khác, phải bổ sung vào `validate.py`, nếu không bước 2 loại nhầm cạnh.
+- `contract.validate` ở bước 2 đọc file này (`--record-flags`): cột `node_type` của bản ghi thay loại của nhóm; bản ghi cờ `composite_name` là `Person`.
 
 ## 3. Input và output từng nhánh
 

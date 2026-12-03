@@ -100,6 +100,27 @@ class PreliminaryTypes(unittest.TestCase):
         self.assertEqual(validate.preliminary_types(records, groups), {"a": "Person", "b": "unknown"})
 
 
+class PreliminaryTypesWithRecordFlags(unittest.TestCase):
+    RECORDS = [{"id": "r1", "attrs": {"path": "B › Người nổi tiếng › Doanh nhân"}}]
+
+    def types(self, group_type, flags="", node_type=""):
+        groups = [{"level1": "Người nổi tiếng", "level2": "Doanh nhân", "node_type": group_type}]
+        rows = [{"record_id": "r1", "flags": flags, "node_type": node_type, "reason": "x"}]
+        return validate.preliminary_types(self.RECORDS, groups, rows)
+
+    def test_record_node_type_replaces_group_type(self):
+        self.assertEqual(self.types("Person", node_type="Company")["r1"], "Company")
+
+    def test_composite_name_is_a_person(self):
+        self.assertEqual(self.types("Company", flags="composite_name")["r1"], "Person")
+
+    def test_record_node_type_wins_over_composite_name(self):
+        self.assertEqual(self.types("Person", flags="composite_name", node_type="Event")["r1"], "Event")
+
+    def test_other_flags_keep_group_type(self):
+        self.assertEqual(self.types("Person", flags="name_noise")["r1"], "Person")
+
+
 class CommandLine(unittest.TestCase):
     def run_cli(self, edges, *extra):
         with tempfile.TemporaryDirectory() as tmp:
@@ -130,6 +151,21 @@ class CommandLine(unittest.TestCase):
         bad = self.run_cli([edge(), edge("likes")])
         self.assertEqual(bad.returncode, 1, bad.stderr)
         self.assertIn("1/2", bad.stdout)
+
+    def test_record_flags_apply_to_preliminary_types(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            (tmp / "data.jsonl").write_text(
+                json.dumps({"id": "r1", "attrs": {"path": "B › g1 › g2"}}) + "\n", encoding="utf-8")
+            (tmp / "groups.csv").write_text("level1,level2,node_type\ng1,g2,Company\n", encoding="utf-8")
+            (tmp / "flags.csv").write_text(
+                "\ufeffrecord_id,flags,node_type,reason\nr1,,Person,x\n", encoding="utf-8")
+            (tmp / "empty.csv").write_text("record_id,flags,node_type,reason\n", encoding="utf-8")
+            data = ("--data", str(tmp / "data.jsonl"), "--path-groups", str(tmp / "groups.csv"))
+            without = self.run_cli([edge()], *data, "--record-flags", str(tmp / "empty.csv"))
+            with_flags = self.run_cli([edge()], *data, "--record-flags", str(tmp / "flags.csv"))
+        self.assertEqual(without.returncode, 1, without.stdout + without.stderr)
+        self.assertEqual(with_flags.returncode, 0, with_flags.stdout + with_flags.stderr)
 
 
 if __name__ == "__main__":
