@@ -4,9 +4,16 @@
   origin: poc
   domain: People & Lifestyle
   meaning: Một người cụ thể
-  attributes: []
+  attributes:
+  - birth_year
+  - field
+  - titles
+  - type_level
+  - type_signals
+  - type_status
   path_groups:
   - (không có path)
+  - Chân dung & nhóm người › Nhóm nghề nghiệp & lao động
   - Người nổi tiếng & nhân vật công chúng › Ca sĩ & nhạc sĩ
   - Người nổi tiếng & nhân vật công chúng › Chính khách, lãnh đạo nhà nước & quân sự
   - Người nổi tiếng & nhân vật công chúng › Danh nhân lịch sử cổ-trung đại
@@ -18,7 +25,13 @@
   - Người nổi tiếng & nhân vật công chúng › Nhà văn, nhà thơ & nhà báo
   - Người nổi tiếng & nhân vật công chúng › Thần nhân & nhân vật truyền thuyết dân gian
   - Người nổi tiếng & nhân vật công chúng › Vận động viên & huấn luyện viên thể thao
-  record_count: 44944
+  - Quân sự, an ninh & bảo vệ trật tự › Biên phòng & bộ đội biên giới
+  - Quân sự, an ninh & bảo vệ trật tự › Bộ đội & lục quân
+  - Quân sự, an ninh & bảo vệ trật tự › Công an & cảnh sát
+  - Quân sự, an ninh & bảo vệ trật tự › Dân quân tự vệ & dự bị động viên
+  - Quân sự, an ninh & bảo vệ trật tự › Hải quân & cảnh sát biển
+  - Quân sự, an ninh & bảo vệ trật tự › Không quân & phòng không
+  record_count: 45401
   example_record_ids:
   - 0001bb3a-91f9-4e92-b1cc-3e71e56c79be
   - 00040807-d535-40c3-b2fc-bd60dbcc2730
@@ -29,7 +42,10 @@
   origin: data
   domain: People & Lifestyle
   meaning: Cộng đồng, nhóm người, vai trò chung không chỉ ai cụ thể
-  attributes: []
+  attributes:
+  - type_level
+  - type_signals
+  - type_status
   path_groups:
   - Chân dung & nhóm người › Khác
   - Chân dung & nhóm người › Lực lượng vũ trang & an ninh
@@ -38,7 +54,7 @@
   - Chân dung & nhóm người › Nhóm thế hệ & độ tuổi
   - Chân dung & nhóm người › Tu sĩ & chức sắc tôn giáo
   - Chân dung & nhóm người › Vai trò cộng đồng & lãnh đạo truyền thống
-  record_count: 2865
+  record_count: 2864
   example_record_ids:
   - 003bdbf3-46d8-462d-adbf-d792444d07d5
   - 0056c731-0f73-4d85-b9b7-52ee2cf39cd3
@@ -49,7 +65,10 @@
   origin: data
   domain: People & Lifestyle
   meaning: Cơ sở giáo dục
-  attributes: []
+  attributes:
+  - type_level
+  - type_signals
+  - type_status
   path_groups:
   - Học tập & Giáo dục › Cơ sở giáo dục nghề nghiệp
   - Học tập & Giáo dục › Cơ sở giáo dục đại học
@@ -65,22 +84,33 @@
   origin: data
   domain: People & Lifestyle
   meaning: Ban nhạc, nhóm, đội, cơ quan, đơn vị, hội, quỹ
-  attributes: []
+  attributes:
+  - type_level
+  - type_signals
+  - type_status
   path_groups:
+  - Giải trí & đời sống tinh thần › Cosplay & hóa trang nhân vật
+  - Người nổi tiếng & nhân vật công chúng › Ca sĩ & nhạc sĩ
+  - Người nổi tiếng & nhân vật công chúng › Diễn viên, nghệ sĩ điện ảnh & truyền hình
+  - Người nổi tiếng & nhân vật công chúng › Hoa hậu, người mẫu & nhân vật giải trí
+  - Người nổi tiếng & nhân vật công chúng › Vận động viên & huấn luyện viên thể thao
   - Quân sự, an ninh & bảo vệ trật tự › Bộ đội & lục quân
   - Quân sự, an ninh & bảo vệ trật tự › Dân quân tự vệ & dự bị động viên
-  record_count: 48
+  record_count: 255
   example_record_ids:
-  - 0249c1b6-c4fe-415f-b829-22fa314678d6
-  - 0455e52f-dba1-457c-95b5-9e909e1e8c6f
-  - 045dc55c-f73b-4c31-965e-868794a0dc31
-  - 12f786c2-10e0-4d8b-a8d7-a9f2327a1513
-  - 13ed808e-963b-4fd8-8f6e-aa236579204c
+  - 00174f5c-f4f8-415d-9aa4-293bae815883
+  - 00f8eae5-196d-44b2-9cf2-dfe4ad3d221c
+  - 0177c2bc-09ae-4ec7-8f76-5beef343fc18
+  - 01bdf3bf-bdff-4fc1-b342-6f57a1c3080e
+  - 01e5909e-8703-4b89-bd24-cbaff956cd48
 - name: Company
   origin: poc
   domain: Economy & Production
   meaning: Doanh nghiệp
-  attributes: []
+  attributes:
+  - type_level
+  - type_signals
+  - type_status
   path_groups:
   - Giao thông & đi lại thường nhật › Giao thông & đi lại thường nhật
   - Quân sự, an ninh & bảo vệ trật tự › Bảo vệ & an ninh tư nhân
@@ -96,26 +126,33 @@
   origin: poc
   domain: Society & Events
   meaning: Sự kiện, vụ việc cụ thể có tên
-  attributes: []
+  attributes:
+  - type_level
+  - type_signals
+  - type_status
   path_groups:
   - Di cư & đời sống xa xứ › Di cư & đời sống xa xứ
+  - Người nổi tiếng & nhân vật công chúng › Ca sĩ & nhạc sĩ
   - Người nổi tiếng & nhân vật công chúng › Hoa hậu, người mẫu & nhân vật giải trí
   - Người nổi tiếng & nhân vật công chúng › Vận động viên & huấn luyện viên thể thao
   - Quân sự, an ninh & bảo vệ trật tự › Công an & cảnh sát
   - Thiện nguyện & hoạt động cộng đồng › Thiện nguyện & hoạt động cộng đồng
   - Tệ nạn, vi phạm & khủng hoảng cá nhân › Bạo hành & xâm hại trẻ em
-  record_count: 15
+  record_count: 20
   example_record_ids:
   - 000226a9-924e-4c51-9831-d20b6f624e0a
+  - 10b31e6d-ce4b-454d-92ea-9f8f1cc91bfe
   - 288033c2-0847-4355-b513-8436ad3ba60a
-  - 51125408-c0e2-4192-9811-255474fb5600
-  - 5b0bddfe-8b8b-46af-9f88-279e4398e088
-  - 64d12f9c-d0ce-4e3f-9039-1f075c54c4c2
+  - 324599ff-140f-41f7-81a1-aaa571986b90
+  - 3f25a182-390a-4bed-9be6-9d91c09915ca
 - name: Activity
   origin: data
   domain: People & Lifestyle
   meaning: Hoạt động, tập tục, nghi lễ, cảnh sinh hoạt
-  attributes: []
+  attributes:
+  - type_level
+  - type_signals
+  - type_status
   path_groups:
   - Chăm sóc & nuôi dưỡng người thân › Chăm sóc & nuôi dưỡng người thân
   - Chăm sóc & nuôi dưỡng người thân › Chăm sóc & nuôi dưỡng trẻ nhỏ (dưới 6 tuổi)
@@ -321,18 +358,21 @@
   - Ẩm thực & ăn uống của con người › Ăn hàng & ăn ngoài quán
   - Ẩm thực & ăn uống của con người › Ăn vặt & thưởng thức ẩm thực đường phố
   - Ẩm thực & ăn uống của con người › Đi chợ & mua sắm thực phẩm
-  record_count: 32218
+  record_count: 31546
   example_record_ids:
   - 0005d227-d9f3-4c13-89a3-c40a65a30c9f
   - 00070cb9-8ad1-4c84-bb7e-3cb4c04cdeb6
   - 0007bdef-bc12-4ea9-b639-1af85857d13e
   - 0009c5fc-617b-4fa6-aa52-78243dfc1d2b
-  - 0009d552-68ea-4072-b603-e1a3ee001d1f
+  - 000a3ba7-8465-4c84-8cba-718445b24c73
 - name: Artifact
   origin: data
   domain: People & Lifestyle
   meaning: Vật phẩm, trang phục, dụng cụ, sản phẩm
-  attributes: []
+  attributes:
+  - type_level
+  - type_signals
+  - type_status
   path_groups:
   - Trang phục & diện mạo › Thời trang & phong cách ăn mặc Việt Nam đặc trưng
   - Trang phục & diện mạo › Trang phục & diện mạo
@@ -347,11 +387,16 @@
   origin: data
   domain: People & Lifestyle
   meaning: Tác phẩm, tiết mục, thể loại biểu diễn
-  attributes: []
+  attributes:
+  - type_level
+  - type_signals
+  - type_status
   path_groups:
   - Biểu diễn nghệ thuật & văn nghệ › Biểu diễn nghệ thuật & văn nghệ
   - Biểu diễn nghệ thuật & văn nghệ › Ngâm thơ & kể chuyện diễn xướng
-  record_count: 1051
+  - Người nổi tiếng & nhân vật công chúng › Ca sĩ & nhạc sĩ
+  - Thủ công mỹ nghệ & nghề truyền thống › In & làm tranh dân gian thủ công
+  record_count: 1053
   example_record_ids:
   - 004a5e9b-5bcd-4bdc-b533-e8d138bd8162
   - 00913261-9dbe-4550-8f66-b079f4332543
@@ -362,7 +407,13 @@
   origin: data
   domain: People & Lifestyle
   meaning: Địa điểm, công trình
-  attributes: []
-  path_groups: []
-  record_count: 0
-  example_record_ids: []
+  attributes:
+  - type_level
+  - type_signals
+  - type_status
+  path_groups:
+  - Người nổi tiếng & nhân vật công chúng › Thần nhân & nhân vật truyền thuyết dân gian
+  record_count: 2
+  example_record_ids:
+  - 010f7241-27bf-4777-ad41-d924d1cc15f2
+  - 462b6302-5a6d-480e-bcf7-48bc5409f5a5
