@@ -21,6 +21,7 @@ Nguồn yêu cầu: `POC.md`. Nguồn dữ liệu: `branch_B.jsonl`. Domain Econ
 │   ├── merge.py                # quy tắc dựng graph (mục 2.10)
 │   ├── check.py                # kiểm cấu trúc và liên kết file (mục 2.11)
 │   ├── path_groups.csv         # nhóm attrs.path và loại node sơ bộ
+│   ├── record_flags.csv        # cờ lỗi và loại node theo từng bản ghi (mục 2.12)
 │   ├── make_path_groups.py     # script sinh path_groups.csv
 │   └── tests/                  # test cho contract/, ontology và fixtures
 ├── ontology/
@@ -54,6 +55,7 @@ python3 -m contract.check --dir fixtures         # kiểm cấu trúc và liên 
 |---|---|
 | `contract/schemas/`, `ids.py`, `validate.py`, `merge.py`, `check.py` | Theo mục 2 |
 | `contract/path_groups.csv` | Sinh bằng script từ **toàn bộ** file. Cột: `level1, level2, record_count, with_description, node_type`. Team điền `node_type`; chưa xác định được thì ghi `unknown` |
+| `contract/record_flags.csv` | Cờ lỗi dữ liệu và loại node cho từng bản ghi đã kiểm tra, theo mục 2.12 |
 | `ontology/node_types.yaml` | `Person` và các loại team gán trong `path_groups.csv` |
 | `ontology/mention_types.yaml` | `Company`, `Event`, `Project` (ví dụ của `POC.md`), trừ loại đã có trong `node_types.yaml` |
 | `ontology/relation_types.yaml` | Chỉ 7 quan hệ ví dụ của `POC.md` (bảng ở 2.3 bên dưới) |
@@ -66,13 +68,13 @@ Mỗi nhánh chỉ sửa thư mục và file của mình; thêm loại node, lo�
 
 | Bước | Lệnh | Đọc | Ghi vào `--out` |
 |---|---|---|---|
-| 1 | `python3 -m src.entity build` | `--data`, `--path-groups`, `--ontology` | `nodes.jsonl`, `id_map.jsonl` |
+| 1 | `python3 -m src.entity build` | `--data`, `--path-groups`, `--record-flags`, `--ontology` | `nodes.jsonl`, `id_map.jsonl` |
 | 2 | `python3 -m src.relation extract` | `--data`, `--path-groups`, `--ontology` | `edges.jsonl` |
 | 3 | `python3 -m src.entity link` | `--in` (`nodes.jsonl`, `edges.jsonl`), `--data`, `--ontology` | `mention_map.jsonl` |
 | 4 | `python3 -m src.graph load [--reset]` | `--in` (4 file trên), `--ontology` | graph database, `rejected_edges.jsonl` |
 | 5 | `python3 -m src.graph export` | graph database, `--ontology` | `graph.json` |
 
-Giá trị mặc định: `--data data/branch_B.jsonl`, `--path-groups contract/path_groups.csv`, `--ontology ontology`, `--in out`, `--out out`. Mã thoát 0 là thành công. `load` tạo mới và cập nhật vào database hiện có; `--reset` xóa database trước khi nạp. Thông tin kết nối database do `feat/graph-query` quy định.
+Giá trị mặc định: `--data data/branch_B.jsonl`, `--path-groups contract/path_groups.csv`, `--record-flags contract/record_flags.csv`, `--ontology ontology`, `--in out`, `--out out`. Mã thoát 0 là thành công. `load` tạo mới và cập nhật vào database hiện có; `--reset` xóa database trước khi nạp. Thông tin kết nối database do `feat/graph-query` quy định.
 
 Chạy một nhánh trên dữ liệu mẫu:
 
@@ -179,7 +181,7 @@ Danh sách đầy đủ và số lượng loại node, loại quan hệ **không
 {"record_id": "", "node_id": "", "method": "identity|rule|llm|manual", "confidence": 1.0, "reason": "", "flags": []}
 ```
 
-`flags` ghi lỗi dữ liệu, ví dụ `name_description_mismatch` (mô tả nói về đối tượng khác với tên).
+`flags` ghi lỗi dữ liệu, ví dụ `name_description_mismatch` (mô tả nói về đối tượng khác với tên). Các cờ đã kiểm tra trước nằm ở mục 2.12.
 
 ### 2.5. `eval/relation/candidates.jsonl` (quan hệ ứng viên từ bước quét mở)
 
@@ -281,10 +283,33 @@ Cập nhật (nạp thêm lô): kết quả phải bằng dựng một lần t�
 ### 2.11. Kiểm file: `contract.check`
 
 ```bash
-python3 -m contract.check --dir <thư mục> [--ontology <thư mục>] [--data <records.jsonl>]
+python3 -m contract.check --dir <thư mục> [--ontology <thư mục>] [--data <records.jsonl>] [--record-flags <file>]
 ```
 
-Kiểm các file có trong thư mục theo schema và liên kết giữa chúng: `id_map` khớp `nodes` và phủ đủ data; `mention_id` đúng quy tắc; `evidence` có trong trường nguồn; `mention_map` trỏ đúng, không vòng; `graph.json` khớp ontology, không trùng khóa, không thiếu cạnh được chấp nhận. Loại node hai đầu của từng cạnh do `validate.py` kiểm. Mã thoát: 0 đạt, 1 có lỗi, 2 không có file nào để kiểm. Chỉ file có mặt mới được kiểm, nên xem dòng `đã kiểm:`.
+Kiểm các file có trong thư mục theo schema và liên kết giữa chúng: `id_map` khớp `nodes`, phủ đủ data và có đủ cờ đã khai ở `record_flags.csv` (mục 2.12); `mention_id` đúng quy tắc; `evidence` có trong trường nguồn; `mention_map` trỏ đúng, không vòng; `graph.json` khớp ontology, không trùng khóa, không thiếu cạnh được chấp nhận. Loại node hai đầu của từng cạnh do `validate.py` kiểm. Mã thoát: 0 đạt, 1 có lỗi, 2 không có file nào để kiểm. Chỉ file có mặt mới được kiểm, nên xem dòng `đã kiểm:`.
+
+### 2.12. `contract/record_flags.csv`
+
+`branch_B.jsonl` giữ nguyên. Lỗi dữ liệu và loại node đã kiểm tra theo từng bản ghi nằm ở file này; căn cứ và cách lọc ở `docs/report/branch_B_domain_audit.md`.
+
+```csv
+record_id,flags,node_type,reason
+```
+
+UTF-8, mỗi `record_id` một dòng, sắp theo `record_id`; nhiều cờ ngăn bằng `|`; mỗi dòng có ít nhất `flags` hoặc `node_type`.
+
+| Giá trị | Số dòng đợt đầu | Nghĩa | Cách xử lý |
+|---|---:|---|---|
+| `name_description_mismatch` | 54 | Mô tả nói về đối tượng khác hoặc là rác wiki | Không dùng mô tả để gộp hay làm thuộc tính; bước 4 loại cạnh lấy từ mô tả (2.9) |
+| `name_noise` | 320 | Tên có ghi chú biên tập, ký tự Cyrillic, lặp chữ hoặc mã số | Dọn tên cho node, giữ tên gốc trong `aliases` |
+| `test_record` | 5 | Bản ghi thử hoặc placeholder | Không gộp với bản ghi thật |
+| `composite_name` | 21 | Tên ghép công ty và người | Node là `Person`; công ty là đối tượng được nhắc đến |
+| `node_type` = `Organization`, `Company`, `Event` | 48, 17, 15 | Bản ghi thực chất là tổ chức, công ty hoặc sự kiện | Dùng thay loại suy từ `path_groups.csv` |
+
+- Có cờ vẫn không xóa: mọi bản ghi vào `id_map`.
+- `feat/entity` chép `flags` vào `id_map`; `contract.check` báo lỗi nếu thiếu. `node_type` không bị `contract.check` ép; muốn đổi thì sửa file này.
+- Sửa file này theo quy tắc sửa `contract/` (mục 1). Không sinh lại tự động.
+- `contract.validate` ở bước 2 chưa đọc file này. Hiện `path_groups.csv` toàn `unknown` nên chưa ảnh hưởng; trước khi điền loại cho nhóm có bản ghi mang `node_type` khác, phải bổ sung vào `validate.py`, nếu không bước 2 loại nhầm cạnh.
 
 ## 3. Input và output từng nhánh
 
@@ -302,14 +327,14 @@ Trước khi merge vào `main`: chạy `python3 -m unittest discover -s contract
 
 | Input | Từ |
 |---|---|
-| `data/branch_B.jsonl`, `contract/path_groups.csv` | `main` |
+| `data/branch_B.jsonl`, `contract/path_groups.csv`, `contract/record_flags.csv` | `main` |
 | `out/edges.jsonl` (cho `entity link`) | `feat/relation` |
 
 | Output | Yêu cầu | POC.md |
 |---|---|---|
-| `ontology/node_types.yaml` | Loại node xác định từ toàn bộ 111.335 bản ghi; tổng `record_count` bằng 111.335 | 2.2, D1 |
+| `ontology/node_types.yaml` | Loại node xác định từ toàn bộ 111.335 bản ghi; tổng `record_count` bằng 111.335; gồm các loại dùng trong `record_flags.csv` (khi đó bỏ khỏi `mention_types.yaml` theo 2.2) | 2.2, D1 |
 | `out/nodes.jsonl` | Mọi `node_type` có trong `node_types.yaml` | 2.2, D3 |
-| `out/id_map.jsonl` | Đúng 111.335 dòng, mỗi bản ghi thuộc đúng một node; dòng gộp có `reason`; gắn `flags` cho bản ghi lỗi | 2.2, 2.4, D3 |
+| `out/id_map.jsonl` | Đúng 111.335 dòng, mỗi bản ghi thuộc đúng một node; dòng gộp có `reason`; gắn `flags` cho bản ghi lỗi, gồm mọi cờ đã khai ở 2.12 | 2.2, 2.4, D3 |
 | `out/mention_map.jsonl` | Mọi `target_id` tồn tại; không đủ căn cứ thì không gộp | 2.2 |
 | `src/entity/` | Lệnh `entity build`, `entity link`; chạy lại cùng input ra cùng output | 2.4, D4 |
 | `docs/ontology/nodes.md` | Loại node, thuộc tính, ví dụ | D1 |
@@ -320,8 +345,10 @@ Trước khi merge vào `main`: chạy `python3 -m unittest discover -s contract
 
 | Input | Từ |
 |---|---|
-| `data/branch_B.jsonl`, `contract/path_groups.csv` | `main` |
+| `data/branch_B.jsonl`, `contract/path_groups.csv`, `contract/record_flags.csv` | `main` |
 | `ontology/node_types.yaml` | `main` (bản ban đầu), sau đó bản của `feat/entity` |
+
+Bản ghi cờ `name_description_mismatch`: nên bỏ qua mô tả khi trích, vì bước 4 sẽ loại. Bản ghi cờ `composite_name`: tên là nguồn cạnh `works_for` hoặc `owns` khi đủ bằng chứng.
 
 | Output | Yêu cầu | POC.md |
 |---|---|---|

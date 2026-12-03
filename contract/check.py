@@ -9,9 +9,12 @@
 Chỉ kiểm file có mặt trong thư mục. Loại node hai đầu cạnh trong edges.jsonl do contract.validate kiểm.
 --ontology mặc định là chính thư mục nếu có relation_types.yaml, không thì ontology/.
 --data mặc định là records.jsonl trong thư mục nếu có.
+Nếu thư mục có id_map.jsonl: mọi cờ khai trong --record-flags (mặc định contract/record_flags.csv)
+cho bản ghi nằm trong id_map phải có trong flags của dòng đó.
 Mã thoát: 0 đạt, 1 có lỗi, 2 không có file nào để kiểm.
 """
 import argparse
+import csv
 import json
 import sys
 from collections import Counter, defaultdict
@@ -27,6 +30,7 @@ from contract.validate import DESCRIPTION_FIELDS, MISMATCH_FLAG
 
 ROOT = Path(__file__).resolve().parents[1]
 SCHEMAS = Path(__file__).resolve().parent / "schemas"
+RECORD_FLAGS = Path(__file__).resolve().parent / "record_flags.csv"
 ONTOLOGY_FILES = {
     "node_types.yaml": "node_types",
     "mention_types.yaml": "node_types",
@@ -210,6 +214,25 @@ class _Checker:
                 if ids_found:
                     self.error("id_map.jsonl", f"{message.format(len(ids_found))}, ví dụ {sorted(ids_found)[:3]}")
 
+    def record_flags(self, path, id_rows):
+        """Cờ khai trong record_flags.csv phải có trong id_map.jsonl (TASK_SPLIT.md mục 2.12)."""
+        name = "record_flags.csv"
+        try:
+            with open(path, encoding="utf-8-sig", newline="") as f:
+                reader = csv.DictReader(f)
+                absent = {"record_id", "flags"} - set(reader.fieldnames or ())
+                if absent:
+                    self.error(name, f"thiếu cột: {', '.join(sorted(absent))}")
+                    return
+                declared = {row["record_id"]: [x for x in (row["flags"] or "").split("|") if x] for row in reader}
+        except (OSError, ValueError, csv.Error) as error:
+            self.error(name, f"không đọc được: {error}")
+            return
+        for number, row in id_rows:
+            for flag in declared.get(row["record_id"], ()):
+                if flag not in row["flags"]:
+                    self.error(f"id_map.jsonl:{number}", f"thiếu cờ {flag} đã khai trong {name}")
+
     def edges(self, edges, id_rows, record_ids, records):
         known = {row["record_id"] for _, row in id_rows} if id_rows is not None else record_ids
         for number, edge in edges:
@@ -348,7 +371,7 @@ class _Checker:
         return record_ids, records
 
 
-def check_directory(directory, ontology_dir=None, data=None):
+def check_directory(directory, ontology_dir=None, data=None, record_flags=None):
     directory = Path(directory)
     checker = _Checker(directory)
     known = [*ONTOLOGY_FILES, *ROW_FILES, *OTHER_FILES]
@@ -378,6 +401,8 @@ def check_directory(directory, ontology_dir=None, data=None):
         record_ids, records = checker.load_data(data, {e["provenance"]["record_id"] for _, e in edges or []})
 
     checker.entity(nodes, id_rows, record_ids, types)
+    if id_rows is not None:
+        checker.record_flags(Path(record_flags or RECORD_FLAGS), id_rows)
     if edges is not None:
         checker.edges(edges, id_rows, record_ids, records)
     if mention_rows is not None:
@@ -398,9 +423,10 @@ def main(argv=None):
     parser.add_argument("--dir", required=True)
     parser.add_argument("--ontology")
     parser.add_argument("--data")
+    parser.add_argument("--record-flags")
     args = parser.parse_args(argv)
 
-    result = check_directory(args.dir, args.ontology, args.data)
+    result = check_directory(args.dir, args.ontology, args.data, args.record_flags)
     if not result.checked:
         print(f"không có file nào để kiểm trong {args.dir}")
         return 2
