@@ -1,6 +1,5 @@
 """Đọc input, ghép các bước, ghi output (thiết kế mục 6.2, 6.7)."""
 import json
-import os
 import sys
 from collections import Counter
 from dataclasses import dataclass
@@ -11,7 +10,7 @@ import yaml
 from contract import ids
 from contract.make_path_groups import path_levels, read_jsonl, read_path_groups
 from contract.validate import read_record_flags
-from src.entity import levels, names, signals
+from src.entity import certify, files, levels, names, signals
 
 CERTIFIED = Path(__file__).resolve().parent / "certified.yaml"
 STAGES = ("cheap", "model", "llm")
@@ -177,30 +176,14 @@ def assemble(items, confirmed=frozenset()):
     return Output(sorted(nodes, key=lambda n: n["node_id"]), id_map, record_rows, review, summary)
 
 
-def _jsonl(rows):
-    return "".join(json.dumps(row, ensure_ascii=False) + "\n" for row in rows)
-
-
-def write_files(files):
-    """{đường dẫn: nội dung}: ghi file tạm hết rồi mới đổi tên, lỗi giữa chừng không để output dở."""
-    pending = []
-    for path, text in files.items():
-        path.parent.mkdir(parents=True, exist_ok=True)
-        temporary = path.with_name(path.name + ".tmp")
-        temporary.write_text(text, encoding="utf-8")
-        pending.append((temporary, path))
-    for temporary, path in pending:
-        os.replace(temporary, path)
-
-
 def write_outputs(output, out_dir, extra=None):
     out_dir = Path(out_dir)
     strata = {**output.strata, **(extra or {})}
-    write_files({
-        out_dir / "nodes.jsonl": _jsonl(output.nodes),
-        out_dir / "id_map.jsonl": _jsonl(output.id_map),
-        out_dir / "entity" / "records.jsonl": _jsonl(output.records),
-        out_dir / "entity" / "review.jsonl": _jsonl(output.review),
+    files.write_files({
+        out_dir / "nodes.jsonl": files.jsonl(output.nodes),
+        out_dir / "id_map.jsonl": files.jsonl(output.id_map),
+        out_dir / "entity" / "records.jsonl": files.jsonl(output.records),
+        out_dir / "entity" / "review.jsonl": files.jsonl(output.review),
         out_dir / "entity" / "strata.json": json.dumps(strata, ensure_ascii=False, indent=1) + "\n",
     })
 
@@ -227,7 +210,7 @@ def update_ontology(path, items, nodes):
         entry["record_count"] = len(found)
         entry["path_groups"] = sorted(groups.get(entry["name"], ()))
         entry["example_record_ids"] = sorted(found)[:EXAMPLES]
-    write_files({path: header + yaml.safe_dump(entries, allow_unicode=True, sort_keys=False, width=1000)})
+    files.write_files({path: header + yaml.safe_dump(entries, allow_unicode=True, sort_keys=False, width=1000)})
 
 
 def run(args):
@@ -237,8 +220,10 @@ def run(args):
     if problems:
         raise BuildError("\n".join(problems))
     items = analyze(records, context)
-    output = assemble(items)
-    write_outputs(output, args.out)
+    model_key = llm_key = "none"
+    versions = certify.versions(args.path_groups, args.record_flags, model_key, llm_key)
+    output = assemble(items, certify.confirmed_strata(certify.load_certified(args.certified), versions))
+    write_outputs(output, args.out, {"model_key": model_key, "llm_key": llm_key, "rule_versions": versions})
     if args.update_ontology:
         update_ontology(Path(args.ontology) / "node_types.yaml", items, output.nodes)
     print(f"{output.strata['total_records']} bản ghi -> {len(output.nodes)} node, "

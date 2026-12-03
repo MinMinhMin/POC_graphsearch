@@ -2,7 +2,7 @@
 import argparse
 import sys
 
-from src.entity import build
+from src.entity import build, certify
 
 
 def _common():
@@ -25,6 +25,24 @@ def parser():
     command.add_argument("--no-model", action="store_true", help="không dùng model cục bộ")
     command.add_argument("--update-ontology", action="store_true", help="ghi số đếm vào node_types.yaml")
     command.set_defaults(run=build.main)
+
+    command = commands.add_parser("sample", parents=parent, help="rút mẫu một tầng và tạo phiếu gán nhãn")
+    command.add_argument("--stratum", required=True, help="Loại/Mức, ví dụ Person/E2")
+    command.add_argument("--size", type=int, default=certify.DEFAULT_SIZE)
+    command.add_argument("--seed", type=int, default=1)
+    command.add_argument("--dev", action="store_true", help="mẫu để sửa luật, không dùng chứng nhận")
+    command.add_argument("--eval", default="eval/entity")
+    command.set_defaults(run=certify.sample_main)
+
+    command = commands.add_parser("import-labels", parents=parent, help="nhập phiếu đã gán")
+    command.add_argument("--sheet", required=True)
+    command.add_argument("--dev", action="store_true")
+    command.add_argument("--eval", default="eval/entity")
+    command.set_defaults(run=certify.import_main)
+
+    command = commands.add_parser("score", parents=parent, help="chấm mẫu, ghi certified.yaml và báo cáo")
+    command.add_argument("--eval", default="eval/entity")
+    command.set_defaults(run=certify.score_main)
     return top
 
 
