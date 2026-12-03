@@ -78,6 +78,17 @@ class ValidateEdge(unittest.TestCase):
         reasons = validate.validate_edge(edge(), ONTOLOGY, mention_map={"m:1": "m:2", "m:2": "m:1"})
         self.assertReason(reasons, "vòng")
 
+    def test_edge_from_a_mismatched_description_is_rejected(self):
+        flags = {"r1": ["name_description_mismatch"]}
+        for field in ("description", "attrs.description"):
+            self.assertReason(validate.validate_edge(edge(field=field), ONTOLOGY, flags=flags),
+                              "name_description_mismatch")
+
+    def test_mismatch_flag_does_not_affect_other_fields_or_records(self):
+        flags = {"r1": ["name_description_mismatch"]}
+        self.assertEqual(validate.validate_edge(edge(field="canonical_name"), ONTOLOGY, flags=flags), [])
+        self.assertEqual(validate.validate_edge(edge(record_id="r2"), ONTOLOGY, flags=flags), [])
+
 
 class PreliminaryTypes(unittest.TestCase):
     def test_record_type_comes_from_its_path_group(self):
@@ -90,7 +101,7 @@ class PreliminaryTypes(unittest.TestCase):
 
 
 class CommandLine(unittest.TestCase):
-    def run_cli(self, edges):
+    def run_cli(self, edges, *extra):
         with tempfile.TemporaryDirectory() as tmp:
             tmp = Path(tmp)
             (tmp / "node_types.yaml").write_text("- name: Person\n", encoding="utf-8")
@@ -99,8 +110,18 @@ class CommandLine(unittest.TestCase):
                 "- name: works_for\n  source: {types: [Person]}\n  target: {types: [Company]}\n", encoding="utf-8")
             (tmp / "edges.jsonl").write_text("".join(json.dumps(e) + "\n" for e in edges), encoding="utf-8")
             return subprocess.run(
-                [sys.executable, "-m", "contract.validate", "--ontology", str(tmp), "--edges", str(tmp / "edges.jsonl")],
+                [sys.executable, "-m", "contract.validate", "--ontology", str(tmp), "--edges", str(tmp / "edges.jsonl"),
+                 *extra],
                 capture_output=True, text=True, cwd=Path(__file__).resolve().parents[2])
+
+    def test_id_map_flags_reject_description_edges(self):
+        row = {"record_id": "r1", "node_id": "r1", "flags": ["name_description_mismatch"]}
+        with tempfile.TemporaryDirectory() as tmp:
+            id_map = Path(tmp) / "id_map.jsonl"
+            id_map.write_text(json.dumps(row) + "\n", encoding="utf-8")
+            result = self.run_cli([edge()], "--id-map", str(id_map))
+        self.assertEqual(result.returncode, 1, result.stderr)
+        self.assertIn("name_description_mismatch", result.stdout)
 
     def test_exit_code_reflects_validity(self):
         ok = self.run_cli([edge()])

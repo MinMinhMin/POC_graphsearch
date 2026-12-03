@@ -1,0 +1,2 @@
+# [graph-query] Thư viện riêng của nhánh.
+-r ../../requirements.txt

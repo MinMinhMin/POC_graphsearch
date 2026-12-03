@@ -18,6 +18,8 @@ Nguồn yêu cầu: `POC.md`. Nguồn dữ liệu: `branch_B.jsonl`. Domain Econ
 │   ├── schemas/                # JSON Schema cho các file ở mục 2
 │   ├── ids.py                  # quy tắc ID (mục 2.9)
 │   ├── validate.py             # quy tắc kiểm cạnh (mục 2.9)
+│   ├── merge.py                # quy tắc dựng graph (mục 2.10)
+│   ├── check.py                # kiểm cấu trúc và liên kết file (mục 2.11)
 │   ├── path_groups.csv         # nhóm attrs.path và loại node sơ bộ
 │   ├── make_path_groups.py     # script sinh path_groups.csv
 │   └── tests/                  # test cho contract/, ontology và fixtures
@@ -26,11 +28,12 @@ Nguồn yêu cầu: `POC.md`. Nguồn dữ liệu: `branch_B.jsonl`. Domain Econ
 │   ├── mention_types.yaml      # [relation] loại node chỉ được nhắc đến
 │   └── relation_types.yaml     # [relation]
 ├── fixtures/                   # [chung] dữ liệu mẫu và đầu ra mong đợi
-├── src/entity/                 # [entity]
+│   └── update/                 # lô nạp thứ hai và graph mong đợi sau khi nạp
+├── src/entity/                 # [entity]       mỗi thư mục src có requirements.txt riêng
 ├── src/relation/               # [relation]
 ├── src/graph/                  # [graph-query]
 ├── queries/scenarios.yaml      # [graph-query]
-├── eval/{entity,relation,graph}/
+├── eval/{entity,relation,graph}/   # nhãn và dữ liệu test của từng nhánh
 ├── docs/{ontology,query-scope,report}/
 └── out/                        # file sinh ra, không commit
 ```
@@ -38,35 +41,49 @@ Nguồn yêu cầu: `POC.md`. Nguồn dữ liệu: `branch_B.jsonl`. Domain Econ
 Cài và kiểm tra, chạy từ gốc repo:
 
 ```bash
-pip install -r requirements.txt
+pip install -r src/<nhánh>/requirements.txt      # <nhánh>: entity | relation | graph; đã gồm requirements.txt chung
 python3 -m unittest discover -s contract/tests -t .
-python3 -m contract.make_path_groups      # sinh lại path_groups.csv, giữ node_type đã điền
-python3 -m contract.validate --help       # kiểm edges.jsonl ở bước 2 và bước 4
+python3 -m contract.make_path_groups             # sinh lại path_groups.csv, giữ node_type đã điền
+python3 -m contract.validate --help              # kiểm cạnh ở bước 2 và bước 4
+python3 -m contract.check --dir fixtures         # kiểm cấu trúc và liên kết file
 ```
 
 ### Phải có trên `main` trước khi tách nhánh
 
 | Thành phần | Nội dung ban đầu |
 |---|---|
-| `contract/schemas/`, `ids.py`, `validate.py` | Theo mục 2 |
+| `contract/schemas/`, `ids.py`, `validate.py`, `merge.py`, `check.py` | Theo mục 2 |
 | `contract/path_groups.csv` | Sinh bằng script từ **toàn bộ** file. Cột: `level1, level2, record_count, with_description, node_type`. Team điền `node_type`; chưa xác định được thì ghi `unknown` |
 | `ontology/node_types.yaml` | `Person` và các loại team gán trong `path_groups.csv` |
 | `ontology/mention_types.yaml` | `Company`, `Event`, `Project` (ví dụ của `POC.md`), trừ loại đã có trong `node_types.yaml` |
 | `ontology/relation_types.yaml` | Chỉ 7 quan hệ ví dụ của `POC.md` (bảng ở 2.3 bên dưới) |
-| `fixtures/` | Cùng định dạng mục 2. Gồm các bản ghi "Phạm Nhật Vượng" lấy từ data và chuỗi ví dụ ở `POC.md` mục 2.3. Dùng để test và để nhánh này chạy được khi nhánh kia chưa xong |
+| `fixtures/` | Cùng định dạng mục 2. Gồm các bản ghi "Phạm Nhật Vượng" lấy từ data, chuỗi ví dụ ở `POC.md` mục 2.3 và bản ghi giả (ID `fx-`) cho các trường hợp còn lại. Dùng để test và để nhánh này chạy được khi nhánh kia chưa xong |
 | `queries/scenarios.yaml` | Các câu hỏi và chuỗi quan hệ ví dụ trong `POC.md` mục 2.3 |
 
-Mỗi nhánh chỉ sửa thư mục và file của mình. Sửa `contract/`, `fixtures/`, hoặc đổi tên, bỏ một loại node đã có trên `main` phải qua PR riêng vào `main`, hai nhánh còn lại duyệt.
+Mỗi nhánh chỉ sửa thư mục và file của mình; thêm loại node, loại quan hệ, kịch bản truy vấn thì không cần sửa `contract/` hay `fixtures/`. Sửa `contract/`, `fixtures/`, hoặc đổi tên, bỏ một loại node hay loại quan hệ đã có trên `main` phải qua PR riêng vào `main`, hai nhánh còn lại duyệt.
 
 ### Thứ tự chạy pipeline
 
-| Bước | Lệnh | Input | Output |
+| Bước | Lệnh | Đọc | Ghi vào `--out` |
 |---|---|---|---|
-| 1 | `entity build` | data | `nodes.jsonl`, `id_map.jsonl` |
-| 2 | `relation extract` | data, `path_groups.csv`, ontology | `edges.jsonl` |
-| 3 | `entity link` | `nodes.jsonl`, `edges.jsonl` | `mention_map.jsonl` |
-| 4 | `graph load` | 4 file trên, ontology | graph database, `rejected_edges.jsonl` |
-| 5 | `graph export` | graph database | `graph.json` |
+| 1 | `python3 -m src.entity build` | `--data`, `--path-groups`, `--ontology` | `nodes.jsonl`, `id_map.jsonl` |
+| 2 | `python3 -m src.relation extract` | `--data`, `--path-groups`, `--ontology` | `edges.jsonl` |
+| 3 | `python3 -m src.entity link` | `--in` (`nodes.jsonl`, `edges.jsonl`), `--data`, `--ontology` | `mention_map.jsonl` |
+| 4 | `python3 -m src.graph load [--reset]` | `--in` (4 file trên), `--ontology` | graph database, `rejected_edges.jsonl` |
+| 5 | `python3 -m src.graph export` | graph database, `--ontology` | `graph.json` |
+
+Giá trị mặc định: `--data data/branch_B.jsonl`, `--path-groups contract/path_groups.csv`, `--ontology ontology`, `--in out`, `--out out`. Mã thoát 0 là thành công. `load` tạo mới và cập nhật vào database hiện có; `--reset` xóa database trước khi nạp. Thông tin kết nối database do `feat/graph-query` quy định.
+
+Chạy một nhánh trên dữ liệu mẫu:
+
+```bash
+python3 -m src.relation extract --data fixtures/records.jsonl --path-groups fixtures/path_groups.csv --ontology fixtures
+python3 -m src.entity link --in fixtures --data fixtures/records.jsonl --ontology fixtures
+python3 -m src.graph load --in fixtures --ontology fixtures --reset
+python3 -m src.graph load --in fixtures/update --ontology fixtures
+python3 -m src.graph export --ontology fixtures      # out/graph.json phải khớp fixtures/update/graph.json
+                                                     # (không so ontology_version và thứ tự node, quan hệ, bằng chứng)
+```
 
 ## 2. Định dạng
 
@@ -107,7 +124,7 @@ Ngoài ra có 3 bản ghi không có `path`.
 
 ### 2.2. `ontology/node_types.yaml` và `mention_types.yaml`
 
-Hai file cùng định dạng. Trong `mention_types.yaml`, `path_groups` để trống và `record_count` bằng 0.
+Hai file cùng định dạng. Trong `mention_types.yaml`, `path_groups` để trống và `record_count` bằng 0. Mọi `node_type` ghi trong `path_groups.csv` (trừ `unknown`) phải có trong `node_types.yaml`. Khi một loại đã vào `node_types.yaml`, `feat/relation` bỏ nó khỏi `mention_types.yaml`.
 
 ```yaml
 - name: Person
@@ -188,6 +205,11 @@ Mỗi dòng của `edges.jsonl` là một lần quan sát. Đầu quan hệ là 
 {"mention_id": "", "target_id": "<node_id hoặc mention_id đại diện>", "method": "rule|llm|manual", "confidence": 0.9, "reason": ""}
 ```
 
+- `provenance.record_id` là bản ghi chứa bằng chứng. `provenance.field` là tên trường, trường trong `attrs` viết dạng chấm: `canonical_name`, `description`, `attrs.description`, `attrs.where`.
+- Cạnh có `method` khác `metadata`: `evidence` là đoạn trích nguyên văn từ trường đó.
+- `attributes` không dùng khóa `conflicts` (dành cho mục 2.10).
+- `mention_map` chỉ nối hai mention cùng `node_type`.
+
 ### 2.7. `out/graph.json` và `out/rejected_edges.jsonl`
 
 ```json
@@ -205,7 +227,7 @@ Mỗi dòng của `edges.jsonl` là một lần quan sát. Đầu quan hệ là 
 ### 2.8. Truy vấn, nhãn và báo cáo
 
 ```yaml
-# queries/scenarios.yaml   ("^" trước tên quan hệ: đi ngược chiều)
+# queries/scenarios.yaml   ("^" trước tên quan hệ: đi ngược chiều; quan hệ đối xứng đi được cả hai chiều)
 - id: Q01
   group: ""
   question: "Ông A đang làm việc hoặc giữ chức vụ tại công ty nào?"
@@ -216,6 +238,8 @@ Mỗi dòng của `edges.jsonl` là một lần quan sát. Đầu quan hệ là 
   status: supported        # supported | unsupported
   reason: ""               # bắt buộc khi unsupported
 ```
+
+Kịch bản `supported` phải có `relation_chain` gồm các quan hệ có trong ontology. Kịch bản `unsupported` được để chuỗi rỗng hoặc nêu quan hệ chưa có. `fixtures/scenarios.yaml` là đáp án cố định trên `fixtures/graph.json`.
 
 ```json
 {"record_id": "", "expected_node_type": "", "same_entity_as": [], "labeler": ""}
@@ -238,10 +262,41 @@ Mỗi dòng của `edges.jsonl` là một lần quan sát. Đầu quan hệ là 
 - `mention_id`: hash của `node_type` và tên chuẩn hóa (Unicode NFC, chữ thường, gộp khoảng trắng, giữ dấu). Với người, hash thêm `record_id` nguồn để người trùng tên không tự gộp.
 - Khóa quan hệ: (`relation_type`, source, target, `start_date`) sau khi áp hai bảng map; quan hệ đối xứng thì sắp xếp hai đầu.
 - Cạnh hợp lệ khi: loại có trong ontology; loại node hai đầu đúng khai báo; không tự nối chính mình; đủ `provenance`. Bước 2 dùng loại node sơ bộ trong `path_groups.csv` (`unknown` thì chưa kiểm loại), bước 4 dùng loại node trong `nodes.jsonl`.
+- Bước 4 còn loại cạnh lấy từ `description` hoặc `attrs.description` của bản ghi bị cờ `name_description_mismatch`.
+
+### 2.10. Dựng graph từ cạnh được chấp nhận
+
+Quy ước của team (`POC.md` không quy định chi tiết). `merge.py` cài đặt phần gộp; `graph.json` trong `fixtures/` là kết quả mong đợi.
+
+| Đối tượng | Quy tắc |
+|---|---|
+| Node có bản ghi | Mọi dòng của `nodes.jsonl`, giữ nguyên trường, thêm `external: false` |
+| Node ngoài | Chỉ tạo khi có ít nhất một cạnh được chấp nhận trỏ tới. `node_id` là `mention_id` đại diện (cuối chuỗi `mention_map`). `name` là cách viết của mention đại diện có nhiều quan sát khác nhau nhất (bằng nhau lấy chuỗi nhỏ nhất); `aliases` là các cách viết khác của mọi mention trỏ về nó, đã sắp xếp. Tính trên mọi cạnh trong `edges.jsonl`, kể cả cạnh bị loại. `attributes: {}`, `source_ids: []` (`merge.external_node`) |
+| Quan hệ | Một quan hệ cho mỗi khóa ở 2.9. Quan hệ đối xứng lưu `source_id` nhỏ hơn `target_id` |
+| Bằng chứng | Trùng (`record_id`, `field`, `evidence`, `method`) thì giữ một bản: `confidence` cao hơn, rồi `extracted_at` mới hơn (`merge.merge_provenance`) |
+| Thuộc tính | Lấy giá trị khác rỗng của cạnh có `confidence` cao nhất (bằng nhau: `extracted_at` mới hơn, rồi cạnh đọc trước). Giá trị khác ghi vào `attributes.conflicts.<tên>` (`merge.merge_attributes`) |
+
+Cập nhật (nạp thêm lô): kết quả phải bằng dựng một lần từ hợp mọi cạnh đã nạp, nên loader cần giữ đủ thuộc tính của từng cạnh. Node trong lô mới thay node cũ có chung `source_ids`, vì vậy lô phải liệt kê đủ `source_ids` của node đó; dòng `id_map`, `mention_map` mới thay dòng cũ cùng khóa. Tách một nhóm gộp thì nạp lại bằng `--reset`. `rejected_edges.jsonl` chứa cạnh bị loại của lô vừa nạp, chép nguyên cạnh gốc vào `edge`.
+
+### 2.11. Kiểm file: `contract.check`
+
+```bash
+python3 -m contract.check --dir <thư mục> [--ontology <thư mục>] [--data <records.jsonl>]
+```
+
+Kiểm các file có trong thư mục theo schema và liên kết giữa chúng: `id_map` khớp `nodes` và phủ đủ data; `mention_id` đúng quy tắc; `evidence` có trong trường nguồn; `mention_map` trỏ đúng, không vòng; `graph.json` khớp ontology, không trùng khóa, không thiếu cạnh được chấp nhận. Loại node hai đầu của từng cạnh do `validate.py` kiểm. Mã thoát: 0 đạt, 1 có lỗi, 2 không có file nào để kiểm. Chỉ file có mặt mới được kiểm, nên xem dòng `đã kiểm:`.
 
 ## 3. Input và output từng nhánh
 
-Khi phát triển, input do nhánh khác tạo được thay bằng file cùng tên trong `fixtures/`.
+Khi phát triển, input do nhánh khác tạo được thay bằng file cùng tên trong `fixtures/`. Cần thêm trường hợp test thì nhánh tự tạo trong `eval/<nhánh>/<tên bộ>/`, cùng định dạng mục 2. Thư viện riêng khai trong `src/<nhánh>/requirements.txt`.
+
+Trước khi merge vào `main`: chạy `python3 -m unittest discover -s contract/tests -t .` và các lệnh dưới đây. Không lệnh nào được thoát 1. Thoát 2 (chưa có file) chỉ chấp nhận khi nhánh chưa làm tới phần đó. Mỗi bộ test trong `eval/<nhánh>/<tên bộ>/` cũng kiểm bằng `contract.check --dir`.
+
+| Nhánh | Lệnh |
+|---|---|
+| `feat/entity` | `contract.check --dir out --data data/branch_B.jsonl`; `contract.check --dir ontology`; `contract.check --dir eval/entity` |
+| `feat/relation` | `contract.validate` ở bước 2; `contract.check --dir out --data data/branch_B.jsonl`; `contract.check --dir ontology`; `contract.check --dir eval/relation` |
+| `feat/graph-query` | `contract.check --dir out --data data/branch_B.jsonl`; `contract.check --dir queries` |
 
 ### 3.1. `feat/entity`
 
@@ -291,7 +346,7 @@ Khi phát triển, input do nhánh khác tạo được thay bằng file cùng t
 | Output | Yêu cầu | POC.md |
 |---|---|---|
 | `docs/report/graph_db.md` | So sánh, chọn Graph Database; cấu trúc Node, Relationship, Attributes trong database | 2.2 |
-| `src/graph/` | Lệnh `graph load`, `graph export`. Đọc loại node, loại quan hệ từ ontology, **không viết cứng**. Tạo mới, cập nhật; nạp lại cùng input không sinh trùng; gộp bằng chứng cùng khóa; gọi `validate.py`; loại cạnh lấy từ mô tả của bản ghi bị cờ `name_description_mismatch` | 2.2, 2.4, D4 |
+| `src/graph/` | Lệnh `graph load`, `graph export`. Đọc loại node, loại quan hệ từ ontology, **không viết cứng**. Tạo mới, cập nhật; nạp lại cùng input không sinh trùng; gộp theo mục 2.10; gọi `validate.py` (truyền cả `flags` từ `id_map`); nạp `fixtures` rồi `fixtures/update` ra đúng `fixtures/update/graph.json` | 2.2, 2.4, D4 |
 | `docker-compose.yml` | Từ bản checkout sạch, một lệnh chạy database và pipeline | D4 |
 | `out/graph.json` | Đủ node, quan hệ, thuộc tính; nạp lại vào database trống cho cùng số lượng | D3 |
 | `out/rejected_edges.jsonl` | Mọi cạnh bị loại kèm lý do | 2.2 |

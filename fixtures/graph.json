@@ -32,6 +32,30 @@
       "external": false
     },
     {
+      "node_id": "fx-0001",
+      "node_type": "Person",
+      "name": "Nguyễn Văn Mẫu",
+      "aliases": [],
+      "attributes": {},
+      "source_ids": [
+        "fx-0001"
+      ],
+      "external": false
+    },
+    {
+      "node_id": "fx-0002",
+      "node_type": "Person",
+      "name": "Trần Thị Mẫu",
+      "aliases": [
+        "Trần Thị Mẫu - Giám đốc Công ty Mẫu C"
+      ],
+      "attributes": {},
+      "source_ids": [
+        "fx-0002"
+      ],
+      "external": false
+    },
+    {
       "node_id": "m:116b9e36e5c64f4f",
       "node_type": "Company",
       "name": "Vingroup",
@@ -73,6 +97,33 @@
       "node_id": "m:98150b3942a94426",
       "node_type": "Event",
       "name": "hội chợ",
+      "aliases": [],
+      "attributes": {},
+      "source_ids": [],
+      "external": true
+    },
+    {
+      "node_id": "m:9f432149db5f7afb",
+      "node_type": "Company",
+      "name": "Công ty Mẫu A",
+      "aliases": [],
+      "attributes": {},
+      "source_ids": [],
+      "external": true
+    },
+    {
+      "node_id": "m:790c37c9abb54052",
+      "node_type": "Event",
+      "name": "Hội chợ Mẫu",
+      "aliases": [],
+      "attributes": {},
+      "source_ids": [],
+      "external": true
+    },
+    {
+      "node_id": "m:59cdd963dc468097",
+      "node_type": "Company",
+      "name": "Công ty Mẫu C",
       "aliases": [],
       "attributes": {},
       "source_ids": [],
@@ -210,6 +261,167 @@
           "record_id": "POC.md",
           "field": "2.3",
           "evidence": "Phạm Nhật Vượng → Chủ tịch → Vingroup → Có Vinhomes → Phát triển dự án Times City → Có các hoạt động như nhạc nước, hội chợ",
+          "method": "manual",
+          "confidence": 1.0,
+          "extracted_at": ""
+        }
+      ]
+    },
+    {
+      "relation_type": "spouse_of",
+      "source_id": "160d0ca6-2385-4d47-ac8b-9f61a7f1e7a2",
+      "target_id": "c6eef33a-2514-4af5-b1ac-bbf6aeabfc35",
+      "attributes": {
+        "role": null,
+        "start_date": null,
+        "end_date": null
+      },
+      "provenance": [
+        {
+          "record_id": "c6eef33a-2514-4af5-b1ac-bbf6aeabfc35",
+          "field": "canonical_name",
+          "evidence": "vợ Phạm Nhật Vượng",
+          "method": "manual",
+          "confidence": 1.0,
+          "extracted_at": ""
+        },
+        {
+          "record_id": "160d0ca6-2385-4d47-ac8b-9f61a7f1e7a2",
+          "field": "attrs.description",
+          "evidence": "vợ ông là bà Phạm Thu Hương",
+          "method": "manual",
+          "confidence": 1.0,
+          "extracted_at": ""
+        }
+      ]
+    },
+    {
+      "relation_type": "works_for",
+      "source_id": "fx-0001",
+      "target_id": "m:9f432149db5f7afb",
+      "attributes": {
+        "role": "Giám đốc",
+        "start_date": null,
+        "end_date": null,
+        "conflicts": {
+          "role": [
+            "Chủ tịch"
+          ]
+        }
+      },
+      "provenance": [
+        {
+          "record_id": "fx-0001",
+          "field": "description",
+          "evidence": "Ông làm Giám đốc Công ty Mẫu A",
+          "method": "llm",
+          "confidence": 0.9,
+          "extracted_at": "2026-12-01"
+        },
+        {
+          "record_id": "fx-0001",
+          "field": "attrs.description",
+          "evidence": "ông là Chủ tịch Công ty Mẫu A",
+          "method": "llm",
+          "confidence": 0.6,
+          "extracted_at": "2026-12-01"
+        }
+      ]
+    },
+    {
+      "relation_type": "works_for",
+      "source_id": "fx-0001",
+      "target_id": "m:9f432149db5f7afb",
+      "attributes": {
+        "role": null,
+        "start_date": "2010",
+        "end_date": null
+      },
+      "provenance": [
+        {
+          "record_id": "fx-0001",
+          "field": "attrs.description",
+          "evidence": "ông làm việc tại Công ty Mẫu A từ năm 2010",
+          "method": "manual",
+          "confidence": 1.0,
+          "extracted_at": ""
+        }
+      ]
+    },
+    {
+      "relation_type": "owns",
+      "source_id": "fx-0001",
+      "target_id": "m:9f432149db5f7afb",
+      "attributes": {
+        "role": null,
+        "start_date": "2015",
+        "end_date": null
+      },
+      "provenance": [
+        {
+          "record_id": "fx-0001",
+          "field": "description",
+          "evidence": "là chủ sở hữu Công ty Mẫu A từ năm 2015",
+          "method": "manual",
+          "confidence": 1.0,
+          "extracted_at": ""
+        }
+      ]
+    },
+    {
+      "relation_type": "participates_in",
+      "source_id": "fx-0001",
+      "target_id": "m:790c37c9abb54052",
+      "attributes": {
+        "role": "diễn giả",
+        "start_date": null,
+        "end_date": null
+      },
+      "provenance": [
+        {
+          "record_id": "fx-0001",
+          "field": "description",
+          "evidence": "là diễn giả tại Hội chợ Mẫu",
+          "method": "manual",
+          "confidence": 1.0,
+          "extracted_at": ""
+        }
+      ]
+    },
+    {
+      "relation_type": "organizes",
+      "source_id": "m:9f432149db5f7afb",
+      "target_id": "m:790c37c9abb54052",
+      "attributes": {
+        "role": null,
+        "start_date": null,
+        "end_date": null
+      },
+      "provenance": [
+        {
+          "record_id": "fx-0001",
+          "field": "description",
+          "evidence": "Hội chợ Mẫu do Công ty Mẫu A tổ chức",
+          "method": "manual",
+          "confidence": 1.0,
+          "extracted_at": ""
+        }
+      ]
+    },
+    {
+      "relation_type": "works_for",
+      "source_id": "fx-0002",
+      "target_id": "m:59cdd963dc468097",
+      "attributes": {
+        "role": "Giám đốc",
+        "start_date": null,
+        "end_date": null
+      },
+      "provenance": [
+        {
+          "record_id": "fx-0002",
+          "field": "canonical_name",
+          "evidence": "Giám đốc Công ty Mẫu C",
           "method": "manual",
           "confidence": 1.0,
           "extracted_at": ""

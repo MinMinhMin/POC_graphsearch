@@ -1,0 +1,2 @@
+# [entity] Thư viện riêng của nhánh.
+-r ../../requirements.txt

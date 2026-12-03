@@ -1,0 +1,3 @@
+{"record_id": "fx-0001", "node_id": "fx-0001", "method": "identity", "confidence": 1.0, "reason": "", "flags": []}
+{"record_id": "fx-0003", "node_id": "fx-0001", "method": "manual", "confidence": 1.0, "reason": "cùng nhân vật giả", "flags": []}
+{"record_id": "fx-0004", "node_id": "fx-0004", "method": "identity", "confidence": 1.0, "reason": "", "flags": []}

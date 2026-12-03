@@ -18,6 +18,8 @@ from contract import ids
 from contract.make_path_groups import path_levels, read_jsonl, read_path_groups
 
 METHODS = {"metadata", "llm", "manual"}
+MISMATCH_FLAG = "name_description_mismatch"
+DESCRIPTION_FIELDS = {"description", "attrs.description"}
 
 
 @dataclass(frozen=True)
@@ -75,10 +77,19 @@ def _provenance_reasons(provenance):
     return reasons
 
 
-def validate_edge(edge, ontology, types=None, id_map=None, mention_map=None):
+def _flag_reasons(provenance, flags):
+    if not isinstance(provenance, dict) or provenance.get("field") not in DESCRIPTION_FIELDS:
+        return []
+    if MISMATCH_FLAG not in flags.get(provenance.get("record_id"), ()):
+        return []
+    return [f"mô tả của bản ghi bị cờ {MISMATCH_FLAG}"]
+
+
+def validate_edge(edge, ontology, types=None, id_map=None, mention_map=None, flags=None):
     """Danh sách lý do cạnh không hợp lệ; rỗng nghĩa là hợp lệ.
 
     types: ID sau khi áp map -> loại node. Thiếu hoặc 'unknown' thì không kiểm loại bản ghi.
+    flags: record_id -> cờ lỗi dữ liệu trong id_map.
     """
     types = types or {}
     reasons = []
@@ -107,7 +118,8 @@ def validate_edge(edge, ontology, types=None, id_map=None, mention_map=None):
 
     if len(resolved) == 2 and resolved["source"] == resolved["target"]:
         reasons.append("cạnh tự nối chính mình")
-    return reasons + _provenance_reasons(edge.get("provenance"))
+    provenance = edge.get("provenance")
+    return reasons + _provenance_reasons(provenance) + _flag_reasons(provenance, flags or {})
 
 
 def _read_map(path, key, value):
@@ -131,13 +143,14 @@ def main(argv=None):
     if args.nodes:
         types = {node["node_id"]: node["node_type"] for node in read_jsonl(args.nodes)}
     id_map = _read_map(args.id_map, "record_id", "node_id")
+    flags = _read_map(args.id_map, "record_id", "flags")
     mention_map = _read_map(args.mention_map, "mention_id", "target_id")
     ontology = load_ontology(args.ontology)
 
     total = invalid = 0
     for edge in read_jsonl(args.edges):
         total += 1
-        reasons = validate_edge(edge, ontology, types, id_map, mention_map)
+        reasons = validate_edge(edge, ontology, types, id_map, mention_map, flags)
         if reasons:
             invalid += 1
             print(f"cạnh {total}: {'; '.join(reasons)}")

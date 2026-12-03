@@ -118,3 +118,21 @@
   extracted_by_team: false
   evidence_count: 0
   example_record_ids: []
+# Chỉ có trong fixtures, để test quan hệ đối xứng.
+- name: spouse_of
+  origin: data
+  group: Social
+  meaning: ''
+  source:
+    types: [Person]
+    domain: People & Lifestyle
+  target:
+    types: [Person]
+    domain: People & Lifestyle
+  inverse: spouse_of
+  symmetric: true
+  constraints: []
+  attributes: [role, start_date, end_date]
+  extracted_by_team: true
+  evidence_count: 0
+  example_record_ids: []
