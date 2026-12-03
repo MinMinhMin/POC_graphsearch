@@ -54,6 +54,7 @@ _PERSON_DESC = (
     r"|nhà giáo|nhà khoa học|nhà nghiên cứu|nhà cách mạng|nhà sử học|nhà hoạt động|chính khách|chính trị gia"
     r"|cầu thủ|vận động viên|huấn luyện viên|hoa hậu|á hậu|người mẫu|nghệ sĩ|nghệ nhân|giáo sư|tiến sĩ|bác sĩ"
     r"|kỹ sư|danh nhân|tướng lĩnh|sĩ quan|vị tướng|vua|hoàng đế|đạo diễn|biên tập viên|người dẫn chương trình"
+    r"|công thần|danh tướng|thiền sư|nhà sư"
     r"|streamer|rapper|[Yy]ou[Tt]uber)(?!\w)")
 _DESCRIPTIONS = (
     ("Person", re.compile(_PERSON_DESC)),
@@ -63,9 +64,13 @@ _DESCRIPTIONS = (
     ("School", re.compile(r"(?<!\w)là (?:một )?(?:trường(?! hợp)|cơ sở giáo dục)(?!\w)")),
     ("Company", re.compile(r"(?<!\w)là (?:một )?(?:công ty|doanh nghiệp|tập đoàn)(?!\w)")),
     ("Place", re.compile(
-        r"(?<!\w)là (?:một )?(?:hòn đảo|đảo|quần đảo|con sông|dòng sông|con suối|ngọn núi|dãy núi|phường|xã|huyện"
-        r"|thành phố|ngôi chùa|ngôi đền|di tích)(?!\w)")),
+        r"(?<!\w)là (?:một )?(?:hòn đảo|đảo|quần đảo|con sông|dòng sông|con suối|ngọn núi|dãy núi|ngôi chùa"
+        r"|ngôi đền|di tích)(?!\w)"
+        # đơn vị hành chính phải có "một": tiểu sử hay viết "nay là huyện ..."
+        r"|(?<!\w)là một (?:phường|xã|huyện|thành phố)(?!\w)")),
 )
+# Khoảng năm trong ngoặc là dấu hiệu tiểu sử, chỉ dùng khi không có mẫu nào khác khớp.
+_LIFESPAN = re.compile(r"\([^()]{0,60}?(?:\d{3,4}|\?)\s*[-–]\s*(?:\d{3,4}|\?)[^()]{0,20}\)")
 _ABBREVIATIONS = frozenset("TP GS TS PGS ThS BS St Th Q P Dr Mr TX TT NSND NSƯT H".split())
 _SENTENCE_END = re.compile(r"[.!?](?=\s+\S)|\n")
 
@@ -118,7 +123,9 @@ def desc_signal(text):
         match = pattern.search(sentence)
         if match:
             found.append((match.start(), order, node_type))
-    return signal("desc", min(found)[2]) if found else None
+    if found:
+        return signal("desc", min(found)[2])
+    return signal("desc", "Person") if _LIFESPAN.search(sentence) else None
 
 
 def description(record):

@@ -54,6 +54,24 @@ class DescriptionSignal(unittest.TestCase):
     def test_abbreviation_does_not_end_the_sentence(self):
         self.assertEqual(types(signals.desc_signal("Ông A, sống tại TP. Huế, là một nhạc sĩ.")), {"Person"})
 
+    def test_biographies_naming_places_are_not_places(self):
+        cases = [
+            "Lê Văn An (chữ Hán: 黎文安; 1384-1437) là công thần khai quốc, quê ở xã Mục Sơn nay là huyện Thọ Xuân.",
+            "Thiền sư Pháp Hiền (?-626) họ Đỗ, người huyện Chu Diên nay là huyện Gia Lâm.",
+        ]
+        for text in cases:
+            with self.subTest(text=text):
+                self.assertEqual(types(signals.desc_signal(text)), {"Person"})
+
+    def test_lifespan_is_weaker_than_an_explicit_kind(self):
+        self.assertEqual(types(signals.desc_signal("Nhóm Ví Dụ (2008–2015) là một ban nhạc rock.")), {"Organization"})
+        self.assertEqual(types(signals.desc_signal("Trường Ví Dụ (1975-2000) là trường nghề.")), {"School"})
+
+    def test_places_are_still_places(self):
+        for text in ("Chùa Ví Dụ là ngôi chùa cổ.", "Khánh An là một xã thuộc tỉnh Cà Mau."):
+            with self.subTest(text=text):
+                self.assertEqual(types(signals.desc_signal(text)), {"Place"})
+
     def test_empty(self):
         self.assertIsNone(signals.desc_signal(""))
         self.assertIsNone(signals.desc_signal(None))
