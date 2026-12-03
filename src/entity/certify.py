@@ -156,12 +156,12 @@ def _machine_types(out):
     return {row["record_id"]: row for row in files.read_rows(Path(out) / "entity" / "records.jsonl")}
 
 
-def _manifests(directory):
+def manifests(directory):
     return [(path, json.loads(path.read_text(encoding="utf-8")))
             for path in sorted((Path(directory) / "samples").glob("*.json"))]
 
 
-def _data(path, wanted):
+def records_by_id(path, wanted):
     return {record["id"]: record for record in read_jsonl(path) if record["id"] in wanted}
 
 
@@ -232,7 +232,7 @@ def sample(args):
         drawn = sorted(population)                          # tầng nhỏ: gán toàn bộ
     else:
         exclude = set() if args.dev else used
-        for _, manifest in _manifests(args.eval):
+        for _, manifest in manifests(args.eval):
             stale = manifest["rule_version"] != _version_of(summary, manifest["stratum"])
             if (not manifest["dev"]) if args.dev else (manifest["dev"] or stale):
                 exclude |= set(_members(manifest))
@@ -243,11 +243,11 @@ def sample(args):
                 "population": len(population), "rule_version": version}
     if args.merge:
         pairs = [item.split("|") for item in drawn]
-        records = _data(args.data, {key for pair in pairs for key in pair})
+        records = records_by_id(args.data, {key for pair in pairs for key in pair})
         manifest["pairs"] = pairs
         columns, rows = PAIR_COLUMNS, [_pair_row(records[a], records[b]) for a, b in pairs]
     else:
-        records = _data(args.data, set(drawn))
+        records = records_by_id(args.data, set(drawn))
         manifest["record_ids"] = drawn
         columns, rows = SHEET_COLUMNS, [_sheet_row(records[i]) for i in drawn]
     sheet_path = Path(args.out) / "entity" / "sheets" / f"{name}.csv"
@@ -380,7 +380,7 @@ def score_strata(args, summary):
     machine = _machine_types(args.out)
     labels = _labels(labels_path(args.eval), machine)
     entries, notes = [], []
-    for _, manifest in _manifests(args.eval):
+    for _, manifest in manifests(args.eval):
         stratum = manifest["stratum"]
         if manifest["dev"] or stratum.startswith("merge/"):
             continue
@@ -409,7 +409,7 @@ def score_merges(args, summary):
             raise CertifyError(f"hai nhãn cặp trái nhau cho {key}")
         labels[key] = row
     entries, notes = [], []
-    for _, manifest in _manifests(args.eval):
+    for _, manifest in manifests(args.eval):
         stratum = manifest["stratum"]
         if manifest["dev"] or not stratum.startswith("merge/"):
             continue

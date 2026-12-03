@@ -330,19 +330,18 @@ def _progress(stage, done, total):
     print(f"  {stage}: {done}/{total}", flush=True)
 
 
-def _adjudicator(args):
-    """(llm.Adjudicator hoặc None, khóa phiên bản của LLM)."""
-    if args.llm == "off":
+def adjudicator_for(mode, cache_path, max_calls=llm.MAX_CALLS, env=None):
+    """mode: off, cache, on. -> (llm.Adjudicator hoặc None, khóa phiên bản của LLM)."""
+    if mode == "off":
         return None, {"llm_key": "none", "llm_merge_key": "none"}
-    settings = llm.load_settings(args.env)
+    settings = llm.load_settings(env)
     transport = None
-    if args.llm == "on":
+    if mode == "on":
         if not settings.configured:
-            raise BuildError("--llm on cần CLOUD_BASE_URL và CLOUD_API_KEY (trong .env hoặc biến môi trường)")
+            raise BuildError("gọi LLM thật cần CLOUD_BASE_URL và CLOUD_API_KEY (trong .env hoặc biến môi trường)")
         transport = llm.http_transport(settings)
-    store = cache.JsonlCache(args.llm_cache or Path(args.out) / "entity" / "llm_cache.jsonl")
     keys = {"llm_key": llm.llm_key(settings, "type"), "llm_merge_key": llm.llm_key(settings, "pair")}
-    return llm.Adjudicator(settings, store, transport, args.llm_max_calls), keys
+    return llm.Adjudicator(settings, cache.JsonlCache(cache_path), transport, max_calls), keys
 
 
 def _report_llm(adjudicator):
@@ -364,7 +363,8 @@ def run(args):
         predictor = models.GlinerPredictor(args.device, args.batch_size)
         model = models.Runner(predictor, cache.JsonlCache(args.cache or Path(args.out) / "entity" / "model_cache.jsonl"))
         model_key = models.model_key()
-    adjudicator, keys = _adjudicator(args)
+    adjudicator, keys = adjudicator_for(
+        args.llm, args.llm_cache or Path(args.out) / "entity" / "llm_cache.jsonl", args.llm_max_calls, args.env)
     items = analyze(records, context, model, adjudicator, _progress)
     keys = {"model_key": model_key, **keys}
     versions = certify.versions(args.path_groups, args.record_flags, **keys)
