@@ -23,6 +23,8 @@ ALPHA = 0.05
 MINIMUM = 149
 DEFAULT_SIZE = 313
 SHEET_COLUMNS = ["record_id", "name", "path", "description", "expected_node_type", "same_entity_as", "labeler"]
+PAIR_COLUMNS = ["record_id_a", "record_id_b", "name_a", "path_a", "description_a",
+                "name_b", "path_b", "description_b", "same", "labeler"]
 _LEVEL_FILES = ("names.py", "name_fixes.csv", "signals.py", "levels.py")
 _MERGE_FILES = ("dedup.py", "names.py", "name_fixes.csv")
 
@@ -178,18 +180,49 @@ def _sheet_row(record):
             "expected_node_type": "", "same_entity_as": "", "labeler": ""}
 
 
+def _pair_row(first, second):
+    row = {"same": "", "labeler": ""}
+    for suffix, record in (("a", first), ("b", second)):
+        shown = _sheet_row(record)
+        row[f"record_id_{suffix}"] = record["id"]
+        row.update({f"{key}_{suffix}": shown[key] for key in ("name", "path", "description")})
+    return row
+
+
+def _members(manifest):
+    """Các phần tử đã rút của một manifest, dạng chuỗi."""
+    return manifest.get("record_ids") or ["|".join(pair) for pair in manifest.get("pairs", [])]
+
+
+def _version_of(summary, stratum):
+    if stratum.startswith("merge/"):
+        return summary["rule_versions"]["merge-llm" if stratum == "merge/M4" else "merge"]
+    return summary["rule_versions"][stratum.rsplit("/", 1)[-1]]
+
+
 def sample(args):
-    """Rút mẫu một tầng 'Loại/Mức'; trả về (đường dẫn manifest, đường dẫn phiếu, số bản ghi)."""
+    """Rút mẫu một tầng 'Loại/Mức' hoặc một luật gộp; trả về (manifest, phiếu, cỡ mẫu)."""
     summary = _strata(args)
-    population = [key for key, row in _machine_types(args.out).items()
-                  if f"{row['node_type']}/{row['type_level']}" == args.stratum]
+    level = ""
+    if args.merge:
+        stratum, name = f"merge/{args.merge}", f"merge-{args.merge}"
+        population = ["|".join(row["record_ids"]) for row in
+                      files.read_rows(Path(args.out) / "entity" / "merge_candidates.jsonl")
+                      if row["rule"] == args.merge and not row["blocked"]]
+        used = {"|".join(sorted((r["record_id_a"], r["record_id_b"])))
+                for r in files.read_rows(pair_labels_path(args.eval, True))}
+    else:
+        stratum, name = args.stratum, args.stratum.replace("/", "-")
+        population = [key for key, row in _machine_types(args.out).items()
+                      if f"{row['node_type']}/{row['type_level']}" == stratum]
+        used = {row["record_id"] for row in files.read_rows(labels_path(args.eval, True))}
+        level = stratum.rsplit("/", 1)[-1]
     if not population:
-        raise CertifyError(f"tầng {args.stratum!r} không có bản ghi nào; xem out/entity/strata.json")
-    node_type, level = args.stratum.split("/")
+        raise CertifyError(f"{stratum!r} không có phần tử nào; xem out/entity/strata.json và merge_candidates.jsonl")
     if level == "C" and not args.dev:
         raise CertifyError("mức C không bao giờ được chốt; chỉ lấy mẫu sửa luật (--dev)")
-    version = summary["rule_versions"][level]
-    name = f"{node_type}-{level}-{version[:8]}"
+    version = _version_of(summary, stratum)
+    name = f"{name}-{version[:8]}"
     if args.dev:
         name = f"dev-{name}-s{args.seed}"
     manifest_path = Path(args.eval) / "samples" / f"{name}.json"
@@ -198,24 +231,28 @@ def sample(args):
     if len(population) < MINIMUM and not args.dev:
         drawn = sorted(population)                          # tầng nhỏ: gán toàn bộ
     else:
-        manifests = [m for _, m in _manifests(args.eval)]
-        if args.dev:
-            exclude = {i for m in manifests if not m["dev"] for i in m["record_ids"]}
-        else:
-            exclude = {row["record_id"] for row in files.read_rows(Path(args.eval) / "dev_labels.jsonl")}
-            exclude |= {i for m in manifests if m["dev"] or m["rule_version"] != summary["rule_versions"].get(
-                m["stratum"].rsplit("/", 1)[-1]) for i in m["record_ids"]}
+        exclude = set() if args.dev else used
+        for _, manifest in _manifests(args.eval):
+            stale = manifest["rule_version"] != _version_of(summary, manifest["stratum"])
+            if (not manifest["dev"]) if args.dev else (manifest["dev"] or stale):
+                exclude |= set(_members(manifest))
         drawn = draw_sample(population, args.size, args.seed, exclude)
     if not drawn:
-        raise CertifyError(f"tầng {args.stratum} không còn bản ghi chưa dùng để lấy mẫu")
-    records = _data(args.data, set(drawn))
+        raise CertifyError(f"{stratum} không còn phần tử chưa dùng để lấy mẫu")
+    manifest = {"stratum": stratum, "dev": args.dev, "seed": args.seed, "size": args.size,
+                "population": len(population), "rule_version": version}
+    if args.merge:
+        pairs = [item.split("|") for item in drawn]
+        records = _data(args.data, {key for pair in pairs for key in pair})
+        manifest["pairs"] = pairs
+        columns, rows = PAIR_COLUMNS, [_pair_row(records[a], records[b]) for a, b in pairs]
+    else:
+        records = _data(args.data, set(drawn))
+        manifest["record_ids"] = drawn
+        columns, rows = SHEET_COLUMNS, [_sheet_row(records[i]) for i in drawn]
     sheet_path = Path(args.out) / "entity" / "sheets" / f"{name}.csv"
-    manifest = {"stratum": args.stratum, "dev": args.dev, "seed": args.seed, "size": args.size,
-                "population": len(population), "rule_version": version, "record_ids": drawn}
-    files.write_files({
-        manifest_path: json.dumps(manifest, ensure_ascii=False, indent=1) + "\n",
-        sheet_path: _csv_text(SHEET_COLUMNS, [_sheet_row(records[i]) for i in drawn]),
-    })
+    files.write_files({manifest_path: json.dumps(manifest, ensure_ascii=False, indent=1) + "\n",
+                       sheet_path: _csv_text(columns, rows)})
     return manifest_path, sheet_path, len(drawn)
 
 
@@ -233,6 +270,39 @@ def upsert_labels(path, rows):
     merged = {row["record_id"]: row for row in files.read_rows(path)}
     merged.update({row["record_id"]: row for row in rows})
     files.write_files({Path(path): files.jsonl(merged[key] for key in sorted(merged))})
+
+
+def pair_labels_path(eval_dir, dev=False):
+    return Path(eval_dir) / ("dev_merge_labels.jsonl" if dev else "merge_labels.jsonl")
+
+
+def upsert_pair_labels(path, rows):
+    """Ghi thêm nhãn cặp. Với nhãn chứng nhận, cặp cùng đối tượng được chép vào same_entity_as."""
+    path = Path(path)
+    merged = {(r["record_id_a"], r["record_id_b"]): r for r in files.read_rows(path)}
+    for row in rows:
+        first, second = sorted((row["record_id_a"], row["record_id_b"]))
+        merged[first, second] = {"record_id_a": first, "record_id_b": second, "same": row["same"],
+                                 "labeler": row["labeler"]}
+    files.write_files({path: files.jsonl(merged[key] for key in sorted(merged))})
+    singles = path.parent / "labels.jsonl"
+    if path.name != "merge_labels.jsonl" or not singles.is_file():
+        return
+    labels = {row["record_id"]: row for row in files.read_rows(singles)}
+    for row in rows:
+        for key, other in ((row["record_id_a"], row["record_id_b"]), (row["record_id_b"], row["record_id_a"])):
+            if key in labels:
+                same = set(labels[key]["same_entity_as"]) - {other}
+                labels[key]["same_entity_as"] = sorted(same | {other} if row["same"] else same)
+    files.write_files({singles: files.jsonl(labels[key] for key in sorted(labels))})
+
+
+def save_label(row, path):
+    upsert_labels(path, [row])
+
+
+def save_pair_label(row, path):
+    upsert_pair_labels(path, [row])
 
 
 def _read_sheet(path):
@@ -260,6 +330,26 @@ def parse_sheet(path, declared, known):
         same = [x.strip() for x in values.get("same_entity_as", "").split("|") if x.strip()]
         rows.append({"record_id": record_id, "expected_node_type": expected, "same_entity_as": same,
                      "labeler": labeler})
+    if problems:
+        raise CertifyError("\n".join(problems))
+    return rows
+
+
+def parse_pair_sheet(path, known):
+    """Nhãn cặp trong một phiếu; same chỉ nhận true hoặc false."""
+    rows, problems = [], []
+    for number, values in _read_sheet(path):
+        same, labeler = values.get("same", "").lower(), values.get("labeler", "")
+        if not same and not labeler:
+            continue
+        pair = [values.get("record_id_a", ""), values.get("record_id_b", "")]
+        if any(key not in known for key in pair):
+            problems.append(f"dòng {number}: record_id không có trong data: {pair}")
+        if same not in ("true", "false"):
+            problems.append(f"dòng {number}: same phải là true hoặc false, đang là {values.get('same')!r}")
+        if not labeler:
+            problems.append(f"dòng {number}: thiếu labeler")
+        rows.append({"record_id_a": pair[0], "record_id_b": pair[1], "same": same == "true", "labeler": labeler})
     if problems:
         raise CertifyError("\n".join(problems))
     return rows
@@ -310,6 +400,34 @@ def score_strata(args, summary):
     return entries, notes
 
 
+def score_merges(args, summary):
+    """Như score_strata nhưng cho luật gộp, nhãn tính trên cặp."""
+    labels = {}
+    for row in files.read_rows(pair_labels_path(args.eval)):
+        key = tuple(sorted((row["record_id_a"], row["record_id_b"])))
+        if key in labels and labels[key]["same"] != row["same"]:
+            raise CertifyError(f"hai nhãn cặp trái nhau cho {key}")
+        labels[key] = row
+    entries, notes = [], []
+    for _, manifest in _manifests(args.eval):
+        stratum = manifest["stratum"]
+        if manifest["dev"] or not stratum.startswith("merge/"):
+            continue
+        if manifest["rule_version"] != _version_of(summary, stratum):
+            continue
+        pairs = [tuple(sorted(pair)) for pair in manifest["pairs"]]
+        missing = [pair for pair in pairs if pair not in labels]
+        if missing:
+            notes.append(f"{stratum}: còn thiếu {len(missing)} nhãn trên {len(pairs)}")
+            continue
+        correct = sum(labels[pair]["same"] for pair in pairs)
+        entry = _entry(stratum, manifest["population"], correct, len(pairs), manifest["rule_version"])
+        entries.append(entry)
+        notes.append(f"{stratum}: {correct}/{len(pairs)} cặp đúng là một, cận dưới {entry['lower_bound']:.4f}, "
+                     f"{'đạt' if entry['passed'] else 'không đạt'}")
+    return entries, notes
+
+
 def _commit():
     try:
         return subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True, cwd=SOURCE,
@@ -355,6 +473,8 @@ def score(args):
     """Chấm mọi mẫu đủ nhãn, ghi certified.yaml và báo cáo; trả về các thông báo."""
     summary = _strata(args)
     entries, notes = score_strata(args, summary)
+    merged, merge_notes = score_merges(args, summary)
+    entries, notes = entries + merged, notes + merge_notes
     certified = load_certified(args.certified)
     certified.update({entry["stratum"]: entry for entry in entries})
     if entries:
@@ -386,9 +506,14 @@ def sample_main(args):
 @_command
 def import_main(args):
     known = {record["id"] for record in read_jsonl(args.data)}
-    rows = parse_sheet(args.sheet, set(declared_types(args.ontology)), known)
-    target = labels_path(args.eval, args.dev)
-    upsert_labels(target, rows)
+    if args.pairs:
+        rows = parse_pair_sheet(args.sheet, known)
+        target = pair_labels_path(args.eval, args.dev)
+        upsert_pair_labels(target, rows)
+    else:
+        rows = parse_sheet(args.sheet, set(declared_types(args.ontology)), known)
+        target = labels_path(args.eval, args.dev)
+        upsert_labels(target, rows)
     print(f"nhập {len(rows)} nhãn -> {target}")
 
 

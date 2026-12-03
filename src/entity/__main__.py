@@ -44,7 +44,9 @@ def parser():
     command.set_defaults(run=build.main)
 
     command = commands.add_parser("sample", parents=parent, help="rút mẫu một tầng và tạo phiếu gán nhãn")
-    command.add_argument("--stratum", required=True, help="Loại/Mức, ví dụ Person/E2")
+    target = command.add_mutually_exclusive_group(required=True)
+    target.add_argument("--stratum", help="Loại/Mức, ví dụ Person/E2")
+    target.add_argument("--merge", choices=["M1", "M2", "M3", "M4"], help="lấy mẫu cặp của một luật gộp")
     command.add_argument("--size", type=int, default=certify.DEFAULT_SIZE)
     command.add_argument("--seed", type=int, default=1)
     command.add_argument("--dev", action="store_true", help="mẫu để sửa luật, không dùng chứng nhận")
@@ -53,6 +55,7 @@ def parser():
 
     command = commands.add_parser("import-labels", parents=parent, help="nhập phiếu đã gán")
     command.add_argument("--sheet", required=True)
+    command.add_argument("--pairs", action="store_true", help="phiếu cặp của một luật gộp")
     command.add_argument("--dev", action="store_true")
     command.add_argument("--eval", default="eval/entity")
     command.set_defaults(run=certify.import_main)

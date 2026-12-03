@@ -40,6 +40,82 @@ class Sampling(unittest.TestCase):
         self.assertEqual(drawn, self.IDS[400:])
 
 
+class MergeCertification(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        records = (
+            support.record("a1", "Bé Mơ", description="Hát nhạc trẻ."),
+            support.record("b2", "Bé Mơ", description="Hát nhạc trẻ."),
+            support.record("c3", "Bé Na", description="(sinh năm 1950)"),
+            support.record("d4", "Bé Na", description="(sinh năm 1960)", g500k_hold={"source_entity_id": "c3"}),
+        )
+        self.ws = support.Workspace(tmp.name, records=records, flags={})
+        self.ok(self.ws.build())
+
+    def ok(self, result):
+        code, text = result
+        self.assertEqual(code, 0, text)
+        return text
+
+    def cmd(self, command, *extra):
+        return self.ws.run(command, "--eval", str(self.ws.eval), *extra)
+
+    def sheet(self):
+        self.ok(self.cmd("sample", "--merge", "M2"))
+        return next((self.ws.out / "entity" / "sheets").glob("merge-M2-*.csv"))
+
+    def fill(self, path, same, labeler="An"):
+        with open(path, encoding="utf-8", newline="") as f:
+            rows = list(csv.DictReader(f))
+        for row in rows:
+            row["same"], row["labeler"] = same, labeler
+        with open(path, "w", encoding="utf-8", newline="") as f:
+            writer = csv.DictWriter(f, rows[0].keys())
+            writer.writeheader()
+            writer.writerows(rows)
+        return rows
+
+    def test_population_is_unblocked_candidate_pairs(self):
+        rows = self.fill(self.sheet(), "")
+        self.assertEqual([(r["record_id_a"], r["record_id_b"]) for r in rows], [("a1", "b2")])
+        self.assertEqual(self.cmd("sample", "--merge", "M1")[0], 1)       # cặp M1 duy nhất bị chặn
+
+    def test_only_true_or_false(self):
+        path = self.sheet()
+        self.fill(path, "có")
+        code, text = self.cmd("import-labels", "--sheet", str(path), "--pairs")
+        self.assertEqual(code, 1)
+        self.assertIn("dòng 2", text)
+        self.assertFalse((self.ws.eval / "merge_labels.jsonl").exists())
+
+    def test_certify_a_rule_and_merge(self):
+        (self.ws.eval).mkdir(parents=True, exist_ok=True)
+        (self.ws.eval / "labels.jsonl").write_text(json.dumps(
+            {"record_id": "a1", "expected_node_type": "Person", "same_entity_as": [], "labeler": "An"}) + "\n",
+            encoding="utf-8")
+        path = self.sheet()
+        self.assertIn("còn thiếu 1", self.ok(self.cmd("score")))
+        self.fill(path, "TRUE")
+        self.ok(self.cmd("import-labels", "--sheet", str(path), "--pairs"))
+        self.assertEqual(self.ws.rows("eval/entity/merge_labels.jsonl"),
+                         [{"record_id_a": "a1", "record_id_b": "b2", "same": True, "labeler": "An"}])
+        self.assertEqual(self.ws.rows("eval/entity/labels.jsonl")[0]["same_entity_as"], ["b2"])
+        self.ok(self.cmd("score"))
+        self.assertTrue(certify.load_certified(self.ws.certified)["merge/M2"]["passed"])
+        self.ok(self.ws.build())
+        self.assertEqual(self.ws.by("out/id_map.jsonl", "record_id")["b2"]["node_id"], "a1")
+        report = json.loads((self.ws.out / "reports" / "entity.json").read_text(encoding="utf-8"))
+        self.assertEqual({m["name"]: m["value"] for m in report["metrics"]}["merge_accuracy/M2"], 1.0)
+
+    def test_false_pairs_fail_the_rule(self):
+        path = self.sheet()
+        self.fill(path, "false")
+        self.ok(self.cmd("import-labels", "--sheet", str(path), "--pairs"))
+        self.ok(self.cmd("score"))
+        self.assertFalse(certify.load_certified(self.ws.certified)["merge/M2"]["passed"])
+
+
 class Commands(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
