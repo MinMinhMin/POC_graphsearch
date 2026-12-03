@@ -165,6 +165,26 @@ class BuildWithLlm(unittest.TestCase):
         self.assertEqual(self.levels()["g7"], ("Person", "C"))         # LLM chọn loại không ai khác nêu
         self.assertEqual(self.levels()["a1"], ("Person", "E2"))
 
+    def sample(self, *extra):
+        return self.ws.run("sample", "--eval", str(self.ws.eval), *extra)
+
+    def test_level_l_is_sampled_only_after_every_question_is_answered(self):
+        self.build("on")
+        self.ws.write_records((*support.RECORDS, support.record("a0", "Phơi ngô", support.HOME, dang="Danh thức"),
+                               support.record("h8", "Phơi sắn", support.HOME, dang="Danh thức")))
+        self.build("cache")                                            # h8 chưa được hỏi
+        code, text = self.sample("--stratum", "Activity/L")
+        self.assertEqual(code, 1, text)
+        self.assertIn("chưa trả lời", text)
+        self.assertFalse((self.ws.eval / "samples").exists())
+        code, text = self.sample("--stratum", "Activity/L", "--dev")
+        self.assertEqual(code, 0, text)
+        code, text = self.sample("--stratum", "Person/E2")             # tầng không phụ thuộc LLM
+        self.assertEqual(code, 0, text)
+        self.build("on")
+        code, text = self.sample("--stratum", "Activity/L")
+        self.assertEqual(code, 0, text)
+
     def test_cache_mode_reproduces_the_online_run_without_calls(self):
         self.build("on")
         first = {n: (self.ws.out / n).read_bytes() for n in ("nodes.jsonl", "id_map.jsonl")}

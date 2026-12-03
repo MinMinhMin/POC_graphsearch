@@ -206,7 +206,7 @@ def _llm_rows(result):
         return []
     rows = []
     for item in result.items:
-        before = item.stages.get("model") or item.stages["cheap"]
+        before = item.before_llm
         if before.level != "C":
             continue
         verdict = item.llm

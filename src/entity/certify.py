@@ -217,6 +217,11 @@ def sample(args):
                       if f"{row['node_type']}/{row['type_level']}" == stratum]
         used = {row["record_id"] for row in files.read_rows(labels_path(args.eval, True))}
         level = stratum.rsplit("/", 1)[-1]
+    question = "pair" if args.merge == "M4" else "type" if level == "L" else None
+    pending = summary.get("llm_pending", {}).get(question, 0)
+    if pending and not args.dev:
+        raise CertifyError(f"còn {pending} câu hỏi LLM chưa trả lời nên {stratum} chưa chốt thành phần; "
+                           "chạy build --llm on đến hết rồi mới rút mẫu chứng nhận")
     if not population:
         raise CertifyError(f"{stratum!r} không có phần tử nào; xem out/entity/strata.json và merge_candidates.jsonl")
     if level == "C" and not args.dev:

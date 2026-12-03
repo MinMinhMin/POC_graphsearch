@@ -49,6 +49,10 @@ class Item:
         return path_levels((self.record.get("attrs") or {}).get("path"))
 
     @property
+    def before_llm(self):
+        return self.stages.get("model") or self.stages["cheap"]
+
+    @property
     def decision(self):
         return next(self.stages[stage] for stage in reversed(STAGES) if stage in self.stages)
 
@@ -264,6 +268,7 @@ def finish(items, certified, versions, adjudicator=None):
     pairs = dedup.candidate_pairs(records, name_of, flags)
     taken = {pair for found in pairs.values() for pair in found}
     notes, waiting, pairs["M4"] = {}, [], []
+    asked, verdicts = [], {}
     if adjudicator:
         asked = dedup.llm_candidates(records, name_of, flags, decisions, taken)
         verdicts = adjudicator.same_entity([
@@ -281,6 +286,10 @@ def finish(items, certified, versions, adjudicator=None):
     groups, review = dedup.merge_groups(pairs, certify.confirmed_rules(certified, versions), records, name_of, flags,
                                         decisions, notes)
     output = assemble(items, certify.confirmed_strata(certified, versions), groups, [*review, *waiting])
+    if adjudicator:          # còn câu hỏi chưa trả lời thì tầng L và luật M4 chưa chốt thành phần
+        output.strata["llm_pending"] = {
+            "type": sum(item.before_llm.level == "C" and item.llm is None for item in items),
+            "pair": sum(verdict is None for verdict in (verdicts.get(pair) for pair in asked))}
     output.merge_candidates = [
         {"rule": rule, "record_ids": list(pair),
          "blocked": dedup.blockers(list(pair), records, name_of, flags, decisions)}
@@ -380,6 +389,8 @@ def run(args):
               f"{model.stats['seconds']:.0f} giây" + (f", đỉnh GPU {peak} MB" if peak else ""))
     if adjudicator:
         _report_llm(adjudicator)
+        waiting = output.strata["llm_pending"]
+        print(f"LLM còn chờ: {waiting['type']} bản ghi mức C, {waiting['pair']} cặp trùng tên")
     print(f"{output.strata['total_records']} bản ghi -> {len(output.nodes)} node, "
           f"{output.strata['confirmed_records']} bản ghi đã chốt, {len(output.review)} mục chờ xét ({args.out})")
 

@@ -85,6 +85,8 @@ python3 -m src.entity score                             # ghi src/entity/certifi
 .venv/bin/python -m src.entity build                    # áp kết quả
 ```
 
+Tầng `L` và luật `M4` chỉ rút mẫu chứng nhận được khi LLM đã trả lời hết câu hỏi tương ứng (dòng "LLM còn chờ" của `build` về 0), để phần hỏi sau không được duyệt theo một mẫu chưa hề chứa nó.
+
 Một tầng đạt khi cận dưới một phía 95% của tỉ lệ đúng ≥ 0,98 (cần ít nhất 149 nhãn không sai; mẫu mặc định 313), hoặc tầng nhỏ được gán toàn bộ và đúng ≥ 98%. Đổi luật, `path_groups.csv`, `record_flags.csv`, model hoặc prompt LLM thì tầng liên quan mất chứng nhận. Nhãn trong `eval/entity/` chỉ do người ghi.
 
 ## File sinh ra

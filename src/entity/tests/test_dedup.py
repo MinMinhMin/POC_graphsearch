@@ -184,6 +184,21 @@ class MergedBuild(unittest.TestCase):
         nodes = self.ws.by("out/nodes.jsonl", "node_id")
         self.assertEqual(nodes["a1"]["attributes"]["type_status"], "tentative")
 
+    def test_llm_rule_is_sampled_only_after_every_pair_is_answered(self):
+        self.build()
+        self.ws.write_records((*self.RECORDS,
+                               support.record("e5", "Lý Tư", description="Lý Tư sinh năm 1990 là ca sĩ."),
+                               support.record("f6", "Lý Tư", description="Lý Tư (sinh năm 1990) hát rock.")))
+        code, text = self.ws.run("build", "--no-model", "--llm", "cache", "--env", str(self.env))
+        self.assertEqual(code, 0, text)
+        sample = ("sample", "--merge", "M4", "--eval", str(self.ws.eval))
+        code, text = self.ws.run(*sample)
+        self.assertEqual(code, 1, text)                    # một cặp đã trả lời, một cặp còn chờ
+        self.assertIn("chưa trả lời", text)
+        self.build()
+        code, text = self.ws.run(*sample)
+        self.assertEqual(code, 0, text)
+
     def test_person_titles(self):
         self.build()
         nodes = self.ws.by("out/nodes.jsonl", "node_id")

@@ -75,6 +75,10 @@ def _results(paths):
     first.metric("Bản ghi", summary["total_records"])
     second.metric("Node", len(common.output_rows(paths.out / "nodes.jsonl")))
     third.metric("Bản ghi đã chốt", summary["confirmed_records"])
+    waiting = summary.get("llm_pending")
+    if waiting:
+        st.caption(f"LLM còn chờ: {waiting['type']} bản ghi mức C, {waiting['pair']} cặp trùng tên. Tầng L và luật "
+                   "M4 chỉ rút mẫu chứng nhận được khi phần tương ứng về 0.")
     st.subheader("Số bản ghi mỗi tầng")
     st.dataframe([{"tầng": key, "số bản ghi": value["records"], "đã chứng nhận": value["confirmed"]}
                   for key, value in summary["strata"].items()], hide_index=True)
