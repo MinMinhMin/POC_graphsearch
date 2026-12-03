@@ -1,0 +1,10 @@
+# [entity] Loại node của bản ghi trong data. Định dạng: TASK_SPLIT.md mục 2.2.
+# Thêm các loại team gán trong contract/path_groups.csv.
+- name: Person
+  origin: poc
+  domain: People & Lifestyle
+  meaning: ''
+  attributes: []
+  path_groups: []
+  record_count: 0
+  example_record_ids: []

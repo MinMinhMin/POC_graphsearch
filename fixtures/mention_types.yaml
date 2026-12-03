@@ -1,0 +1,25 @@
+# Ontology của fixtures.
+- name: Company
+  origin: poc
+  domain: Economy & Production
+  meaning: ''
+  attributes: []
+  path_groups: []
+  record_count: 0
+  example_record_ids: []
+- name: Event
+  origin: poc
+  domain: Society & Events
+  meaning: ''
+  attributes: []
+  path_groups: []
+  record_count: 0
+  example_record_ids: []
+- name: Project
+  origin: poc
+  domain: null
+  meaning: ''
+  attributes: []
+  path_groups: []
+  record_count: 0
+  example_record_ids: []

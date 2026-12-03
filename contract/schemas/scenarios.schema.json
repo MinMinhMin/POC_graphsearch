@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "TASK_SPLIT.md 2.8 queries/scenarios.yaml",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "minLength": 1
+      },
+      "group": {
+        "type": "string"
+      },
+      "question": {
+        "type": "string",
+        "minLength": 1
+      },
+      "relation_chain": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        },
+        "minItems": 1
+      },
+      "params": {
+        "type": "object"
+      },
+      "query": {
+        "type": "string"
+      },
+      "expected": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "status": {
+        "enum": [
+          "supported",
+          "unsupported"
+        ]
+      },
+      "reason": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "id",
+      "group",
+      "question",
+      "relation_chain",
+      "params",
+      "query",
+      "expected",
+      "status",
+      "reason"
+    ],
+    "additionalProperties": false,
+    "if": {
+      "properties": {
+        "status": {
+          "const": "unsupported"
+        }
+      }
+    },
+    "then": {
+      "properties": {
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  }
+}

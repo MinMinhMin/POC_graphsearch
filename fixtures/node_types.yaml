@@ -1,0 +1,9 @@
+# Ontology của fixtures.
+- name: Person
+  origin: poc
+  domain: People & Lifestyle
+  meaning: ''
+  attributes: []
+  path_groups: []
+  record_count: 0
+  example_record_ids: []

@@ -1,0 +1,29 @@
+# [graph-query] Câu hỏi và chuỗi quan hệ ví dụ của POC.md mục 2.3. Định dạng: TASK_SPLIT.md mục 2.8.
+# "^" trước tên quan hệ nghĩa là đi ngược chiều. expected hiện là đáp án trên fixtures/graph.json.
+- id: Q01
+  group: công việc, chức vụ
+  question: Ông A đang làm việc hoặc giữ chức vụ tại công ty nào?
+  relation_chain: [works_for]
+  params: {person: Phạm Nhật Vượng}
+  query: ""
+  expected: [Vingroup]
+  status: unsupported
+  reason: Chưa chọn Graph Database, chưa chạy trên dữ liệu thật.
+- id: Q02
+  group: dự án
+  question: Công ty đó đã phát triển hoặc thực hiện những dự án nào?
+  relation_chain: [works_for, ^subsidiary_of, develops]
+  params: {person: Phạm Nhật Vượng}
+  query: ""
+  expected: [Times City]
+  status: unsupported
+  reason: Chưa chọn Graph Database, chưa chạy trên dữ liệu thật.
+- id: Q03
+  group: hoạt động, sự kiện
+  question: Các dự án đó có những hoạt động hoặc sự kiện gì?
+  relation_chain: [works_for, ^subsidiary_of, develops, hosts]
+  params: {person: Phạm Nhật Vượng}
+  query: ""
+  expected: [nhạc nước, hội chợ]
+  status: unsupported
+  reason: Chưa chọn Graph Database, chưa chạy trên dữ liệu thật.

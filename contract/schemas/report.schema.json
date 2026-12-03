@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "TASK_SPLIT.md 2.8 out/reports/<nhánh>.json",
+  "type": "object",
+  "properties": {
+    "branch": {
+      "type": "string",
+      "minLength": 1
+    },
+    "commit": {
+      "type": "string"
+    },
+    "metrics": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "value": {
+            "type": [
+              "number",
+              "string",
+              "null"
+            ]
+          },
+          "sample_size": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "how": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "value",
+          "sample_size",
+          "how"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "branch",
+    "commit",
+    "metrics"
+  ],
+  "additionalProperties": false
+}

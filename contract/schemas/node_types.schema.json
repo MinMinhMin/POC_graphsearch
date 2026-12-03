@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "TASK_SPLIT.md 2.2 node_types.yaml và mention_types.yaml",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "properties": {
+      "name": {
+        "type": "string",
+        "minLength": 1
+      },
+      "origin": {
+        "enum": [
+          "poc",
+          "data"
+        ]
+      },
+      "domain": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "meaning": {
+        "type": "string"
+      },
+      "attributes": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "path_groups": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "record_count": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "example_record_ids": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      }
+    },
+    "required": [
+      "name",
+      "origin",
+      "domain",
+      "meaning",
+      "attributes",
+      "path_groups",
+      "record_count",
+      "example_record_ids"
+    ],
+    "additionalProperties": false
+  }
+}

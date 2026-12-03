@@ -1,0 +1,120 @@
+# Ontology của fixtures.
+- name: works_for
+  origin: poc
+  group: null
+  meaning: ''
+  source:
+    types: [Person]
+    domain: People & Lifestyle
+  target:
+    types: [Company]
+    domain: Economy & Production
+  inverse: ''
+  symmetric: false
+  constraints: []
+  attributes: [role, start_date, end_date]
+  extracted_by_team: true
+  evidence_count: 0
+  example_record_ids: []
+- name: owns
+  origin: poc
+  group: null
+  meaning: ''
+  source:
+    types: [Person]
+    domain: People & Lifestyle
+  target:
+    types: [Company]
+    domain: Economy & Production
+  inverse: ''
+  symmetric: false
+  constraints: []
+  attributes: [role, start_date, end_date]
+  extracted_by_team: true
+  evidence_count: 0
+  example_record_ids: []
+- name: participates_in
+  origin: poc
+  group: null
+  meaning: ''
+  source:
+    types: [Person]
+    domain: People & Lifestyle
+  target:
+    types: [Event]
+    domain: Society & Events
+  inverse: ''
+  symmetric: false
+  constraints: []
+  attributes: [role, start_date, end_date]
+  extracted_by_team: true
+  evidence_count: 0
+  example_record_ids: []
+- name: subsidiary_of
+  origin: poc
+  group: null
+  meaning: ''
+  source:
+    types: [Company]
+    domain: Economy & Production
+  target:
+    types: [Company]
+    domain: Economy & Production
+  inverse: ''
+  symmetric: false
+  constraints: []
+  attributes: [role, start_date, end_date]
+  extracted_by_team: false
+  evidence_count: 0
+  example_record_ids: []
+- name: develops
+  origin: poc
+  group: null
+  meaning: ''
+  source:
+    types: [Company]
+    domain: Economy & Production
+  target:
+    types: [Project]
+    domain: null
+  inverse: ''
+  symmetric: false
+  constraints: []
+  attributes: [role, start_date, end_date]
+  extracted_by_team: false
+  evidence_count: 0
+  example_record_ids: []
+- name: organizes
+  origin: poc
+  group: null
+  meaning: ''
+  source:
+    types: [Company]
+    domain: Economy & Production
+  target:
+    types: [Event]
+    domain: Society & Events
+  inverse: ''
+  symmetric: false
+  constraints: []
+  attributes: [role, start_date, end_date]
+  extracted_by_team: false
+  evidence_count: 0
+  example_record_ids: []
+- name: hosts
+  origin: poc
+  group: null
+  meaning: ''
+  source:
+    types: [Project]
+    domain: null
+  target:
+    types: [Event]
+    domain: Society & Events
+  inverse: ''
+  symmetric: false
+  constraints: []
+  attributes: [role, start_date, end_date]
+  extracted_by_team: false
+  evidence_count: 0
+  example_record_ids: []

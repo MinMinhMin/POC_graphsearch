@@ -1,0 +1,220 @@
+{
+  "ontology_version": "fixtures",
+  "nodes": [
+    {
+      "node_id": "160d0ca6-2385-4d47-ac8b-9f61a7f1e7a2",
+      "node_type": "Person",
+      "name": "Phạm Nhật Vượng",
+      "aliases": [
+        "Phạm Nhật Vượng (Chủ tịch Vingroup)",
+        "Phạm Nhật Vượng (Vingroup)"
+      ],
+      "attributes": {},
+      "source_ids": [
+        "160d0ca6-2385-4d47-ac8b-9f61a7f1e7a2",
+        "378bc152-4147-4977-841d-724b65e45b7f",
+        "7a2e50b9-c16c-489e-8a54-0b7d0ec1ce73",
+        "eeb72eaa-4c5e-4edd-8b4a-bb50a44bdec0"
+      ],
+      "external": false
+    },
+    {
+      "node_id": "c6eef33a-2514-4af5-b1ac-bbf6aeabfc35",
+      "node_type": "Person",
+      "name": "Phạm Thu Hương",
+      "aliases": [
+        "Phạm Thu Hương - Phó Chủ tịch Vingroup, vợ Phạm Nhật Vượng"
+      ],
+      "attributes": {},
+      "source_ids": [
+        "c6eef33a-2514-4af5-b1ac-bbf6aeabfc35"
+      ],
+      "external": false
+    },
+    {
+      "node_id": "m:116b9e36e5c64f4f",
+      "node_type": "Company",
+      "name": "Vingroup",
+      "aliases": [
+        "Tập đoàn Vingroup"
+      ],
+      "attributes": {},
+      "source_ids": [],
+      "external": true
+    },
+    {
+      "node_id": "m:d1ec267f3853fe64",
+      "node_type": "Company",
+      "name": "Vinhomes",
+      "aliases": [],
+      "attributes": {},
+      "source_ids": [],
+      "external": true
+    },
+    {
+      "node_id": "m:b48f0d075edd7ee4",
+      "node_type": "Project",
+      "name": "Times City",
+      "aliases": [],
+      "attributes": {},
+      "source_ids": [],
+      "external": true
+    },
+    {
+      "node_id": "m:3c1d99e48d6576ae",
+      "node_type": "Event",
+      "name": "nhạc nước",
+      "aliases": [],
+      "attributes": {},
+      "source_ids": [],
+      "external": true
+    },
+    {
+      "node_id": "m:98150b3942a94426",
+      "node_type": "Event",
+      "name": "hội chợ",
+      "aliases": [],
+      "attributes": {},
+      "source_ids": [],
+      "external": true
+    }
+  ],
+  "relationships": [
+    {
+      "relation_type": "works_for",
+      "source_id": "160d0ca6-2385-4d47-ac8b-9f61a7f1e7a2",
+      "target_id": "m:116b9e36e5c64f4f",
+      "attributes": {
+        "role": "Chủ tịch",
+        "start_date": null,
+        "end_date": null
+      },
+      "provenance": [
+        {
+          "record_id": "POC.md",
+          "field": "2.3",
+          "evidence": "Phạm Nhật Vượng → Chủ tịch → Vingroup → Có Vinhomes → Phát triển dự án Times City → Có các hoạt động như nhạc nước, hội chợ",
+          "method": "manual",
+          "confidence": 1.0,
+          "extracted_at": ""
+        },
+        {
+          "record_id": "160d0ca6-2385-4d47-ac8b-9f61a7f1e7a2",
+          "field": "description",
+          "evidence": "Ông là nhà sáng lập và Chủ tịch Hội đồng quản trị của Tập đoàn Vingroup",
+          "method": "manual",
+          "confidence": 1.0,
+          "extracted_at": ""
+        },
+        {
+          "record_id": "7a2e50b9-c16c-489e-8a54-0b7d0ec1ce73",
+          "field": "description",
+          "evidence": "Ông là nhà sáng lập và Chủ tịch Hội đồng quản trị của Tập đoàn Vingroup",
+          "method": "manual",
+          "confidence": 1.0,
+          "extracted_at": ""
+        }
+      ]
+    },
+    {
+      "relation_type": "works_for",
+      "source_id": "c6eef33a-2514-4af5-b1ac-bbf6aeabfc35",
+      "target_id": "m:116b9e36e5c64f4f",
+      "attributes": {
+        "role": "Phó Chủ tịch",
+        "start_date": null,
+        "end_date": null
+      },
+      "provenance": [
+        {
+          "record_id": "c6eef33a-2514-4af5-b1ac-bbf6aeabfc35",
+          "field": "canonical_name",
+          "evidence": "Phạm Thu Hương - Phó Chủ tịch Vingroup",
+          "method": "manual",
+          "confidence": 1.0,
+          "extracted_at": ""
+        }
+      ]
+    },
+    {
+      "relation_type": "subsidiary_of",
+      "source_id": "m:d1ec267f3853fe64",
+      "target_id": "m:116b9e36e5c64f4f",
+      "attributes": {
+        "role": null,
+        "start_date": null,
+        "end_date": null
+      },
+      "provenance": [
+        {
+          "record_id": "POC.md",
+          "field": "2.3",
+          "evidence": "Phạm Nhật Vượng → Chủ tịch → Vingroup → Có Vinhomes → Phát triển dự án Times City → Có các hoạt động như nhạc nước, hội chợ",
+          "method": "manual",
+          "confidence": 1.0,
+          "extracted_at": ""
+        }
+      ]
+    },
+    {
+      "relation_type": "develops",
+      "source_id": "m:d1ec267f3853fe64",
+      "target_id": "m:b48f0d075edd7ee4",
+      "attributes": {
+        "role": null,
+        "start_date": null,
+        "end_date": null
+      },
+      "provenance": [
+        {
+          "record_id": "POC.md",
+          "field": "2.3",
+          "evidence": "Phạm Nhật Vượng → Chủ tịch → Vingroup → Có Vinhomes → Phát triển dự án Times City → Có các hoạt động như nhạc nước, hội chợ",
+          "method": "manual",
+          "confidence": 1.0,
+          "extracted_at": ""
+        }
+      ]
+    },
+    {
+      "relation_type": "hosts",
+      "source_id": "m:b48f0d075edd7ee4",
+      "target_id": "m:3c1d99e48d6576ae",
+      "attributes": {
+        "role": null,
+        "start_date": null,
+        "end_date": null
+      },
+      "provenance": [
+        {
+          "record_id": "POC.md",
+          "field": "2.3",
+          "evidence": "Phạm Nhật Vượng → Chủ tịch → Vingroup → Có Vinhomes → Phát triển dự án Times City → Có các hoạt động như nhạc nước, hội chợ",
+          "method": "manual",
+          "confidence": 1.0,
+          "extracted_at": ""
+        }
+      ]
+    },
+    {
+      "relation_type": "hosts",
+      "source_id": "m:b48f0d075edd7ee4",
+      "target_id": "m:98150b3942a94426",
+      "attributes": {
+        "role": null,
+        "start_date": null,
+        "end_date": null
+      },
+      "provenance": [
+        {
+          "record_id": "POC.md",
+          "field": "2.3",
+          "evidence": "Phạm Nhật Vượng → Chủ tịch → Vingroup → Có Vinhomes → Phát triển dự án Times City → Có các hoạt động như nhạc nước, hội chợ",
+          "method": "manual",
+          "confidence": 1.0,
+          "extracted_at": ""
+        }
+      ]
+    }
+  ]
+}

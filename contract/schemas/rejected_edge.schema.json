@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "TASK_SPLIT.md 2.7 out/rejected_edges.jsonl, mỗi dòng",
+  "type": "object",
+  "properties": {
+    "edge": {
+      "type": "object"
+    },
+    "reason": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  "required": [
+    "edge",
+    "reason"
+  ],
+  "additionalProperties": false
+}

@@ -1,0 +1,127 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "TASK_SPLIT.md 2.3 relation_types.yaml",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "properties": {
+      "name": {
+        "type": "string",
+        "minLength": 1
+      },
+      "origin": {
+        "enum": [
+          "poc",
+          "data"
+        ]
+      },
+      "group": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "meaning": {
+        "type": "string"
+      },
+      "source": {
+        "type": "object",
+        "properties": {
+          "types": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 1
+          },
+          "domain": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "types",
+          "domain"
+        ],
+        "additionalProperties": false
+      },
+      "target": {
+        "type": "object",
+        "properties": {
+          "types": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 1
+          },
+          "domain": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "types",
+          "domain"
+        ],
+        "additionalProperties": false
+      },
+      "inverse": {
+        "type": "string"
+      },
+      "symmetric": {
+        "type": "boolean"
+      },
+      "constraints": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "attributes": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "extracted_by_team": {
+        "type": [
+          "boolean",
+          "null"
+        ]
+      },
+      "evidence_count": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "example_record_ids": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      }
+    },
+    "required": [
+      "name",
+      "origin",
+      "group",
+      "meaning",
+      "source",
+      "target",
+      "inverse",
+      "symmetric",
+      "constraints",
+      "attributes",
+      "extracted_by_team",
+      "evidence_count",
+      "example_record_ids"
+    ],
+    "additionalProperties": false
+  }
+}

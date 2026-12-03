@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "TASK_SPLIT.md 2.8 eval/relation/labels.jsonl, mỗi dòng",
+  "type": "object",
+  "properties": {
+    "record_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "expected": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "relation_type": {
+            "type": "string",
+            "minLength": 1
+          },
+          "target": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "relation_type",
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "labeler": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "record_id",
+    "expected",
+    "labeler"
+  ],
+  "additionalProperties": false
+}
