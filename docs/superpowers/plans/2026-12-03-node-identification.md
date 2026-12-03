@@ -67,7 +67,7 @@ Docs chung sửa thì commit ở `feat/entity-relation` rồi `git merge feat/en
 | `src/entity/dedup.py` | Luật gộp M1–M4 và luật chặn |
 | `src/entity/cache.py` | Cache JSONL dùng chung cho model và LLM |
 | `src/entity/llm.py` | Client 9router, phân xử mức C, xét cặp M4 |
-| `src/entity/explore.py` | Chạy pipeline cho một bản ghi, tìm bản ghi, tìm ứng viên trùng (cho UI) |
+| `src/entity/explore.py` | Đọc data raw, chọn tập con, bảng theo từng chặng (cho UI) |
 | `src/entity/ui/` | App Streamlit |
 | `src/entity/requirements-ui.txt` | Thư viện phần UI |
 | `src/entity/requirements-model.txt` | Thư viện phần model |
@@ -458,18 +458,20 @@ assert not passes(148, 148, 1000)                          # mẫu nhỏ: không
 - Test: `src/entity/tests/test_explore.py`, `src/entity/tests/test_ui.py` (`skipUnless` có streamlit)
 
 **Interfaces:**
-- Consumes: `build.analyze`, `dedup`, `certify`, `models`, `llm`.
+- Consumes: `build.analyze`, `build.assemble`, `dedup`, `certify`, `models`, `llm`.
 - Produces:
+  - `explore.load_raw(lines) -> list[dict]` (JSONL hoặc một JSON/mảng JSON; bản ghi thiếu `id` hay `canonical_name` thì báo số dòng)
   - `explore.search(records, query: str, limit: int = 50) -> list[str]`
-  - `explore.manual_record(name, description="", path="", dang="") -> dict` (id `manual-input`)
-  - `explore.duplicates(record_id_or_record, records, ...) -> list[dict]` (`record_id`, `rules`, `blockers`)
+  - `explore.select(records, level1: str = "", level2: str = "", query: str = "", size: int = 200, seed: int = 1) -> list[dict]`
+  - `explore.stage_rows(result, stage: str) -> list[dict]` (`stage` ∈ `name, cheap, model, llm, merge`)
+  - `explore.check_subset(result, records, ontology_dir, record_flags) -> list[str]` (lỗi của `contract.check`)
   - `certify.save_label(row: dict, path) -> None`, `certify.save_pair_label(row: dict, path) -> None`
   - Đường dẫn của app đổi bằng biến môi trường `ENTITY_DATA`, `ENTITY_OUT`, `ENTITY_EVAL`, `ENTITY_ONTOLOGY`, `ENTITY_PATH_GROUPS`, `ENTITY_RECORD_FLAGS`, `ENTITY_CERTIFIED`
   - Chạy: `.venv/bin/streamlit run src/entity/ui/app.py`
 
-- [ ] **Step 1: Viết test.** `explore`: tìm không phân biệt hoa thường; `manual_record` chạy được qua `analyze`. `AppTest`: mỗi trang mở được khi chưa có `out/` (không `exception`); "Thử pipeline" nhập tay "NSND Lệ Thủy" ở nhóm người ra `Person`; "Gán nhãn" không hiển thị loại máy gán; lưu nhãn ghi đúng schema `entity_label`.
+- [ ] **Step 1: Viết test.** `explore`: `load_raw` nhận JSONL và mảng JSON, báo số dòng khi thiếu `id`; `select` cùng seed ra cùng tập; `stage_rows` nêu mức trước và sau; `check_subset` trả danh sách rỗng. `AppTest`: mỗi trang mở được khi chưa có `out/` (không `exception`); luồng chính chạy từ chọn dữ liệu đến bảng node `Person`; trang gán nhãn không hiển thị loại máy gán; lưu nhãn ghi đúng schema `entity_label`.
 - [ ] **Step 2:** Chạy FAIL, cài đặt theo mục 5.5 của spec bổ sung, PASS.
-- [ ] **Step 3:** Khởi động thật, kiểm HTTP 200 và thử model GPU qua trang "Thử pipeline". Commit `entity: streamlit test UI`.
+- [ ] **Step 3:** Khởi động thật, kiểm HTTP 200, đi hết luồng chính trên data thật với model GPU. Commit `entity: streamlit test UI`.
 
 ## Ngoài kế hoạch này
 

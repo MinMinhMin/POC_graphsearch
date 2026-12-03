@@ -62,15 +62,26 @@ LLM dùng để gỡ phần luật và model nhỏ không quyết được, nh�
 
 Pipeline vẫn định loại đủ 111.335 bản ghi (contract bắt buộc). (đề xuất) Node `Person` thêm `attributes.field` (nhóm cấp 2), `attributes.birth_year` (khi mô tả cho đúng một năm sinh), `attributes.titles` (chức danh đầu tên).
 
-### 5.5. UI Streamlit (đề xuất)
+### 5.5. UI Streamlit
 
-| Trang | Làm gì | Ghi file |
-|---|---|---|
-| Thử pipeline | Chọn bản ghi hoặc tự nhập; xem tên chuẩn hóa, tín hiệu, mức, kết quả model GPU, LLM, ứng viên trùng, node kết quả. Có ô thử model tìm người trong đoạn văn bất kỳ | Chỉ cache |
-| Chạy build | Chọn tùy chọn, xem log và kết quả `contract.check` | `out/` |
-| Node | Lọc theo loại (mặc định `Person`), trạng thái, mức; xem bản ghi nguồn; số bản ghi mỗi tầng | Không |
-| Gán nhãn | Rút mẫu, gán từng bản ghi hoặc cặp, chấm chứng nhận | `eval/entity/`, `src/entity/certified.yaml` |
-| Hàng chờ | Bản ghi mức `C`, cặp gộp chưa áp dụng | Không |
+Mục đích (chủ repo): **test việc trích node từ data raw ban đầu**, luồng phải rõ ràng. Trang chính đi thẳng một chiều:
+
+```
+① Dữ liệu raw     data/branch_B.jsonl, file .jsonl tải lên, hoặc dán JSON
+                  chọn tập con theo nhóm path, theo tên, hoặc ngẫu nhiên N; xem bản ghi gốc
+        ▼
+② Chạy trích node   bật hoặc tắt model GPU, LLM (tắt / chỉ cache / gọi thật, có trần)
+        ▼
+③ Theo từng chặng   chuẩn hóa tên → tín hiệu rẻ → model GPU → LLM (mức C) → gộp trùng
+                    mỗi chặng có số đếm và bảng bản ghi, nêu loại và mức đổi thế nào
+        ▼
+④ Node đầu ra       mặc định lọc Person; chọn một node để xem bản ghi raw nguồn và dấu vết
+                    tải nodes.jsonl, id_map.jsonl; chạy contract.check trên tập con
+```
+
+- Trang chính chạy đúng code của `build`, không ghi `out/` (chỉ ghi cache). Gộp trùng chỉ xét trong tập đang chạy.
+- Trang phụ **Chạy toàn bộ và kết quả**: gọi `build` trên toàn data, xem log, `contract.check`, node trong `out/`, số bản ghi mỗi tầng, hàng chờ.
+- Trang phụ **Gán nhãn và chứng nhận**: rút mẫu, gán từng bản ghi hoặc cặp, chấm. Ghi `eval/entity/` và `src/entity/certified.yaml`.
 
 UI chỉ nghe ở `127.0.0.1` và tắt gửi thống kê của Streamlit.
 
@@ -81,6 +92,7 @@ RTX 4050 6 GB, torch 2.15.0 (CUDA 13.2), transformers 5.22.2, gliner 0.2.30, str
 ## 7. Nghiệm thu thêm
 
 - UI khởi động và mở được mọi trang khi đã có và chưa có `out/`.
+- Trang chính đi hết ① đến ④ trên một tập con của data raw; output của tập con qua `contract.check`.
 - `build --llm on` rồi `build --llm cache` cho `nodes.jsonl`, `id_map.jsonl` giống hệt.
 - 9router tắt hoặc trả sai định dạng thì build vẫn xong, bản ghi liên quan giữ mức `C`.
 - Chưa có nhãn người thì mọi node là `tentative`. Đó là kết quả đúng, không phải lỗi.
