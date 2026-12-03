@@ -252,6 +252,7 @@ record_id,flags,node_type,reason
 8264a6a6-bea3-456a-8774-ed6c884706b9,name_description_mismatch,,mô tả là menu wiki
 841422a1-5a8b-4e3e-a437-2effbb2cac5c,name_description_mismatch,,mô tả là chữ ký thảo luận wiki
 84b2d8ca-d163-4b75-8ec2-237088d5ce97,name_noise,,lặp chữ 'Trường Trường'
+851f68f2-1db7-473c-821b-b96ef0e322cf,name_description_mismatch,,"hồ sơ người nhưng mô tả là đảo, sông"
 85796005-a3da-4569-960e-54849878d0e5,name_noise,,ghi chú biên tập lọt vào tên
 85e0e1ac-2acb-4eb7-a616-d45d2980fd3c,,Company,công ty bảo vệ
 8647d370-43f4-466f-bf0a-c02deda11a1c,name_description_mismatch,,mô tả nói về Tạ Tương
@@ -276,6 +277,7 @@ record_id,flags,node_type,reason
 92768caf-9a54-41ce-b5ab-167e74498c34,,Organization,"đơn vị / cơ quan quân đội (cùng thực thể: G:011045ac, G:0b66ace6, G:7eaacbc7)"
 928cbefd-dfd9-4228-bb7c-d7925a24909e,name_noise,,ghi chú biên tập lọt vào tên
 92f23d24-17e7-446b-9b4c-0fccd0365264,name_noise,,ghi chú biên tập lọt vào tên
+92f9522e-d21e-4d9d-a204-3c2115d271f5,name_description_mismatch,,"hồ sơ người nhưng mô tả là đảo, sông"
 95270200-c1de-4469-a50d-ded5c95fd2c9,,Organization,"đơn vị / cơ quan quân đội (cùng thực thể: G:027caed5, G:7759e456)"
 957ef3eb-24aa-4dd3-811a-1feac196b586,name_noise,,ghi chú biên tập lọt vào tên
 95a9a97a-5a8e-4316-a299-56ceaa419ea1,name_noise,,lặp chữ 'Trường Trường'
@@ -302,6 +304,7 @@ record_id,flags,node_type,reason
 9f257df9-3ab6-417e-9d64-e5234705d5e9,name_noise,,lặp chữ 'Trường Trường'
 9f7ad53b-b04c-467a-9dbc-c752b19ffeb3,,Organization,"đơn vị / cơ quan quân đội (cùng thực thể: G:09893f90, G:5a17c6c4, G:b03121d3)"
 9fd91283-1590-43d4-a1d3-5e4e6a3429fe,name_noise,,ghi chú biên tập lọt vào tên
+a40418e2-bbc6-42c9-9903-32b978270edd,name_description_mismatch,,"hồ sơ người nhưng mô tả là đảo, sông"
 a4df30f0-bcd1-45d6-a55b-149a6dee4516,name_noise,,ghi chú biên tập lọt vào tên
 a4f25331-cf74-4311-9759-8f5329e70b2e,,Organization,đơn vị / cơ quan quân đội (cùng thực thể: G:471a45c1)
 a5d326ed-1639-4970-9369-c2283bccf8cd,name_noise,,lặp chữ 'Trường Trường'
@@ -332,6 +335,7 @@ af6eccc6-d2fd-4a9e-8f13-c10565eea1c3,name_noise,,lặp chữ 'Trường Trườn
 b018f862-7b63-4ac6-8fd9-1565318cefb4,name_noise,,lặp chữ 'Trường Trường'
 b101f244-92fc-451f-8cae-75c8a6b7d26d,,Organization,đơn vị / cơ quan quân đội (cùng thực thể: G:628024e9)
 b11c29b9-ba49-4730-94df-2fc06102f7b5,name_noise,,ghi chú biên tập lọt vào tên
+b18fe317-0fa9-45ad-9228-c47a533f4714,name_description_mismatch,,"hồ sơ người nhưng mô tả là đảo, sông"
 b240ca32-9eb0-40da-9a29-2a1014f30783,name_noise,,lặp chữ 'Trường Trường'
 b2e26772-56ec-431e-998a-575adcad1364,name_noise,,lặp chữ 'Trường Trường'
 b453d8c3-d444-4070-89aa-ab4e0d0c1f9f,name_description_mismatch,,mô tả nói về vụ thảm sát Bình Phước 2015
@@ -447,6 +451,7 @@ ee0c6e55-c967-425b-afc9-40235cfaf77f,name_noise,,ghi chú biên tập lọt vào
 eea4c707-073b-46ff-b5b3-f02e35337a68,name_noise,,ghi chú biên tập lọt vào tên
 f064a070-74e3-434e-b724-91b5f1ff4d2d,,Organization,"đơn vị / cơ quan quân đội (cùng thực thể: G:262d60c9, G:26ebc32b, G:8364fe3f)"
 f0900ef1-cf91-4fe4-a8a5-9bd54488dccc,,Company,"cơ sở kinh doanh / thương hiệu (cùng thực thể: E:9eb75c8f, E:d81518f1)"
+f1573c48-5bdc-44a4-94d1-efb7939a2ac9,name_description_mismatch,,"hồ sơ người nhưng mô tả là đảo, sông"
 f22dc66f-4ab4-4a5e-9c4b-22df5da1abdb,name_noise,,ghi chú biên tập lọt vào tên
 f244c508-353b-4b52-b6c0-321991967efc,name_noise,,lặp chữ 'Trường Trường'
 f2cfbfab-f3ec-4f76-abfc-f870a7a0b0ec,name_noise,,ghi chú biên tập lọt vào tên
