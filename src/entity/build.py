@@ -2,7 +2,7 @@
 import json
 import sys
 from collections import Counter
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 import yaml
@@ -10,7 +10,7 @@ import yaml
 from contract import ids
 from contract.make_path_groups import path_levels, read_jsonl, read_path_groups
 from contract.validate import read_record_flags
-from src.entity import cache, certify, files, levels, llm, models, names, signals
+from src.entity import cache, certify, dedup, files, levels, llm, models, names, signals
 
 CERTIFIED = Path(__file__).resolve().parent / "certified.yaml"
 SENTENCE_LIMIT = 400      # độ dài câu đầu mô tả đưa cho model
@@ -60,6 +60,7 @@ class Output:
     records: list
     review: list
     strata: dict
+    merge_candidates: list = field(default_factory=list)
 
 
 def load_context(path_groups, record_flags, ontology, fixes=None):
@@ -168,54 +169,123 @@ def _other_names(record):
             *([aka] if isinstance(aka, str) else aka)]
 
 
-def _node(items, confirmed):
-    """Node của một nhóm bản ghi (hiện mỗi nhóm một bản ghi)."""
-    head = items[0]
-    decision = head.decision
-    stratum = f"{decision.node_type}/{decision.level}"
+def _person(head, items, flags):
+    """Thuộc tính thêm của node người; chỉ ghi khi có căn cứ."""
+    found = {}
+    if head.group[1]:
+        found["field"] = head.group[1]
+    years = {year for item in items if (year := dedup.birth_year(dedup.description(item.record, flags)))}
+    if len(years) == 1:
+        found["birth_year"] = years.pop()
+    titles = list(dict.fromkeys(t for item in sorted(items, key=lambda i: i.id) for t in names.honorifics(item.name)))
+    if titles:
+        found["titles"] = titles
+    return found
+
+
+def _node(items, confirmed, flags):
+    """Node của một nhóm bản ghi cùng loại (một bản ghi, hoặc một nhóm gộp)."""
+    described = [item for item in items if dedup.description(item.record, flags)]
+    head = min(described or items, key=lambda i: (len(i.name), i.id))
+    node_type = head.decision.node_type
+    level = max((item.decision.level for item in items), key=levels.WEAKNESS.index)
+    certified = all(f"{node_type}/{i.decision.level}" in confirmed and i.decision.level != "C" for i in items)
     others = {names.collapse(value) for item in items for value in _other_names(item.record)}
     others |= {item.name for item in items}
+    attributes = {
+        "type_status": "confirmed" if certified else "tentative",
+        "type_level": level,
+        "type_signals": sorted({text for item in items for text in signal_texts(item.decision)}),
+    }
+    if node_type == "Person":
+        attributes.update(_person(head, items, flags))
     return {
         "node_id": ids.node_id(item.id for item in items),
-        "node_type": decision.node_type,
+        "node_type": node_type,
         "name": head.name,
         "aliases": sorted(others - {"", head.name}),
-        "attributes": {
-            "type_status": "confirmed" if stratum in confirmed and decision.level != "C" else "tentative",
-            "type_level": decision.level,
-            "type_signals": signal_texts(decision),
-        },
+        "attributes": attributes,
         "source_ids": sorted(item.id for item in items),
     }
 
 
-def assemble(items, confirmed=frozenset()):
-    """Output từ các Item. confirmed: tập tầng 'Loại/Mức' đã được chứng nhận."""
+def assemble(items, confirmed=frozenset(), groups=(), merge_review=()):
+    """Output từ các Item. confirmed: tầng 'Loại/Mức' đã chứng nhận; groups: nhóm gộp của dedup."""
+    flags = {item.id: item.flag for item in items}
+    by_id = {item.id: item for item in items}
+    group_of = {key: group for group in groups for key in group["record_ids"]}
     nodes, id_map, record_rows, review = [], [], [], []
     strata = Counter()
     confirmed_records = 0
     for item in items:
         decision = item.decision
-        node = _node([item], confirmed)
-        nodes.append(node)
-        flags = set(item.flag.flags)
+        group = group_of.get(item.id)
+        members = group["record_ids"] if group else [item.id]
+        node_id = ids.node_id(members)
+        if item.id == node_id:
+            node = _node([by_id[key] for key in members], confirmed, flags)
+            nodes.append(node)
+            confirmed_records += len(members) * (node["attributes"]["type_status"] == "confirmed")
+        marked = set(item.flag.flags)
         if decision.level == "C":
-            flags.add("type_conflict")
+            marked.add("type_conflict")
             entry = {"kind": "type_conflict", "record_id": item.id, "node_type": decision.node_type,
                      "signals": signal_texts(decision)}
             review.append({**entry, "llm": item.llm} if item.llm else entry)
-        id_map.append({"record_id": item.id, "node_id": node["node_id"], "method": "identity", "confidence": 1.0,
-                       "reason": "", "flags": sorted(flags)})
+        merged = None if item.id == node_id else group["members"][item.id]
+        id_map.append({
+            "record_id": item.id, "node_id": node_id,
+            "method": "identity" if not merged else "llm" if merged["rule"] == "M4" else "rule",
+            "confidence": merged["confidence"] if merged else 1.0,
+            "reason": merged["reason"] if merged else "", "flags": sorted(marked)})
         record_rows.append({"record_id": item.id, "node_type": decision.node_type, "type_level": decision.level})
         strata[f"{decision.node_type}/{decision.level}"] += 1
-        confirmed_records += node["attributes"]["type_status"] == "confirmed"
     summary = {
         "total_records": len(record_rows),
         "confirmed_records": confirmed_records,
         "strata": {key: {"records": count, "confirmed": key in confirmed and not key.endswith("/C")}
                    for key, count in sorted(strata.items())},
     }
-    return Output(sorted(nodes, key=lambda n: n["node_id"]), id_map, record_rows, review, summary)
+    return Output(sorted(nodes, key=lambda n: n["node_id"]), id_map, record_rows, [*review, *merge_review], summary)
+
+
+def _pair_side(item, flags):
+    return {"name": item.name, "path": (item.record.get("attrs") or {}).get("path") or "",
+            "description": dedup.description(item.record, flags)[:DESCRIPTION_LIMIT]}
+
+
+def finish(items, certified, versions, adjudicator=None):
+    """Gộp trùng bằng luật đã chứng nhận rồi dựng output."""
+    records = {item.id: item.record for item in items}
+    name_of = {item.id: item.name for item in items}
+    flags = {item.id: item.flag for item in items}
+    decisions = {item.id: item.decision for item in items}
+    by_id = {item.id: item for item in items}
+    pairs = dedup.candidate_pairs(records, name_of, flags)
+    taken = {pair for found in pairs.values() for pair in found}
+    notes, waiting, pairs["M4"] = {}, [], []
+    if adjudicator:
+        asked = dedup.llm_candidates(records, name_of, flags, decisions, taken)
+        verdicts = adjudicator.same_entity([
+            {"id": pair, "a": _pair_side(by_id[pair[0]], flags), "b": _pair_side(by_id[pair[1]], flags)}
+            for pair in asked])
+        for pair in asked:
+            verdict = verdicts.get(pair)
+            if verdict is None:
+                waiting.append(dedup.candidate_entry("M4", pair, "chưa hỏi LLM"))
+            elif verdict["verdict"] == "same":
+                pairs["M4"].append(pair)
+                notes["M4", pair] = f"LLM: {verdict['reason']}"
+            elif verdict["verdict"] == "unsure":
+                waiting.append(dedup.candidate_entry("M4", pair, f"LLM không chắc: {verdict['reason']}"))
+    groups, review = dedup.merge_groups(pairs, certify.confirmed_rules(certified, versions), records, name_of, flags,
+                                        decisions, notes)
+    output = assemble(items, certify.confirmed_strata(certified, versions), groups, [*review, *waiting])
+    output.merge_candidates = [
+        {"rule": rule, "record_ids": list(pair),
+         "blocked": dedup.blockers(list(pair), records, name_of, flags, decisions)}
+        for rule in dedup.RULES for pair in pairs[rule]]
+    return output
 
 
 def write_outputs(output, out_dir, extra=None):
@@ -226,6 +296,7 @@ def write_outputs(output, out_dir, extra=None):
         out_dir / "id_map.jsonl": files.jsonl(output.id_map),
         out_dir / "entity" / "records.jsonl": files.jsonl(output.records),
         out_dir / "entity" / "review.jsonl": files.jsonl(output.review),
+        out_dir / "entity" / "merge_candidates.jsonl": files.jsonl(output.merge_candidates),
         out_dir / "entity" / "strata.json": json.dumps(strata, ensure_ascii=False, indent=1) + "\n",
     })
 
@@ -297,7 +368,7 @@ def run(args):
     items = analyze(records, context, model, adjudicator, _progress)
     keys = {"model_key": model_key, **keys}
     versions = certify.versions(args.path_groups, args.record_flags, **keys)
-    output = assemble(items, certify.confirmed_strata(certify.load_certified(args.certified), versions))
+    output = finish(items, certify.load_certified(args.certified), versions, adjudicator)
     write_outputs(output, args.out, {**keys, "rule_versions": versions})
     if args.update_ontology:
         update_ontology(Path(args.ontology) / "node_types.yaml", items, output.nodes)

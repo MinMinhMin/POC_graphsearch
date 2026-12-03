@@ -124,6 +124,17 @@ def confirmed_strata(certified, current):
     return frozenset(found)
 
 
+def confirmed_rules(certified, current):
+    """luật gộp -> cận dưới, chỉ những luật đạt và đúng phiên bản."""
+    found = {}
+    for stratum, entry in certified.items():
+        rule = stratum.removeprefix("merge/")
+        version = current.get("merge-llm" if rule == "M4" else "merge")
+        if stratum.startswith("merge/") and entry.get("passed") and entry.get("rule_version") == version:
+            found[rule] = entry["lower_bound"]
+    return found
+
+
 # ---- phiếu nhãn ----
 
 def _strata(args):
