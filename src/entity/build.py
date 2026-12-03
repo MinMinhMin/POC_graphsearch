@@ -302,7 +302,7 @@ def write_outputs(output, out_dir, extra=None):
 
 
 def update_ontology(path, items, nodes):
-    """Cập nhật record_count, path_groups, example_record_ids; giữ dòng chú thích đầu file."""
+    """Cập nhật record_count, path_groups, example_record_ids, thêm tên thuộc tính; giữ chú thích đầu file."""
     path = Path(path)
     text = path.read_text(encoding="utf-8")
     header = ""
@@ -311,8 +311,9 @@ def update_ontology(path, items, nodes):
             break
         header += line
     by_id = {item.id: item for item in items}
-    members, groups = {}, {}
+    members, groups, attributes = {}, {}, {}
     for node in nodes:
+        attributes.setdefault(node["node_type"], set()).update(node["attributes"])
         for record_id in node["source_ids"]:
             members.setdefault(node["node_type"], []).append(record_id)
             label = " › ".join(part for part in by_id[record_id].group if part) or NO_PATH
@@ -321,6 +322,7 @@ def update_ontology(path, items, nodes):
     for entry in entries:
         found = members.get(entry["name"], [])
         entry["record_count"] = len(found)
+        entry["attributes"] = sorted({*entry["attributes"], *attributes.get(entry["name"], ())})
         entry["path_groups"] = sorted(groups.get(entry["name"], ()))
         entry["example_record_ids"] = sorted(found)[:EXAMPLES]
     files.write_files({path: header + yaml.safe_dump(entries, allow_unicode=True, sort_keys=False, width=1000)})

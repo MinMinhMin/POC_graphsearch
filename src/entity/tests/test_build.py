@@ -96,6 +96,9 @@ class Build(unittest.TestCase):
         self.assertEqual(sum(item["record_count"] for item in items.values()), 6)
         self.assertEqual(items["School"]["example_record_ids"], ["b2"])
         self.assertEqual(items["School"]["path_groups"], [" › ".join(support.SCHOOL)])
+        self.assertEqual(items["School"]["attributes"], ["type_level", "type_signals", "type_status"])
+        self.assertIn("field", items["Person"]["attributes"])
+        self.assertEqual(items["Work"]["attributes"], [])
 
     def test_duplicate_record_id_fails(self):
         self.ws.write_records(support.RECORDS + support.RECORDS[:1])
