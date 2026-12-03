@@ -1,2 +1,46 @@
-# [graph-query] Chọn Graph Database rồi khai báo service ở đây (POC.md mục 2.2, 2.4).
-services: {}
+# [graph-query] Một lệnh chạy database và pipeline demo trên fixtures:
+#   docker compose up --build graph
+# Chỉ chạy database (để chạy lệnh từ máy):  docker compose up -d neo4j
+# Mật khẩu mặc định chỉ dùng cho POC chạy cục bộ; đổi bằng biến môi trường NEO4J_PASSWORD.
+services:
+  neo4j:
+    image: neo4j:5.26-community
+    environment:
+      NEO4J_AUTH: neo4j/${NEO4J_PASSWORD:-pocgraph123}
+    ports:
+      - "7474:7474"   # Neo4j Browser
+      - "7687:7687"   # Bolt
+    volumes:
+      - neo4j_data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "cypher-shell -u neo4j -p ${NEO4J_PASSWORD:-pocgraph123} 'RETURN 1' || exit 1"]
+      interval: 5s
+      timeout: 10s
+      retries: 30
+      start_period: 20s
+
+  graph:
+    build:
+      context: .
+      dockerfile: src/graph/Dockerfile
+    depends_on:
+      neo4j:
+        condition: service_healthy
+    environment:
+      NEO4J_URI: bolt://neo4j:7687
+      NEO4J_USER: neo4j
+      NEO4J_PASSWORD: ${NEO4J_PASSWORD:-pocgraph123}
+    volumes:
+      - ./out:/app/out
+    # Demo: nạp lô fixtures, nạp lô cập nhật, xuất graph.json, chạy kịch bản và ghi báo cáo.
+    entrypoint: ["sh", "-c"]
+    command:
+      - >
+        python -m src.graph load --in fixtures --ontology fixtures --reset &&
+        python -m src.graph load --in fixtures/update --ontology fixtures &&
+        python -m src.graph export --ontology fixtures &&
+        python -m src.graph scenarios --ontology fixtures --show-query &&
+        python -m src.graph report --ontology fixtures
+
+volumes:
+  neo4j_data:

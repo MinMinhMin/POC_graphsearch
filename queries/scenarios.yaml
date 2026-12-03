@@ -1,29 +1,151 @@
-# [graph-query] Câu hỏi và chuỗi quan hệ ví dụ của POC.md mục 2.3. Định dạng: TASK_SPLIT.md mục 2.8.
-# "^" trước tên quan hệ nghĩa là đi ngược chiều. expected hiện là đáp án trên fixtures/graph.json.
+# [graph-query] Kịch bản truy vấn. Định dạng: TASK_SPLIT.md mục 2.8. expected tính trên fixtures + fixtures/update.
+# query sinh bằng src/graph/query.py từ relation_chain; chạy: python3 -m src.graph scenarios
+# "^" trước tên quan hệ nghĩa là đi ngược chiều; quan hệ đối xứng đi được cả hai chiều.
 - id: Q01
   group: công việc, chức vụ
   question: Ông A đang làm việc hoặc giữ chức vụ tại công ty nào?
-  relation_chain: [works_for]
-  params: {person: Phạm Nhật Vượng}
-  query: ""
-  expected: [Vingroup]
-  status: unsupported
-  reason: Chưa chọn Graph Database, chưa chạy trên dữ liệu thật.
+  relation_chain:
+  - works_for
+  params:
+    person: Phạm Nhật Vượng
+  query: |-
+    MATCH (s:Entity:`Person`)-[:`works_for`]->(t:Entity)
+    WHERE (s.name = $person OR $person IN s.aliases) AND t <> s
+    RETURN DISTINCT t.name AS name ORDER BY name
+  expected:
+  - Vingroup
+  status: supported
+  reason: ''
 - id: Q02
   group: dự án
   question: Công ty đó đã phát triển hoặc thực hiện những dự án nào?
-  relation_chain: [works_for, ^subsidiary_of, develops]
-  params: {person: Phạm Nhật Vượng}
-  query: ""
-  expected: [Times City]
-  status: unsupported
-  reason: Chưa chọn Graph Database, chưa chạy trên dữ liệu thật.
+  relation_chain:
+  - works_for
+  - ^subsidiary_of
+  - develops
+  params:
+    person: Phạm Nhật Vượng
+  query: |-
+    MATCH (s:Entity:`Person`)-[:`works_for`]->(:Entity)<-[:`subsidiary_of`]-(:Entity)-[:`develops`]->(t:Entity)
+    WHERE (s.name = $person OR $person IN s.aliases) AND t <> s
+    RETURN DISTINCT t.name AS name ORDER BY name
+  expected:
+  - Times City
+  status: supported
+  reason: ''
 - id: Q03
   group: hoạt động, sự kiện
   question: Các dự án đó có những hoạt động hoặc sự kiện gì?
-  relation_chain: [works_for, ^subsidiary_of, develops, hosts]
-  params: {person: Phạm Nhật Vượng}
-  query: ""
-  expected: [nhạc nước, hội chợ]
+  relation_chain:
+  - works_for
+  - ^subsidiary_of
+  - develops
+  - hosts
+  params:
+    person: Phạm Nhật Vượng
+  query: |-
+    MATCH (s:Entity:`Person`)-[:`works_for`]->(:Entity)<-[:`subsidiary_of`]-(:Entity)-[:`develops`]->(:Entity)-[:`hosts`]->(t:Entity)
+    WHERE (s.name = $person OR $person IN s.aliases) AND t <> s
+    RETURN DISTINCT t.name AS name ORDER BY name
+  expected:
+  - hội chợ
+  - nhạc nước
+  status: supported
+  reason: ''
+- id: Q04
+  group: quan hệ cá nhân
+  question: Ông A có những đồng nghiệp nào cùng công ty? (đi xuôi rồi đi ngược cùng một quan hệ)
+  relation_chain:
+  - works_for
+  - ^works_for
+  params:
+    person: Phạm Nhật Vượng
+  query: |-
+    MATCH (s:Entity:`Person`)-[:`works_for`]->(:Entity)<-[:`works_for`]-(t:Entity)
+    WHERE (s.name = $person OR $person IN s.aliases) AND t <> s
+    RETURN DISTINCT t.name AS name ORDER BY name
+  expected:
+  - Phạm Thu Hương
+  status: supported
+  reason: ''
+- id: Q05
+  group: công việc, chức vụ
+  question: Những ai làm việc tại công ty X? (đi ngược chiều từ công ty)
+  relation_chain:
+  - ^works_for
+  params:
+    company: Vingroup
+  query: |-
+    MATCH (s:Entity:`Company`)<-[:`works_for`]-(t:Entity)
+    WHERE (s.name = $company OR $company IN s.aliases) AND t <> s
+    RETURN DISTINCT t.name AS name ORDER BY name
+  expected:
+  - Phạm Nhật Vượng
+  - Phạm Thu Hương
+  status: supported
+  reason: ''
+- id: Q06
+  group: hoạt động, sự kiện
+  question: Dự án X có những hoạt động hoặc sự kiện gì?
+  relation_chain:
+  - hosts
+  params:
+    project: Times City
+  query: |-
+    MATCH (s:Entity:`Project`)-[:`hosts`]->(t:Entity)
+    WHERE (s.name = $project OR $project IN s.aliases) AND t <> s
+    RETURN DISTINCT t.name AS name ORDER BY name
+  expected:
+  - hội chợ
+  - nhạc nước
+  status: supported
+  reason: ''
+- id: Q07
+  group: dự án
+  question: Ai làm việc ở công ty mẹ của công ty đã phát triển dự án X? (3 bước, đi ngược rồi xuôi rồi ngược)
+  relation_chain:
+  - ^develops
+  - subsidiary_of
+  - ^works_for
+  params:
+    project: Times City
+  query: |-
+    MATCH (s:Entity:`Project`)<-[:`develops`]-(:Entity)-[:`subsidiary_of`]->(:Entity)<-[:`works_for`]-(t:Entity)
+    WHERE (s.name = $project OR $project IN s.aliases) AND t <> s
+    RETURN DISTINCT t.name AS name ORDER BY name
+  expected:
+  - Phạm Nhật Vượng
+  - Phạm Thu Hương
+  status: supported
+  reason: ''
+- id: Q08
+  group: học vấn
+  question: Ông A tốt nghiệp trường nào?
+  relation_chain: []
+  params:
+    person: Phạm Nhật Vượng
+  query: ''
+  expected: []
   status: unsupported
-  reason: Chưa chọn Graph Database, chưa chạy trên dữ liệu thật.
+  reason: Ontology chưa có quan hệ học vấn (vd studied_at); dữ liệu hiện chỉ có works_for, owns, participates_in, subsidiary_of, develops, organizes, hosts, spouse_of.
+- id: Q09
+  group: thời gian
+  question: Ông A giữ chức vụ nào tại Vingroup trong năm 2015?
+  relation_chain:
+  - works_for
+  params:
+    person: Phạm Nhật Vượng
+  query: ''
+  expected: []
+  status: unsupported
+  reason: Cạnh works_for của Phạm Nhật Vượng không có start_date/end_date nên không lọc được theo năm; chỉ truy vấn được chức vụ hiện lưu trong attributes.role.
+- id: Q10
+  group: đồng tên
+  question: Nguyễn Văn Hùng nào đang làm việc tại Vingroup?
+  relation_chain: []
+  params:
+    person: Nguyễn Văn Hùng
+  query: ''
+  expected: []
+  status: unsupported
+  reason: 'Truy vấn theo tên chưa phân biệt người trùng tên: mỗi người là một node riêng, tên không đủ để xác định. Cần thêm điều kiện (nơi sinh, nghề, năm sinh) hoặc dùng node_id.'
