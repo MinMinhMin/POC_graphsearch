@@ -178,7 +178,8 @@ class MergedBuild(unittest.TestCase):
         self.certify("M1")
         entries = yaml.safe_load(self.ws.certified.read_text(encoding="utf-8"))
         strata = json.loads((self.ws.out / "entity" / "strata.json").read_text(encoding="utf-8"))
-        entries.append({**entries[0], "stratum": "Person/E2", "rule_version": strata["rule_versions"]["E2"]})
+        entries.append({**entries[0], "stratum": "Person/E2", "population": 1000, "sample_size": 313,
+                        "rule_version": strata["rule_versions"]["E2"]})
         self.ws.certified.write_text(yaml.safe_dump(entries), encoding="utf-8")
         self.build()
         nodes = self.ws.by("out/nodes.jsonl", "node_id")
@@ -198,6 +199,35 @@ class MergedBuild(unittest.TestCase):
         self.build()
         code, text = self.ws.run(*sample)
         self.assertEqual(code, 0, text)
+
+    def entry(self, stratum, level, population, sample_size):
+        strata = json.loads((self.ws.out / "entity" / "strata.json").read_text(encoding="utf-8"))
+        return {"stratum": stratum, "population": population, "sample_size": sample_size, "errors": 0,
+                "lower_bound": 0.991, "passed": True, "rule_version": strata["rule_versions"][level]}
+
+    def statuses(self):
+        return {key: node["attributes"]["type_status"]
+                for key, node in self.ws.by("out/nodes.jsonl", "node_id").items()}
+
+    def test_full_labelling_does_not_cover_members_added_later(self):
+        self.build()
+        count = sum(row["type_level"] == "E2" for row in self.ws.rows("out/entity/records.jsonl"))
+        for population, sample_size, expected in ((count, count, "confirmed"), (count - 1, count - 1, "tentative"),
+                                                  (count - 1, count - 2, "confirmed")):
+            with self.subTest(population=population, sample_size=sample_size):
+                self.ws.certified.write_text(
+                    yaml.safe_dump([self.entry("Person/E2", "E2", population, sample_size)]), encoding="utf-8")
+                self.build()
+                self.assertEqual(self.statuses()["c3"], expected)
+
+    def test_fully_labelled_rule_stops_merging_when_it_gets_new_pairs(self):
+        self.build()
+        self.certify("M1")                                   # gán toàn bộ đúng 1 cặp
+        self.ws.write_records((*self.RECORDS, support.record("e5", "Lý Tư", description="Một."),
+                               support.record("f6", "Lý Tư Tư", description="Một.",
+                                              g500k_hold={"source_entity_id": "e5"})))
+        self.build()
+        self.assertEqual(len(self.ws.rows("out/nodes.jsonl")), 6)
 
     def test_person_titles(self):
         self.build()

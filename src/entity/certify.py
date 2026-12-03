@@ -116,23 +116,32 @@ def load_certified(path):
     return {entry["stratum"]: entry for entry in yaml.safe_load(path.read_text(encoding="utf-8")) or []}
 
 
-def confirmed_strata(certified, current):
+def _covers(entry, count):
+    """Mẫu ngẫu nhiên nói về cả tầng hay luật; gán toàn bộ thì chỉ nói về đúng chừng đó phần tử đã xem."""
+    return entry.get("sample_size", 0) < entry.get("population", 0) or count <= entry.get("population", 0)
+
+
+def confirmed_strata(certified, current, counts=None):
+    """counts: tầng -> số bản ghi đang có."""
+    counts = counts or {}
     found = set()
     for stratum, entry in certified.items():
         level = stratum.rsplit("/", 1)[-1]
         if not stratum.startswith("merge/") and level != "C" and entry.get("passed") \
-                and entry.get("rule_version") == current.get(level):
+                and entry.get("rule_version") == current.get(level) and _covers(entry, counts.get(stratum, 0)):
             found.add(stratum)
     return frozenset(found)
 
 
-def confirmed_rules(certified, current):
-    """luật gộp -> cận dưới, chỉ những luật đạt và đúng phiên bản."""
+def confirmed_rules(certified, current, counts=None):
+    """luật gộp -> cận dưới, chỉ những luật đạt và đúng phiên bản. counts: luật -> số cặp không bị chặn."""
+    counts = counts or {}
     found = {}
     for stratum, entry in certified.items():
         rule = stratum.removeprefix("merge/")
         version = current.get("merge-llm" if rule == "M4" else "merge")
-        if stratum.startswith("merge/") and entry.get("passed") and entry.get("rule_version") == version:
+        if stratum.startswith("merge/") and entry.get("passed") and entry.get("rule_version") == version \
+                and _covers(entry, counts.get(rule, 0)):
             found[rule] = entry["lower_bound"]
     return found
 

@@ -283,17 +283,19 @@ def finish(items, certified, versions, adjudicator=None):
                 notes["M4", pair] = f"LLM: {verdict['reason']}"
             elif verdict["verdict"] == "unsure":
                 waiting.append(dedup.candidate_entry("M4", pair, f"LLM không chắc: {verdict['reason']}"))
-    groups, review = dedup.merge_groups(pairs, certify.confirmed_rules(certified, versions), records, name_of, flags,
-                                        decisions, notes)
-    output = assemble(items, certify.confirmed_strata(certified, versions), groups, [*review, *waiting])
+    candidates = [
+        {"rule": rule, "record_ids": list(pair),
+         "blocked": dedup.blockers(list(pair), records, name_of, flags, decisions)}
+        for rule in dedup.RULES for pair in pairs[rule]]
+    rules = certify.confirmed_rules(certified, versions, Counter(c["rule"] for c in candidates if not c["blocked"]))
+    groups, review = dedup.merge_groups(pairs, rules, records, name_of, flags, decisions, notes)
+    strata = Counter(f"{d.node_type}/{d.level}" for d in decisions.values())
+    output = assemble(items, certify.confirmed_strata(certified, versions, strata), groups, [*review, *waiting])
     if adjudicator:          # còn câu hỏi chưa trả lời thì tầng L và luật M4 chưa chốt thành phần
         output.strata["llm_pending"] = {
             "type": sum(item.before_llm.level == "C" and item.llm is None for item in items),
             "pair": sum(verdict is None for verdict in (verdicts.get(pair) for pair in asked))}
-    output.merge_candidates = [
-        {"rule": rule, "record_ids": list(pair),
-         "blocked": dedup.blockers(list(pair), records, name_of, flags, decisions)}
-        for rule in dedup.RULES for pair in pairs[rule]]
+    output.merge_candidates = candidates
     return output
 
 
