@@ -237,6 +237,48 @@ class GraphLinks(Workspace):
         self.assertError("graph.json", "hosts", "Person")
 
 
+class RecordFlagLinks(Workspace):
+    HEADER = "record_id,flags,node_type,reason\n"
+
+    def flags_file(self, text, encoding="utf-8"):
+        path = self.tmp / "record_flags.csv"
+        path.write_text(text, encoding=encoding)
+        return path
+
+    def errors(self, path):
+        return check.check_directory(self.dir, record_flags=path).errors
+
+    def test_missing_declared_flag(self):
+        errors = self.errors(self.flags_file(self.HEADER + "fx-0001,name_noise,,x\n"))
+        self.assertTrue(any("id_map.jsonl:" in e and "name_noise" in e for e in errors), errors)
+
+    def test_only_the_absent_flag_is_named(self):
+        errors = self.errors(self.flags_file(self.HEADER + "fx-0002,name_description_mismatch|test_record,,x\n"))
+        self.assertEqual(len(errors), 1, errors)
+        self.assertIn("test_record", errors[0])
+        self.assertNotIn("name_description_mismatch", errors[0])
+
+    def test_present_flag_unknown_id_and_type_only_rows_pass(self):
+        text = self.HEADER + "fx-0002,name_description_mismatch,,x\nkhong-co,name_noise,,x\nfx-0001,,Event,x\n"
+        self.assertEqual(self.errors(self.flags_file(text)), [])
+
+    def test_file_saved_with_bom(self):
+        errors = self.errors(self.flags_file(self.HEADER + "fx-0001,name_noise,,x\n", encoding="utf-8-sig"))
+        self.assertTrue(any("name_noise" in e for e in errors), errors)
+
+    def test_broken_flags_file_is_reported(self):
+        for path in (self.flags_file("id,flags\nfx-0001,name_noise\n"), self.tmp / "missing.csv"):
+            errors = self.errors(path)
+            self.assertTrue(any(e.startswith("record_flags.csv") for e in errors), errors)
+
+    def test_cli_option(self):
+        path = self.flags_file(self.HEADER + "fx-0001,name_noise,,x\n")
+        result = subprocess.run([sys.executable, "-m", "contract.check", "--dir", str(self.dir),
+                                 "--record-flags", str(path)], capture_output=True, text=True, cwd=ROOT)
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn("name_noise", result.stdout)
+
+
 class CommandLine(Workspace):
     def run_cli(self, *args):
         return subprocess.run([sys.executable, "-m", "contract.check", *args],
