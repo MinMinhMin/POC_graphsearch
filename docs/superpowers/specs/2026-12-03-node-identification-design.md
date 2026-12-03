@@ -4,6 +4,8 @@ Ngày: 03/12/2026. Trạng thái: **đã duyệt** ngày 03/12/2026. Căn cứ: 
 
 Chỗ ghi "(đề xuất)" là quyết định do người viết đặt, đã được duyệt cùng bản thiết kế.
 
+**Đã bổ sung** bằng [UI test, LLM qua 9router, model trên RTX 4050](2026-12-03-node-identification-ui-llm-design.md); chỗ khác nhau thì bản bổ sung thắng.
+
 ## 1. Mục đích
 
 Xác định node từ `branch_B.jsonl` **chính xác nhất có thể trước khi làm relation**. Node sai loại làm cạnh bị loại nhầm ở bước kiểm; node gộp nhầm làm cạnh gắn sai đối tượng.

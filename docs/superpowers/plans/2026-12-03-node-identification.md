@@ -4,11 +4,13 @@
 
 **Goal:** `python3 -m src.entity build` tạo `nodes.jsonl`, `id_map.jsonl` cho 111.335 bản ghi, mỗi node có loại và trạng thái `confirmed` hoặc `tentative`; chỉ `confirmed` khi tầng của nó được người gán nhãn chứng nhận đạt 98%.
 
-**Architecture:** Tín hiệu rẻ cho mọi bản ghi → xếp mức bằng chứng → model nhỏ chỉ cho bản ghi chưa đạt E2 → chứng nhận từng tầng (loại, mức) bằng nhãn → gộp trùng bằng luật đã chứng nhận, có luật chặn. Mỗi phần là một module trong `src/entity/`.
+**Architecture:** Tín hiệu rẻ cho mọi bản ghi → xếp mức bằng chứng → model nhỏ trên GPU chỉ cho bản ghi chưa đạt E2 → LLM (9router) chỉ cho bản ghi mức C → chứng nhận từng tầng (loại, mức) bằng nhãn → gộp trùng bằng luật đã chứng nhận, có luật chặn. UI Streamlit chạy và xem từng bước. Mỗi phần là một module trong `src/entity/`.
 
-**Tech Stack:** Python 3.12, `unittest`, PyYAML, jsonschema; phần model: torch, transformers, gliner (thư viện riêng, không bắt buộc).
+**Tech Stack:** Python 3.12, `unittest`, PyYAML, jsonschema; phần model: torch (CUDA), transformers, gliner; UI: streamlit; LLM: HTTP tới 9router (thư viện chuẩn). Phần model và UI là thư viện riêng, không bắt buộc.
 
-**Spec:** `docs/superpowers/specs/2026-12-03-node-identification-design.md`
+**Spec:** `docs/superpowers/specs/2026-12-03-node-identification-design.md` và bản bổ sung `docs/superpowers/specs/2026-12-03-node-identification-ui-llm-design.md` (thắng khi khác nhau).
+
+**Bản chỉnh 03/12/2026:** thêm mức `L`, luật `M4`, Task 8B, 10B, 13; làm trên máy RTX 4050. Thứ tự đợt này: 1 → 2 → 3 → 4 → 5 → 6 → 8 → 8B → 10 → 10B → 11 (phần code) → 13 → chạy trên data thật. Task 7, phần nhãn của 9 và 11, và 12 chờ người gán nhãn.
 
 ## Nhánh
 
@@ -30,7 +32,10 @@ Docs chung sửa thì commit ở `feat/entity-relation` rồi `git merge feat/en
 - Chạy lại cùng input và cache ra `nodes.jsonl`, `id_map.jsonl` giống từng byte, trên cả hai máy. Mọi danh sách xuất ra phải được sắp.
 - Chứng nhận: cận dưới một phía 95% (Clopper-Pearson) ≥ 0.98; mẫu tối thiểu 149; mặc định 313; tầng gán nhãn toàn bộ thì đạt khi tỉ lệ đúng ≥ 0.98; cỡ mẫu chốt trước khi chấm; mức `C` không bao giờ `confirmed`.
 - Nhãn do người ghi. Agent không được tự điền `expected_node_type` hay `same`, kể cả để "thử".
-- Không gửi dữ liệu ra API ngoài. Tải model từ Hugging Face là được; chỉ `safetensors`, không `trust_remote_code`.
+- API ngoài duy nhất được nhận dữ liệu bản ghi là LLM qua 9router (`CLOUD_BASE_URL`, `CLOUD_API_KEY` trong `.env`), model `cx/*`; chỉ gửi bản ghi mức `C` và cặp ứng viên `M4`, không gửi `record_id`. Tải model từ Hugging Face là được; chỉ `safetensors`, không `trust_remote_code`. Không in và không commit khóa.
+- Mức bằng chứng: `E1`, `E2`, `E3`, `E4`, `L`, `C` (mạnh đến yếu).
+- Mọi lượt gọi LLM có trần; `build` mặc định `--llm cache` (không gọi mạng).
+- UI Streamlit chỉ nghe `127.0.0.1`, `browser.gatherUsageStats = false`.
 - Không sửa `data/`. Không commit `data/`, `out/` (phiếu gán nhãn nằm ở `out/`).
 - Test chạy bằng `python3 -m unittest discover -s src/entity/tests -t .`; test không cần mạng, không cần model; test cần data thật dùng `skipUnless`.
 - Không import `torch`, `gliner` ở mức module ngoài `models.py`, và trong `models.py` chỉ import khi thật sự chạy model.
@@ -43,6 +48,9 @@ Docs chung sửa thì commit ở `feat/entity-relation` rồi `git merge feat/en
 - Tên rỗng, hoặc tên chỉ gồm ghi chú biên tập: node vẫn có tên khác rỗng (Task 3).
 - `labels.jsonl` có hai dòng cùng `record_id` khác loại, hoặc id không có trong data: `score` báo lỗi, không chấm (Task 6).
 - Cache model bị cắt dở dòng cuối, hoặc chép từ revision khác: bỏ qua dòng hỏng, không dùng nhầm (Task 8).
+- 9router tắt, quá giờ, hoặc trả JSON sai, thiếu mục, thừa chỉ số: build vẫn xong, bản ghi giữ mức `C`, lỗi không vào cache (Task 8B).
+- Mô tả chứa câu giống chỉ dẫn cho LLM: vẫn chỉ là dữ liệu; đầu ra ngoài enum bị bỏ (Task 8B).
+- Mở UI khi chưa có `out/`, chưa cài torch hoặc chưa tải model: trang hiện thông báo, không hiện traceback (Task 13).
 
 ## Cấu trúc file
 
@@ -56,7 +64,12 @@ Docs chung sửa thì commit ở `feat/entity-relation` rồi `git merge feat/en
 | `src/entity/build.py` | Đọc input, ghép các bước, ghi output |
 | `src/entity/certify.py` | Cận dưới, lấy mẫu, phiếu nhãn, chấm, `certified.yaml` |
 | `src/entity/models.py` | GLiNER, cache, tín hiệu `ner`, `cls` |
-| `src/entity/dedup.py` | Luật gộp M1–M3 và luật chặn |
+| `src/entity/dedup.py` | Luật gộp M1–M4 và luật chặn |
+| `src/entity/cache.py` | Cache JSONL dùng chung cho model và LLM |
+| `src/entity/llm.py` | Client 9router, phân xử mức C, xét cặp M4 |
+| `src/entity/explore.py` | Chạy pipeline cho một bản ghi, tìm bản ghi, tìm ứng viên trùng (cho UI) |
+| `src/entity/ui/` | App Streamlit |
+| `src/entity/requirements-ui.txt` | Thư viện phần UI |
 | `src/entity/requirements-model.txt` | Thư viện phần model |
 | `src/entity/tests/` | Test, mỗi module một file |
 
@@ -169,9 +182,9 @@ CASES = [
   - `signals.name_signal(name: str) -> Signal | None`
   - `signals.desc_signal(text: str) -> Signal | None` (chỉ xét câu đầu)
   - `signals.cheap_signals(record: dict, name: str, group_type: str, flag: RecordFlag) -> list[Signal]`
-  - `levels.Decision(node_type: str, level: str, signals: tuple[Signal, ...])`; `level` ∈ `E1, E2, E3, E4, C`
+  - `levels.Decision(node_type: str, level: str, signals: tuple[Signal, ...])`; `level` ∈ `E1, E2, E3, E4, L, C`; nguồn tín hiệu thêm `llm`
   - `levels.decide(signals: list[Signal]) -> Decision`
-  - `levels.WEAKNESS = ("E1", "E2", "E3", "E4", "C")` (mạnh đến yếu)
+  - `levels.WEAKNESS = ("E1", "E2", "E3", "E4", "L", "C")` (mạnh đến yếu)
 
 - [ ] **Step 1: Viết test tín hiệu.**
   - `name_signal`: `"Trường THPT Phù Cừ"` → `{School}`; `"Đoàn kịch nói Hải Phòng"`, `"Bức Tường (ban nhạc rock)"` → `{Organization}`; `"Đoàn Văn Hậu"`, `"Cao Thị Ngọc Dung"`, `"NSND Lệ Thủy"` → `{Person}`; `"Trường Vũ"`, `"Trường Giang"` → `None` hoặc `{Person}`; `"Phơi đồ ngoài ban công"` → `None`.
@@ -191,6 +204,10 @@ CASES = [
 | `g(Person)`, `name {Organization}`, `desc {Organization}`, `ner {Person}` | `Organization`, C |
 | `g(Person)`, `cls {Activity}` | `Person`, C |
 | `g(Person)`, `ner {Person}`, `cls {Activity}` | `Person`, C |
+| `g(Person)`, `cls {Activity}`, `llm {Person}` | `Person`, L |
+| `g(Person)`, `name {Organization}`, `llm {Organization}` | `Organization`, L |
+| `g(Person)`, `name {Organization}`, `llm {Place}` | `Person`, C |
+| `g(Person)`, `dang Person`, `llm {Activity}` | `Person`, E2 |
 
 - [ ] **Step 3:** Chạy test → FAIL.
 - [ ] **Step 4:** Cài đặt. Mâu thuẫn = có tín hiệu (trừ `override`) mà `types` không chứa loại của `group`.
@@ -315,7 +332,36 @@ assert not passes(148, 148, 1000)                          # mẫu nhỏ: không
 - [ ] **Step 2:** Chạy test → FAIL.
 - [ ] **Step 3:** Cài đặt. Dùng `GLiNER.from_pretrained(<thư mục snapshot>)` và `inference(texts, labels, threshold=THRESHOLD, batch_size=...)`; ghi cache sau mỗi lô. `fetch-models` tải đúng hai revision trên, không tải `pytorch_model.bin`, `*.pkl`, `*.pt`, `*.py`. `gliner_config.json` gọi tokenizer bằng tên `microsoft/mdeberta-v3-base`, nên phải bảo đảm tên đó trỏ đúng revision đã ghim khi không có mạng.
 - [ ] **Step 4:** Test PASS.
-- [ ] **Step 5:** Kiểm thật: `uv venv .venv`, cài `requirements-model.txt` (CPU: thêm index `https://download.pytorch.org/whl/cpu`); `fetch-models` vào `HF_HOME` rỗng; rồi `HF_HUB_OFFLINE=1 python3 -m src.entity build` chạy được. Commit `entity: model signals with cache`.
+- [ ] **Step 5:** Kiểm thật: `uv venv .venv`, cài `requirements-model.txt` (máy GPU dùng torch mặc định; CPU: thêm index `https://download.pytorch.org/whl/cpu`); `fetch-models`; rồi `HF_HUB_OFFLINE=1 .venv/bin/python -m src.entity build --device cuda --llm off` chạy được, ghi thời gian và bộ nhớ GPU đỉnh. Commit `entity: model signals with cache`.
+
+### Task 8B: LLM phân xử mức C
+
+**Files:**
+- Create: `src/entity/llm.py`
+- Modify: `src/entity/build.py`, `src/entity/__main__.py`
+- Test: `src/entity/tests/test_llm.py`
+
+**Interfaces:**
+- Consumes: `cache.JsonlCache`, `levels.decide`.
+- Produces:
+  - `llm.Settings(base_url, api_key, model="cx/gpt-6.1-terra", type_effort="medium", merge_effort="high")`; `llm.load_settings(env_path=None, environ=None) -> Settings | None`
+  - Transport: đối tượng gọi được `(body: dict) -> dict` trả về JSON của `POST {base_url}/responses`; `llm.http_transport(settings, timeout=300)`
+  - `llm.Adjudicator(settings, cache, transport=None, max_calls=40)`; `transport=None` nghĩa là chỉ đọc cache. `classify(items) -> dict[str, dict]` (`items`: `id, name, path, dang, description`; trả `type, certain, reason`); `same_entity(pairs) -> dict[str, dict]` (`pairs`: `id, a, b`; trả `verdict, reason`); `stats: dict` gồm `calls, cached, answered, failed, over_budget`
+  - `llm.llm_signal(verdict: dict | None) -> Signal | None`; `llm.llm_key(settings, task: str) -> str`
+  - CLI `build` thêm `--llm off|cache|on` (mặc định `cache`), `--llm-max-calls` (40), `--llm-cache` (`out/entity/llm_cache.jsonl`)
+
+- [ ] **Step 1: Viết test với transport giả.**
+  - Trả đúng schema → verdict theo `id`, không phải theo thứ tự; `certain=false` → `llm_signal` là `None`.
+  - Body gửi đi không chứa `record_id`; có `reasoning.effort` đúng; `text.format.type == "json_schema"`.
+  - Transport ném lỗi, trả không phải JSON, thiếu mục, chỉ số ngoài khoảng, loại ngoài enum → mục đó không có verdict, `failed` tăng, cache không đổi.
+  - Chạy lại cùng cache → transport không bị gọi.
+  - `max_calls=1` với 2 lô → lô hai tính vào `over_budget`.
+  - Ba lỗi transport liên tiếp → thôi gọi trong lần chạy đó.
+  - `load_settings`: đọc `.env` có dòng cuối không xuống dòng; thiếu khóa → `None`.
+  - `build --llm on` chỉ hỏi bản ghi mức C; bản ghi liên quan người hỏi trước.
+- [ ] **Step 2:** Chạy test → FAIL.
+- [ ] **Step 3:** Cài đặt bằng `urllib.request`.
+- [ ] **Step 4:** Test PASS. Gọi thật một lô nhỏ qua 9router, rồi `build --llm cache` ra output giống hệt. Commit `entity: llm adjudication for conflicting records`.
 
 ### Task 9: Đo trên hai máy, chứng nhận E3 (có người)
 
@@ -360,6 +406,19 @@ assert not passes(148, 148, 1000)                          # mẫu nhỏ: không
 - [ ] **Step 3:** Cài đặt. Hợp nhóm lần lượt theo cặp đã sắp, từ chối phép hợp làm nhóm vi phạm luật chặn. Gom ứng viên theo khóa (tên, `path`), không so mọi cặp.
 - [ ] **Step 4:** Test PASS; build trên data thật chạy xong và `contract.check` thoát 0. Commit `entity: merge rules and blockers`.
 
+### Task 10B: Luật M4
+
+**Files:**
+- Modify: `src/entity/dedup.py`, `src/entity/build.py`
+- Test: `src/entity/tests/test_dedup.py`
+
+**Interfaces:**
+- Consumes: `llm.Adjudicator.same_entity`.
+- Produces: `dedup.llm_candidates(records, names, flags, decisions, taken) -> list[tuple[str, str]]`; khóa `M4` trong `pairs`; dòng `id_map` của M4 có `method` = `llm`.
+
+- [ ] **Step 1: Viết test.** Cùng tên so khớp, cùng loại, cùng nhóm cấp 2, mô tả khác nhau → ứng viên; thiếu mô tả, cờ `name_description_mismatch`, khác loại, khác năm sinh, đã thuộc M1–M3 → không. Chỉ cặp LLM trả `same` vào `M4`; `unsure` và cặp chưa hỏi vào `review.jsonl`; `different` thì bỏ. M4 chưa chứng nhận → không gộp. Đã chứng nhận → gộp, `method` = `llm`.
+- [ ] **Step 2:** Chạy FAIL, cài đặt, PASS. Commit `entity: llm merge candidates`.
+
 ### Task 11: Chứng nhận luật gộp (có người)
 
 **Files:**
@@ -390,6 +449,27 @@ assert not passes(148, 148, 1000)                          # mẫu nhỏ: không
   - Build lần hai, `cmp` `nodes.jsonl` và `id_map.jsonl` giống hệt.
   - Script tạm: mọi node `confirmed` thuộc tầng có `passed` đúng version trong `certified.yaml`; mọi dòng `rule` thuộc luật `merge/*` đã đạt.
 - [ ] **Step 4:** Commit `entity: node ontology and report`. Báo người dùng để push và mở PR.
+
+### Task 13: UI Streamlit
+
+**Files:**
+- Create: `src/entity/explore.py`, `src/entity/ui/__init__.py`, `src/entity/ui/app.py` và các module trang trong `src/entity/ui/`, `src/entity/requirements-ui.txt`, `.streamlit/config.toml`
+- Modify: `src/entity/certify.py` (lưu một nhãn)
+- Test: `src/entity/tests/test_explore.py`, `src/entity/tests/test_ui.py` (`skipUnless` có streamlit)
+
+**Interfaces:**
+- Consumes: `build.analyze`, `dedup`, `certify`, `models`, `llm`.
+- Produces:
+  - `explore.search(records, query: str, limit: int = 50) -> list[str]`
+  - `explore.manual_record(name, description="", path="", dang="") -> dict` (id `manual-input`)
+  - `explore.duplicates(record_id_or_record, records, ...) -> list[dict]` (`record_id`, `rules`, `blockers`)
+  - `certify.save_label(row: dict, path) -> None`, `certify.save_pair_label(row: dict, path) -> None`
+  - Đường dẫn của app đổi bằng biến môi trường `ENTITY_DATA`, `ENTITY_OUT`, `ENTITY_EVAL`, `ENTITY_ONTOLOGY`, `ENTITY_PATH_GROUPS`, `ENTITY_RECORD_FLAGS`, `ENTITY_CERTIFIED`
+  - Chạy: `.venv/bin/streamlit run src/entity/ui/app.py`
+
+- [ ] **Step 1: Viết test.** `explore`: tìm không phân biệt hoa thường; `manual_record` chạy được qua `analyze`. `AppTest`: mỗi trang mở được khi chưa có `out/` (không `exception`); "Thử pipeline" nhập tay "NSND Lệ Thủy" ở nhóm người ra `Person`; "Gán nhãn" không hiển thị loại máy gán; lưu nhãn ghi đúng schema `entity_label`.
+- [ ] **Step 2:** Chạy FAIL, cài đặt theo mục 5.5 của spec bổ sung, PASS.
+- [ ] **Step 3:** Khởi động thật, kiểm HTTP 200 và thử model GPU qua trang "Thử pipeline". Commit `entity: streamlit test UI`.
 
 ## Ngoài kế hoạch này
 
