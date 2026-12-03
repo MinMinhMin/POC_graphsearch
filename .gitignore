@@ -3,4 +3,9 @@ out/
 __pycache__/
 *.pyc
 .venv/
+# cấu hình riêng của coding agent
+.claude/
+.codex/
 .serena/
+.superpowers/
+CLAUDE.local.md
