@@ -2,7 +2,7 @@
 import argparse
 import sys
 
-from src.entity import build, certify
+from src.entity import build, certify, models
 
 
 def _common():
@@ -16,6 +16,15 @@ def _common():
     return common
 
 
+def _fetch_models(args):
+    try:
+        print(f"model đã sẵn sàng: {models.fetch_models()}")
+    except (models.ModelError, OSError) as error:
+        print(f"lỗi: {error}", file=sys.stderr)
+        return 1
+    return 0
+
+
 def parser():
     top = argparse.ArgumentParser(prog="python3 -m src.entity", description=__doc__)
     commands = top.add_subparsers(dest="command", required=True)
@@ -23,6 +32,9 @@ def parser():
 
     command = commands.add_parser("build", parents=parent, help="tạo nodes.jsonl, id_map.jsonl")
     command.add_argument("--no-model", action="store_true", help="không dùng model cục bộ")
+    command.add_argument("--device", choices=["auto", "cpu", "cuda"], default="auto")
+    command.add_argument("--batch-size", type=int, default=32)
+    command.add_argument("--cache", help="cache kết quả model (mặc định <out>/entity/model_cache.jsonl)")
     command.add_argument("--update-ontology", action="store_true", help="ghi số đếm vào node_types.yaml")
     command.set_defaults(run=build.main)
 
@@ -43,6 +55,9 @@ def parser():
     command = commands.add_parser("score", parents=parent, help="chấm mẫu, ghi certified.yaml và báo cáo")
     command.add_argument("--eval", default="eval/entity")
     command.set_defaults(run=certify.score_main)
+
+    command = commands.add_parser("fetch-models", help="tải model đã ghim revision")
+    command.set_defaults(run=_fetch_models)
     return top
 
 

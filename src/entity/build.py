@@ -10,9 +10,10 @@ import yaml
 from contract import ids
 from contract.make_path_groups import path_levels, read_jsonl, read_path_groups
 from contract.validate import read_record_flags
-from src.entity import certify, files, levels, names, signals
+from src.entity import cache, certify, files, levels, models, names, signals
 
 CERTIFIED = Path(__file__).resolve().parent / "certified.yaml"
+SENTENCE_LIMIT = 400      # độ dài câu đầu mô tả đưa cho model
 STAGES = ("cheap", "model", "llm")
 NO_PATH = "(không có path)"
 EXAMPLES = 5
@@ -105,8 +106,15 @@ def group_problems(records, context):
     return problems
 
 
-def analyze(records, context):
-    """Item cho mỗi bản ghi, theo thứ tự id."""
+def _sentence(item):
+    """Câu đầu mô tả dùng cho model; bỏ mô tả của bản ghi bị cờ lệch tên."""
+    if signals.MISMATCH_FLAG in item.flag.flags:
+        return ""
+    return signals.first_sentence(signals.description(item.record))[:SENTENCE_LIMIT]
+
+
+def analyze(records, context, model=None, progress=None):
+    """Item cho mỗi bản ghi, theo thứ tự id. model: models.Runner, None thì bỏ chặng model."""
     items = []
     for record in sorted(records, key=lambda r: r["id"]):
         flag = context.flags.get(record["id"], signals.RecordFlag())
@@ -114,6 +122,11 @@ def analyze(records, context):
         group_type = context.group_types[path_levels((record.get("attrs") or {}).get("path"))]
         found = signals.cheap_signals(record, name, group_type, flag)
         items.append(Item(record, name, flag, {"cheap": levels.decide(found)}))
+    if model:
+        targets = [item for item in items if item.stages["cheap"].level not in ("E1", "E2")]
+        found = model.run([(item.name, _sentence(item)) for item in targets], progress)
+        for item, extra in zip(targets, found, strict=True):
+            item.stages["model"] = levels.decide([*item.stages["cheap"].signals, *extra])
     return items
 
 
@@ -213,19 +226,32 @@ def update_ontology(path, items, nodes):
     files.write_files({path: header + yaml.safe_dump(entries, allow_unicode=True, sort_keys=False, width=1000)})
 
 
+def _progress(stage, done, total):
+    print(f"  {stage}: {done}/{total}", flush=True)
+
+
 def run(args):
     context = load_context(args.path_groups, args.record_flags, args.ontology)
     records = load_records(args.data)
     problems = group_problems(records, context)
     if problems:
         raise BuildError("\n".join(problems))
-    items = analyze(records, context)
-    model_key = llm_key = "none"
+    model, model_key = None, "none"
+    if not args.no_model:
+        predictor = models.GlinerPredictor(args.device, args.batch_size)
+        model = models.Runner(predictor, cache.JsonlCache(args.cache or Path(args.out) / "entity" / "model_cache.jsonl"))
+        model_key = models.model_key()
+    items = analyze(records, context, model, _progress)
+    llm_key = "none"
     versions = certify.versions(args.path_groups, args.record_flags, model_key, llm_key)
     output = assemble(items, certify.confirmed_strata(certify.load_certified(args.certified), versions))
     write_outputs(output, args.out, {"model_key": model_key, "llm_key": llm_key, "rule_versions": versions})
     if args.update_ontology:
         update_ontology(Path(args.ontology) / "node_types.yaml", items, output.nodes)
+    if model:
+        peak = predictor.peak_memory_mb() if hasattr(predictor, "peak_memory_mb") else None
+        print(f"model: {model.stats['predicted']} văn bản mới, {model.stats['cached']} lấy từ cache, "
+              f"{model.stats['seconds']:.0f} giây" + (f", đỉnh GPU {peak} MB" if peak else ""))
     print(f"{output.strata['total_records']} bản ghi -> {len(output.nodes)} node, "
           f"{output.strata['confirmed_records']} bản ghi đã chốt, {len(output.review)} mục chờ xét ({args.out})")
 
@@ -233,7 +259,7 @@ def run(args):
 def main(args):
     try:
         run(args)
-    except BuildError as error:
+    except (BuildError, models.ModelError) as error:
         print(f"lỗi: {error}", file=sys.stderr)
         return 1
     return 0
