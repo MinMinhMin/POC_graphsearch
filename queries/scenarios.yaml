@@ -9,9 +9,9 @@
   params:
     person: Phạm Nhật Vượng
   query: |-
-    MATCH (s:Entity:`Person`)-[:`works_for`]->(t:Entity)
+    MATCH (s:`Person`)-[:`works_for`]->(t:`Company`)
     WHERE (s.name = $person OR $person IN s.aliases) AND t <> s
-    RETURN DISTINCT t.name AS name ORDER BY name
+    RETURN DISTINCT t.node_id AS node_id, t.name AS name ORDER BY name, node_id
   expected:
   - Vingroup
   status: supported
@@ -26,9 +26,9 @@
   params:
     person: Phạm Nhật Vượng
   query: |-
-    MATCH (s:Entity:`Person`)-[:`works_for`]->(:Entity)<-[:`subsidiary_of`]-(:Entity)-[:`develops`]->(t:Entity)
+    MATCH (s:`Person`)-[:`works_for`]->(:`Company`)<-[:`subsidiary_of`]-(:`Company`)-[:`develops`]->(t:`Project`)
     WHERE (s.name = $person OR $person IN s.aliases) AND t <> s
-    RETURN DISTINCT t.name AS name ORDER BY name
+    RETURN DISTINCT t.node_id AS node_id, t.name AS name ORDER BY name, node_id
   expected:
   - Times City
   status: supported
@@ -44,9 +44,9 @@
   params:
     person: Phạm Nhật Vượng
   query: |-
-    MATCH (s:Entity:`Person`)-[:`works_for`]->(:Entity)<-[:`subsidiary_of`]-(:Entity)-[:`develops`]->(:Entity)-[:`hosts`]->(t:Entity)
+    MATCH (s:`Person`)-[:`works_for`]->(:`Company`)<-[:`subsidiary_of`]-(:`Company`)-[:`develops`]->(:`Project`)-[:`hosts`]->(t:`Event`)
     WHERE (s.name = $person OR $person IN s.aliases) AND t <> s
-    RETURN DISTINCT t.name AS name ORDER BY name
+    RETURN DISTINCT t.node_id AS node_id, t.name AS name ORDER BY name, node_id
   expected:
   - hội chợ
   - nhạc nước
@@ -61,9 +61,9 @@
   params:
     person: Phạm Nhật Vượng
   query: |-
-    MATCH (s:Entity:`Person`)-[:`works_for`]->(:Entity)<-[:`works_for`]-(t:Entity)
+    MATCH (s:`Person`)-[:`works_for`]->(:`Company`)<-[:`works_for`]-(t:`Person`)
     WHERE (s.name = $person OR $person IN s.aliases) AND t <> s
-    RETURN DISTINCT t.name AS name ORDER BY name
+    RETURN DISTINCT t.node_id AS node_id, t.name AS name ORDER BY name, node_id
   expected:
   - Phạm Thu Hương
   status: supported
@@ -76,9 +76,9 @@
   params:
     company: Vingroup
   query: |-
-    MATCH (s:Entity:`Company`)<-[:`works_for`]-(t:Entity)
+    MATCH (s:`Company`)<-[:`works_for`]-(t:`Person`)
     WHERE (s.name = $company OR $company IN s.aliases) AND t <> s
-    RETURN DISTINCT t.name AS name ORDER BY name
+    RETURN DISTINCT t.node_id AS node_id, t.name AS name ORDER BY name, node_id
   expected:
   - Phạm Nhật Vượng
   - Phạm Thu Hương
@@ -92,9 +92,9 @@
   params:
     project: Times City
   query: |-
-    MATCH (s:Entity:`Project`)-[:`hosts`]->(t:Entity)
+    MATCH (s:`Project`)-[:`hosts`]->(t:`Event`)
     WHERE (s.name = $project OR $project IN s.aliases) AND t <> s
-    RETURN DISTINCT t.name AS name ORDER BY name
+    RETURN DISTINCT t.node_id AS node_id, t.name AS name ORDER BY name, node_id
   expected:
   - hội chợ
   - nhạc nước
@@ -110,9 +110,9 @@
   params:
     project: Times City
   query: |-
-    MATCH (s:Entity:`Project`)<-[:`develops`]-(:Entity)-[:`subsidiary_of`]->(:Entity)<-[:`works_for`]-(t:Entity)
+    MATCH (s:`Project`)<-[:`develops`]-(:`Company`)-[:`subsidiary_of`]->(:`Company`)<-[:`works_for`]-(t:`Person`)
     WHERE (s.name = $project OR $project IN s.aliases) AND t <> s
-    RETURN DISTINCT t.name AS name ORDER BY name
+    RETURN DISTINCT t.node_id AS node_id, t.name AS name ORDER BY name, node_id
   expected:
   - Phạm Nhật Vượng
   - Phạm Thu Hương
@@ -148,4 +148,4 @@
   query: ''
   expected: []
   status: unsupported
-  reason: 'Truy vấn theo tên chưa phân biệt người trùng tên: mỗi người là một node riêng, tên không đủ để xác định. Cần thêm điều kiện (nơi sinh, nghề, năm sinh) hoặc dùng node_id.'
+  reason: 'Tên không đủ để xác định một người trùng tên. Bước chọn ứng viên có ở `python -m src.graph find` và `ask --name` (dừng và in danh sách khi nhiều ứng viên), nhưng định dạng kịch bản không biểu diễn được lựa chọn của người dùng; fixtures cũng chưa có hai người trùng tên.'

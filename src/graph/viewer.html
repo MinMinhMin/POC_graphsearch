@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Graph viewer</title>
+<style>
+  :root {
+    --bg: #0d1117; --panel: #161b22; --panel-2: #1c2330; --line: #30363d; --text: #e6edf3;
+    --muted: #8b949e; --accent: #58a6ff; --hit: #f0b429; --danger: #ff7b72;
+    --mono: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    background: var(--bg); color: var(--text); font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    display: grid; grid-template-columns: 300px 1fr 330px; grid-template-rows: 100%; overflow: hidden;
+  }
+  aside { background: var(--panel); overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 16px; }
+  #side-left { border-right: 1px solid var(--line); }
+  #side-right { border-left: 1px solid var(--line); }
+  h1 { font-size: 15px; margin: 0; letter-spacing: .01em; }
+  h2 { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 0 0 8px; font-weight: 600; }
+  .muted { color: var(--muted); }
+  .small { font-size: 12px; }
+  button, input, select {
+    font: inherit; color: var(--text); background: var(--panel-2); border: 1px solid var(--line); border-radius: 6px; padding: 6px 10px;
+  }
+  button { cursor: pointer; }
+  button:hover { border-color: var(--accent); }
+  button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  button.primary { background: #1f6feb; border-color: #1f6feb; color: #fff; }
+  button.primary:hover { background: #1158c7; border-color: #1158c7; }
+  input[type=text] { width: 100%; }
+  .row { display: flex; gap: 6px; flex-wrap: wrap; }
+  .row > * { flex: 1 1 auto; }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .stat { background: var(--panel-2); border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; }
+  .stat b { display: block; font-size: 18px; font-variant-numeric: tabular-nums; }
+  .stat span { font-size: 11px; color: var(--muted); }
+  label.check { display: flex; align-items: center; gap: 8px; padding: 3px 0; cursor: pointer; user-select: none; }
+  label.check input { accent-color: var(--accent); margin: 0; }
+  .swatch { width: 11px; height: 11px; border-radius: 50%; flex: none; }
+  .count { margin-left: auto; color: var(--muted); font-variant-numeric: tabular-nums; font-size: 12px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+  .chip {
+    font: 12px var(--mono); padding: 2px 7px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel-2); cursor: pointer; color: var(--text);
+  }
+  .chip:hover { border-color: var(--accent); }
+  #stage { position: relative; min-width: 0; }
+  canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+  #banner {
+    position: absolute; left: 12px; top: 12px; right: 12px; pointer-events: none; display: flex; gap: 8px; flex-wrap: wrap; align-items: flex-start;
+  }
+  .pill { pointer-events: auto; background: rgba(22,27,34,.92); border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; font-size: 12px; }
+  .pill.warn { border-color: var(--hit); color: var(--hit); }
+  #tip {
+    position: absolute; pointer-events: none; background: rgba(22,27,34,.96); border: 1px solid var(--line); border-radius: 6px;
+    padding: 5px 9px; font-size: 12px; max-width: 280px; display: none; z-index: 5;
+  }
+  #drop {
+    position: absolute; inset: 0; display: none; align-items: center; justify-content: center; font-size: 18px; z-index: 6;
+    background: rgba(13,17,23,.85); border: 2px dashed var(--accent); margin: 8px; border-radius: 12px;
+  }
+  #stage.dragging #drop { display: flex; }
+  #tools { position: absolute; right: 12px; bottom: 12px; display: flex; flex-direction: column; gap: 6px; }
+  #tools button { width: 34px; height: 34px; padding: 0; font-size: 16px; background: rgba(22,27,34,.92); }
+  .kv { display: grid; grid-template-columns: 92px 1fr; gap: 3px 8px; font-size: 13px; }
+  .kv dt { color: var(--muted); } .kv dd { margin: 0; overflow-wrap: anywhere; }
+  .tag { display: inline-block; font-size: 11px; padding: 1px 8px; border-radius: 999px; border: 1px solid currentColor; }
+  .card { background: var(--panel-2); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; margin-top: 6px; font-size: 13px; }
+  .card.click { cursor: pointer; } .card.click:hover { border-color: var(--accent); }
+  .ev { font-size: 12px; color: var(--muted); margin-top: 4px; border-left: 2px solid var(--line); padding-left: 8px; overflow-wrap: anywhere; }
+  .rel { font-family: var(--mono); color: var(--hit); }
+  .result li { margin: 2px 0; } .result { padding-left: 18px; margin: 6px 0 0; }
+  .err { color: var(--danger); font-size: 12px; margin-top: 6px; }
+  .ok { color: #7ee787; font-size: 12px; margin-top: 6px; }
+  @media (max-width: 1000px) {
+    body { grid-template-columns: 1fr; grid-template-rows: auto minmax(60vh, 1fr) auto; overflow: auto; }
+    #side-left, #side-right { border: 0; }
+  }
+</style>
+</head>
+<body>
+<aside id="side-left">
+  <div>
+    <h1>Graph viewer</h1>
+    <div class="muted small" id="source">Chưa nạp dữ liệu</div>
+  </div>
+
+  <div>
+    <h2>Dữ liệu</h2>
+    <div class="row">
+      <button class="primary" id="btn-open">Mở graph.json…</button>
+      <button id="btn-sample">Dữ liệu mẫu</button>
+    </div>
+    <div class="muted small" style="margin-top:6px">Hoặc kéo thả file graph.json vào vùng đồ thị.</div>
+    <input type="file" id="file" accept=".json,application/json" hidden>
+  </div>
+
+  <div>
+    <h2>Thống kê</h2>
+    <div class="stats">
+      <div class="stat"><b id="st-nodes">0</b><span>node</span></div>
+      <div class="stat"><b id="st-edges">0</b><span>quan hệ</span></div>
+      <div class="stat"><b id="st-ext">0</b><span>external</span></div>
+    </div>
+  </div>
+
+  <div>
+    <h2>Tìm node</h2>
+    <input type="text" id="search" placeholder="Tên hoặc alias…" autocomplete="off" aria-label="Tìm node">
+    <div id="search-results"></div>
+  </div>
+
+  <div>
+    <h2>Loại node</h2>
+    <div id="f-nodes"></div>
+  </div>
+
+  <div>
+    <h2>Loại quan hệ</h2>
+    <div id="f-rels"></div>
+  </div>
+
+  <div>
+    <h2>Hiển thị</h2>
+    <label class="check"><input type="checkbox" id="opt-edge-labels" checked> Nhãn trên cạnh</label>
+    <label class="check"><input type="checkbox" id="opt-ext" checked> Node external</label>
+  </div>
+</aside>
+
+<main id="stage">
+  <canvas id="cv" aria-label="Đồ thị"></canvas>
+  <div id="banner"></div>
+  <div id="tip"></div>
+  <div id="drop">Thả graph.json vào đây</div>
+  <div id="tools">
+    <button id="z-in" title="Phóng to" aria-label="Phóng to">+</button>
+    <button id="z-out" title="Thu nhỏ" aria-label="Thu nhỏ">−</button>
+    <button id="z-fit" title="Vừa khung" aria-label="Vừa khung">⤢</button>
+    <button id="relayout" title="Sắp xếp lại" aria-label="Sắp xếp lại">↻</button>
+  </div>
+</main>
+
+<aside id="side-right">
+  <div>
+    <h2>Truy vấn nhiều bước</h2>
+    <div class="muted small" style="margin-bottom:6px">Giống <code>relation_chain</code> trong scenarios.yaml. <code>^</code> đi ngược chiều, <code>~</code> đi cả hai chiều.</div>
+    <input type="text" id="q-start" list="names" placeholder="Node xuất phát (tên hoặc alias)" autocomplete="off" aria-label="Node xuất phát">
+    <datalist id="names"></datalist>
+    <input type="text" id="q-chain" placeholder="works_for ^subsidiary_of develops" style="margin-top:6px;font-family:var(--mono)" autocomplete="off" aria-label="Chuỗi quan hệ">
+    <div class="chips" id="q-chips"></div>
+    <div class="row" style="margin-top:8px">
+      <button class="primary" id="q-run">Chạy</button>
+      <button id="q-clear">Xóa</button>
+    </div>
+    <div id="q-out"></div>
+  </div>
+  <div id="detail">
+    <h2>Chi tiết</h2>
+    <div class="muted small">Bấm vào node hoặc cạnh để xem chi tiết và bằng chứng.</div>
+  </div>
+</aside>
+
+<script>
+"use strict";
+const SAMPLE = {"ontology_version":"fixtures","nodes":[{"node_id":"160d0ca6-2385-4d47-ac8b-9f61a7f1e7a2","node_type":"Person","name":"Phạm Nhật Vượng","aliases":["Phạm Nhật Vượng (Chủ tịch Vingroup)","Phạm Nhật Vượng (Vingroup)"],"attributes":{},"source_ids":["160d0ca6-2385-4d47-ac8b-9f61a7f1e7a2","378bc152-4147-4977-841d-724b65e45b7f","7a2e50b9-c16c-489e-8a54-0b7d0ec1ce73","eeb72eaa-4c5e-4edd-8b4a-bb50a44bdec0"],"external":false},{"node_id":"c6eef33a-2514-4af5-b1ac-bbf6aeabfc35","node_type":"Person","name":"Phạm Thu Hương","aliases":["Phạm Thu Hương - Phó Chủ tịch Vingroup, vợ Phạm Nhật Vượng"],"attributes":{},"source_ids":["c6eef33a-2514-4af5-b1ac-bbf6aeabfc35"],"external":false},{"node_id":"fx-0002","node_type":"Person","name":"Trần Thị Mẫu","aliases":["Trần Thị Mẫu - Giám đốc Công ty Mẫu C"],"attributes":{},"source_ids":["fx-0002"],"external":false},{"node_id":"fx-0001","node_type":"Person","name":"Nguyễn Văn Mẫu","aliases":["Nguyễn Văn Mẫu (Công ty Mẫu A)"],"attributes":{},"source_ids":["fx-0001","fx-0003"],"external":false},{"node_id":"fx-0004","node_type":"Person","name":"Lê Thị Mẫu","aliases":[],"attributes":{},"source_ids":["fx-0004"],"external":false},{"node_id":"m:116b9e36e5c64f4f","node_type":"Company","name":"Vingroup","aliases":["Tập đoàn Vingroup"],"attributes":{},"source_ids":[],"external":true},{"node_id":"m:d1ec267f3853fe64","node_type":"Company","name":"Vinhomes","aliases":[],"attributes":{},"source_ids":[],"external":true},{"node_id":"m:b48f0d075edd7ee4","node_type":"Project","name":"Times City","aliases":[],"attributes":{},"source_ids":[],"external":true},{"node_id":"m:3c1d99e48d6576ae","node_type":"Event","name":"nhạc nước","aliases":[],"attributes":{},"source_ids":[],"external":true},{"node_id":"m:98150b3942a94426","node_type":"Event","name":"hội chợ","aliases":[],"attributes":{},"source_ids":[],"external":true},{"node_id":"m:9f432149db5f7afb","node_type":"Company","name":"Công ty Mẫu A","aliases":["Tập đoàn Mẫu A"],"attributes":{},"source_ids":[],"external":true},{"node_id":"m:790c37c9abb54052","node_type":"Event","name":"Hội chợ Mẫu","aliases":[],"attributes":{},"source_ids":[],"external":true},{"node_id":"m:59cdd963dc468097","node_type":"Company","name":"Công ty Mẫu C","aliases":[],"attributes":{},"source_ids":[],"external":true}],"relationships":[{"relation_type":"works_for","source_id":"160d0ca6-2385-4d47-ac8b-9f61a7f1e7a2","target_id":"m:116b9e36e5c64f4f","attributes":{"role":"Chủ tịch","start_date":null,"end_date":null},"provenance":[{"record_id":"POC.md","field":"2.3","evidence":"Phạm Nhật Vượng → Chủ tịch → Vingroup → Có Vinhomes → Phát triển dự án Times City → Có các hoạt động như nhạc nước, hội chợ","method":"manual","confidence":1.0,"extracted_at":""},{"record_id":"160d0ca6-2385-4d47-ac8b-9f61a7f1e7a2","field":"description","evidence":"Ông là nhà sáng lập và Chủ tịch Hội đồng quản trị của Tập đoàn Vingroup","method":"manual","confidence":1.0,"extracted_at":""},{"record_id":"7a2e50b9-c16c-489e-8a54-0b7d0ec1ce73","field":"description","evidence":"Ông là nhà sáng lập và Chủ tịch Hội đồng quản trị của Tập đoàn Vingroup","method":"manual","confidence":1.0,"extracted_at":""}]},{"relation_type":"works_for","source_id":"c6eef33a-2514-4af5-b1ac-bbf6aeabfc35","target_id":"m:116b9e36e5c64f4f","attributes":{"role":"Phó Chủ tịch","start_date":null,"end_date":null},"provenance":[{"record_id":"c6eef33a-2514-4af5-b1ac-bbf6aeabfc35","field":"canonical_name","evidence":"Phạm Thu Hương - Phó Chủ tịch Vingroup","method":"manual","confidence":1.0,"extracted_at":""}]},{"relation_type":"subsidiary_of","source_id":"m:d1ec267f3853fe64","target_id":"m:116b9e36e5c64f4f","attributes":{"role":null,"start_date":null,"end_date":null},"provenance":[{"record_id":"POC.md","field":"2.3","evidence":"Phạm Nhật Vượng → Chủ tịch → Vingroup → Có Vinhomes → Phát triển dự án Times City → Có các hoạt động như nhạc nước, hội chợ","method":"manual","confidence":1.0,"extracted_at":""}]},{"relation_type":"develops","source_id":"m:d1ec267f3853fe64","target_id":"m:b48f0d075edd7ee4","attributes":{"role":null,"start_date":null,"end_date":null},"provenance":[{"record_id":"POC.md","field":"2.3","evidence":"Phạm Nhật Vượng → Chủ tịch → Vingroup → Có Vinhomes → Phát triển dự án Times City → Có các hoạt động như nhạc nước, hội chợ","method":"manual","confidence":1.0,"extracted_at":""}]},{"relation_type":"hosts","source_id":"m:b48f0d075edd7ee4","target_id":"m:3c1d99e48d6576ae","attributes":{"role":null,"start_date":null,"end_date":null},"provenance":[{"record_id":"POC.md","field":"2.3","evidence":"Phạm Nhật Vượng → Chủ tịch → Vingroup → Có Vinhomes → Phát triển dự án Times City → Có các hoạt động như nhạc nước, hội chợ","method":"manual","confidence":1.0,"extracted_at":""}]},{"relation_type":"hosts","source_id":"m:b48f0d075edd7ee4","target_id":"m:98150b3942a94426","attributes":{"role":null,"start_date":null,"end_date":null},"provenance":[{"record_id":"POC.md","field":"2.3","evidence":"Phạm Nhật Vượng → Chủ tịch → Vingroup → Có Vinhomes → Phát triển dự án Times City → Có các hoạt động như nhạc nước, hội chợ","method":"manual","confidence":1.0,"extracted_at":""}]},{"relation_type":"spouse_of","source_id":"160d0ca6-2385-4d47-ac8b-9f61a7f1e7a2","target_id":"c6eef33a-2514-4af5-b1ac-bbf6aeabfc35","attributes":{"role":null,"start_date":null,"end_date":null},"provenance":[{"record_id":"c6eef33a-2514-4af5-b1ac-bbf6aeabfc35","field":"canonical_name","evidence":"vợ Phạm Nhật Vượng","method":"manual","confidence":1.0,"extracted_at":""},{"record_id":"160d0ca6-2385-4d47-ac8b-9f61a7f1e7a2","field":"attrs.description","evidence":"vợ ông là bà Phạm Thu Hương","method":"manual","confidence":1.0,"extracted_at":""}]},{"relation_type":"works_for","source_id":"fx-0001","target_id":"m:9f432149db5f7afb","attributes":{"role":"Tổng giám đốc","start_date":null,"end_date":null,"conflicts":{"role":["Giám đốc","Chủ tịch"]}},"provenance":[{"record_id":"fx-0001","field":"description","evidence":"Ông làm Giám đốc Công ty Mẫu A","method":"llm","confidence":0.9,"extracted_at":"2026-12-01"},{"record_id":"fx-0001","field":"attrs.description","evidence":"ông là Chủ tịch Công ty Mẫu A","method":"llm","confidence":0.6,"extracted_at":"2026-12-01"},{"record_id":"fx-0003","field":"description","evidence":"giữ chức Tổng giám đốc Công ty Mẫu A","method":"llm","confidence":0.95,"extracted_at":"2026-12-02"}]},{"relation_type":"works_for","source_id":"fx-0001","target_id":"m:9f432149db5f7afb","attributes":{"role":null,"start_date":"2010","end_date":null},"provenance":[{"record_id":"fx-0001","field":"attrs.description","evidence":"ông làm việc tại Công ty Mẫu A từ năm 2010","method":"manual","confidence":1.0,"extracted_at":""}]},{"relation_type":"owns","source_id":"fx-0001","target_id":"m:9f432149db5f7afb","attributes":{"role":null,"start_date":"2015","end_date":null},"provenance":[{"record_id":"fx-0001","field":"description","evidence":"là chủ sở hữu Công ty Mẫu A từ năm 2015","method":"manual","confidence":1.0,"extracted_at":""},{"record_id":"fx-0003","field":"description","evidence":"sở hữu Tập đoàn Mẫu A từ năm 2015","method":"manual","confidence":1.0,"extracted_at":""}]},{"relation_type":"participates_in","source_id":"fx-0001","target_id":"m:790c37c9abb54052","attributes":{"role":"diễn giả","start_date":null,"end_date":null},"provenance":[{"record_id":"fx-0001","field":"description","evidence":"là diễn giả tại Hội chợ Mẫu","method":"manual","confidence":1.0,"extracted_at":""}]},{"relation_type":"organizes","source_id":"m:9f432149db5f7afb","target_id":"m:790c37c9abb54052","attributes":{"role":null,"start_date":null,"end_date":null},"provenance":[{"record_id":"fx-0001","field":"description","evidence":"Hội chợ Mẫu do Công ty Mẫu A tổ chức","method":"manual","confidence":1.0,"extracted_at":""}]},{"relation_type":"works_for","source_id":"fx-0002","target_id":"m:59cdd963dc468097","attributes":{"role":"Giám đốc","start_date":null,"end_date":null},"provenance":[{"record_id":"fx-0002","field":"canonical_name","evidence":"Giám đốc Công ty Mẫu C","method":"manual","confidence":1.0,"extracted_at":""}]},{"relation_type":"participates_in","source_id":"fx-0004","target_id":"m:790c37c9abb54052","attributes":{"role":"khách mời","start_date":null,"end_date":null},"provenance":[{"record_id":"fx-0004","field":"description","evidence":"khách mời tại Hội chợ Mẫu","method":"manual","confidence":1.0,"extracted_at":""}]}]}; // fixtures/update/graph.json, nhúng sẵn để mở file là xem được
+
+// ---------- state ----------
+const $ = (id) => document.getElementById(id);
+const cv = $("cv"), ctx = cv.getContext("2d");
+const G = { nodes: [], edges: [], byId: new Map(), out: new Map(), inn: new Map(), source: "", skipped: 0 };
+const view = { s: 1, tx: 0, ty: 0, w: 0, h: 0, dpr: 1 };
+const filt = { types: new Set(), rels: new Set(), labels: true, ext: true };
+const ui = { sel: null, hover: null, path: null, dirty: true, alpha: 0, drag: null };
+const PALETTE = { Person: "#58a6ff", Company: "#f0b429", Event: "#7ee787", Project: "#d2a8ff", Organization: "#ff7b72" };
+
+const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const norm = (s) => String(s ?? "").normalize("NFC").toLowerCase().trim();
+const typeColor = (t) => {
+  if (PALETTE[t]) return PALETTE[t];
+  let h = 0; for (const c of t) h = (h * 31 + c.charCodeAt(0)) % 360;
+  return `hsl(${h} 65% 62%)`;
+};
+const radius = (n) => 8 + Math.min(n.deg, 10) * 1.1;
+const clip = (s, n) => (s.length > n ? s.slice(0, n - 1) + "…" : s);
+
+// ---------- load ----------
+function loadGraph(raw, source) {
+  if (!raw || !Array.isArray(raw.nodes) || !Array.isArray(raw.relationships)) throw new Error("File không phải graph.json (thiếu nodes hoặc relationships)");
+  G.nodes = []; G.edges = []; G.byId = new Map(); G.out = new Map(); G.inn = new Map(); G.skipped = 0; G.source = source;
+  const N = raw.nodes.length;
+  raw.nodes.forEach((n, i) => {
+    const a = (i / Math.max(N, 1)) * Math.PI * 2, r = 60 + 14 * Math.sqrt(N);
+    const node = {
+      id: n.node_id, type: n.node_type || "?", name: n.name || n.node_id, aliases: n.aliases || [], attrs: n.attributes || {},
+      external: !!n.external, src: n.source_ids || [], deg: 0, x: Math.cos(a) * r + (Math.random() - .5) * 20, y: Math.sin(a) * r + (Math.random() - .5) * 20, vx: 0, vy: 0,
+    };
+    G.nodes.push(node); G.byId.set(node.id, node); G.out.set(node.id, []); G.inn.set(node.id, []);
+  });
+  raw.relationships.forEach((r, i) => {
+    const s = G.byId.get(r.source_id), t = G.byId.get(r.target_id);
+    if (!s || !t) { G.skipped++; return; }
+    const e = { i, type: r.relation_type, s, t, attrs: r.attributes || {}, prov: r.provenance || [], off: 0 };
+    G.edges.push(e); G.out.get(s.id).push(e); G.inn.get(t.id).push(e); s.deg++; t.deg++;
+  });
+  const groups = new Map();
+  for (const e of G.edges) {
+    const k = e.s.id < e.t.id ? e.s.id + "|" + e.t.id : e.t.id + "|" + e.s.id;
+    if (!groups.has(k)) groups.set(k, []);
+    groups.get(k).push(e);
+  }
+  for (const list of groups.values()) list.forEach((e, k) => { e.off = (k - (list.length - 1) / 2) * 42; });
+  filt.types = new Set(G.nodes.map((n) => n.type)); filt.rels = new Set(G.edges.map((e) => e.type));
+  ui.sel = null; ui.path = null; $("q-out").innerHTML = "";
+  buildSidebar(); showDetail(null); banner();
+  ui.alpha = 1; settle(260); fit(); ui.dirty = true;
+}
+
+function parseText(text, source) {
+  try { loadGraph(JSON.parse(text), source); }
+  catch (err) { banner(String(err.message || err), true); }
+}
+
+function banner(msg, warn) {
+  const items = [];
+  if (msg) items.push(`<span class="pill ${warn ? "warn" : ""}">${esc(msg)}</span>`);
+  else {
+    if (G.skipped) items.push(`<span class="pill warn">${G.skipped} quan hệ trỏ tới node không có trong file, đã bỏ qua</span>`);
+    if (G.nodes.length > 400) items.push(`<span class="pill warn">${G.nodes.length} node: bố cục có thể chậm, nên lọc theo loại</span>`);
+  }
+  $("banner").innerHTML = items.join("");
+}
+
+// ---------- sidebar ----------
+function buildSidebar() {
+  $("source").textContent = G.source;
+  $("st-nodes").textContent = G.nodes.length; $("st-edges").textContent = G.edges.length;
+  $("st-ext").textContent = G.nodes.filter((n) => n.external).length;
+  const tc = new Map(), rc = new Map();
+  G.nodes.forEach((n) => tc.set(n.type, (tc.get(n.type) || 0) + 1));
+  G.edges.forEach((e) => rc.set(e.type, (rc.get(e.type) || 0) + 1));
+  $("f-nodes").innerHTML = [...tc].sort().map(([t, c]) =>
+    `<label class="check"><input type="checkbox" data-t="${esc(t)}" checked><span class="swatch" style="background:${typeColor(t)}"></span>${esc(t)}<span class="count">${c}</span></label>`).join("");
+  $("f-rels").innerHTML = [...rc].sort().map(([t, c]) =>
+    `<label class="check"><input type="checkbox" data-r="${esc(t)}" checked><span class="rel">${esc(t)}</span><span class="count">${c}</span></label>`).join("");
+  $("q-chips").innerHTML = [...rc.keys()].sort().map((t) => `<button class="chip" data-add="${esc(t)}">${esc(t)}</button>`).join("");
+  $("names").innerHTML = G.nodes.map((n) => `<option value="${esc(n.name)}">`).join("");
+  $("search").value = ""; $("search-results").innerHTML = "";
+}
+
+$("f-nodes").addEventListener("change", (ev) => {
+  const t = ev.target.dataset.t; if (t == null) return;
+  ev.target.checked ? filt.types.add(t) : filt.types.delete(t); afterFilter();
+});
+$("f-rels").addEventListener("change", (ev) => {
+  const t = ev.target.dataset.r; if (t == null) return;
+  ev.target.checked ? filt.rels.add(t) : filt.rels.delete(t); afterFilter();
+});
+$("opt-edge-labels").addEventListener("change", (ev) => { filt.labels = ev.target.checked; ui.dirty = true; });
+$("opt-ext").addEventListener("change", (ev) => { filt.ext = ev.target.checked; afterFilter(); });
+function afterFilter() { ui.alpha = Math.max(ui.alpha, .5); ui.dirty = true; }
+
+const nodeVisible = (n) => filt.types.has(n.type) && (filt.ext || !n.external);
+const edgeVisible = (e) => filt.rels.has(e.type) && nodeVisible(e.s) && nodeVisible(e.t);
+
+$("search").addEventListener("input", () => {
+  const q = norm($("search").value), box = $("search-results");
+  if (!q) { box.innerHTML = ""; return; }
+  const hits = G.nodes.filter((n) => norm(n.name).includes(q) || n.aliases.some((a) => norm(a).includes(q))).slice(0, 8);
+  box.innerHTML = hits.length
+    ? hits.map((n) => `<div class="card click" data-focus="${esc(n.id)}"><span class="swatch" style="display:inline-block;background:${typeColor(n.type)}"></span> ${esc(n.name)} <span class="muted small">${esc(n.type)}</span></div>`).join("")
+    : `<div class="muted small" style="margin-top:6px">Không thấy node nào.</div>`;
+});
+$("search-results").addEventListener("click", (ev) => {
+  const el = ev.target.closest("[data-focus]"); if (!el) return;
+  const n = G.byId.get(el.dataset.focus); select(n, true);
+});
+
+// ---------- layout ----------
+function step() {
+  const vis = G.nodes.filter(nodeVisible), n = vis.length;
+  for (let i = 0; i < n; i++) {
+    const a = vis[i];
+    for (let j = i + 1; j < n; j++) {
+      const b = vis[j]; let dx = a.x - b.x, dy = a.y - b.y, d2 = dx * dx + dy * dy;
+      if (d2 < 1) { dx = Math.random() - .5; dy = Math.random() - .5; d2 = 1; }
+      if (d2 > 640000) continue;
+      const f = 5200 / d2, d = Math.sqrt(d2);
+      dx = dx / d * f; dy = dy / d * f; a.vx += dx; a.vy += dy; b.vx -= dx; b.vy -= dy;
+    }
+  }
+  for (const e of G.edges) {
+    if (!edgeVisible(e)) continue;
+    const dx = e.t.x - e.s.x, dy = e.t.y - e.s.y, d = Math.sqrt(dx * dx + dy * dy) || 1, f = (d - 130) * .03;
+    const fx = dx / d * f, fy = dy / d * f; e.s.vx += fx; e.s.vy += fy; e.t.vx -= fx; e.t.vy -= fy;
+  }
+  for (const a of vis) {
+    a.vx -= a.x * .006; a.vy -= a.y * .006;
+    if (a === ui.drag?.node) { a.vx = a.vy = 0; continue; }
+    a.vx *= .82; a.vy *= .82; a.x += a.vx * ui.alpha; a.y += a.vy * ui.alpha;
+  }
+  ui.alpha *= .985;
+}
+function settle(k) { const keep = ui.alpha; ui.alpha = 1; for (let i = 0; i < k; i++) { step(); ui.alpha = Math.max(ui.alpha, .15); } ui.alpha = keep; }
+$("relayout").addEventListener("click", () => { G.nodes.forEach((n) => { n.x += (Math.random() - .5) * 120; n.y += (Math.random() - .5) * 120; }); ui.alpha = 1; ui.dirty = true; });
+
+// ---------- geometry ----------
+const toScreen = (x, y) => [x * view.s + view.tx, y * view.s + view.ty];
+const toWorld = (x, y) => [(x - view.tx) / view.s, (y - view.ty) / view.s];
+function curve(e) {
+  const a = e.s, b = e.t, mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+  if (!e.off) return { c: [mx, my], straight: true };
+  const lo = a.id < b.id ? a : b, hi = lo === a ? b : a;
+  let nx = -(hi.y - lo.y), ny = hi.x - lo.x; const l = Math.hypot(nx, ny) || 1;
+  return { c: [mx + nx / l * e.off * 2, my + ny / l * e.off * 2], straight: false };
+}
+const bez = (p0, c, p1, t) => { const u = 1 - t; return [u * u * p0[0] + 2 * u * t * c[0] + t * t * p1[0], u * u * p0[1] + 2 * u * t * c[1] + t * t * p1[1]]; };
+
+function fit() {
+  const vis = G.nodes.filter(nodeVisible); if (!vis.length) return;
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for (const n of vis) { x0 = Math.min(x0, n.x); y0 = Math.min(y0, n.y); x1 = Math.max(x1, n.x); y1 = Math.max(y1, n.y); }
+  const pad = 70, w = Math.max(x1 - x0, 1), h = Math.max(y1 - y0, 1);
+  view.s = Math.min(view.w / (w + pad * 2), view.h / (h + pad * 2), 2);
+  view.tx = view.w / 2 - (x0 + w / 2) * view.s; view.ty = view.h / 2 - (y0 + h / 2) * view.s; ui.dirty = true;
+}
+function zoomAt(f, sx, sy) {
+  const [wx, wy] = toWorld(sx, sy); view.s = Math.max(.08, Math.min(view.s * f, 6));
+  view.tx = sx - wx * view.s; view.ty = sy - wy * view.s; ui.dirty = true;
+}
+$("z-in").onclick = () => zoomAt(1.3, view.w / 2, view.h / 2);
+$("z-out").onclick = () => zoomAt(1 / 1.3, view.w / 2, view.h / 2);
+$("z-fit").onclick = fit;
+
+// ---------- highlight state ----------
+function emphasis() {
+  if (ui.path) return { nodes: ui.path.nodes, edges: ui.path.edges, kind: "path" };
+  if (ui.sel?.kind === "node") {
+    const ns = new Set([ui.sel.obj]), es = new Set();
+    for (const e of [...G.out.get(ui.sel.obj.id), ...G.inn.get(ui.sel.obj.id)]) if (edgeVisible(e)) { es.add(e); ns.add(e.s); ns.add(e.t); }
+    return { nodes: ns, edges: es, kind: "sel" };
+  }
+  if (ui.sel?.kind === "edge") return { nodes: new Set([ui.sel.obj.s, ui.sel.obj.t]), edges: new Set([ui.sel.obj]), kind: "sel" };
+  return null;
+}
+
+// ---------- draw ----------
+function resize() {
+  const r = cv.getBoundingClientRect(); view.dpr = window.devicePixelRatio || 1;
+  view.w = r.width; view.h = r.height; cv.width = Math.round(r.width * view.dpr); cv.height = Math.round(r.height * view.dpr); ui.dirty = true;
+}
+new ResizeObserver(resize).observe($("stage"));
+
+function draw() {
+  ctx.setTransform(view.dpr, 0, 0, view.dpr, 0, 0); ctx.clearRect(0, 0, view.w, view.h);
+  if (!G.nodes.length) {
+    ctx.fillStyle = "#8b949e"; ctx.font = "15px system-ui"; ctx.textAlign = "center"; ctx.fillText("Mở graph.json hoặc kéo thả file vào đây", view.w / 2, view.h / 2); return;
+  }
+  const emp = emphasis(), pathMode = emp?.kind === "path";
+  ctx.setTransform(view.dpr * view.s, 0, 0, view.dpr * view.s, view.dpr * view.tx, view.dpr * view.ty);
+  const px = 1 / view.s;
+
+  for (const e of G.edges) {
+    if (!edgeVisible(e)) continue;
+    const on = !emp || emp.edges.has(e), hover = ui.hover?.kind === "edge" && ui.hover.obj === e;
+    const { c } = curve(e), a = e.s, b = e.t;
+    const ra = radius(a) + 2, rb = radius(b) + 5;
+    const dA = Math.hypot(c[0] - a.x, c[1] - a.y) || 1, dB = Math.hypot(b.x - c[0], b.y - c[1]) || 1;
+    const p0 = [a.x + (c[0] - a.x) / dA * ra, a.y + (c[1] - a.y) / dA * ra];
+    const p1 = [b.x - (b.x - c[0]) / dB * rb, b.y - (b.y - c[1]) / dB * rb];
+    const col = on ? (pathMode ? "#f0b429" : hover || emp ? "#79c0ff" : "#6e7681") : "rgba(110,118,129,.18)";
+    ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = (on && emp ? 2.2 : hover ? 2.2 : 1.3) * px;
+    ctx.beginPath(); ctx.moveTo(p0[0], p0[1]); ctx.quadraticCurveTo(c[0], c[1], p1[0], p1[1]); ctx.stroke();
+    const ang = Math.atan2(p1[1] - c[1], p1[0] - c[0]), L = 9 * px;
+    ctx.beginPath(); ctx.moveTo(p1[0] + Math.cos(ang) * 4 * px, p1[1] + Math.sin(ang) * 4 * px);
+    ctx.lineTo(p1[0] - Math.cos(ang - .4) * L, p1[1] - Math.sin(ang - .4) * L);
+    ctx.lineTo(p1[0] - Math.cos(ang + .4) * L, p1[1] - Math.sin(ang + .4) * L); ctx.closePath(); ctx.fill();
+    if (filt.labels && on && view.s > .45) {
+      const m = bez(p0, c, p1, .5);
+      ctx.font = `${11 * px}px ui-monospace, Consolas, monospace`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.lineWidth = 3.5 * px; ctx.strokeStyle = "#0d1117"; ctx.strokeText(e.type, m[0], m[1]);
+      ctx.fillStyle = pathMode ? "#f0b429" : "#c9a227"; ctx.fillText(e.type, m[0], m[1]);
+    }
+  }
+
+  for (const n of G.nodes) {
+    if (!nodeVisible(n)) continue;
+    const on = !emp || emp.nodes.has(n), r = radius(n), col = typeColor(n.type);
+    const isSel = ui.sel?.kind === "node" && ui.sel.obj === n, isStart = ui.path?.starts.has(n), isEnd = ui.path?.ends.has(n);
+    ctx.globalAlpha = on ? 1 : .2;
+    ctx.beginPath(); ctx.arc(n.x, n.y, r, 0, Math.PI * 2);
+    ctx.fillStyle = n.external ? "#0d1117" : col; ctx.fill();
+    ctx.lineWidth = (n.external ? 2.2 : 1.5) * px; ctx.strokeStyle = col;
+    if (n.external) ctx.setLineDash([4 * px, 3 * px]); ctx.stroke(); ctx.setLineDash([]);
+    if (isSel || isStart || isEnd || (ui.hover?.kind === "node" && ui.hover.obj === n)) {
+      ctx.beginPath(); ctx.arc(n.x, n.y, r + 4 * px, 0, Math.PI * 2);
+      ctx.lineWidth = 2.5 * px; ctx.strokeStyle = isEnd ? "#7ee787" : isStart ? "#f0b429" : "#e6edf3"; ctx.stroke();
+    }
+    if (view.s > .35 || isSel) {
+      ctx.font = `${12.5 * px}px system-ui, "Segoe UI", sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "top";
+      const label = clip(n.name, 26); ctx.lineWidth = 4 * px; ctx.strokeStyle = "#0d1117"; ctx.strokeText(label, n.x, n.y + r + 5 * px);
+      ctx.fillStyle = "#e6edf3"; ctx.fillText(label, n.x, n.y + r + 5 * px);
+    }
+    ctx.globalAlpha = 1;
+  }
+}
+(function loop() {
+  if (ui.alpha > .01 || ui.drag) { step(); if (ui.drag?.moved) ui.alpha = Math.max(ui.alpha, .3); ui.dirty = true; }
+  if (ui.dirty) { ui.dirty = false; draw(); }
+  requestAnimationFrame(loop);
+})();
+
+// ---------- interaction ----------
+function pick(sx, sy) {
+  const [wx, wy] = toWorld(sx, sy);
+  for (let i = G.nodes.length - 1; i >= 0; i--) {
+    const n = G.nodes[i]; if (!nodeVisible(n)) continue;
+    if (Math.hypot(n.x - wx, n.y - wy) <= radius(n) + 3 / view.s) return { kind: "node", obj: n };
+  }
+  let best = null, bd = 7 / view.s;
+  for (const e of G.edges) {
+    if (!edgeVisible(e)) continue;
+    const { c } = curve(e);
+    for (let k = 1; k < 16; k++) {
+      const p = bez([e.s.x, e.s.y], c, [e.t.x, e.t.y], k / 16), d = Math.hypot(p[0] - wx, p[1] - wy);
+      if (d < bd) { bd = d; best = { kind: "edge", obj: e }; }
+    }
+  }
+  return best;
+}
+const local = (ev) => { const r = cv.getBoundingClientRect(); return [ev.clientX - r.left, ev.clientY - r.top]; };
+
+cv.addEventListener("pointerdown", (ev) => {
+  const [sx, sy] = local(ev), hit = pick(sx, sy); cv.setPointerCapture(ev.pointerId);
+  ui.drag = { sx, sy, moved: false, node: hit?.kind === "node" ? hit.obj : null, pan: !(hit?.kind === "node"), tx: view.tx, ty: view.ty, hit };
+});
+cv.addEventListener("pointermove", (ev) => {
+  const [sx, sy] = local(ev), d = ui.drag;
+  if (d) {
+    if (Math.hypot(sx - d.sx, sy - d.sy) > 4) d.moved = true;
+    if (d.moved && d.node) { const [wx, wy] = toWorld(sx, sy); d.node.x = wx; d.node.y = wy; }
+    else if (d.moved && d.pan) { view.tx = d.tx + sx - d.sx; view.ty = d.ty + sy - d.sy; }
+    ui.dirty = true; return;
+  }
+  const hit = pick(sx, sy), prev = ui.hover;
+  ui.hover = hit; cv.style.cursor = hit ? "pointer" : "grab";
+  if (!!hit !== !!prev || hit?.obj !== prev?.obj) ui.dirty = true;
+  const tip = $("tip");
+  if (hit) {
+    tip.style.display = "block"; tip.style.left = sx + 14 + "px"; tip.style.top = sy + 14 + "px";
+    tip.innerHTML = hit.kind === "node"
+      ? `<b>${esc(hit.obj.name)}</b><br><span class="muted">${esc(hit.obj.type)}${hit.obj.external ? " · external" : ""}</span>`
+      : `<span class="rel">${esc(hit.obj.type)}</span><br>${esc(hit.obj.s.name)} → ${esc(hit.obj.t.name)}`;
+  } else tip.style.display = "none";
+});
+cv.addEventListener("pointerup", () => {
+  const d = ui.drag; ui.drag = null;
+  if (d && !d.moved) { d.hit ? select(d.hit.obj, false, d.hit.kind) : (ui.sel = null, showDetail(null)); }
+  ui.dirty = true;
+});
+cv.addEventListener("pointerleave", () => { $("tip").style.display = "none"; if (ui.hover) { ui.hover = null; ui.dirty = true; } });
+cv.addEventListener("wheel", (ev) => { ev.preventDefault(); const [sx, sy] = local(ev); zoomAt(Math.exp(-ev.deltaY * .0015), sx, sy); }, { passive: false });
+cv.addEventListener("dblclick", fit);
+
+function select(obj, center, kind) {
+  if (!obj) return;
+  ui.sel = { kind: kind || (obj.s ? "edge" : "node"), obj };
+  if (center && ui.sel.kind === "node") { view.tx = view.w / 2 - obj.x * view.s; view.ty = view.h / 2 - obj.y * view.s; }
+  showDetail(ui.sel); ui.dirty = true;
+}
+
+// ---------- detail ----------
+function kvList(obj) {
+  const keys = Object.keys(obj || {}).filter((k) => obj[k] !== null && obj[k] !== "" && !(Array.isArray(obj[k]) && !obj[k].length));
+  if (!keys.length) return `<div class="muted small">Không có</div>`;
+  return `<dl class="kv">${keys.map((k) => `<dt>${esc(k)}</dt><dd>${esc(typeof obj[k] === "object" ? JSON.stringify(obj[k]) : obj[k])}</dd>`).join("")}</dl>`;
+}
+function provHtml(prov) {
+  if (!prov.length) return `<div class="muted small">Không có bằng chứng</div>`;
+  return prov.map((p) => `<div class="card"><div class="small"><b>${esc(p.method || "?")}</b> · độ tin cậy ${esc(p.confidence ?? "?")}</div>
+    <div class="small muted">bản ghi ${esc(clip(p.record_id || "", 40))} · trường ${esc(p.field || "")}</div>
+    <div class="ev" title="${esc(p.evidence)}">${esc(clip(p.evidence || "", 240))}</div></div>`).join("");
+}
+function edgeCard(e, from) {
+  const other = from ? (e.s === from ? e.t : e.s) : null, dir = from ? (e.s === from ? "→" : "←") : "";
+  return `<div class="card click" data-edge="${e.i}"><span class="rel">${esc(e.type)}</span> ${dir} ${other ? esc(other.name) : esc(e.s.name) + " → " + esc(e.t.name)}
+    ${e.attrs.role ? `<div class="small muted">vai trò: ${esc(e.attrs.role)}</div>` : ""}</div>`;
+}
+function showDetail(sel) {
+  const box = $("detail");
+  if (!sel) { box.innerHTML = `<h2>Chi tiết</h2><div class="muted small">Bấm vào node hoặc cạnh để xem chi tiết và bằng chứng.</div>`; return; }
+  if (sel.kind === "node") {
+    const n = sel.obj, es = [...G.out.get(n.id), ...G.inn.get(n.id)];
+    box.innerHTML = `<h2>Node</h2>
+      <div style="font-size:16px;font-weight:600">${esc(n.name)}</div>
+      <div style="margin:4px 0 10px"><span class="tag" style="color:${typeColor(n.type)}">${esc(n.type)}</span>${n.external ? ` <span class="tag muted">external</span>` : ""}</div>
+      <dl class="kv"><dt>node_id</dt><dd class="small" style="font-family:var(--mono)">${esc(n.id)}</dd>
+        <dt>aliases</dt><dd>${n.aliases.length ? n.aliases.map(esc).join("<br>") : '<span class="muted">không có</span>'}</dd>
+        <dt>source_ids</dt><dd>${n.src.length ? n.src.length + " bản ghi" : '<span class="muted">không có</span>'}</dd></dl>
+      <h2 style="margin-top:12px">Thuộc tính</h2>${kvList(n.attrs)}
+      <h2 style="margin-top:12px">Quan hệ (${es.length})</h2>${es.map((e) => edgeCard(e, n)).join("") || '<div class="muted small">Không có</div>'}
+      <button style="margin-top:10px" data-start="${esc(n.id)}">Dùng làm điểm xuất phát</button>`;
+  } else {
+    const e = sel.obj;
+    box.innerHTML = `<h2>Quan hệ</h2>
+      <div><span class="rel" style="font-size:15px">${esc(e.type)}</span></div>
+      <div class="card click" data-node="${esc(e.s.id)}">${esc(e.s.name)} <span class="muted small">${esc(e.s.type)}</span></div>
+      <div class="muted" style="text-align:center">↓</div>
+      <div class="card click" data-node="${esc(e.t.id)}" style="margin-top:0">${esc(e.t.name)} <span class="muted small">${esc(e.t.type)}</span></div>
+      <h2 style="margin-top:12px">Thuộc tính</h2>${kvList(e.attrs)}
+      <h2 style="margin-top:12px">Bằng chứng (${e.prov.length})</h2>${provHtml(e.prov)}`;
+  }
+}
+$("detail").addEventListener("click", (ev) => {
+  const ed = ev.target.closest("[data-edge]"), nd = ev.target.closest("[data-node]"), st = ev.target.closest("[data-start]");
+  if (ed) select(G.edges.find((e) => e.i == ed.dataset.edge), false, "edge");
+  else if (nd) select(G.byId.get(nd.dataset.node), true, "node");
+  else if (st) $("q-start").value = G.byId.get(st.dataset.start).name;
+});
+
+// ---------- multi-hop ----------
+function parseChain(text) {
+  return text.trim().split(/[\s,>]+/).filter(Boolean).map((tok) => {
+    const mode = tok[0] === "^" ? "rev" : tok[0] === "~" ? "both" : "fwd";
+    return { mode, name: mode === "fwd" ? tok : tok.slice(1) };
+  });
+}
+function runChain() {
+  const out = $("q-out"), name = $("q-start").value.trim(), steps = parseChain($("q-chain").value);
+  const err = (m) => { out.innerHTML = `<div class="err">${esc(m)}</div>`; ui.path = null; ui.dirty = true; };
+  if (!G.nodes.length) return err("Chưa có graph.");
+  if (!name) return err("Nhập node xuất phát.");
+  if (!steps.length) return err("Nhập chuỗi quan hệ.");
+  const known = new Set(G.edges.map((e) => e.type)), bad = steps.find((s) => !s.name || !known.has(s.name));
+  if (bad) return err(`Quan hệ "${bad.name}" không có trong graph.`);
+  const q = norm(name), starts = new Set(G.nodes.filter((n) => norm(n.name) === q || n.aliases.some((a) => norm(a) === q)));
+  if (!starts.size) return err(`Không có node tên "${name}".`);
+
+  filt.types = new Set(G.nodes.map((n) => n.type)); filt.rels = new Set(G.edges.map((e) => e.type)); filt.ext = true; $("opt-ext").checked = true;
+  document.querySelectorAll("#f-nodes input, #f-rels input").forEach((c) => (c.checked = true));
+
+  const ends = new Set(), pe = new Set(), pn = new Set(); let budget = 200000, cut = false, paths = 0;
+  const trail = [];
+  function walk(node, depth, used, nodes) {
+    if (budget-- <= 0) { cut = true; return; }
+    if (depth === steps.length) {
+      if (starts.has(node)) return;
+      paths++; ends.add(node); nodes.forEach((x) => pn.add(x)); trail.forEach((x) => pe.add(x)); return;
+    }
+    const st = steps[depth], opts = [];
+    if (st.mode !== "rev") for (const e of G.out.get(node.id)) if (e.type === st.name) opts.push([e, e.t]);
+    if (st.mode !== "fwd") for (const e of G.inn.get(node.id)) if (e.type === st.name) opts.push([e, e.s]);
+    for (const [e, next] of opts) {
+      if (used.has(e)) continue;
+      used.add(e); trail.push(e); nodes.push(next); walk(next, depth + 1, used, nodes); nodes.pop(); trail.pop(); used.delete(e);
+    }
+  }
+  for (const s of starts) walk(s, 0, new Set(), [s]);
+  ui.path = { starts, ends, nodes: new Set([...pn, ...starts]), edges: pe }; ui.sel = null; showDetail(null);
+  const list = [...ends].sort((a, b) => a.name.localeCompare(b.name, "vi"));
+  out.innerHTML = (list.length ? `<div class="ok">${list.length} kết quả qua ${paths} đường đi${starts.size > 1 ? ` · ${starts.size} node trùng tên xuất phát` : ""}</div>
+    <ol class="result">${list.map((n) => `<li><a href="#" data-node="${esc(n.id)}" style="color:var(--text)">${esc(n.name)}</a> <span class="muted small">${esc(n.type)}</span></li>`).join("")}</ol>`
+    : `<div class="err">Không có kết quả: chuỗi không đi hết được từ node này.</div>`)
+    + (cut ? `<div class="err">Đã dừng sớm do quá nhiều đường đi.</div>` : "");
+  ui.dirty = true;
+}
+$("q-run").onclick = runChain;
+$("q-clear").onclick = () => { ui.path = null; $("q-out").innerHTML = ""; ui.dirty = true; };
+$("q-chain").addEventListener("keydown", (ev) => { if (ev.key === "Enter") runChain(); });
+$("q-start").addEventListener("keydown", (ev) => { if (ev.key === "Enter") runChain(); });
+$("q-chips").addEventListener("click", (ev) => {
+  const c = ev.target.closest("[data-add]"); if (!c) return;
+  const v = $("q-chain"); v.value = (v.value.trim() + " " + c.dataset.add).trim(); v.focus();
+});
+$("q-out").addEventListener("click", (ev) => {
+  const a = ev.target.closest("[data-node]"); if (!a) return; ev.preventDefault();
+  const n = G.byId.get(a.dataset.node); view.tx = view.w / 2 - n.x * view.s; view.ty = view.h / 2 - n.y * view.s; ui.dirty = true;
+});
+
+// ---------- file input ----------
+async function readFile(f) { if (f) parseText(await f.text(), f.name); }
+$("btn-open").onclick = () => $("file").click();
+$("file").addEventListener("change", (ev) => { readFile(ev.target.files[0]); ev.target.value = ""; });
+$("btn-sample").onclick = () => { if (SAMPLE) loadGraph(SAMPLE, "Dữ liệu mẫu (fixtures/update/graph.json)"); else banner("Bản này không kèm dữ liệu mẫu", true); };
+const stage = $("stage");
+["dragenter", "dragover"].forEach((t) => stage.addEventListener(t, (ev) => { ev.preventDefault(); stage.classList.add("dragging"); }));
+["dragleave", "drop"].forEach((t) => stage.addEventListener(t, (ev) => { ev.preventDefault(); if (t === "drop" || ev.target === $("drop")) stage.classList.remove("dragging"); }));
+stage.addEventListener("drop", (ev) => readFile(ev.dataTransfer.files[0]));
+
+// ---------- boot ----------
+resize();
+(async function boot() {
+  if (location.protocol.startsWith("http")) {
+    for (const url of ["graph.json", "out/graph.json", "../../out/graph.json"]) {
+      try { const r = await fetch(url); if (r.ok) { parseText(await r.text(), url); return; } } catch (_) { /* thử đường dẫn tiếp */ }
+    }
+  }
+  if (SAMPLE) loadGraph(SAMPLE, "Dữ liệu mẫu (fixtures/update/graph.json)");
+})();
+</script>
+</body>
+</html>

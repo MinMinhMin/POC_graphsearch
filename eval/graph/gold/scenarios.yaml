@@ -1,0 +1,129 @@
+# [graph-query] Kịch bản trên bộ gold. expected do người đọc bản ghi ghi; mục là node_id hoặc tên (trùng tên thì ghi node_id).
+- id: G-V01
+  group: công việc, chức vụ
+  question: Những ai giữ chức vụ tại Vingroup?
+  relation_chain:
+  - ^works_for
+  params:
+    company: Vingroup
+  query: ''
+  expected: []
+  status: unsupported
+  reason: 'TODO: chưa gán đáp án. Duyệt drafts.jsonl, chạy promote, ghi expected rồi đổi status thành supported.'
+- id: G-V02
+  group: quan hệ cá nhân
+  question: Phạm Thanh Thúy có những đồng nghiệp nào cùng làm tại một công ty?
+  relation_chain:
+  - works_for
+  - ^works_for
+  params:
+    node_id: 291d6a7e-3581-4cdb-8d99-fe971c50c5ad
+  query: ''
+  expected: []
+  status: unsupported
+  reason: 'TODO: chưa gán đáp án. Duyệt drafts.jsonl, chạy promote, ghi expected rồi đổi status thành supported.'
+- id: G-V03
+  group: tổ chức
+  question: Những trường nào thuộc hệ thống của công ty con của Vingroup?
+  relation_chain:
+  - ^subsidiary_of
+  - ^part_of
+  params:
+    company: Vingroup
+  query: ''
+  expected: []
+  status: unsupported
+  reason: 'TODO: chưa gán đáp án. Duyệt drafts.jsonl, chạy promote, ghi expected rồi đổi status thành supported.'
+- id: G-F01
+  group: thể thao
+  question: Ai từng thi đấu cho Hoàng Anh Gia Lai?
+  relation_chain:
+  - ^plays_for
+  params:
+    club: Hoàng Anh Gia Lai
+  query: ''
+  expected: []
+  status: unsupported
+  reason: 'TODO: chưa gán đáp án. Duyệt drafts.jsonl, chạy promote, ghi expected rồi đổi status thành supported.'
+- id: G-F02
+  group: thể thao
+  question: Huỳnh Tấn Tài từng thi đấu cho những câu lạc bộ nào?
+  relation_chain:
+  - plays_for
+  params:
+    node_id: 59e79f34-ea2f-4786-ad02-a17d58aa6a07
+  query: ''
+  expected: []
+  status: unsupported
+  reason: 'TODO: chưa gán đáp án. Duyệt drafts.jsonl, chạy promote, ghi expected rồi đổi status thành supported.'
+- id: G-F03
+  group: thể thao
+  question: Ai từng là đồng đội của Huỳnh Tấn Tài ở câu lạc bộ?
+  relation_chain:
+  - plays_for
+  - ^plays_for
+  params:
+    node_id: 59e79f34-ea2f-4786-ad02-a17d58aa6a07
+  query: ''
+  expected: []
+  status: unsupported
+  reason: 'TODO: chưa gán đáp án. Duyệt drafts.jsonl, chạy promote, ghi expected rồi đổi status thành supported.'
+- id: G-F04
+  group: thể thao
+  question: Đồng đội của Huỳnh Tấn Tài còn thi đấu cho những câu lạc bộ nào?
+  relation_chain:
+  - plays_for
+  - ^plays_for
+  - plays_for
+  params:
+    node_id: 59e79f34-ea2f-4786-ad02-a17d58aa6a07
+  query: ''
+  expected: []
+  status: unsupported
+  reason: 'TODO: chưa gán đáp án. Duyệt drafts.jsonl, chạy promote, ghi expected rồi đổi status thành supported.'
+- id: G-M01
+  group: học vấn
+  question: Ai từng học tại Học viện Âm nhạc Quốc gia Việt Nam?
+  relation_chain:
+  - ^studied_at
+  params:
+    school: Học viện Âm nhạc Quốc gia Việt Nam
+  query: ''
+  expected: []
+  status: unsupported
+  reason: 'TODO: chưa gán đáp án. Duyệt drafts.jsonl, chạy promote, ghi expected rồi đổi status thành supported.'
+- id: G-M02
+  group: học vấn
+  question: Những ai học cùng trường với Nhạc sĩ Đặng An Nguyên?
+  relation_chain:
+  - studied_at
+  - ^studied_at
+  params:
+    node_id: 0043021b-9002-4c41-8b61-db8b8d27ce1f
+  query: ''
+  expected: []
+  status: unsupported
+  reason: 'TODO: chưa gán đáp án. Duyệt drafts.jsonl, chạy promote, ghi expected rồi đổi status thành supported.'
+- id: G-M03
+  group: học vấn
+  question: Người học cùng trường với Nhạc sĩ Đặng An Nguyên đang làm việc ở đâu?
+  relation_chain:
+  - studied_at
+  - ^studied_at
+  - works_for
+  params:
+    node_id: 0043021b-9002-4c41-8b61-db8b8d27ce1f
+  query: ''
+  expected: []
+  status: unsupported
+  reason: 'TODO: chưa gán đáp án. Duyệt drafts.jsonl, chạy promote, ghi expected rồi đổi status thành supported.'
+- id: G-H01
+  group: đồng tên
+  question: Bằng Kiều nào thi đấu, làm việc hoặc học ở các tổ chức trong bộ này?
+  relation_chain: []
+  params:
+    person: Bằng Kiều
+  query: ''
+  expected: []
+  status: unsupported
+  reason: Định dạng kịch bản không biểu diễn được bước chọn ứng viên; kiểm bằng `python -m src.graph find` và `ask`.

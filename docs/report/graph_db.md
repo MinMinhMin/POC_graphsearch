@@ -39,6 +39,7 @@ Sổ cái: node `:_Ledger` giữ toàn bộ đầu vào đã nạp (nodes, id_ma
 
 - Nạp lô cũ sau lô mới thì node có chung `source_ids` quay về bản cũ (lô nạp sau thay lô nạp trước, đúng mục 2.10).
 - `out/rejected_edges.jsonl` chỉ chứa cạnh bị loại của lô vừa nạp.
-- Truy vấn hiện nhận đúng một tham số (node xuất phát, so khớp theo tên hoặc cách viết khác) nên chưa phân biệt người trùng tên (kịch bản Q10).
+- Truy vấn nhận đúng một tham số chỉ node xuất phát: khóa `node_id` thì so đúng `node_id`, khóa khác thì so theo tên hoặc cách viết khác (khi đó mọi người trùng tên đều là điểm xuất phát). Kết quả trả `node_id` và `name`, hai node trùng tên là hai kết quả. Tìm node theo tên người dùng gõ là bước riêng (`src/graph/resolve.py`, lệnh `find` và `ask`): khớp theo ba mức chặt dần (nguyên văn, bỏ ngoặc và chức danh, bỏ dấu), lấy mức chặt nhất có kết quả. Nhiều ứng viên thì dừng và in danh sách để chọn `node_id`, không tự chọn. Chỉ mục tên dựng trong bộ nhớ từ graph đã đọc, chưa có index trong Neo4j; kịch bản Q10 vẫn `unsupported` vì định dạng kịch bản không biểu diễn được bước chọn ứng viên.
+- Mọi node trên đường đi mang nhãn loại suy từ ontology; chuỗi quan hệ sai kiểu bị từ chối trước khi chạy.
 - Sổ cái lưu cả đầu vào lẫn graph, nên với 111k bản ghi dung lượng database sẽ lớn hơn graph thuần. Chưa đo.
 - Phần Neo4j chưa chạy trên server thật trong môi trường phát triển này (chưa có Docker). Test `src/graph/tests/test_neo4j.py` chạy khi đặt `NEO4J_TEST=1`.

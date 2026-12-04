@@ -61,8 +61,9 @@ class Neo4jTest(unittest.TestCase):
         scenarios = yaml.safe_load((ROOT / "queries" / "scenarios.yaml").read_text(encoding="utf-8"))
         for s in (s for s in scenarios if s["status"] == "supported"):
             result = query.run_scenario(self.store, s, graph, self.ontology, repeats=1)
-            self.assertEqual(result["actual"], sorted(s["expected"]), s["id"])
+            self.assertIsNotNone(result["actual"], s["id"])
             self.assertEqual(result["oracle"], result["actual"], s["id"])
+            self.assertTrue(result["passed"], s["id"])
 
     def test_external_nodes_get_external_label(self):
         self.store.reset()
