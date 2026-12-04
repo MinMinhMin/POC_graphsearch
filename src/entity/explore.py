@@ -14,7 +14,7 @@ ROOT = extract.ROOT
 PROBLEMS_SHOWN = 20
 EXAMPLES = 20
 PEOPLE_ONLY, OTHERS_ONLY = "Node người", "Node khác"
-SHORT = {"nlphust": "NlpHUST", "gliner": "GLiNER"}
+SHORT = {"nlphust": "NlpHUST", "gliner": "GLiNER", build.COMBINED: "Kết hợp"}
 FIELD_TITLES = {"canonical_name": "tên bản ghi", "description": "mô tả", "attrs.description": "mô tả phụ"}
 KIND_TITLES = {"different": "Khác người", "wording": "Cùng người, viết khác", "same": "Giống nhau",
                "none": "Cả hai không thấy người"}
@@ -152,32 +152,36 @@ def preview(records):
             for r in records]
 
 
-# ---- chạy một model trên tập con ----
+# ---- chạy một lựa chọn trên tập con ----
 
-def run_model(records, name, paths, device="auto", on_line=None):
-    """Chạy model trong tiến trình riêng rồi dựng node, không đụng out/nodes.jsonl.
+def run_model(records, choice, paths, device="auto", on_line=None, drop_gliner_roles=False):
+    """Chạy model (hoặc cả hai, lần lượt) trong tiến trình riêng rồi dựng node, không đụng out/nodes.jsonl.
 
-    -> ({nodes, id_map, summary, stats, flags}, "") hoặc (None, lời nhắn lỗi).
+    -> ({nodes, id_map, summary, stats: model -> số liệu, flags}, "") hoặc (None, lời nhắn lỗi).
     """
     directory = paths.out / "entity" / "ui"
     data = directory / "data.jsonl"
     files.write_files({data: files.jsonl(records)})
-    lines = []
-
-    def keep(line):
-        lines.append(line)
-        if on_line:
-            on_line(line)
-    code = extract.spawn(["extract", "--model", name, "--data", str(data), "--record-flags", str(paths.record_flags),
-                          "--out", str(directory), "--cache-dir", str(extract.person_directory(paths.out)),
-                          "--device", device], keep)
     flags = extract.read_flags(paths.record_flags)
-    results = None if code else extract.load_results(directory, name, records, flags)
-    if results is None:
-        reason = next((line for line in reversed(lines) if line.strip()), f"mã thoát {code}")
-        return None, f"{SHORT[name]}: {reason}"
-    nodes, id_map, summary = build.assemble(records, flags, results, name)
-    stats = {**extract.read_stats(directory, name), "vram_after_mb": extract.gpu_used_mb()}
+    results, stats = {}, {}
+    for name in build.needed(choice):
+        lines = []
+
+        def keep(line):
+            lines.append(line)
+            if on_line:
+                on_line(line)
+        code = extract.spawn(["extract", "--model", name, "--data", str(data), "--record-flags",
+                              str(paths.record_flags), "--out", str(directory), "--cache-dir",
+                              str(extract.person_directory(paths.out)), "--device", device], keep)
+        found = None if code else extract.load_results(directory, name, records, flags)
+        if found is None:
+            reason = next((line for line in reversed(lines) if line.strip()), f"mã thoát {code}")
+            return None, f"{SHORT[name]}: {reason}"
+        results[name] = found
+        stats[name] = {**extract.read_stats(directory, name), "vram_after_mb": extract.gpu_used_mb()}
+    nodes, id_map, summary = build.assemble(records, flags, results if choice == build.COMBINED else results[choice],
+                                            choice, drop_gliner_roles)
     return {"nodes": nodes, "id_map": id_map, "summary": summary, "stats": stats, "flags": flags}, ""
 
 
@@ -197,7 +201,9 @@ def person_rows(nodes):
         if node["node_type"] != build.PERSON:
             continue
         mentions = node["attributes"]["mentions"]
-        rows.append({"Tên người": node["name"], "Tìm thấy ở": _found_in(node), "Bản ghi": _record_name(node),
+        seen = node["attributes"].get("found_by") or [node["attributes"]["extracted_by"]]
+        rows.append({"Tên người": node["name"], "Model thấy": "cả hai" if len(seen) > 1 else SHORT[seen[0]],
+                     "Tìm thấy ở": _found_in(node), "Bản ghi": _record_name(node),
                      "Câu": mentions[0]["text"][:200], "Độ chắc": max(m["score"] for m in mentions),
                      "node_id": node["node_id"]})
     return rows
@@ -289,10 +295,10 @@ def model_table(out_dir, outputs):
         summary_path = build.model_directory(out_dir, name) / "summary.json"
         summary = json.loads(summary_path.read_text(encoding="utf-8")) if summary_path.is_file() else {}
         stats = extract.read_stats(out_dir, name) or {}
-        table.append({"Model": models.MODELS[name].title, "Node người": summary.get("person_nodes"),
+        table.append({"Model": build.title(name), "Node người": summary.get("person_nodes"),
                       "Node khác": summary.get("other_nodes"), "Bản ghi có người": summary.get("records_with_person"),
                       "Tên có từ 2 người": summary.get("records_with_several_in_name"),
                       "Thời gian chạy (s)": stats.get("seconds"), "VRAM đỉnh (MB)": stats.get("vram_peak_mb"),
                       "VRAM sau khi thoát (MB)": stats.get("vram_after_mb"), "RAM đỉnh (MB)": stats.get("ram_peak_mb"),
-                      "Giấy phép": models.MODELS[name].license})
+                      "Giấy phép": models.MODELS[name].license if name in models.MODELS else "theo cả hai model"})
     return table

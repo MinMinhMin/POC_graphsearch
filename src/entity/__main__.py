@@ -45,7 +45,10 @@ def parser():
     command = commands.add_parser("build", parents=[_common(), _running()], help="tạo nodes.jsonl, id_map.jsonl")
     command.add_argument("--path-groups", default="contract/path_groups.csv", help="chưa dùng ở giai đoạn chỉ model")
     command.add_argument("--ontology", default="ontology")
-    command.add_argument("--model", choices=list(models.MODELS), default="nlphust", help="model tách tên người")
+    command.add_argument("--model", choices=list(build.CHOICES), default="nlphust",
+                         help="model tách tên người; combined: kết hợp cả hai")
+    command.add_argument("--drop-gliner-roles", action="store_true",
+                         help="bản kết hợp: bỏ cụm vai trò chung mà chỉ GLiNER thấy")
     command.add_argument("--no-publish", action="store_true",
                          help="chỉ ghi out/models/<model>/, không đụng out/nodes.jsonl")
     command.add_argument("--update-ontology", action="store_true", help="ghi số đếm vào node_types.yaml")

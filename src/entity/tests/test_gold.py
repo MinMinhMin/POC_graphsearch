@@ -120,6 +120,9 @@ class Commands(unittest.TestCase):
         jsonschema.validate(report, schema("report"))
         names = {m["name"] for m in report["metrics"]}
         self.assertLessEqual({"person_precision/nlphust", "person_recall/gliner", "nodes_by_type/Person"}, names)
+        self.assertNotIn("person_recall/combined", names)
+        self.ok("build", "--model", "combined", "--no-publish")
+        self.assertIn("[combined]", self.ok("score"))
         self.assertEqual(check_directory(self.ws.eval, self.ws.ontology, self.ws.data).errors, [])
 
 

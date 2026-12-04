@@ -31,6 +31,25 @@ RTX 4050 Laptop 6 GB. Mỗi model một tiến trình, đọc 127.666 đoạn v�
 
 Theo bản ghi: giống hệt 35.626; cùng người nhưng viết khác 3.021 (thường GLiNER giữ danh xưng: "Bà Trần Thị Mai" so với "Trần Thị Mai"); khác người 16.988; cả hai không thấy ai 55.700.
 
+## Bản kết hợp
+
+Thêm theo yêu cầu chủ repo: gộp người của hai model trong từng bản ghi (luật ở [README](../../src/entity/README.md#bản-kết-hợp)).
+
+| | Số node |
+|---|--:|
+| Node `Person` | 73.710 |
+| — cả hai model thấy | 53.384 |
+| — chỉ NlpHUST | 9.446 |
+| — chỉ GLiNER | 10.880 |
+| — trong đó trông như vai trò chung ("Phụ nữ", "Học sinh") | 6.269 |
+| Node `Other` | 57.743 |
+
+- Hợp hai model tìm thêm người, nhưng **mang theo lỗi của cả hai**. Phần chỉ GLiNER thấy có hơn nửa trông như vai trò chung; `--drop-gliner-roles` bỏ chúng (còn 67.441 node người). Bộ lọc dựa vào chữ hoa nên cũng có thể bỏ sót hoặc bỏ nhầm.
+- 121 chỗ đoạn dài chứa hai tên bị bỏ để giữ hai tên. Tên đầy đủ kiểu "Jean-Baptiste Petrus Trương Vĩnh Ký" cũng bị tách theo luật này.
+- 33 chỗ NlpHUST cắt cụt đuôi tên mà GLiNER lấy đủ ("Phạm Xuân" / "Phạm Xuân Ẩn"): tên node theo NlpHUST, bản dài nằm trong `aliases`.
+- Một số `aliases` do gộp chồng đoạn không phải tên người ("Gia đình NSND Hồng Vân"); bước gộp sau không nên tin hẳn `aliases`.
+- `contract.check` trên `out/models/combined/`: 0 lỗi; build lại giống từng byte. **Độ đúng chưa đo.**
+
 ## Chỗ sai thấy khi đọc ví dụ
 
 | Model | Sai kiểu | Ví dụ |
@@ -53,7 +72,7 @@ Cả hai không nối đại từ về đúng người, và tên thật, hiệu,
 
 ## Việc tiếp theo
 
-1. Gán 400 bản ghi ở trang "Gán nhãn", rồi `python3 -m src.entity score` để chọn model.
+1. Gán 400 bản ghi ở trang "Gán nhãn", rồi `python3 -m src.entity score`: đo cả hai model và bản kết hợp.
 2. Thiết kế bước gộp node người (chủ repo đang nghĩ hướng).
 3. Sau khi chọn model: thêm luật lọc lỗi thấy ở trên, đo lại trên cùng bộ.
 4. `feat/relation`: quan hệ giữa các node người; `feat/graph-query` thích nghi với `node_id` dạng `~p<số>`.

@@ -11,6 +11,8 @@ Node người được tách ra từ `canonical_name` và mô tả: **mỗi ngư
 
 63.388 node người chỉ có khoảng 25.760 tên khác nhau (sau khi bỏ chức danh và chữ hoa): cùng một người xuất hiện ở nhiều bản ghi vẫn là nhiều node cho tới khi có bước gộp.
 
+Bảng trên và ví dụ dưới theo NlpHUST. Bản **kết hợp** (`build --model combined`) có 73.710 node `Person` và 57.743 node `Other`; `out/` theo bản nào xem `out/entity/summary.json`.
+
 ## Dành cho `feat/relation`, `feat/graph-query`
 
 | Việc | Quy tắc ([TASK_SPLIT.md](../../TASK_SPLIT.md) mục 2.4, 2.9) |
@@ -28,8 +30,9 @@ Câu trong `mentions` đã chuẩn chữ (giải mã HTML, Unicode NFC, gộp kh
 | Trường | Node `Person` | Node `Other` |
 |---|---|---|
 | `name` | đúng cụm tên model tách ra, bỏ dấu câu hai đầu | tên bản ghi (bỏ ghi chú nếu cờ `name_noise`) |
-| `aliases` | `aliases`, `attrs.aka` của bản ghi, chỉ ở người duy nhất trong tên | `aliases`, `attrs.aka`, tên gốc nếu khác |
-| `attributes.extracted_by` | model đã tách | model của lần build |
+| `aliases` | `aliases`, `attrs.aka` của bản ghi, chỉ ở người duy nhất trong tên; bản kết hợp thêm cách viết của model kia | `aliases`, `attrs.aka`, tên gốc nếu khác |
+| `attributes.extracted_by` | `nlphust`, `gliner` hoặc `combined` | như bên trái |
+| `attributes.found_by` | chỉ bản kết hợp: model nào thấy; mỗi mention có `by` | không có |
 | `attributes.mentions` | mọi chỗ gặp tên trong bản ghi: `field`, `text`, `start`, `end`, `score` | không có |
 | `attributes.record` | metadata của bản ghi (`canonical_name`, `path`, `dang`, …, trừ mô tả) | như bên trái |
 | `attributes.type_status` | `tentative` | `tentative` |

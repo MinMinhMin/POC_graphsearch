@@ -62,11 +62,18 @@ class Subset(unittest.TestCase):
 
     def test_one_model_runs_and_the_real_outputs_are_untouched(self):
         found = self.run_model()
-        self.assertEqual((FakeBackend.loads, found["summary"]["person_nodes"], found["stats"]["vram_after_mb"]),
+        self.assertEqual((FakeBackend.loads, found["summary"]["person_nodes"], found["stats"]["nlphust"]["vram_after_mb"]),
                          (["nlphust"], 8, 12))
         self.assertFalse((self.ws.out / "nodes.jsonl").exists())
         self.assertFalse((self.ws.out / "models").exists())
         self.assertTrue((self.ws.out / "entity" / "person" / "nlphust.cache.jsonl").exists())
+
+    def test_combined_runs_both_models_and_says_who_saw_each_person(self):
+        found = self.run_model("combined")
+        self.assertEqual(FakeBackend.loads, ["nlphust", "gliner"])
+        rows = {row["node_id"]: row for row in explore.person_rows(found["nodes"])}
+        self.assertEqual((rows["d4~p1"]["Model thấy"], rows["a1~p2"]["Model thấy"]), ("cả hai", "NlpHUST"))
+        self.assertEqual(sorted(found["stats"]), ["gliner", "nlphust"])
 
     def test_a_failing_model_is_reported(self):
         def broken(*args, **kwargs):

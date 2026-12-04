@@ -10,7 +10,7 @@ Node người là **từng người được nhắc**, tên là đúng cụm ch�
 
 ## 2. Chốt
 
-- Model: `NlpHUST` hoặc `GLiNER`. **Bỏ mDeBERTa**, bỏ mọi cách kết hợp model. Mỗi lần build dùng đúng một model; output mỗi model nằm riêng để so.
+- Model: `NlpHUST`, `GLiNER`, hoặc bản **kết hợp** hai model (mục 7, thêm sau khi chủ repo so hai output). **Bỏ mDeBERTa**. Output mỗi cách nằm riêng để so.
 - Nguồn tách: `canonical_name`, `description`, `attrs.description` (khác nhau thì đọc cả hai). Bỏ mô tả của bản ghi cờ `name_description_mismatch`.
 - Đoạn chỉ gồm đại từ, danh xưng hoặc chức danh trơn không phải tên, không thành node (thêm sau lần chạy thật: GLiNER coi "Ông", "cô" trong mô tả là người).
 - Mỗi tên tìm được là một node `Person`. Cùng một chuỗi tên lặp lại **trong một bản ghi** tính một node. Không gộp giữa các bản ghi.
@@ -53,3 +53,18 @@ Node người: `attributes = {type_status: tentative, extracted_by, mentions: [{
 | Tìm người | chọn dữ liệu, chọn **một** model, xem danh sách người tách được (kèm trường và câu), bản ghi không có người, tô đậm trong văn bản, tải CSV |
 | So sánh hai model | chạy cả hai trên toàn data (lần lượt), số node, thời gian, VRAM; bản ghi khác nhau theo từng loại; xem trước rồi chọn model ghi ra `out/` |
 | Gán nhãn | gõ mỗi tên một dòng, hoặc "Không có người", hoặc "Không chắc"; không hiện model nói gì |
+
+## 7. Bản kết hợp (`build --model combined`)
+
+Chỉ gộp **trong cùng một bản ghi**; gộp giữa các bản ghi vẫn chưa làm.
+
+| Trường hợp | Kết quả |
+|---|---|
+| Hai chuỗi tên giống nhau, hoặc chuỗi này là chuỗi kia thêm chức danh, danh xưng ("NSND Mỹ Uyên", "Mỹ Uyên"), kể cả trong cùng một model | một node |
+| Hai model đánh dấu chồng nhau trong cùng một câu, và mỗi bên chỉ chồng đúng một tên bên kia | một node |
+| Một đoạn dài chứa trọn từ hai tên khác nhau của model kia | giữ hai tên, bỏ đúng chỗ đoạn dài. Không áp dụng khi ngoài các tên bên trong còn chữ viết hoa mà có tên chỉ một chữ ("Nguyễn Phúc (Phước) Vĩnh Thụy") |
+| Chỉ một model thấy | vẫn thành node |
+
+- Tên node: bản của NlpHUST, đã bỏ chức danh nếu model kia cho bản trơn. Nếu NlpHUST chỉ lấy một chữ mà GLiNER lấy tên dài hơn chứa chữ đó thì dùng tên dài. Cách viết còn lại vào `aliases`.
+- `attributes.found_by` ghi model nào thấy; mỗi mention ghi `by`.
+- Tùy chọn `--drop-gliner-roles` (mặc định tắt): bỏ node **chỉ GLiNER thấy** mà từ chữ thứ hai không có chữ hoa nào, hoặc viết thường toàn bộ ("Người vô gia cư", "phi tần").

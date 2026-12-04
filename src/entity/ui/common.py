@@ -16,7 +16,12 @@ def paths():
 
 
 def model_title(name):
-    return models.MODELS[name].title
+    return build.title(name)
+
+
+def problem(choice):
+    """Lý do một lựa chọn chưa chạy được; rỗng nghĩa là chạy được."""
+    return next((reason for reason in map(models.problem, build.needed(choice)) if reason), "")
 
 
 def device_choice(key):
@@ -89,8 +94,8 @@ def flags(found):
 
 
 def model_outputs(found):
-    """model -> nodes trong out/models/<model>/, chỉ những model đã build."""
-    outputs = {name: rows(build.model_directory(found.out, name) / "nodes.jsonl") for name in models.MODELS}
+    """lựa chọn -> nodes trong out/models/<lựa chọn>/, chỉ những cái đã build."""
+    outputs = {name: rows(build.model_directory(found.out, name) / "nodes.jsonl") for name in build.CHOICES}
     return {name: nodes for name, nodes in outputs.items() if nodes}
 
 
@@ -102,6 +107,25 @@ def _comparison(data, first, second, stamps):
 def model_comparison(found):
     first, second = (build.model_directory(found.out, name) / "nodes.jsonl" for name in models.MODELS)
     return _comparison(str(found.data), str(first), str(second), (stamp(found.data), stamp(first), stamp(second)))
+
+
+@st.cache_resource(max_entries=1, show_spinner="Đang dựng bản xem trước…")
+def _without_roles(data, record_flags, out, stamps):
+    records = extract.load_records(data)
+    marked = extract.read_flags(record_flags)
+    results = {name: extract.load_results(out, name, records, marked) for name in models.MODELS}
+    if any(value is None for value in results.values()):
+        raise build.BuildError("kết quả model không còn khớp data: chạy lại hai model")
+    nodes, id_map, summary = build.assemble(records, marked, results, build.COMBINED, True)
+    return (nodes, id_map), summary["roles_dropped"]
+
+
+def combined_without_roles(found):
+    """((nodes, id_map), số cụm đã bỏ) của bản kết hợp khi bỏ cụm vai trò chỉ GLiNER thấy."""
+    directory = extract.person_directory(found.out)
+    stamps = (stamp(found.data), stamp(found.record_flags),
+              *(stamp(directory / f"{name}.jsonl") for name in models.MODELS))
+    return _without_roles(str(found.data), str(found.record_flags), str(found.out), stamps)
 
 
 def stats_line(name, stats):

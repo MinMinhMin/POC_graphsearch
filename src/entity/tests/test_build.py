@@ -97,6 +97,20 @@ class Build(unittest.TestCase):
         self.assertEqual(self.nodes("out/models/nlphust"), self.nodes())
         self.assertNotIn("a1~p2", self.nodes("out/models/gliner"))
 
+    def test_combined_build_takes_people_from_both_models(self):
+        text = self.build("--model", "combined")
+        self.assertEqual(FakeBackend.loads, ["nlphust", "gliner"])
+        nodes = self.nodes()
+        self.assertEqual((nodes["d4~p1"]["name"], nodes["d4~p1"]["aliases"]), ("Cụ Lan", ["Bà Cụ Lan"]))
+        self.assertEqual(nodes["d4~p1"]["attributes"]["found_by"], ["gliner", "nlphust"])
+        self.assertEqual(nodes["a1~p2"]["attributes"]["found_by"], ["nlphust"])
+        self.assertEqual(nodes["a1~p1"]["attributes"]["extracted_by"], "combined")
+        self.assertEqual(self.nodes("out/models/combined"), nodes)
+        summary = (self.ws.out / "entity" / "summary.json").read_text(encoding="utf-8")
+        self.assertIn('"both": 6', summary)
+        self.assertIn("Kết hợp", text)
+        self.assertEqual(check_directory(self.ws.out, self.ws.ontology, self.ws.data, self.ws.record_flags).errors, [])
+
     def test_rebuild_is_identical_without_loading_a_model(self):
         self.build()
         first = {n: (self.ws.out / n).read_bytes() for n in ("nodes.jsonl", "id_map.jsonl")}

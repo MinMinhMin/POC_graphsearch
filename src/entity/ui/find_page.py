@@ -4,7 +4,7 @@ import io
 
 import streamlit as st
 
-from src.entity import explore, models
+from src.entity import build, explore
 from src.entity.ui import common
 
 FROM_FILE, FROM_UPLOAD, FROM_PASTE = "data/branch_B.jsonl", "Tải file lên", "Dán JSON"
@@ -56,10 +56,14 @@ def _choose(paths):
 
 
 def _run(paths, records):
-    st.header("② Chạy một model")
-    name = st.radio("Chọn một model", list(models.MODELS), format_func=common.model_title, horizontal=True,
+    st.header("② Chạy model")
+    name = st.radio("Chọn cách tách", list(build.CHOICES), format_func=common.model_title, horizontal=True,
                     key="model")
-    problem = models.problem(name)
+    drop = False
+    if name == build.COMBINED:
+        st.caption("Chạy lần lượt hai model rồi gộp những tên chỉ cùng một người trong một bản ghi.")
+        drop = st.checkbox("Bỏ cụm vai trò chung mà chỉ GLiNER thấy (ví dụ “Người vô gia cư”)", key="drop_roles")
+    problem = common.problem(name)
     if problem:
         st.warning(problem)
     device = common.device_choice("device")
@@ -67,14 +71,14 @@ def _run(paths, records):
         st.session_state.pop(RUN, None)
         box, add = common.log_box()
         with st.spinner("Đang chạy model trong tiến trình riêng…"):
-            found, failure = explore.run_model(records, name, paths, device, add)
+            found, failure = explore.run_model(records, name, paths, device, add, drop)
         box.empty()
         if failure:
             st.error(failure)
         else:
-            st.session_state[RUN] = {"records": records, "model": name, **found}
+            st.session_state[RUN] = {"records": records, "model": name, "drop": drop, **found}
     state = st.session_state.get(RUN)
-    if state and (state["records"], state["model"]) != (records, name):
+    if state and (state["records"], state["model"], state["drop"]) != (records, name, drop):
         st.warning("Dữ liệu hoặc model đã đổi; kết quả bên dưới là của lần chạy trước. Bấm Chạy model để cập nhật.")
 
 
@@ -85,7 +89,12 @@ def _results(state):
     first.metric("Node người", str(summary["person_nodes"]))
     second.metric("Node khác", str(summary["other_nodes"]))
     third.metric("Bản ghi có người", f"{summary['records_with_person']}/{summary['total_records']}")
-    st.caption(common.stats_line(state["model"], state["stats"]))
+    for model, stats in state["stats"].items():
+        st.caption(common.stats_line(model, stats))
+    if "found_by" in summary:
+        seen = summary["found_by"]
+        st.caption(f"Cả hai model thấy {seen['both']} node người, chỉ NlpHUST {seen['nlphust']}, chỉ GLiNER "
+                   f"{seen['gliner']}; đã bỏ {summary['roles_dropped']} cụm vai trò.")
     people = explore.person_rows(nodes)
     if people:
         st.dataframe(people[:ROWS_SHOWN], hide_index=True)
@@ -102,7 +111,7 @@ def _results(state):
         st.json([node for node in nodes if node["source_ids"][0] == key])
     st.header("④ Tải danh sách người")
     output = io.StringIO()
-    writer = csv.DictWriter(output, ["node_id", "Tên người", "Tìm thấy ở", "Bản ghi", "Câu", "Độ chắc"],
+    writer = csv.DictWriter(output, ["node_id", "Tên người", "Model thấy", "Tìm thấy ở", "Bản ghi", "Câu", "Độ chắc"],
                             lineterminator="\n")
     writer.writeheader()
     writer.writerows(people)
@@ -112,8 +121,8 @@ def _results(state):
 
 def render(paths):
     st.title(common.MAIN)
-    st.caption("① Chọn dữ liệu → ② Chạy một model → ③ Xem từng người nó tách được → ④ Tải danh sách. Người được "
-               "tìm trong tên bản ghi và trong mô tả. Chưa gộp người trùng, chưa dùng luật hay LLM.")
+    st.caption("① Chọn dữ liệu → ② Chạy model → ③ Xem từng người tách được → ④ Tải danh sách. Người được tìm trong "
+               "tên bản ghi và trong mô tả. Chưa gộp người trùng giữa các bản ghi, chưa dùng luật hay LLM.")
     records = _choose(paths)
     if records is not None:
         _run(paths, records)

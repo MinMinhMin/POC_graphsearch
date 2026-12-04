@@ -90,6 +90,24 @@ class Ui(unittest.TestCase):
         self.assertIn("Bà Cụ Lan", set(self.table(app, "Tên người")["Tên người"]))
         self.assertFalse((self.ws.out / "nodes.jsonl").exists())
 
+    def test_combined_choice_on_the_main_page(self):
+        app = self.open()
+        self.ok(app.radio(key="model").set_value("combined").run())
+        self.click(app, "run")
+        self.assertEqual(self.metrics(app)["Node người"], "8")
+        self.assertIn("cả hai", set(self.table(app, "Tên người")["Model thấy"]))
+
+    def test_the_combined_version_can_be_written_to_out(self):
+        app = self.compared()
+        self.assertEqual(len(self.table(app, "VRAM đỉnh (MB)")), 3)
+        self.ok(app.radio(key="publish_model").set_value("combined").run())
+        self.assertEqual(self.metrics(app)["Sẽ ghi: Người"], "8")
+        self.assertFalse(app.checkbox(key="drop_roles").value)
+        self.click(app, "build")
+        self.assertEqual({n["attributes"]["extracted_by"] for n in self.ws.rows("out/nodes.jsonl")}, {"combined"})
+        self.click(app, "check")
+        self.assertTrue(any("contract.check: đạt" in e.value for e in app.success))
+
     def test_pasted_records_and_bad_input(self):
         app = self.open()
         self.ok(app.radio(key="source").set_value("Dán JSON").run())
@@ -106,7 +124,7 @@ class Ui(unittest.TestCase):
 
     def test_two_models_run_on_all_data_and_differences_are_listed(self):
         app = self.compared()
-        self.assertEqual(len(self.table(app, "VRAM đỉnh (MB)")), 2)
+        self.assertEqual(len(self.table(app, "VRAM đỉnh (MB)")), 3)
         self.assertFalse((self.ws.out / "nodes.jsonl").exists())
         self.assertEqual(self.metrics(app)["Khác người"], "2")
         self.assertIn("a1", set(self.table(app, "Chỉ NlpHUST thấy")["record_id"]))

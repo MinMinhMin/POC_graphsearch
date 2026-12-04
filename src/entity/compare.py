@@ -18,6 +18,12 @@ def match_key(name):
     return ids.normalize_name(base)
 
 
+def is_variant(longer, shorter):
+    """longer là shorter thêm chức danh hoặc danh xưng đằng trước, ví dụ "NSND Mỹ Uyên" và "Mỹ Uyên"."""
+    long_, short = ids.normalize_name(longer), ids.normalize_name(shorter)
+    return long_ != short and long_.endswith(" " + short) and match_key(longer) == match_key(shorter)
+
+
 def by_record(nodes):
     """record_id -> các node Person tách từ bản ghi đó."""
     found = {}

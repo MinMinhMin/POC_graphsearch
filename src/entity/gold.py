@@ -200,7 +200,7 @@ def report(out_dir, rows, population):
     metrics.append(_metric("mention_link_accuracy", None, None, "chưa làm: cần entity link"))
     metrics.append(_metric("flagged_records", len({r["record_id"] for r in id_rows if r["flags"]}), None,
                            "số bản ghi có cờ"))
-    metrics.append(_metric("limitations", "node người tách bằng một model, chưa gộp trùng, mọi node tentative",
+    metrics.append(_metric("limitations", "node người tách bằng model local, chưa gộp trùng giữa các bản ghi, mọi node tentative",
                            None, "giai đoạn chỉ model local"))
     files.write_files({out_dir / "reports" / "entity.json": json.dumps(
         {"branch": "feat/entity", "commit": _commit(), "metrics": metrics}, ensure_ascii=False, indent=1) + "\n"})
@@ -220,7 +220,11 @@ def _command(function):
 
 
 def _outputs(args, record_ids):
-    return {model: model_output(args.out, model, record_ids) for model in models.MODELS}
+    """Hai model, và bản kết hợp nếu đã build."""
+    wanted = list(models.MODELS)
+    if (build.model_directory(args.out, build.COMBINED) / "nodes.jsonl").is_file():
+        wanted.append(build.COMBINED)
+    return {model: model_output(args.out, model, record_ids) for model in wanted}
 
 
 @_command

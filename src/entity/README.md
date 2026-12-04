@@ -36,14 +36,27 @@ python3 -m venv .venv
 | `nlphust` | `NlpHUST/ner-vietnamese-electra-base` | đoạn `PERSON` | trang model không ghi |
 | `gliner` | `urchade/gliner_multi-v2.1` | đoạn nhãn `tên người` (cạnh `địa điểm`, `tổ chức`), điểm ≥ 0,55 | Apache-2.0 |
 
-Mỗi lần build dùng **một** model; không trộn hai model.
+Build theo `nlphust`, `gliner`, hoặc `combined` (kết hợp cả hai).
+
+## Bản kết hợp
+
+Lấy người của cả hai model, gộp **trong cùng một bản ghi** (không gộp giữa các bản ghi):
+
+| Trường hợp | Kết quả |
+|---|---|
+| Cùng chuỗi tên, hoặc chỉ hơn kém chức danh ("NSND Mỹ Uyên", "Mỹ Uyên") | một node; tên là bản không chức danh |
+| Hai đoạn chồng nhau một đối một | một node; tên theo NlpHUST (một chữ thì nhường tên dài hơn) |
+| Đoạn dài chứa trọn hai tên ("Khang Vy & Hồng Thanh") | giữ hai tên |
+| Chỉ một model thấy | vẫn là node |
+
+Cách viết còn lại nằm trong `aliases`; `attributes.found_by` ghi model nào thấy. `--drop-gliner-roles` (mặc định tắt) bỏ cụm vai trò chung mà chỉ GLiNER thấy ("Phụ nữ", "Học sinh").
 
 ## Chạy
 
 ```bash
 .venv/bin/python -m src.entity extract --model all              # hai model lần lượt, mỗi model một tiến trình
 .venv/bin/python -m src.entity build --model gliner --no-publish  # chỉ ghi out/models/gliner/
-.venv/bin/python -m src.entity build --model nlphust            # ghi out/models/nlphust/ và out/nodes.jsonl, id_map.jsonl
+.venv/bin/python -m src.entity build --model combined           # ghi out/models/combined/ và out/nodes.jsonl, id_map.jsonl
 .venv/bin/python -m contract.check --dir out --data data/branch_B.jsonl
 ```
 
@@ -69,8 +82,8 @@ Tên được so sau khi bỏ chức danh, danh xưng ("Bà", "Cụ"), phần tr
 
 | Trang | Dùng để |
 |---|---|
-| Tìm người | chọn bản ghi, chọn một model, xem từng người tách được, tô đậm trong văn bản, tải CSV |
-| So sánh hai model | chạy cả hai trên toàn data, xem bản ghi khác nhau, độ đúng theo nhãn, xem trước rồi ghi `out/` |
+| Tìm người | chọn bản ghi, chọn một model hoặc bản kết hợp, xem từng người tách được, tô đậm trong văn bản, tải CSV |
+| So sánh hai model | chạy cả hai trên toàn data, xem bản ghi khác nhau, độ đúng theo nhãn, xem trước rồi ghi `out/` (một model hoặc bản kết hợp) |
 | Gán nhãn | liệt kê tên người của từng bản ghi |
 
 UI chỉ nghe ở `127.0.0.1`. Sửa code xong phải khởi động lại UI.
@@ -79,8 +92,8 @@ UI chỉ nghe ở `127.0.0.1`. Sửa code xong phải khởi động lại UI.
 
 | File | Nội dung |
 |---|---|
-| `out/nodes.jsonl`, `out/id_map.jsonl` | hợp đồng với các nhánh khác, theo model được ghi ra |
-| `out/models/<model>/` | nodes, id_map, summary của từng model để so |
+| `out/nodes.jsonl`, `out/id_map.jsonl` | hợp đồng với các nhánh khác, theo bản được ghi ra |
+| `out/models/<model>/` | nodes, id_map, summary của `nlphust`, `gliner`, `combined` để so |
 | `out/entity/person/<model>.*` | kết quả thô, số liệu chạy, cache |
 
 Node người có `attributes.mentions` (trường, câu, vị trí, điểm) và `attributes.record` (metadata của bản ghi).

@@ -1,10 +1,10 @@
-"""Chạy cả hai model trên toàn data (lần lượt), xem chúng khác nhau ở đâu, rồi chọn một model ghi ra out/."""
+"""Chạy cả hai model trên toàn data (lần lượt), xem chúng khác nhau ở đâu, rồi chọn bản ghi ra out/."""
 import json
 
 import streamlit as st
 
 from contract.check import check_directory
-from src.entity import build, compare, explore, gold, models
+from src.entity import build, combine, compare, explore, gold, models
 from src.entity.ui import common
 
 ERRORS_SHOWN = 50
@@ -16,7 +16,7 @@ def _run_both(paths, device):
     if common.run_command(["extract", "--model", "all", *paths.common_options(), "--device", device],
                           "Đang chạy lần lượt hai model, mỗi model một tiến trình…"):
         return
-    for name in models.MODELS:
+    for name in build.CHOICES:
         if common.run_command(["build", *paths.build_options(), "--model", name, "--no-publish", "--device", device],
                               "Đang dựng node…"):
             return
@@ -24,6 +24,7 @@ def _run_both(paths, device):
 
 
 def _differences(paths, outputs):
+    outputs = {name: outputs[name] for name in models.MODELS}            # chỉ so hai model, không tính bản kết hợp
     st.subheader("Hai model khác nhau ở đâu")
     table = common.model_comparison(paths)
     for column, (kind, title) in zip(st.columns(len(explore.KIND_TITLES)), explore.KIND_TITLES.items()):
@@ -107,12 +108,24 @@ def _write(paths, outputs, device):
     st.subheader("Xem trước rồi ghi ra out/")
     if st.session_state.pop(JUST_WRITTEN, False):
         st.success("Đã ghi vào out/.")
-    name = st.radio("Dùng output của model", list(outputs), format_func=common.model_title, horizontal=True,
+    name = st.radio("Dùng output nào", list(outputs), format_func=common.model_title, horizontal=True,
                     key="publish_model")
     planned = (outputs[name], common.rows(build.model_directory(paths.out, name) / "id_map.jsonl"))
+    options = []
+    if name == build.COMBINED:
+        seen = [node["attributes"].get("found_by", []) for node in planned[0] if node["node_type"] == build.PERSON]
+        st.caption(f"Cả hai model thấy {sum(len(s) > 1 for s in seen)} node người, chỉ NlpHUST "
+                   f"{sum(s == ['nlphust'] for s in seen)}, chỉ GLiNER {sum(s == ['gliner'] for s in seen)}.")
+        roles = sum(combine.is_gliner_role(n["name"], n["aliases"], n["attributes"].get("found_by", []))
+                    for n in planned[0] if n["node_type"] == build.PERSON)
+        if st.checkbox(f"Bỏ cụm vai trò chung mà chỉ GLiNER thấy (khoảng {roles} node)", key="drop_roles"):
+            planned, dropped = common.combined_without_roles(paths)
+            options = ["--drop-gliner-roles"]
+            st.caption(f"Đã bỏ {dropped} cụm trong bản xem trước.")
     _preview(paths, name, planned)
     if st.button("Ghi nodes.jsonl và id_map.jsonl", type="primary", key="build"):
-        if not common.run_command(["build", *paths.build_options(), "--model", name, "--device", device], "Đang ghi…"):
+        if not common.run_command(["build", *paths.build_options(), "--model", name, "--device", device, *options],
+                                  "Đang ghi…"):
             st.session_state[JUST_WRITTEN] = True
             st.rerun()                      # để phần xem trước đọc lại file vừa ghi
     summary = paths.out / "entity" / "summary.json"
@@ -133,7 +146,7 @@ def _write(paths, outputs, device):
 
 def render(paths):
     st.title(common.COMPARE)
-    st.caption(f"Chạy từng model trên toàn bộ {paths.data}; mỗi model một output riêng, không trộn với nhau.")
+    st.caption(f"Chạy từng model trên toàn bộ {paths.data}. Có ba output riêng: NlpHUST, GLiNER và bản kết hợp.")
     device = common.device_choice("full_device")
     if st.button("Chạy cả hai model trên toàn bộ data", type="primary", key="run_all"):
         _run_both(paths, device)
@@ -146,7 +159,7 @@ def render(paths):
         return
     st.subheader("Mỗi model tách được gì, tốn gì")
     st.dataframe(explore.model_table(paths.out, outputs), hide_index=True)
-    if len(outputs) == len(models.MODELS):
+    if set(models.MODELS) <= set(outputs):
         _differences(paths, outputs)
     else:
         st.info("Cần output của cả hai model để so.")
