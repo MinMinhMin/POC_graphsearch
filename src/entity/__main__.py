@@ -2,7 +2,7 @@
 import argparse
 import sys
 
-from src.entity import extract, models
+from src.entity import build, extract, models
 
 
 def _common():
@@ -40,6 +40,14 @@ def parser():
                                   help="chạy model local trên data, mỗi model một tiến trình")
     command.add_argument("--model", choices=choices, required=True)
     command.set_defaults(run=extract.main)
+
+    command = commands.add_parser("build", parents=[_common(), _running()], help="tạo nodes.jsonl, id_map.jsonl")
+    command.add_argument("--path-groups", default="contract/path_groups.csv", help="chưa dùng ở giai đoạn chỉ model")
+    command.add_argument("--ontology", default="ontology")
+    command.add_argument("--decision", choices=list(build.DECISIONS), default="nlphust",
+                         help="ai quyết định Person: một model, majority (2/3), any, all")
+    command.add_argument("--update-ontology", action="store_true", help="ghi số đếm vào node_types.yaml")
+    command.set_defaults(run=build.main)
 
     command = commands.add_parser("fetch-models", help="tải model đã ghim revision")
     command.add_argument("--model", choices=choices, default="all")
