@@ -1,40 +1,50 @@
 # Loại node của `feat/entity`
 
-Mỗi bản ghi của `data/branch_B.jsonl` thành đúng một node. Số liệu từ build ngày 04/12/2026, quyết định theo model NlpHUST. **Mọi node đang `tentative`**: chưa có nhãn người nên độ đúng chưa đo.
+Node người được tách ra từ `canonical_name` và mô tả: **mỗi người được nhắc là một node `Person`** mang đúng cụm tên của họ. Số liệu từ build ngày 04/12/2026 theo model NlpHUST. **Mọi node đang `tentative`** và **chưa gộp người trùng**.
 
 ## Hai loại
 
 | Loại | Nghĩa | Số node |
 |---|---|--:|
-| `Person` | Nói về đúng một người cụ thể, có tên, kể cả chú thích ảnh | 40.852 |
-| `Other` | Mọi thứ còn lại: **chưa phân loại**, sẽ chia sau | 70.483 |
+| `Person` | Một tên người tìm được trong tên hoặc mô tả của một bản ghi | 63.388 |
+| `Other` | Bản ghi mà `canonical_name` không có người; chưa phân loại | 62.950 |
 
-`feat/relation`, `feat/graph-query`: khi kiểm cạnh, `Other` đứng được ở mọi đầu quan hệ nhận ít nhất một loại khác `Person` (ví dụ đích `Company` của `works_for`), không bao giờ đứng được ở đầu chỉ nhận `Person` ([TASK_SPLIT.md](../../TASK_SPLIT.md) mục 2.2).
+63.388 node người chỉ có khoảng 25.760 tên khác nhau (sau khi bỏ chức danh và chữ hoa): cùng một người xuất hiện ở nhiều bản ghi vẫn là nhiều node cho tới khi có bước gộp.
+
+## Dành cho `feat/relation`, `feat/graph-query`
+
+| Việc | Quy tắc ([TASK_SPLIT.md](../../TASK_SPLIT.md) mục 2.4, 2.9) |
+|---|---|
+| `node_id` | node của bản ghi là `record_id`; node người là `<record_id>~p<số>` |
+| `id_map.jsonl` | nhiều dòng một bản ghi; `role` là `subject` hoặc `mentioned` |
+| Đầu quan hệ `{"record_id": …}` | trỏ tới `subject`. Bản ghi mà tên có từ hai người không có `subject`: ghi thẳng `node_id` |
+| Quan hệ giữa người với người | nối hai `node_id` người; bằng chứng nằm trong `attributes.mentions` (trường, câu, vị trí) |
+| Đầu không phải người (công ty, trường…) | `Other` đứng được ở mọi đầu nhận ít nhất một loại khác `Person` |
+
+Câu trong `mentions` đã chuẩn chữ (giải mã HTML, Unicode NFC, gộp khoảng trắng); `evidence` của cạnh phải trích nguyên văn từ trường gốc.
 
 ## Cấu trúc một node
 
-| Trường | Nghĩa |
-|---|---|
-| `node_id` | bằng `record_id` (chưa gộp trùng) |
-| `node_type` | `Person` hoặc `Other` |
-| `name` | tên đã chuẩn chữ; bản ghi cờ `name_noise` được bỏ ghi chú biên tập |
-| `aliases` | tên gốc nếu khác `name`, `aliases`, `attrs.aka` |
-| `source_ids` | một bản ghi |
-| `attributes.type_status` | `tentative` |
-| `attributes.decided_by` | cách kết luận: `nlphust`, `gliner`, `nli`, `majority`, `any`, `all` |
-| `attributes.votes` | từng model đã chạy nói là người (`true`) hay không |
-
-Chưa có thuộc tính riêng cho người (lĩnh vực, năm sinh): làm ở giai đoạn thêm luật.
+| Trường | Node `Person` | Node `Other` |
+|---|---|---|
+| `name` | đúng cụm tên model tách ra, bỏ dấu câu hai đầu | tên bản ghi (bỏ ghi chú nếu cờ `name_noise`) |
+| `aliases` | `aliases`, `attrs.aka` của bản ghi, chỉ ở người duy nhất trong tên | `aliases`, `attrs.aka`, tên gốc nếu khác |
+| `attributes.extracted_by` | model đã tách | model của lần build |
+| `attributes.mentions` | mọi chỗ gặp tên trong bản ghi: `field`, `text`, `start`, `end`, `score` | không có |
+| `attributes.record` | metadata của bản ghi (`canonical_name`, `path`, `dang`, …, trừ mô tả) | như bên trái |
+| `attributes.type_status` | `tentative` | `tentative` |
 
 ## Ví dụ từ output
 
-| Loại | Tên | `node_id` | Nhóm dữ liệu |
-|---|---|---|---|
-| `Person` | Trần Ngọc Đường | `00040807-d535-40c3-b2fc-bd60dbcc2730` | Người nổi tiếng & nhân vật công chúng |
-| `Person` | Trần Thị Thủy (con liệt sĩ Gạc Ma) | `00928e00-5491-44dc-b469-c46024706b2b` | Quân sự, an ninh & bảo vệ trật tự |
-| `Person` | Pô Pin Ea (chủ bến nước Ê Đê) | `1028fbec-9287-4495-917f-78029f6b13fc` | Chân dung & nhóm người |
-| `Other` | Trường THPT Cát Bà (Hải Phòng) | `00087cbf-7f33-4a09-9c4a-55da37513ba2` | Học tập & Giáo dục |
-| `Other` | Nhóm nhạc Ngũ Cung | `00174f5c-f4f8-415d-9aa4-293bae815883` | Người nổi tiếng & nhân vật công chúng |
-| `Other` | Áo dài cô dâu màu đỏ thêu kim tuyến | `0031616d-1ba0-4d63-9872-26736391704f` | Trang phục & diện mạo |
+| Loại | `name` | `node_id` | Tìm thấy ở | Bản ghi |
+|---|---|---|---|---|
+| `Person` | Vũ Phạm Hàm | `0001bb3a-91f9-4e92-b1cc-3e71e56c79be~p1` | tên | "Vũ Phạm Hàm - tam nguyên cuối cùng" |
+| `Person` | Nguyễn Bình An | `00046591-7e4a-43c4-8127-bbbbbd71ac90~p1` | tên | "Nguyễn Bình An - VĐV bóng bàn Paralympic xe lăn" |
+| `Person` | Trấn Thành | `d4cba9ec-b62c-4759-b101-4dc9a5dc6707~p1` | tên | "Đám cưới Trấn Thành và Hari Won" |
+| `Person` | Hari Won | `d4cba9ec-b62c-4759-b101-4dc9a5dc6707~p2` | tên | cùng bản ghi trên |
+| `Person` | Vũ Xuân Nghìn | `00087cbf-7f33-4a09-9c4a-55da37513ba2~p1` | mô tả | "Trường THPT Cát Bà (Hải Phòng)" |
+| `Other` | Áo hầu giá Mẫu Thượng Ngàn (áo xanh) | `00017fc1-ae64-407b-8be2-e70a14722775` | | |
+| `Other` | Vụ án Việt Á điều tra kit test COVID 2022 | `000226a9-924e-4c51-9831-d20b6f624e0a` | | |
+| `Other` | Trường Tiểu Học Định Bình (Yên Định, Thanh Hóa) | `000236f3-8f20-4dfd-b36f-c4fb289c229f` | | |
 
-`Other` còn lẫn người bị bỏ sót, và `Person` còn lẫn thứ không phải người; xem [báo cáo](../report/entity.md).
+Node người còn lẫn lỗi của model; xem [báo cáo](../report/entity.md).
