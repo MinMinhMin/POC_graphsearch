@@ -288,13 +288,26 @@ def changes(planned, current):
     return len(new - old), len(old - new)
 
 
+def _cost(out_dir, choice):
+    """Số liệu chạy của một lựa chọn; bản kết hợp chạy lần lượt: cộng thời gian, lấy đỉnh bộ nhớ lớn hơn."""
+    found = [extract.read_stats(out_dir, name) for name in build.needed(choice)]
+    if not all(found):
+        return {}
+    cost = {}
+    for key, join in (("seconds", sum), ("vram_peak_mb", max), ("vram_after_mb", max), ("ram_peak_mb", max)):
+        values = [stats.get(key) for stats in found]
+        if all(value is not None for value in values):
+            cost[key] = round(join(values), 1)
+    return cost
+
+
 def model_table(out_dir, outputs):
     """outputs: model -> nodes đã build."""
     table = []
     for name, nodes in outputs.items():
         summary_path = build.model_directory(out_dir, name) / "summary.json"
         summary = json.loads(summary_path.read_text(encoding="utf-8")) if summary_path.is_file() else {}
-        stats = extract.read_stats(out_dir, name) or {}
+        stats = _cost(out_dir, name)
         table.append({"Model": build.title(name), "Node người": summary.get("person_nodes"),
                       "Node khác": summary.get("other_nodes"), "Bản ghi có người": summary.get("records_with_person"),
                       "Tên có từ 2 người": summary.get("records_with_several_in_name"),

@@ -41,11 +41,11 @@ Thêm theo yêu cầu chủ repo: gộp người của hai model trong từng b�
 | — cả hai model thấy | 53.384 |
 | — chỉ NlpHUST | 9.446 |
 | — chỉ GLiNER | 10.880 |
-| — trong đó trông như vai trò chung ("Phụ nữ", "Học sinh") | 6.269 |
 | Node `Other` | 57.743 |
 
-- Hợp hai model tìm thêm người, nhưng **mang theo lỗi của cả hai**. Phần chỉ GLiNER thấy có hơn nửa trông như vai trò chung; `--drop-gliner-roles` bỏ chúng (còn 67.441 node người). Bộ lọc dựa vào chữ hoa nên cũng có thể bỏ sót hoặc bỏ nhầm.
-- 121 chỗ đoạn dài chứa hai tên bị bỏ để giữ hai tên. Tên đầy đủ kiểu "Jean-Baptiste Petrus Trương Vĩnh Ký" cũng bị tách theo luật này.
+- Hợp hai model tìm thêm người, nhưng **mang theo lỗi của cả hai**. Phần chỉ GLiNER thấy có hơn nửa trông như vai trò chung ("Phụ nữ", "Học sinh"); `--drop-gliner-roles` bỏ 6.277 cụm như vậy, còn 67.433 node người và 61.229 node `Other`. Bộ lọc dựa vào chữ hoa nên còn sót ("Bố", "Bà Hội Trưởng Phụ Nữ") và có thể bỏ nhầm.
+- 121 chỗ đoạn dài chứa hai tên bị bỏ để giữ hai tên. Đúng với cặp đôi ("Đỗ Mỹ Linh Đỗ Vinh Quang"), nhưng một người cũng có thể thành hai node ("Trung Túc Vương" và "Lê Lai", "Jean-Baptiste Petrus" và "Trương Vĩnh Ký").
+- So với riêng NlpHUST: 935 tên không còn làm tên node, trong đó 862 nằm trong `aliases` của node khác và 73 bị tách theo luật trên.
 - 33 chỗ NlpHUST cắt cụt đuôi tên mà GLiNER lấy đủ ("Phạm Xuân" / "Phạm Xuân Ẩn"): tên node theo NlpHUST, bản dài nằm trong `aliases`.
 - Một số `aliases` do gộp chồng đoạn không phải tên người ("Gia đình NSND Hồng Vân"); bước gộp sau không nên tin hẳn `aliases`.
 - `contract.check` trên `out/models/combined/`: 0 lỗi; build lại giống từng byte. **Độ đúng chưa đo.**

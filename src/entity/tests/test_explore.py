@@ -3,7 +3,7 @@ import tempfile
 import unittest
 from unittest import mock
 
-from src.entity import explore, models
+from src.entity import build, explore, extract, files, models
 from src.entity.tests import support
 from src.entity.tests.support import FakeBackend
 
@@ -67,6 +67,14 @@ class Subset(unittest.TestCase):
         self.assertFalse((self.ws.out / "nodes.jsonl").exists())
         self.assertFalse((self.ws.out / "models").exists())
         self.assertTrue((self.ws.out / "entity" / "person" / "nlphust.cache.jsonl").exists())
+
+    def test_the_combined_row_costs_both_models_run_one_after_the_other(self):
+        for name, seconds, vram, ram in (("nlphust", 10.5, 1400, 1700), ("gliner", 30, 3400, 3600)):
+            files.write_files({extract.person_directory(self.paths.out) / f"{name}.stats.json": json.dumps(
+                {"seconds": seconds, "vram_peak_mb": vram, "ram_peak_mb": ram, "vram_after_mb": 12})})
+        [row] = explore.model_table(self.paths.out, {build.COMBINED: []})
+        self.assertEqual((row["Thời gian chạy (s)"], row["VRAM đỉnh (MB)"], row["RAM đỉnh (MB)"],
+                          row["VRAM sau khi thoát (MB)"]), (40.5, 3400, 3600, 12))
 
     def test_combined_runs_both_models_and_says_who_saw_each_person(self):
         found = self.run_model("combined")
