@@ -59,7 +59,7 @@ Số đo tính trên phần ngẫu nhiên; phần bất đồng để xem lỗi.
 | Trang | Dùng để |
 |---|---|
 | Tìm người | chọn bản ghi (data, file tải lên, JSON dán) → chạy model → xem ai là người, model nhận ra đoạn nào → tải danh sách |
-| So sánh model | chạy trên toàn data, so thời gian, VRAM, RAM, số người, độ đúng theo nhãn; ghi `nodes.jsonl` |
+| So sánh model | chạy trên toàn data, so thời gian, VRAM, RAM, số người, độ đúng theo nhãn; xem ví dụ node sẽ ghi (và file đang có trong `out/`), rồi ghi `nodes.jsonl` |
 | Gán nhãn | đọc từng bản ghi và bấm Người, Không phải người, hoặc Không chắc |
 
 UI chỉ nghe ở `127.0.0.1`. Sửa code xong phải khởi động lại UI.

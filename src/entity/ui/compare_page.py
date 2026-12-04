@@ -8,6 +8,8 @@ from src.entity import build, explore, extract, gold
 from src.entity.ui import common
 
 ERRORS_SHOWN = 50
+WILL_WRITE, WRITTEN = "Sẽ ghi", "File đang có trong out/"
+JUST_WRITTEN = "just_written"
 
 
 def _scores(paths, records, flags, results):
@@ -31,14 +33,55 @@ def _scores(paths, records, flags, results):
         st.markdown("\n".join(f"- {sentence}" for sentence in gold.sentences(row)))
 
 
+def _preview(paths, planned):
+    """Cho xem node sẽ được ghi (hoặc đang có trong out/) trước khi bấm ghi."""
+    nodes = planned[0]
+    persons = sum(node["node_type"] == build.PERSON for node in nodes)
+    first, second = st.columns(2)
+    first.metric("Sẽ ghi: Người", str(persons))
+    second.metric("Sẽ ghi: Khác", str(len(nodes) - persons))
+    current = (common.output_rows(paths.out / "nodes.jsonl"), common.output_rows(paths.out / "id_map.jsonl"))
+    source = WILL_WRITE
+    if current[0]:
+        to_person, to_other = explore.differences(nodes, current[0])
+        st.caption(f"So với file đang có trong out/: {to_person} bản ghi từ Khác thành Người, {to_other} bản ghi "
+                   "từ Người thành Khác." if to_person or to_other else "Phân loại giống với file đang có trong out/.")
+        source = st.radio("Xem ví dụ của", (WILL_WRITE, WRITTEN), horizontal=True, key="preview_source")
+    shown, shown_map = planned if source == WILL_WRITE else current
+    kind = st.radio("Loại", (explore.PEOPLE_ONLY, explore.OTHERS_ONLY, explore.DISAGREED), horizontal=True,
+                    key="preview_kind")
+    left, right = st.columns([2, 1])
+    query = left.text_input("Tên chứa", key="preview_query")
+    seed = right.number_input("Đổi số để xem ví dụ khác", 0, 1_000_000, 1, key="preview_seed")
+    found, total = explore.examples(shown, kind, query, seed=int(seed))
+    if not found:
+        st.info("Không có node nào khớp.")
+        return
+    st.caption(f"{total} node khớp; đang hiện {len(found)} ví dụ lấy ngẫu nhiên.")
+    st.dataframe(explore.node_rows(found, common.records_by_id(paths.data)), hide_index=True)
+    by_id = {node["node_id"]: node for node in found}
+    with st.expander("Xem đúng nội dung ghi vào file"):
+        key = st.selectbox("Node", list(by_id), format_func=lambda i: f"{by_id[i]['name']} · {i}", key="preview_node")
+        st.markdown("Dòng trong `nodes.jsonl`")
+        st.code(json.dumps(by_id[key], ensure_ascii=False, indent=1), language="json")
+        row = next((r for r in shown_map if r["record_id"] == key), None)
+        if row:
+            st.markdown("Dòng trong `id_map.jsonl`")
+            st.code(json.dumps(row, ensure_ascii=False, indent=1), language="json")
+
+
 def _write(paths, results, device):
-    st.subheader("Ghi kết quả ra out/")
+    st.subheader("Xem trước rồi ghi ra out/")
+    if st.session_state.pop(JUST_WRITTEN, False):
+        st.success("Đã ghi vào out/.")
     decision = st.selectbox("Cách kết luận dùng cho nodes.jsonl", explore.decisions(results),
                             format_func=explore.DECISION_TITLES.get, key="full_decision")
-    if st.button("Ghi nodes.jsonl và id_map.jsonl", key="build"):
+    _preview(paths, common.planned_output(paths, decision))
+    if st.button("Ghi nodes.jsonl và id_map.jsonl", type="primary", key="build"):
         if not common.run_command(["build", *paths.build_options(), "--decision", decision, "--device", device],
                                   "Đang ghi…"):
-            st.success("Đã ghi.")
+            st.session_state[JUST_WRITTEN] = True
+            st.rerun()                      # để phần xem trước đọc lại file vừa ghi
     summary = paths.out / "entity" / "summary.json"
     if not summary.is_file():
         return

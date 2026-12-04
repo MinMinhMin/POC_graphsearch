@@ -13,6 +13,8 @@ from src.entity import build, extract, files, models, text
 
 ROOT = extract.ROOT
 PROBLEMS_SHOWN = 20
+EXAMPLES = 20
+PEOPLE_ONLY, OTHERS_ONLY, DISAGREED = "Người", "Khác", "Các model bất đồng"
 SHORT = {"nlphust": "NlpHUST", "gliner": "GLiNER", "nli": "mDeBERTa"}
 DECISION_TITLES = {"nlphust": "Chỉ NlpHUST", "gliner": "Chỉ GLiNER", "nli": "Chỉ mDeBERTa",
                    "majority": "Ít nhất 2 trong 3 model", "any": "Bất kỳ model nào", "all": "Cả 3 model cùng nói"}
@@ -209,6 +211,45 @@ def agreement(records, flags, results):
     """số model nói người -> số bản ghi."""
     counted = Counter(sum(said.values()) for said in build.votes(records, flags, results).values())
     return {number: counted[number] for number in range(len(results) + 1)}
+
+
+# ---- xem trước kết quả ghi ra file ----
+
+def planned(records, flags, results, decision):
+    """(nodes, id_map) mà build sẽ ghi theo cách kết luận này; không ghi gì."""
+    nodes, id_map, _, _ = build.assemble(records, flags, build.votes(records, flags, results), decision)
+    return nodes, id_map
+
+
+def _disagreed(node):
+    return len(set(node["attributes"].get("votes", {}).values())) > 1
+
+
+def examples(nodes, kind, query="", size=EXAMPLES, seed=1):
+    """(ví dụ lấy ngẫu nhiên theo seed, tổng số node khớp)."""
+    keep = {PEOPLE_ONLY: lambda n: n["node_type"] == build.PERSON,
+            OTHERS_ONLY: lambda n: n["node_type"] == build.OTHER, DISAGREED: _disagreed}[kind]
+    needle = ids.normalize_name(query)
+    found = [n for n in nodes if keep(n) and (not needle or needle in ids.normalize_name(n["name"]))]
+    chosen = found if len(found) <= size else random.Random(seed).sample(found, size)
+    return sorted(chosen, key=lambda n: n["node_id"]), len(found)
+
+
+def node_rows(nodes, records_by_id):
+    return [{"Tên": node["name"], "Kết luận": "Người" if node["node_type"] == build.PERSON else "Khác",
+             **{SHORT[name]: "✓" if said else "✗"
+                for name, said in node["attributes"].get("votes", {}).items() if name in SHORT},
+             "Tên khác": " · ".join(node["aliases"]),
+             "Mô tả": text.description(records_by_id.get(node["node_id"], {}))[:200], "id": node["node_id"]}
+            for node in nodes]
+
+
+def differences(planned_nodes, current_nodes):
+    """(số bản ghi sẽ thành Người, số sẽ thành Khác) so với file đang có."""
+    before = {node["node_id"]: node["node_type"] for node in current_nodes}
+    changed = [node["node_type"] for node in planned_nodes
+               if before.get(node["node_id"], node["node_type"]) != node["node_type"]]
+    return changed.count(build.PERSON), changed.count(build.OTHER)
 
 
 def highlight(value, spans):

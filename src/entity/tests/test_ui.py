@@ -117,6 +117,35 @@ class Ui(unittest.TestCase):
         self.click(app, "check")
         self.assertTrue(any("contract.check: đạt" in e.value for e in app.success))
 
+    def extracted(self):
+        code, text = self.ws.run("extract", "--model", "all")
+        self.assertEqual(code, 0, text)
+        return self.open(COMPARE)
+
+    def test_examples_are_shown_before_anything_is_written(self):
+        app = self.extracted()
+        self.assertFalse((self.ws.out / "nodes.jsonl").exists())
+        self.assertEqual((self.metrics(app)["Sẽ ghi: Người"], self.metrics(app)["Sẽ ghi: Khác"]), ("4", "2"))
+        rows = self.table(app, "Kết luận")
+        self.assertEqual(set(rows["Kết luận"]), {"Người"})
+        self.assertIn("Nguyễn Văn An", set(rows["Tên"]))
+        self.assertIn('"node_type": "Person"', self.text(app))
+        self.ok(app.selectbox(key="full_decision").set_value("all").run())
+        self.assertEqual(self.metrics(app)["Sẽ ghi: Người"], "3")
+        self.ok(app.radio(key="preview_kind").set_value("Khác").run())
+        self.assertEqual(set(self.table(app, "Kết luận")["Kết luận"]), {"Khác"})
+        self.ok(app.text_input(key="preview_query").set_value("không có tên này").run())
+        self.assertIn("Không có node nào khớp", self.text(app))
+        self.assertFalse((self.ws.out / "nodes.jsonl").exists())
+
+    def test_preview_says_how_it_differs_from_the_file_already_written(self):
+        app = self.click(self.extracted(), "build")
+        self.assertIn("giống với file đang có", self.text(app))
+        self.ok(app.selectbox(key="full_decision").set_value("all").run())
+        self.assertIn("1 bản ghi từ Người thành Khác", self.text(app))
+        self.ok(app.radio(key="preview_source").set_value("File đang có trong out/").run())
+        self.assertIn('"decided_by": "nlphust"', self.text(app))
+
     def labelling(self):
         for command in (("extract", "--model", "all"), ("sample-labels", "--random", "3", "--disagreement", "2")):
             code, text = self.ws.run(*command)

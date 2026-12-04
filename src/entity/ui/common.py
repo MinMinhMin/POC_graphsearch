@@ -4,7 +4,7 @@ from pathlib import Path
 
 import streamlit as st
 
-from src.entity import build, explore, extract, models
+from src.entity import build, explore, extract, files, models
 
 MAIN, COMPARE, LABELS = "Tìm người", "So sánh model", "Gán nhãn"
 DEVICES = {"auto": "tự chọn", "cuda": "GPU", "cpu": "CPU"}
@@ -85,13 +85,35 @@ def _full(data, record_flags, out, stamps):
     return records, flags, build.load_all(out, records, flags)
 
 
+def _stamps(found):
+    directory = extract.person_directory(found.out)
+    return tuple(_stamp(p) for p in (found.data, found.record_flags,
+                                     *(directory / f"{name}.{kind}" for name in models.MODELS
+                                       for kind in ("jsonl", "stats.json"))))
+
+
 def full_results(found):
     """(bản ghi, cờ, model -> kết quả thô) trên toàn data; model chưa chạy đủ thì không có."""
-    directory = extract.person_directory(found.out)
-    stamps = tuple(_stamp(p) for p in (found.data, found.record_flags,
-                                       *(directory / f"{name}.{kind}" for name in models.MODELS
-                                         for kind in ("jsonl", "stats.json"))))
-    return _full(str(found.data), str(found.record_flags), str(found.out), stamps)
+    return _full(str(found.data), str(found.record_flags), str(found.out), _stamps(found))
+
+
+@st.cache_resource(max_entries=2, show_spinner="Đang dựng bản xem trước…")
+def _planned(data, record_flags, out, stamps, decision):
+    return explore.planned(*_full(data, record_flags, out, stamps), decision)
+
+
+def planned_output(found, decision):
+    """(nodes, id_map) sẽ được ghi theo cách kết luận này."""
+    return _planned(str(found.data), str(found.record_flags), str(found.out), _stamps(found), decision)
+
+
+@st.cache_resource(max_entries=2, show_spinner="Đang đọc out/…")
+def _rows(path, stamp):
+    return files.read_rows(path)
+
+
+def output_rows(path):
+    return _rows(str(path), _stamp(path)) if Path(path).is_file() else []
 
 
 def model_line(name, stats):

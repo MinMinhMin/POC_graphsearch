@@ -82,6 +82,35 @@ class Subset(unittest.TestCase):
         self.assertEqual(explore.decisions({"nli": results["nli"]}), ["nli"])
         self.assertEqual(explore.agreement(self.records, self.flags, results), {0: 1, 1: 1, 2: 1, 3: 3})
 
+    def planned(self, decision):
+        results, _, _ = self.run_models()
+        return explore.planned(self.records, self.flags, results, decision)
+
+    def test_planned_nodes_are_what_build_would_write(self):
+        nodes, id_map = self.planned("majority")
+        self.assertFalse((self.ws.out / "nodes.jsonl").exists())
+        code, text = self.ws.run("build", "--decision", "majority")
+        self.assertEqual(code, 0, text)
+        self.assertEqual((nodes, id_map), (self.ws.rows("out/nodes.jsonl"), self.ws.rows("out/id_map.jsonl")))
+
+    def test_examples_by_kind_and_name(self):
+        nodes, _ = self.planned("majority")
+        found, total = explore.examples(nodes, explore.PEOPLE_ONLY, size=2, seed=3)
+        self.assertEqual((len(found), total, {n["node_type"] for n in found}), (2, 4, {"Person"}))
+        self.assertEqual(explore.examples(nodes, explore.PEOPLE_ONLY, size=2, seed=3)[0], found)
+        self.assertEqual([n["node_id"] for n in explore.examples(nodes, explore.DISAGREED)[0]], ["c3", "d4"])
+        self.assertEqual([n["name"] for n in explore.examples(nodes, explore.OTHERS_ONLY, "ban CÔNG")[0]],
+                         ["Phơi đồ ngoài ban công"])
+
+    def test_example_rows_and_differences(self):
+        nodes, _ = self.planned("majority")
+        [row] = explore.node_rows([next(n for n in nodes if n["node_id"] == "e5")], {r["id"]: r for r in self.records})
+        self.assertEqual((row["Tên"], row["Kết luận"], row["NlpHUST"], row["Tên khác"], row["id"]),
+                         ("Trần Thị Bích (Vingroup)", "Người", "✓", "Bích Trần · T. Bích", "e5"))
+        stricter, _ = self.planned("all")
+        self.assertEqual(explore.differences(stricter, nodes), (0, 1))          # d4 từ người thành khác
+        self.assertEqual(explore.differences(nodes, stricter), (1, 0))
+
     def test_highlight_marks_segments_and_escapes_the_rest(self):
         self.assertEqual(explore.highlight("<b>An</b>", [[3, 5, 0.9]]), "&lt;b&gt;<mark>An</mark>&lt;/b&gt;")
 
