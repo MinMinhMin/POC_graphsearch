@@ -2,7 +2,7 @@
 import argparse
 import sys
 
-from src.entity import build, extract, models
+from src.entity import build, extract, gold, models
 
 
 def _common():
@@ -48,6 +48,17 @@ def parser():
                          help="ai quyết định Person: một model, majority (2/3), any, all")
     command.add_argument("--update-ontology", action="store_true", help="ghi số đếm vào node_types.yaml")
     command.set_defaults(run=build.main)
+
+    command = commands.add_parser("sample-labels", parents=[_common()], help="rút bộ bản ghi để người gán nhãn")
+    command.add_argument("--random", type=int, default=gold.RANDOM_SIZE)
+    command.add_argument("--disagreement", type=int, default=gold.DISAGREEMENT_SIZE)
+    command.add_argument("--seed", type=int, default=1)
+    command.add_argument("--eval", default="eval/entity")
+    command.set_defaults(run=gold.sample_main)
+
+    command = commands.add_parser("score", parents=[_common()], help="chấm từng model theo nhãn, ghi báo cáo")
+    command.add_argument("--eval", default="eval/entity")
+    command.set_defaults(run=gold.score_main)
 
     command = commands.add_parser("fetch-models", help="tải model đã ghim revision")
     command.add_argument("--model", choices=choices, default="all")
