@@ -17,6 +17,7 @@ from src.entity import cache, files, models, text
 
 ROOT = Path(__file__).resolve().parents[2]
 CHUNK = 512                       # ghi cache sau mỗi lô, bị ngắt vẫn giữ phần đã tính
+STOP_SECONDS = 30                 # chờ tiến trình con tự thoát rồi mới buộc dừng
 
 
 class InputError(Exception):
@@ -151,7 +152,11 @@ def spawn(argv, on_line=None):
     finally:
         if process.poll() is None:
             process.terminate()
-            process.wait()
+            try:
+                process.wait(timeout=STOP_SECONDS)
+            except subprocess.TimeoutExpired:
+                process.kill()
+                process.wait()
 
 
 def summary(stats):

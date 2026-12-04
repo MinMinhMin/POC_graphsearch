@@ -1,5 +1,6 @@
 """Dòng lệnh của feat/entity. Chạy từ gốc repo: python3 -m src.entity <lệnh> --help"""
 import argparse
+import signal
 import sys
 
 from src.entity import build, extract, gold, models
@@ -71,5 +72,11 @@ def main(argv=None):
     return args.run(args)
 
 
+def _exit_on_terminate():
+    """Bị yêu cầu dừng thì thoát qua các khối finally, để tiến trình model con cũng dừng và trả VRAM."""
+    signal.signal(signal.SIGTERM, lambda number, frame: sys.exit(128 + number))
+
+
 if __name__ == "__main__":
+    _exit_on_terminate()
     sys.exit(main())

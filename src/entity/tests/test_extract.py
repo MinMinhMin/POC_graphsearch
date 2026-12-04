@@ -1,6 +1,11 @@
 import json
+import os
+import subprocess
+import sys
 import tempfile
+import time
 import unittest
+from pathlib import Path
 from unittest import mock
 
 from src.entity import extract, models, text
@@ -93,6 +98,46 @@ class Spawn(unittest.TestCase):
         lines = []
         self.assertEqual(extract.spawn(["extract", "--help"], lines.append), 0)
         self.assertTrue(any("--model" in line for line in lines))
+
+    @unittest.skipUnless(hasattr(os, "mkfifo") and Path("/proc/self/task").is_dir(), "cần Linux")
+    def test_stopping_the_run_of_all_models_also_stops_the_model_process(self):
+        def children(pid):
+            found = Path(f"/proc/{pid}/task/{pid}/children")
+            return [int(x) for x in found.read_text().split()] if found.is_file() else []
+
+        def alive(pid):
+            try:
+                return Path(f"/proc/{pid}/stat").read_text().rsplit(")", 1)[1].split()[0] != "Z"
+            except OSError:
+                return False
+
+        def wait_for(condition):
+            for _ in range(200):
+                if condition():
+                    return True
+                time.sleep(0.05)
+            return False
+
+        with tempfile.TemporaryDirectory() as tmp:
+            pipe = Path(tmp) / "data.jsonl"
+            os.mkfifo(pipe)                                  # tiến trình con đứng chờ ở bước đọc data
+            parent = subprocess.Popen(
+                [sys.executable, "-m", "src.entity", "extract", "--model", "all", "--data", str(pipe),
+                 "--out", str(Path(tmp) / "out")], cwd=extract.ROOT, stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL)
+            found = []
+            try:
+                self.assertTrue(wait_for(lambda: children(parent.pid)))
+                found = children(parent.pid)
+                time.sleep(0.3)
+                parent.terminate()
+                parent.wait(timeout=20)
+                self.assertTrue(wait_for(lambda: not any(map(alive, found))), "tiến trình model còn chạy")
+            finally:
+                for pid in [parent.pid, *found]:
+                    if alive(pid):
+                        os.kill(pid, 9)
+                parent.wait(timeout=20)
 
     def test_input_hash_follows_the_text(self):
         self.assertNotEqual(extract.input_hash(text.clean("a")), extract.input_hash(text.clean("b")))
