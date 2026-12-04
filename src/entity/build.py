@@ -9,7 +9,7 @@ from pathlib import Path
 import yaml
 
 from contract.make_path_groups import path_levels
-from src.entity import extract, files, models, text
+from src.entity import extract, files, models, names, text
 
 PERSON, OTHER = "Person", "Other"
 _ALL = tuple(models.MODELS)
@@ -62,8 +62,10 @@ def _aliases(record, name):
 def assemble(records, flags, ballots, decision):
     """ballots: kết quả của votes(). -> (nodes, id_map, disagreements, summary)."""
     nodes, id_map, disagreements = [], [], []
+    fixes = names.load_fixes()
     for record in sorted(records, key=lambda r: r["id"]):
-        key, name = record["id"], text.node_name(record)
+        key = record["id"]
+        name = names.clean_name(record, "name_noise" in flags.get(key, frozenset()), fixes)
         said = ballots[key]
         node_type = PERSON if decide(decision, said) else OTHER
         nodes.append({"node_id": key, "node_type": node_type, "name": name, "aliases": _aliases(record, name),

@@ -19,7 +19,7 @@ class Spec:
     kind: str                 # "ner": tìm đoạn tên người; "nli": xét một câu giả thuyết
     files: tuple              # chỉ safetensors và file cấu hình
     batch_size: int
-    vram_mb: int              # VRAM cần trống trước khi nạp, với batch_size mặc định
+    vram_mb: int              # VRAM cần trống trước khi nạp; đỉnh đo trên RTX 4050 với batch_size mặc định cộng dư
     license: str
 
 
@@ -27,14 +27,14 @@ MODELS = {spec.key: spec for spec in (
     Spec("nlphust", "NlpHUST (tên riêng tiếng Việt)", "NlpHUST/ner-vietnamese-electra-base",
          "0292941f879af923edf4acf5b082b41f7492b352", "ner",
          ("config.json", "model.safetensors", "tokenizer.json", "tokenizer_config.json", "vocab.txt",
-          "special_tokens_map.json"), 64, 2000, "trang model không ghi giấy phép"),
+          "special_tokens_map.json"), 32, 2000, "trang model không ghi giấy phép"),
     Spec("gliner", "GLiNER đa ngôn ngữ", "urchade/gliner_multi-v2.1",
          "443d26d654e0324125a96bebd8e796c14ff2efe6", "ner", ("gliner_config.json", "model.safetensors"),
-         16, 4000, "Apache-2.0"),
+         8, 4000, "Apache-2.0"),
     Spec("nli", "mDeBERTa (hỏi: đây là một người?)", "MoritzLaurer/mDeBERTa-v3-base-xnli-multilingual-nli-2mil7",
          "b5113eb38ab63efdd7f280f8c144ea8b13f978ce", "nli",
          ("config.json", "model.safetensors", "tokenizer.json", "tokenizer_config.json", "special_tokens_map.json",
-          "spm.model", "added_tokens.json"), 64, 2500, "MIT"),
+          "spm.model", "added_tokens.json"), 32, 2200, "MIT"),
 )}
 GLINER_TOKENIZER = ("microsoft/mdeberta-v3-base", "a0484667b22365f84929a935b5e50a51f71f159d")
 TOKENIZER_FILES = ["config.json", "spm.model", "tokenizer_config.json"]

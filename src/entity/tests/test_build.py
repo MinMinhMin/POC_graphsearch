@@ -72,6 +72,14 @@ class Build(unittest.TestCase):
         self.assertEqual(nodes["a1"]["attributes"],
                          {"type_status": "tentative", "decided_by": "nlphust", "votes": {"nlphust": True}})
 
+    def test_noisy_name_is_cleaned_for_the_node_but_not_for_the_model(self):
+        self.ws = support.Workspace(self.ws.root, records=(support.record("f6", "Lê Bá Cường (giữ)"),),
+                                    flags={"f6": "name_noise"})
+        self.build()
+        [node] = self.ws.rows("out/nodes.jsonl")
+        self.assertEqual((node["name"], node["aliases"]), ("Lê Bá Cường", ["Lê Bá Cường (giữ)"]))
+        self.assertEqual(FakeBackend.seen, ["Lê Bá Cường (giữ)"])
+
     def test_rebuild_is_identical_without_loading_a_model(self):
         self.build()
         first = {n: (self.ws.out / n).read_bytes() for n in ("nodes.jsonl", "id_map.jsonl")}
