@@ -1,5 +1,7 @@
 # Thiết kế: trích node người
 
+> **Đã thay một phần (04/12/2026).** Cách quyết định `Person`/`Other` cho cả bản ghi, mDeBERTa và các cách kết hợp model đã thay bằng [tách node người từ văn bản](2026-12-04-person-entity-design.md).
+
 Ngày: 04/12/2026. Trạng thái: **đã duyệt** ngày 04/12/2026; làm ngay trên `feat/entity`, không tách nhánh `contract/`, không xét `feat/graph-query` (nhánh đó thích nghi sau). Thay thế phần phân loại 10 loại trong [thiết kế 03/12](2026-12-03-node-identification-design.md) và [bổ sung UI, LLM](2026-12-03-node-identification-ui-llm-design.md).
 
 ## 1. Mục đích
