@@ -232,6 +232,22 @@ class GraphLinks(Workspace):
         self.change_graph(drop)
         self.assertError("graph.json", "fx-0002")
 
+    def unclassify(self, side):
+        """Đổi một đầu của quan hệ owns (Person -> Company) thành loại Other."""
+        self.change_yaml("node_types.yaml", lambda items: items.append({**items[0], "name": "Other"}))
+
+        def change(graph):
+            key = self.relationship(graph, "owns")[side]
+            next(n for n in graph["nodes"] if n["node_id"] == key)["node_type"] = "Other"
+        self.change_graph(change)
+        return [e for e in check.check_directory(self.dir).errors if "không được phép" in e]
+
+    def test_unclassified_node_may_be_the_company(self):
+        self.assertEqual(self.unclassify("target_id"), [])
+
+    def test_unclassified_node_may_not_be_the_person(self):
+        self.assertTrue(self.unclassify("source_id"))
+
     def test_endpoint_type_not_allowed_for_the_relation(self):
         self.change_graph(lambda g: self.relationship(g, "owns").update(relation_type="hosts"))
         self.assertError("graph.json", "hosts", "Person")

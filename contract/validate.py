@@ -19,6 +19,8 @@ from contract import ids
 from contract.make_path_groups import path_levels, read_jsonl, read_path_groups
 
 METHODS = {"metadata", "llm", "manual"}
+PERSON = "Person"
+UNCLASSIFIED = "Other"          # bản ghi không phải một người cụ thể, chưa phân loại (TASK_SPLIT.md mục 2.2)
 MISMATCH_FLAG = "name_description_mismatch"
 COMPOSITE_FLAG = "composite_name"
 RECORD_FLAGS = Path(__file__).resolve().parent / "record_flags.csv"
@@ -104,6 +106,11 @@ def _flag_reasons(provenance, flags):
     return [f"mô tả của bản ghi bị cờ {MISMATCH_FLAG}"]
 
 
+def type_allowed(node_type, allowed):
+    """Loại node có đứng được ở một đầu quan hệ không. Other thỏa mọi đầu nhận ít nhất một loại khác Person."""
+    return node_type in allowed or (node_type == UNCLASSIFIED and any(t != PERSON for t in allowed))
+
+
 def validate_edge(edge, ontology, types=None, id_map=None, mention_map=None, flags=None):
     """Danh sách lý do cạnh không hợp lệ; rỗng nghĩa là hợp lệ.
 
@@ -132,7 +139,7 @@ def validate_edge(edge, ontology, types=None, id_map=None, mention_map=None, fla
             reasons.append(f"{side}: {error}")
             continue
         node_type = types.get(resolved[side]) or mentioned
-        if relation and node_type and node_type != "unknown" and node_type not in relation[side]["types"]:
+        if relation and node_type and node_type != "unknown" and not type_allowed(node_type, relation[side]["types"]):
             reasons.append(f"{side}: loại {node_type} không được phép cho {edge['relation_type']}")
 
     if len(resolved) == 2 and resolved["source"] == resolved["target"]:

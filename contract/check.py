@@ -26,7 +26,7 @@ import yaml
 
 from contract import ids, merge
 from contract.make_path_groups import read_jsonl
-from contract.validate import DESCRIPTION_FIELDS, MISMATCH_FLAG
+from contract.validate import DESCRIPTION_FIELDS, MISMATCH_FLAG, type_allowed
 
 ROOT = Path(__file__).resolve().parents[1]
 SCHEMAS = Path(__file__).resolve().parent / "schemas"
@@ -315,7 +315,7 @@ class _Checker:
             for side, node_id in (("source", source), ("target", target)):
                 if node_id not in by_id:
                     self.error(name, f"{label}: {node_id} không có trong nodes")
-                elif relation and by_id[node_id]["node_type"] not in relation[side]["types"]:
+                elif relation and not type_allowed(by_id[node_id]["node_type"], relation[side]["types"]):
                     self.error(name, f"{label}: loại {by_id[node_id]['node_type']} không được phép ở {side}")
             if source == target:
                 self.error(name, f"{label}: tự nối chính mình")

@@ -54,9 +54,9 @@ python3 -m contract.check --dir fixtures         # kiểm cấu trúc và liên 
 | Thành phần | Nội dung ban đầu |
 |---|---|
 | `contract/schemas/`, `ids.py`, `validate.py`, `merge.py`, `check.py` | Theo mục 2 |
-| `contract/path_groups.csv` | Sinh bằng script từ **toàn bộ** file. Cột: `level1, level2, record_count, with_description, node_type`. Team điền `node_type`; chưa xác định được thì ghi `unknown` |
+| `contract/path_groups.csv` | Sinh bằng script từ **toàn bộ** file. Cột: `level1, level2, record_count, with_description, node_type`. `node_type` là `Person` hoặc `Other` (mục 2.2), chỉ dùng để kiểm sơ bộ; chưa xác định được thì ghi `unknown` |
 | `contract/record_flags.csv` | Cờ lỗi dữ liệu và loại node cho từng bản ghi đã kiểm tra, theo mục 2.12 |
-| `ontology/node_types.yaml` | `Person` và các loại team gán trong `path_groups.csv` |
+| `ontology/node_types.yaml` | `Person` và `Other` |
 | `ontology/mention_types.yaml` | `Company`, `Event`, `Project` (ví dụ của `POC.md`), trừ loại đã có trong `node_types.yaml` |
 | `ontology/relation_types.yaml` | Chỉ 7 quan hệ ví dụ của `POC.md` (bảng ở 2.3 bên dưới) |
 | `fixtures/` | Cùng định dạng mục 2. Gồm các bản ghi "Phạm Nhật Vượng" lấy từ data, chuỗi ví dụ ở `POC.md` mục 2.3 và bản ghi giả (ID `fx-`) cho các trường hợp còn lại. Dùng để test và để nhánh này chạy được khi nhánh kia chưa xong |
@@ -127,6 +127,8 @@ Ngoài ra có 3 bản ghi không có `path`.
 ### 2.2. `ontology/node_types.yaml` và `mention_types.yaml`
 
 Hai file cùng định dạng. Trong `mention_types.yaml`, `path_groups` để trống và `record_count` bằng 0. Mọi `node_type` ghi trong `path_groups.csv` (trừ `unknown`) phải có trong `node_types.yaml`. Khi một loại đã vào `node_types.yaml`, `feat/relation` bỏ nó khỏi `mention_types.yaml`.
+
+Node tạo từ bản ghi chỉ có hai loại: `Person` (một người cụ thể) và `Other` (mọi thứ còn lại, **chưa phân loại**, sẽ chia sau). Khi kiểm cạnh, `Other` đứng được ở mọi đầu quan hệ nhận ít nhất một loại khác `Person` (ví dụ đích `Company` của `works_for`), và không bao giờ đứng được ở đầu chỉ nhận `Person`. Loại của đối tượng chỉ được nhắc đến (`mention_types.yaml`) không đổi.
 
 ```yaml
 - name: Person
@@ -263,7 +265,7 @@ Kịch bản `supported` phải có `relation_chain` gồm các quan hệ có tr
 - `node_id`: `record_id` nhỏ nhất (theo thứ tự chuỗi) trong nhóm gộp; không gộp thì bằng `record_id`.
 - `mention_id`: hash của `node_type` và tên chuẩn hóa (Unicode NFC, chữ thường, gộp khoảng trắng, giữ dấu). Với người, hash thêm `record_id` nguồn để người trùng tên không tự gộp.
 - Khóa quan hệ: (`relation_type`, source, target, `start_date`) sau khi áp hai bảng map; quan hệ đối xứng thì sắp xếp hai đầu.
-- Cạnh hợp lệ khi: loại có trong ontology; loại node hai đầu đúng khai báo; không tự nối chính mình; đủ `provenance`. Bước 2 dùng loại node sơ bộ trong `path_groups.csv` (`unknown` thì chưa kiểm loại), bước 4 dùng loại node trong `nodes.jsonl`.
+- Cạnh hợp lệ khi: loại có trong ontology; loại node hai đầu đúng khai báo (hoặc là `Other` theo mục 2.2); không tự nối chính mình; đủ `provenance`. Bước 2 dùng loại node sơ bộ trong `path_groups.csv` (`unknown` thì chưa kiểm loại), bước 4 dùng loại node trong `nodes.jsonl`.
 - Bước 4 còn loại cạnh lấy từ `description` hoặc `attrs.description` của bản ghi bị cờ `name_description_mismatch`.
 
 ### 2.10. Dựng graph từ cạnh được chấp nhận
@@ -304,7 +306,7 @@ UTF-8, mỗi `record_id` một dòng, sắp theo `record_id`; nhiều cờ ngăn
 | `name_noise` | 320 | Tên có ghi chú biên tập, ký tự Cyrillic, lặp chữ hoặc mã số | Dọn tên cho node, giữ tên gốc trong `aliases` |
 | `test_record` | 5 | Bản ghi thử hoặc placeholder | Không gộp với bản ghi thật |
 | `composite_name` | 21 | Tên ghép công ty và người | Node là `Person`; công ty là đối tượng được nhắc đến |
-| `node_type` = `Organization`, `Company`, `Event` | 48, 17, 15 | Bản ghi thực chất là tổ chức, công ty hoặc sự kiện | Dùng thay loại suy từ `path_groups.csv` |
+| `node_type` = `Other` | 80 | Bản ghi đã kiểm tay là không phải một người cụ thể (tổ chức, công ty, sự kiện) | Dùng thay loại suy từ `path_groups.csv` |
 
 - Có cờ vẫn không xóa: mọi bản ghi vào `id_map`.
 - `feat/entity` chép `flags` vào `id_map`; `contract.check` báo lỗi nếu thiếu. `node_type` không bị `contract.check` ép; muốn đổi thì sửa file này.
@@ -332,7 +334,7 @@ Trước khi merge vào `main`: chạy `python3 -m unittest discover -s contract
 
 | Output | Yêu cầu | POC.md |
 |---|---|---|
-| `ontology/node_types.yaml` | Loại node xác định từ toàn bộ 111.335 bản ghi; tổng `record_count` bằng 111.335; gồm các loại dùng trong `record_flags.csv` (khi đó bỏ khỏi `mention_types.yaml` theo 2.2) | 2.2, D1 |
+| `ontology/node_types.yaml` | Hai loại `Person`, `Other` xác định từ toàn bộ 111.335 bản ghi; tổng `record_count` bằng 111.335 | 2.2, D1 |
 | `out/nodes.jsonl` | Mọi `node_type` có trong `node_types.yaml` | 2.2, D3 |
 | `out/id_map.jsonl` | Đúng 111.335 dòng, mỗi bản ghi thuộc đúng một node; dòng gộp có `reason`; gắn `flags` cho bản ghi lỗi, gồm mọi cờ đã khai ở 2.12 | 2.2, 2.4, D3 |
 | `out/mention_map.jsonl` | Mọi `target_id` tồn tại; không đủ căn cứ thì không gộp | 2.2 |

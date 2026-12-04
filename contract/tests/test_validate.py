@@ -41,6 +41,18 @@ class ValidateEdge(unittest.TestCase):
     def test_record_of_wrong_type(self):
         self.assertReason(validate.validate_edge(edge(), ONTOLOGY, {"r1": "Event"}), "source")
 
+    def test_other_means_not_classified_yet(self):
+        self.assertTrue(validate.type_allowed("Other", ["Company"]))
+        self.assertTrue(validate.type_allowed("Other", ["Person", "Company"]))
+        self.assertFalse(validate.type_allowed("Other", ["Person"]))
+        self.assertTrue(validate.type_allowed("Company", ["Company"]))
+        self.assertFalse(validate.type_allowed("Event", ["Company"]))
+
+    def test_unclassified_record_fits_a_non_person_end_only(self):
+        types = {"r1": "Person", "r2": "Other"}
+        self.assertEqual(validate.validate_edge(edge(target={"record_id": "r2"}), ONTOLOGY, types), [])
+        self.assertReason(validate.validate_edge(edge(), ONTOLOGY, {"r1": "Other"}), "source")
+
     def test_unknown_record_type_is_not_checked(self):
         self.assertEqual(validate.validate_edge(edge(), ONTOLOGY, {"r1": "unknown"}), [])
         self.assertEqual(validate.validate_edge(edge(), ONTOLOGY, {}), [])

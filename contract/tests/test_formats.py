@@ -113,6 +113,10 @@ class MainOntology(unittest.TestCase):
             for side in ("source", "target"):
                 self.assertLessEqual(set(relation[side]["types"]), ontology.node_types)
 
+    def test_path_groups_only_say_person_or_other(self):
+        used = {row["node_type"] for row in read_path_groups(ROOT / "contract" / "path_groups.csv")}
+        self.assertLessEqual(used, {"Person", "Other", "unknown"})
+
     def test_path_group_types_are_declared_node_types(self):
         declared = {item["name"] for item in load_yaml(ROOT / "ontology" / "node_types.yaml")}
         used = {row["node_type"] for row in read_path_groups(ROOT / "contract" / "path_groups.csv")}
