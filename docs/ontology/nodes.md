@@ -1,17 +1,15 @@
 # Loại node của `feat/entity`
 
-Node người được tách ra từ `canonical_name` và mô tả: **mỗi người được nhắc là một node `Person`** mang đúng cụm tên của họ. Số liệu từ build ngày 04/12/2026 theo model NlpHUST. **Mọi node đang `tentative`** và **chưa gộp người trùng**.
+Node người được tách ra từ `canonical_name` và mô tả: **mỗi người được nhắc là một node `Person`** mang đúng cụm tên của họ. Số liệu từ `out/` ngày 04/12/2026, theo luồng mặc định dùng **NlpHUST**, trước bước gộp. Phương pháp: [entity-method.md](../report/entity-method.md). **Mọi node đang `tentative`** và **chưa gộp người trùng**.
 
 ## Hai loại
 
 | Loại | Nghĩa | Số node |
 |---|---|--:|
-| `Person` | Một tên người tìm được trong tên hoặc mô tả của một bản ghi | 63.388 |
+| `Person` | Một người tìm được trong tên hoặc mô tả của một bản ghi | 63.388 |
 | `Other` | Bản ghi mà `canonical_name` không có người; chưa phân loại | 62.950 |
 
-63.388 node người chỉ có khoảng 25.760 tên khác nhau (sau khi bỏ chức danh và chữ hoa): cùng một người xuất hiện ở nhiều bản ghi vẫn là nhiều node cho tới khi có bước gộp.
-
-Bảng trên và ví dụ dưới theo NlpHUST. Bản **kết hợp** (`build --model combined`) có 73.710 node `Person` và 57.743 node `Other`; `out/` theo bản nào xem `out/entity/summary.json`.
+63.388 node người chỉ có khoảng 25.760 tên khác nhau (sau khi bỏ chức danh và chữ hoa): cùng một người xuất hiện ở nhiều bản ghi vẫn là nhiều node cho tới khi có bước gộp. `out/` theo bản nào xem `out/entity/summary.json`.
 
 ## Dành cho `feat/relation`, `feat/graph-query`
 
@@ -29,10 +27,9 @@ Câu trong `mentions` đã chuẩn chữ (giải mã HTML, Unicode NFC, gộp kh
 
 | Trường | Node `Person` | Node `Other` |
 |---|---|---|
-| `name` | đúng cụm tên model tách ra, bỏ dấu câu hai đầu | tên bản ghi (bỏ ghi chú nếu cờ `name_noise`) |
-| `aliases` | `aliases`, `attrs.aka` của bản ghi, chỉ ở người duy nhất trong tên; bản kết hợp thêm cách viết của model kia | `aliases`, `attrs.aka`, tên gốc nếu khác |
-| `attributes.extracted_by` | `nlphust`, `gliner` hoặc `combined` | như bên trái |
-| `attributes.found_by` | chỉ bản kết hợp: model nào thấy; mỗi mention có `by` | không có |
+| `name` | cụm tên model tách ra, bỏ dấu câu hai đầu | tên bản ghi (bỏ ghi chú nếu cờ `name_noise`) |
+| `aliases` | `aliases`, `attrs.aka` của bản ghi, chỉ ở người duy nhất trong tên | `aliases`, `attrs.aka`, tên gốc nếu khác |
+| `attributes.extracted_by` | `nlphust` (model mặc định) | như bên trái |
 | `attributes.mentions` | mọi chỗ gặp tên trong bản ghi: `field`, `text`, `start`, `end`, `score` | không có |
 | `attributes.record` | metadata của bản ghi (`canonical_name`, `path`, `dang`, …, trừ mô tả) | như bên trái |
 | `attributes.type_status` | `tentative` | `tentative` |

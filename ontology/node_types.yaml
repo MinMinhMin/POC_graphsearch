@@ -5,12 +5,10 @@
   domain: People & Lifestyle
   meaning: Một người cụ thể, có tên (kể cả chú thích ảnh nói về đúng một người)
   attributes:
-  - decided_by
   - extracted_by
   - mentions
   - record
   - type_status
-  - votes
   path_groups:
   - (không có path)
   - Biểu diễn nghệ thuật & văn nghệ › Biểu diễn nghệ thuật & văn nghệ
@@ -173,11 +171,9 @@
   domain: null
   meaning: Mọi bản ghi không phải một người cụ thể; chưa phân loại, xử lý sau
   attributes:
-  - decided_by
   - extracted_by
   - record
   - type_status
-  - votes
   path_groups:
   - Biểu diễn nghệ thuật & văn nghệ › Biểu diễn nghệ thuật & văn nghệ
   - Biểu diễn nghệ thuật & văn nghệ › Ngâm thơ & kể chuyện diễn xướng

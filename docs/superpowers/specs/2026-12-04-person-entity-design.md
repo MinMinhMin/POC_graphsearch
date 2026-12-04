@@ -68,3 +68,7 @@ Chỉ gộp **trong cùng một bản ghi**; gộp giữa các bản ghi vẫn c
 - Tên node: bản của NlpHUST, đã bỏ chức danh nếu model kia cho bản trơn. Nếu NlpHUST chỉ lấy một chữ mà GLiNER lấy tên dài hơn chứa chữ đó thì dùng tên dài. Cách viết còn lại vào `aliases`.
 - `attributes.found_by` ghi model nào thấy; mỗi mention ghi `by`.
 - Tùy chọn `--drop-gliner-roles` (mặc định tắt): bỏ node **chỉ GLiNER thấy** mà từ chữ thứ hai không có chữ hoa nào, hoặc viết thường toàn bộ ("Người vô gia cư", "phi tần").
+
+## 8. Model mặc định
+
+Quyết ngày 04/12/2026, sau khi kiểm bằng LLM ([entity-llm-verify.md](../../report/entity-llm-verify.md)): luồng tách node người trước bước gộp **mặc định dùng NlpHUST** (`extract`, `build` không cần `--model`). `gliner` và `combined` giữ lại để so.
