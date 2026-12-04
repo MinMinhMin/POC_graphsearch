@@ -1,156 +1,68 @@
-import json
-import subprocess
-import sys
+import os
 import tempfile
 import unittest
-from pathlib import Path
 from unittest import mock
 
-from src.entity import cache, certify, models
-from src.entity.tests import support
-
-ROOT = Path(__file__).resolve().parents[3]
+from src.entity import models
 
 
-def entity(label, text, whole=None, score=0.9, start=0):
-    return {"start": start, "end": start + len(text), "text": text, "label": label, "score": score}
+def ner(*spans):
+    return {"spans": [list(span) for span in spans]}
 
 
-def types(signal):
-    return None if signal is None else set(signal.types)
+class Reading(unittest.TestCase):
+    NAME = "Trần Vũ (nhà văn)"                    # 17 ký tự
+
+    def test_person_span_at_the_start_covering_enough_of_the_name(self):
+        self.assertTrue(models.is_person("nlphust", self.NAME, ner((0, 7, 0.2))))
+        self.assertFalse(models.is_person("nlphust", self.NAME, ner((0, 5, 0.9))))            # phủ dưới 30%
+        self.assertFalse(models.is_person("nlphust", self.NAME, ner()))
+
+    def test_span_must_begin_within_twelve_characters_and_inside_the_name(self):
+        name = "x" * 20
+        self.assertTrue(models.is_person("nlphust", name, ner((12, 18, 0.9))))
+        self.assertFalse(models.is_person("nlphust", name, ner((13, 19, 0.9))))
+        self.assertFalse(models.is_person("nlphust", "Lê", ner((4, 30, 0.9))))                # nằm ở mô tả
+
+    def test_only_the_part_inside_the_name_counts(self):
+        self.assertFalse(models.is_person("nlphust", "x" * 14, ner((12, 60, 0.9))))            # trong tên chỉ 2/14
+
+    def test_gliner_needs_its_score(self):
+        self.assertFalse(models.is_person("gliner", self.NAME, ner((0, 7, 0.54))))
+        self.assertTrue(models.is_person("gliner", self.NAME, ner((0, 7, 0.55))))
+
+    def test_sentence_classifier_uses_its_score(self):
+        self.assertTrue(models.is_person("nli", self.NAME, {"score": 0.5}))
+        self.assertFalse(models.is_person("nli", self.NAME, {"score": 0.49}))
+
+    def test_recognised_segments(self):
+        text = "Trần Vũ (nhà văn). Bạn của Lê An."
+        self.assertEqual(models.segments("nlphust", ner((0, 7, 0.9), (27, 32, 0.9)), text), ["Trần Vũ", "Lê An"])
+        self.assertEqual(models.segments("gliner", ner((0, 7, 0.1)), text), [])
+        self.assertEqual(models.segments("nli", {"score": 0.9}, text), [])
 
 
-class NerSignal(unittest.TestCase):
-    NAME = "Nguyễn Văn An"
+class Registry(unittest.TestCase):
+    def test_three_pinned_models(self):
+        self.assertEqual(list(models.MODELS), ["nlphust", "gliner", "nli"])
+        keys = {models.cache_key(name) for name in models.MODELS}
+        self.assertEqual(len(keys), 3)
+        for name, spec in models.MODELS.items():
+            self.assertEqual(len(spec.revision), 40)
+            self.assertIn(spec.revision, models.cache_key(name))
+            self.assertIn("model.safetensors", spec.files)
 
-    def test_labels_map_to_types(self):
-        cases = [("person", {"Person"}), ("organization", {"School", "Organization", "Company"}),
-                 ("location", {"Place"})]
-        for label, expected in cases:
-            with self.subTest(label=label):
-                self.assertEqual(types(models.ner_signal(self.NAME, [entity(label, self.NAME)])), expected)
+    def test_missing_model_is_explained(self):
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.dict(os.environ, {"HF_HOME": tmp, "HF_HUB_CACHE": ""}):
+            for name in models.MODELS:
+                with self.subTest(name):
+                    self.assertRegex(models.problem(name), "fetch-models|requirements-model")
 
-    def test_entity_must_cover_most_of_the_name(self):
-        self.assertIsNone(models.ner_signal(self.NAME, [entity("person", "Nguyễn Văn")]))
-        self.assertEqual(types(models.ner_signal(self.NAME, [entity("person", "Nguyễn Văn A")])), {"Person"})
-
-    def test_scores_near_the_threshold_give_nothing(self):
-        self.assertIsNone(models.ner_signal(self.NAME, [entity("person", self.NAME, score=0.54)]))
-        self.assertIsNotNone(models.ner_signal(self.NAME, [entity("person", self.NAME, score=0.55)]))
-
-    def test_no_entities(self):
-        self.assertIsNone(models.ner_signal(self.NAME, []))
-
-
-class ClsSignal(unittest.TestCase):
-    NAME = "Áo tơi"
-
-    def test_only_entities_over_the_name_count(self):
-        self.assertIsNone(models.cls_signal(self.NAME, [entity("địa điểm", "làng quê", start=20)]))
-        found = models.cls_signal(self.NAME, [entity("đồ vật", self.NAME, score=0.7),
-                                              entity("hoạt động", self.NAME, score=0.9),
-                                              entity("địa điểm", "làng quê", score=0.99, start=20)])
-        self.assertEqual(types(found), {"Activity"})
-
-    def test_every_node_type_has_a_label(self):
-        self.assertEqual(sorted(models.CLS_LABELS.values()), sorted(support.TYPES))
-
-
-class Cache(unittest.TestCase):
-    def setUp(self):
-        tmp = tempfile.TemporaryDirectory()
-        self.addCleanup(tmp.cleanup)
-        self.path = Path(tmp.name) / "cache.jsonl"
-
-    def test_round_trip_and_truncated_last_line(self):
-        first = cache.JsonlCache(self.path)
-        first.put({first.key("a"): [1], first.key("b"): [2]})
-        whole = self.path.read_text(encoding="utf-8")
-        self.path.write_text(whole[:-6], encoding="utf-8")          # cắt dở dòng cuối
-        second = cache.JsonlCache(self.path)
-        self.assertEqual(second.get(second.key("a")), [1])
-        self.assertIsNone(second.get(second.key("b")))
-        second.put({second.key("b"): [3]})
-        self.assertEqual(cache.JsonlCache(self.path).get(cache.JsonlCache.key("b")), [3])
-
-    def test_memory_only_without_path(self):
-        memory = cache.JsonlCache(None)
-        memory.put({memory.key("a"): 1})
-        self.assertEqual(memory.get(memory.key("a")), 1)
-
-
-class FakePredictor:
-    calls = []
-
-    def __init__(self, *args, **kwargs):
-        pass
-
-    def __call__(self, texts, labels):
-        FakePredictor.calls.extend(texts)
-        found = []
-        for text in texts:
-            if text.startswith("Phơi đồ") and "hoạt động" in labels:
-                found.append([entity("hoạt động", "Phơi đồ ngoài ban công")])
-            else:
-                found.append([])
-        return found
-
-
-class BuildWithModel(unittest.TestCase):
-    def setUp(self):
-        tmp = tempfile.TemporaryDirectory()
-        self.addCleanup(tmp.cleanup)
-        self.ws = support.Workspace(tmp.name)
-        FakePredictor.calls = []
-        patcher = mock.patch.object(models, "GlinerPredictor", FakePredictor)
-        patcher.start()
-        self.addCleanup(patcher.stop)
-
-    def build(self, *extra):
-        code, text = self.ws.run("build", *extra)
-        self.assertEqual(code, 0, text)
-
-    def levels(self):
-        return {r["record_id"]: r["type_level"] for r in self.ws.rows("out/entity/records.jsonl")}
-
-    def test_model_runs_only_for_records_below_e2(self):
-        self.build()
-        names = {text.split(". ")[0] for text in FakePredictor.calls}
-        self.assertEqual(names, {"Ban nhạc Ví Dụ", "Phơi đồ ngoài ban công"})
-        self.assertEqual(self.levels(), {"a1": "E2", "b2": "E2", "c3": "C", "d4": "E3", "e5": "E1", "f6": "E2"})
-        nodes = self.ws.by("out/nodes.jsonl", "node_id")
-        self.assertIn("cls:Activity", nodes["d4"]["attributes"]["type_signals"])
-
-    def test_second_run_uses_the_cache_and_is_identical(self):
-        self.build()
-        first = (self.ws.out / "nodes.jsonl").read_bytes()
-        FakePredictor.calls = []
-        self.build()
-        self.assertEqual(FakePredictor.calls, [])
-        self.assertEqual((self.ws.out / "nodes.jsonl").read_bytes(), first)
-
-    def test_cache_of_another_revision_is_not_used(self):
-        self.build()
-        FakePredictor.calls = []
-        with mock.patch.object(models, "GLINER", (models.GLINER[0], "0" * 40)):
-            self.build()
-        self.assertTrue(FakePredictor.calls)
-
-    def test_model_key_separates_model_dependent_levels(self):
-        without = certify.versions(self.ws.path_groups, self.ws.record_flags)
-        with_model = certify.versions(self.ws.path_groups, self.ws.record_flags, models.model_key())
-        self.assertEqual(without["E2"], with_model["E2"])
-        for level in ("E3", "E4", "L", "C"):
-            self.assertNotEqual(without[level], with_model[level])
-        self.build()
-        strata = json.loads((self.ws.out / "entity" / "strata.json").read_text(encoding="utf-8"))
-        self.assertEqual(strata["model_key"], models.model_key())
-
-    def test_no_model_does_not_import_torch(self):
-        code = ("import sys; from src.entity.__main__ import main; "
-                f"main({['build', '--no-model', *self.ws.options()]!r}); print('torch' in sys.modules)")
-        result = subprocess.run([sys.executable, "-c", code], cwd=ROOT, capture_output=True, text=True)
-        self.assertEqual(result.stdout.strip().splitlines()[-1], "False", result.stderr)
+    def test_not_enough_video_memory_says_how_much(self):
+        spec = models.MODELS["gliner"]
+        with self.assertRaisesRegex(models.ModelError, f"100 MB.*{spec.vram_mb} MB"):
+            models.check_memory(spec, 100)
+        models.check_memory(spec, spec.vram_mb)
 
 
 if __name__ == "__main__":

@@ -1,86 +1,134 @@
-"""Tín hiệu từ model cục bộ GLiNER (thiết kế mục 6.4, 6.8).
+"""Ba model local nhận node người (thiết kế 04/12 mục 3, 5).
 
-torch, gliner, huggingface_hub chỉ được import khi thật sự chạy model.
+torch, transformers, gliner, huggingface_hub chỉ được import khi thật sự tải hoặc chạy model.
 """
+import importlib.util
 import json
 import logging
 import os
-import time
+from dataclasses import dataclass
 from pathlib import Path
 
-from src.entity.signals import signal
 
-GLINER = ("urchade/gliner_multi-v2.1", "443d26d654e0324125a96bebd8e796c14ff2efe6")
-TOKENIZER = ("microsoft/mdeberta-v3-base", "a0484667b22365f84929a935b5e50a51f71f159d")
-GLINER_FILES = ["gliner_config.json", "model.safetensors"]
+@dataclass(frozen=True)
+class Spec:
+    key: str
+    title: str
+    repo: str
+    revision: str
+    kind: str                 # "ner": tìm đoạn tên người; "nli": xét một câu giả thuyết
+    files: tuple              # chỉ safetensors và file cấu hình
+    batch_size: int
+    vram_mb: int              # VRAM cần trống trước khi nạp, với batch_size mặc định
+    license: str
+
+
+MODELS = {spec.key: spec for spec in (
+    Spec("nlphust", "NlpHUST (tên riêng tiếng Việt)", "NlpHUST/ner-vietnamese-electra-base",
+         "0292941f879af923edf4acf5b082b41f7492b352", "ner",
+         ("config.json", "model.safetensors", "tokenizer.json", "tokenizer_config.json", "vocab.txt",
+          "special_tokens_map.json"), 64, 2000, "trang model không ghi giấy phép"),
+    Spec("gliner", "GLiNER đa ngôn ngữ", "urchade/gliner_multi-v2.1",
+         "443d26d654e0324125a96bebd8e796c14ff2efe6", "ner", ("gliner_config.json", "model.safetensors"),
+         16, 4000, "Apache-2.0"),
+    Spec("nli", "mDeBERTa (hỏi: đây là một người?)", "MoritzLaurer/mDeBERTa-v3-base-xnli-multilingual-nli-2mil7",
+         "b5113eb38ab63efdd7f280f8c144ea8b13f978ce", "nli",
+         ("config.json", "model.safetensors", "tokenizer.json", "tokenizer_config.json", "special_tokens_map.json",
+          "spm.model", "added_tokens.json"), 64, 2500, "MIT"),
+)}
+GLINER_TOKENIZER = ("microsoft/mdeberta-v3-base", "a0484667b22365f84929a935b5e50a51f71f159d")
 TOKENIZER_FILES = ["config.json", "spm.model", "tokenizer_config.json"]
-THRESHOLD = 0.5
-MARGIN = 0.05                      # điểm sát ngưỡng coi như không có tín hiệu, giảm lệch CPU/GPU
-COVERAGE = 0.8                     # thực thể phải phủ từ 80% tên
-NER_LABELS = ("person", "organization", "location")
-NER_TYPES = {"person": ("Person",), "organization": ("School", "Organization", "Company"), "location": ("Place",)}
-CLS_LABELS = {
-    "người": "Person", "nhóm người": "PeopleGroup", "trường học": "School", "tổ chức": "Organization",
-    "công ty": "Company", "sự kiện": "Event", "hoạt động": "Activity", "đồ vật": "Artifact",
-    "tác phẩm nghệ thuật": "Work", "địa điểm": "Place",
-}
-CHUNK = 512
+GLINER_LABELS = ["person", "organization", "location"]
+GLINER_FLOOR = 0.5                         # ngưỡng lúc chạy; điểm được lưu để đọc lại
+MIN_SCORE = {"nlphust": 0.0, "gliner": 0.55}
+NAME_START = 12                            # đoạn người phải bắt đầu trong 12 ký tự đầu (cho phép chức danh)
+NAME_COVER = 0.3                           # và phủ ít nhất 30% tên
+HYPOTHESIS = "Đây là một người cụ thể."
+NLI_THRESHOLD = 0.5
+INSTALL = "pip install -r src/entity/requirements-model.txt"
 
 
 class ModelError(Exception):
     """Không chạy được model; thông báo nêu cách sửa."""
 
 
-def _best(name, entities):
-    """Thực thể điểm cao nhất phủ đủ phần tên (tên nằm ở đầu văn bản đưa vào)."""
-    found = None
-    for item in entities:
-        overlap = min(item["end"], len(name)) - max(item["start"], 0)
-        if overlap < COVERAGE * len(name) or item["score"] < round(THRESHOLD + MARGIN, 6):
-            continue
-        if found is None or (item["score"], item["label"]) > (found["score"], found["label"]):
-            found = item
-    return found
+# ---- đọc kết quả thô (không cần torch) ----
+
+def cache_key(name):
+    """Mã của mọi thứ quyết định kết quả thô; đổi thì phải chạy lại model."""
+    spec = MODELS[name]
+    if spec.kind == "nli":
+        asked = HYPOTHESIS
+    elif name == "gliner":
+        asked = f"{','.join(GLINER_LABELS)}|{GLINER_FLOOR}|{GLINER_TOKENIZER[1]}"
+    else:
+        asked = "first"
+    return f"{spec.repo}@{spec.revision}|{asked}"
 
 
-def ner_signal(name, entities):
-    best = _best(name, entities)
-    if best is None or best["label"] not in NER_TYPES:
-        return None
-    return signal("ner", *NER_TYPES[best["label"]], score=best["score"])
+def _spans(name, raw):
+    return [(start, end) for start, end, score in raw["spans"] if score >= MIN_SCORE[name]]
 
 
-def cls_signal(name, entities):
-    best = _best(name, entities)
-    if best is None or best["label"] not in CLS_LABELS:
-        return None
-    return signal("cls", CLS_LABELS[best["label"]], score=best["score"])
+def is_person(name, node_name, raw):
+    """raw -> model có cho rằng bản ghi là một người không. Văn bản đưa model bắt đầu bằng node_name."""
+    if MODELS[name].kind == "nli":
+        return raw["score"] >= NLI_THRESHOLD
+    length = len(node_name)
+    return any(start <= NAME_START and start < length and min(end, length) - start >= NAME_COVER * length
+               for start, end in _spans(name, raw))
 
 
-def cls_text(name, sentence):
-    return f"{name}. {sentence}" if sentence else name
+def segments(name, raw, text):
+    """Các đoạn văn bản model nhận là tên người."""
+    if MODELS[name].kind == "nli":
+        return []
+    return [text[start:end] for start, end in _spans(name, raw)]
 
 
-def model_key():
-    return "|".join([
-        f"{GLINER[0]}@{GLINER[1]}", TOKENIZER[1], f"t={THRESHOLD}", f"m={MARGIN}", f"c={COVERAGE}",
-        "ner=" + ",".join(NER_LABELS), "cls=" + ",".join(f"{k}:{v}" for k, v in CLS_LABELS.items())])
+# ---- tải và nạp ----
+
+def _hub_cache():
+    if os.environ.get("HF_HUB_CACHE"):
+        return Path(os.environ["HF_HUB_CACHE"])
+    return Path(os.environ.get("HF_HOME") or Path.home() / ".cache" / "huggingface") / "hub"
 
 
-def model_directory():
+def gliner_directory():
     home = Path(os.environ.get("HF_HOME") or Path.home() / ".cache" / "huggingface")
-    return home / "entity-gliner" / GLINER[1][:12]
+    return home / "entity-gliner" / MODELS["gliner"].revision[:12]
 
 
-def fetch_models():
-    """Tải đúng hai revision đã ghim, chỉ safetensors và file cấu hình; trả về thư mục model."""
+def _weights(name):
+    spec = MODELS[name]
+    if name == "gliner":
+        return gliner_directory() / "model.safetensors"
+    return _hub_cache() / f"models--{spec.repo.replace('/', '--')}" / "snapshots" / spec.revision / "model.safetensors"
+
+
+def problem(name):
+    """Lý do model này không chạy được trên máy; rỗng nghĩa là chạy được."""
+    needed = ("torch", "transformers", "huggingface_hub") + (("gliner",) if name == "gliner" else ())
+    if any(importlib.util.find_spec(module) is None for module in needed):
+        return f"thiếu thư viện model: {INSTALL}"
+    if not _weights(name).exists():
+        return f"chưa tải model: chạy python -m src.entity fetch-models --model {name}"
+    return ""
+
+
+def fetch(name):
+    """Tải đúng revision đã ghim; trả về thư mục model."""
     try:
         from huggingface_hub import snapshot_download
     except ImportError as error:
-        raise ModelError("thiếu thư viện model: pip install -r src/entity/requirements-model.txt") from error
-    weights = Path(snapshot_download(GLINER[0], revision=GLINER[1], allow_patterns=GLINER_FILES))
-    tokenizer = Path(snapshot_download(TOKENIZER[0], revision=TOKENIZER[1], allow_patterns=TOKENIZER_FILES))
-    target = model_directory()
+        raise ModelError(f"thiếu thư viện model: {INSTALL}") from error
+    spec = MODELS[name]
+    weights = Path(snapshot_download(spec.repo, revision=spec.revision, allow_patterns=list(spec.files)))
+    if name != "gliner":
+        return weights
+    tokenizer = Path(snapshot_download(GLINER_TOKENIZER[0], revision=GLINER_TOKENIZER[1],
+                                       allow_patterns=TOKENIZER_FILES))
+    target = gliner_directory()
     target.mkdir(parents=True, exist_ok=True)
     link = target / "model.safetensors"
     link.unlink(missing_ok=True)
@@ -91,90 +139,123 @@ def fetch_models():
     return target
 
 
-class GlinerPredictor:
-    """(texts, labels) -> [[{start, end, text, label, score}]]. Nạp model ở lần gọi đầu."""
+def check_memory(spec, free_mb):
+    if free_mb < spec.vram_mb:
+        raise ModelError(f"VRAM trống {free_mb} MB, {spec.title} cần khoảng {spec.vram_mb} MB: tắt tiến trình đang "
+                         "dùng GPU (xem nvidia-smi) hoặc thêm --device cpu")
 
-    def __init__(self, device="auto", batch_size=32):
-        self.device, self.batch_size = device, batch_size
-        self._model = None
 
-    def load(self):
-        if self._model is not None:
-            return self._model
-        directory = model_directory()
-        if not (directory / "model.safetensors").exists():
-            raise ModelError("chưa có model: chạy python -m src.entity fetch-models (hoặc dùng --no-model)")
-        try:
-            import torch
-            from gliner import GLiNER
-        except ImportError as error:
-            raise ModelError("thiếu thư viện model: pip install -r src/entity/requirements-model.txt "
-                             "(hoặc dùng --no-model)") from error
-        if self.device == "auto":
-            self.device = "cuda" if torch.cuda.is_available() else "cpu"
-        elif self.device == "cuda" and not torch.cuda.is_available():
-            raise ModelError("không thấy GPU: dùng --device cpu")
-        # transformers cảnh báo nhầm "incorrect regex pattern" cho tokenizer nạp từ thư mục có config.json
-        # không ghi transformers_version (mdeberta không phải Mistral, tokenizer không bị sửa gì).
-        tokenizer_log = logging.getLogger("transformers.tokenization_utils_tokenizers")
-        quiet = lambda record: "incorrect regex pattern" not in record.getMessage()
-        tokenizer_log.addFilter(quiet)
-        try:
-            model = GLiNER.from_pretrained(str(directory), local_files_only=True)
-        finally:
-            tokenizer_log.removeFilter(quiet)
-        self._model = model.to(self.device).eval()
-        return self._model
+def _snapshot(spec):
+    from huggingface_hub import snapshot_download
+    return snapshot_download(spec.repo, revision=spec.revision, allow_patterns=list(spec.files),
+                             local_files_only=True)
 
-    def __call__(self, texts, labels):
-        model = self.load()
-        import torch
+
+def _load_nlphust(spec, device, batch_size):
+    from transformers import AutoModelForTokenClassification, AutoTokenizer, pipeline
+    folder = _snapshot(spec)
+    run = pipeline("token-classification",
+                   model=AutoModelForTokenClassification.from_pretrained(folder, use_safetensors=True),
+                   tokenizer=AutoTokenizer.from_pretrained(folder), device=device, aggregation_strategy="first")
+
+    def predict(texts):
+        found = []
+        for text, entities in zip(texts, run(list(texts), batch_size=batch_size), strict=True):
+            spans = []
+            for item in sorted((e for e in entities if e["entity_group"].endswith("PERSON")), key=lambda e: e["start"]):
+                if spans and not text[spans[-1][1]:item["start"]].strip():       # nối họ với tên bị tách
+                    spans[-1][1] = int(item["end"])
+                    spans[-1][2] = min(spans[-1][2], round(float(item["score"]), 4))
+                else:
+                    spans.append([int(item["start"]), int(item["end"]), round(float(item["score"]), 4)])
+            found.append({"spans": spans})
+        return found
+    return predict
+
+
+def _load_gliner(spec, device, batch_size):
+    import torch
+    from gliner import GLiNER
+    # transformers cảnh báo nhầm "incorrect regex pattern" cho tokenizer nạp từ thư mục có config.json
+    # không ghi transformers_version (mdeberta không phải Mistral, tokenizer không bị sửa gì).
+    log = logging.getLogger("transformers.tokenization_utils_tokenizers")
+    quiet = lambda record: "incorrect regex pattern" not in record.getMessage()
+    log.addFilter(quiet)
+    try:
+        net = GLiNER.from_pretrained(str(gliner_directory()), local_files_only=True)
+    finally:
+        log.removeFilter(quiet)
+    net = net.to(device).eval()
+
+    def predict(texts):
         with torch.no_grad():
-            found = model.inference(list(texts), list(labels), threshold=THRESHOLD, batch_size=self.batch_size)
-        return [[{"start": int(e["start"]), "end": int(e["end"]), "text": e["text"], "label": e["label"],
-                  "score": round(float(e["score"]), 6)} for e in entities] for entities in found]
+            found = net.inference(list(texts), GLINER_LABELS, threshold=GLINER_FLOOR, batch_size=batch_size)
+        return [{"spans": [[int(e["start"]), int(e["end"]), round(float(e["score"]), 4)]
+                           for e in entities if e["label"] == "person"]} for entities in found]
+    return predict
 
-    def peak_memory_mb(self):
-        if self._model is None or self.device != "cuda":
+
+def _load_nli(spec, device, batch_size):
+    import torch
+    from transformers import AutoModelForSequenceClassification, AutoTokenizer
+    folder = _snapshot(spec)
+    tokenizer = AutoTokenizer.from_pretrained(folder)
+    net = AutoModelForSequenceClassification.from_pretrained(folder, use_safetensors=True).to(device).eval()
+    labels = {value.lower(): int(key) for key, value in net.config.id2label.items()}
+    columns = [labels["entailment"], labels["contradiction"]]
+
+    def predict(texts):
+        scores = []
+        for start in range(0, len(texts), batch_size):
+            batch = list(texts[start:start + batch_size])
+            inputs = tokenizer(batch, [HYPOTHESIS] * len(batch), truncation="only_first", max_length=256,
+                               padding=True, return_tensors="pt").to(device)
+            with torch.no_grad():
+                logits = net(**inputs).logits.float()
+            scores += torch.softmax(logits[:, columns], dim=1)[:, 0].tolist()
+        return [{"score": round(score, 4)} for score in scores]
+    return predict
+
+
+_LOADERS = {"nlphust": _load_nlphust, "gliner": _load_gliner, "nli": _load_nli}
+
+
+class Backend:
+    """Gọi với danh sách văn bản, trả về danh sách kết quả thô."""
+
+    def __init__(self, spec, predict, device, torch):
+        self.spec, self.predict, self.device, self._torch = spec, predict, device, torch
+
+    def __call__(self, texts):
+        try:
+            return self.predict(texts)
+        except self._torch.cuda.OutOfMemoryError as error:
+            raise ModelError(f"hết VRAM khi chạy {self.spec.title}: giảm --batch-size, tắt tiến trình khác đang dùng "
+                             "GPU, hoặc thêm --device cpu") from error
+
+    def peak_mb(self):
+        if not str(self.device).startswith("cuda"):
             return None
-        import torch
-        return torch.cuda.max_memory_allocated() // 2**20
+        return self._torch.cuda.max_memory_reserved() // 2**20
 
 
-class Runner:
-    """Chạy hai tác vụ ner, cls qua cache. predictor=None: chỉ dùng kết quả đã lưu."""
-
-    def __init__(self, predictor, store):
-        self.predictor, self.store = predictor, store
-        self.stats = {"predicted": 0, "cached": 0, "seconds": 0.0}
-
-    def _entities(self, task, labels, texts, progress):
-        unique = list(dict.fromkeys(texts))
-        keys = {text: self.store.key(GLINER[0], GLINER[1], task, labels, THRESHOLD, text) for text in unique}
-        missing = [text for text in unique if self.store.get(keys[text]) is None]
-        self.stats["cached"] += len(unique) - len(missing)
-        if self.predictor is not None:
-            missing.sort(key=len)                               # lô gồm câu dài gần nhau, đỡ đệm
-            for start in range(0, len(missing), CHUNK):
-                chunk = missing[start:start + CHUNK]
-                began = time.perf_counter()
-                found = self.predictor(chunk, list(labels))
-                self.stats["seconds"] += time.perf_counter() - began
-                self.stats["predicted"] += len(chunk)
-                self.store.put({keys[text]: entities for text, entities in zip(chunk, found, strict=True)})
-                if progress:
-                    progress(task, start + len(chunk), len(missing))
-        return {text: self.store.get(keys[text]) or [] for text in unique}
-
-    def run(self, inputs, progress=None):
-        """[(tên, câu đầu mô tả)] -> [[Signal]] cùng thứ tự."""
-        if not inputs:
-            return []
-        names_found = self._entities("ner", NER_LABELS, [name for name, _ in inputs], progress)
-        texts = [cls_text(name, sentence) for name, sentence in inputs]
-        classes = self._entities("cls", tuple(CLS_LABELS), texts, progress)
-        results = []
-        for (name, _), text in zip(inputs, texts):
-            found = (ner_signal(name, names_found[name]), cls_signal(name, classes[text]))
-            results.append([s for s in found if s])
-        return results
+def load(name, device="auto", batch_size=None):
+    spec = MODELS[name]
+    reason = problem(name)
+    if reason:
+        raise ModelError(reason)
+    import torch
+    if device == "auto":
+        device = "cuda" if torch.cuda.is_available() else "cpu"
+    elif device == "cuda" and not torch.cuda.is_available():
+        raise ModelError("không thấy GPU: dùng --device cpu")
+    if device == "cuda":
+        check_memory(spec, torch.cuda.mem_get_info()[0] // 2**20)
+        torch.cuda.reset_peak_memory_stats()
+    try:
+        predict = _LOADERS[name](spec, device, batch_size or spec.batch_size)
+    except torch.cuda.OutOfMemoryError as error:
+        raise ModelError(f"hết VRAM khi nạp {spec.title}: tắt tiến trình khác đang dùng GPU") from error
+    except OSError as error:
+        raise ModelError(f"không nạp được {spec.title}: {error}") from error
+    return Backend(spec, predict, device, torch)
