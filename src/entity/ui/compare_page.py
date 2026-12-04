@@ -19,7 +19,12 @@ def _scores(paths, records, flags, results):
         return
     wanted = set(manifest["random"]) | set(manifest["disagreement"])
     known = gold.answers(paths.eval)
-    st.caption(f"Đã gán {sum(key in known for key in wanted)}/{len(wanted)} bản ghi.")
+    done = sum(key in known for key in wanted)
+    if not done:
+        st.info(f"Chưa gán bản ghi nào trong bộ {len(wanted)} bản ghi: sang trang “{common.LABELS}”. Có nhãn rồi "
+                "mới biết model nào đúng hơn.")
+        return
+    st.caption(f"Đã gán {done}/{len(wanted)} bản ghi.")
     ballots = build.votes([r for r in records if r["id"] in wanted], flags, results)
     for row in gold.score(manifest, known, ballots):
         st.markdown(f"**{explore.DECISION_TITLES[row['decision']]}**")

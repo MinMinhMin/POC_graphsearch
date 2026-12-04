@@ -146,6 +146,12 @@ class Ui(unittest.TestCase):
         self.assertEqual(sorted(str(v) for v in known.values()), ["None", "Other", "Person"])
         self.assertIn("đã gán 3/", self.text(app))
 
+    def test_without_labels_one_message_instead_of_empty_scores(self):
+        self.labelling()
+        shown = self.text(self.open(COMPARE))
+        self.assertIn("Chưa gán bản ghi nào", shown)
+        self.assertNotIn("chưa có nhãn nào", shown)
+
     def test_scores_are_told_in_sentences_after_labelling(self):
         self.labelling()
         manifest = gold.read_manifest(self.ws.eval)
