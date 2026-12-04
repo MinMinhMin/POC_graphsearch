@@ -1,79 +1,85 @@
-# Báo cáo `feat/entity`: xác định node
+# Báo cáo `feat/entity`: trích node người, giai đoạn chỉ model local
 
-Ngày 03/12/2026. Số liệu từ build trên toàn bộ `data/branch_B.jsonl`; chỉ số máy đọc nằm ở `out/reports/entity.json`. Cách chạy: [src/entity/README.md](../../src/entity/README.md). Loại node và ví dụ: [docs/ontology/nodes.md](../ontology/nodes.md).
+Ngày 04/12/2026. Chỉ số máy đọc: `out/reports/entity.json`. Cách chạy: [src/entity/README.md](../../src/entity/README.md). Thiết kế: [trích node người](../superpowers/specs/2026-12-04-person-node-design.md).
 
 ## Kết luận
 
-- 111.335 bản ghi ra 111.335 node, trong đó **45.401 `Person`**. `contract.check` trên `out/` và `ontology/`: 0 lỗi, 2 cảnh báo (`Company`, `Event` còn nằm trong `mention_types.yaml`, phần `feat/relation` bỏ).
-- **Độ đúng chưa đo.** Chưa có nhãn người, nên 0 node `confirmed` và chưa cặp trùng nào được gộp.
-- **LLM mới hỏi một phần.** Còn khoảng 469 lượt gọi (2.922 câu hỏi loại, 4.213 câu hỏi cặp, đã bỏ trùng nội dung), ước chừng 1 giờ 50 phút.
-- Dựng lại từ cache cho `nodes.jsonl`, `id_map.jsonl` giống hệt từng byte.
+- 111.335 bản ghi ra **40.852 `Person`** và 70.483 `Other`, kết luận theo NlpHUST. `contract.check` trên `out/` và `ontology/`: 0 lỗi, 0 cảnh báo. Build lại giống hệt từng byte.
+- **Độ đúng chưa đo.** Bộ 400 bản ghi (`eval/entity/person_gold.json`: 300 ngẫu nhiên, 100 bản ghi các model bất đồng) đã rút và chờ người gán.
+- Chưa dùng luật phân loại, chưa dùng LLM, chưa gộp trùng.
 
-## Chỉ số
+## Ba model trên toàn data
 
-| Chỉ số | Giá trị |
-|---|---|
-| Bản ghi được ánh xạ | 111.335 |
-| Bản ghi có cờ | 3.744 (`type_conflict` 3.350, `name_noise` 320, `name_description_mismatch` 59, `composite_name` 21, `test_record` 5) |
-| Độ đúng loại node | chưa đo (0 nhãn) |
-| Độ đúng khi gộp | chưa đo (0 nhãn) |
-| Độ đúng khi nối mention | chưa làm (`entity link` ngoài phạm vi lần này) |
-| Tỉ lệ `confirmed` | 0% ở mọi loại |
+RTX 4050 Laptop 6 GB. Mỗi model một tiến trình; 101.141 văn bản khác nhau; cả ba mất khoảng 12 phút.
 
-## Bản ghi theo mức bằng chứng
+| Model | Bản ghi là người | Thời gian chạy | VRAM đỉnh | RAM đỉnh | VRAM sau khi thoát | Giấy phép |
+|---|--:|--:|--:|--:|--:|---|
+| NlpHUST (lô 32) | 40.852 | 127 s | 1.502 MB | 1.706 MB | 12 MB | trang model không ghi |
+| GLiNER (lô 8) | 41.089 | 444 s | 3.816 MB | 3.594 MB | 12 MB | Apache-2.0 |
+| mDeBERTa (lô 32) | 62.885 | 118 s | 1.870 MB | 2.085 MB | 12 MB | MIT |
 
-| Mức | Số node | Tỉ lệ | Trạng thái |
-|---|--:|--:|---|
-| E1 | 101 | 0,1% | chờ nhãn |
-| E2 | 61.184 | 55,0% | chờ nhãn (`Person/E2` 34.119, `School/E2` 25.907) |
-| E3 | 1.353 | 1,2% | chờ nhãn |
-| E4 | 44.238 | 39,7% | chờ nhãn |
-| L | 1.109 | 1,0% | chờ hỏi hết LLM rồi mới lấy mẫu |
-| C | 3.350 | 3,0% | không bao giờ được chốt |
+Lượt chạy đầu dùng lô 64, 16, 64 có đỉnh VRAM 2.826, 5.602 (sát trần) và 3.922 MB. Hạ lô thì đỉnh giảm còn bảng trên, tốc độ gần như không đổi; số người của NlpHUST và GLiNER giữ nguyên, mDeBERTa lệch 10 bản ghi có điểm sát ngưỡng.
 
-Bảng theo từng loại ở [nodes.md](../ontology/nodes.md#số-node).
+## Cách kết luận
 
-## Cặp nghi trùng
+| Cách | Bản ghi là người |
+|---|--:|
+| Chỉ NlpHUST (mặc định) | 40.852 |
+| Chỉ GLiNER | 41.089 |
+| Chỉ mDeBERTa | 62.885 |
+| Ít nhất 2 trong 3 | 43.616 |
+| Bất kỳ model nào | 65.011 |
+| Cả 3 | 36.199 |
 
-| Luật | Cặp | Ghi chú |
-|---|--:|---|
-| M1 (`g500k_hold`, mô tả giống hệt) | 9.826 | tập con của M2 |
-| M2 (cùng tên, path, mô tả) | 9.961 | thêm 135 cặp ngoài M1 |
-| M3 (ghi chú trong tên có trong mô tả bản kia) | 4.353 | 128 bị luật chặn |
-| M4 (LLM cho là cùng) | 58 | còn 8.837 cặp chưa có câu trả lời |
+Số model cùng nói là người: không model nào 46.324, một 21.395, hai 7.417, cả ba 36.199. NlpHUST và GLiNER đồng ý ở 93,2% bản ghi; mDeBERTa chỉ đồng ý với hai model kia khoảng 77%.
 
-M1 và M2 chạm tới 19.660 bản ghi, nên chứng nhận hai luật này là việc giảm trùng đáng làm nhất.
+## Theo nhóm dữ liệu
 
-## LLM
+Tỉ lệ bản ghi được nói là người. Nhóm dữ liệu là nhãn nhập liệu, không phải đáp án.
 
-- `cx/gpt-6.1-terra` qua 9router; mức suy luận `medium` cho loại node, `high` cho cặp trùng.
-- Đã gọi 47 lượt, không lượt nào hỏng; 40 lượt mất khoảng 9 phút.
-- Cache có 1.075 câu trả lời loại node (1.000 chắc chắn, 75 không chắc) và 34 câu trả lời cặp.
-- Cả 34 câu hỏi cặp đều được trả lời "cùng đối tượng", nhiều câu chỉ dựa trên trùng nghệ danh và nghề. Mẫu hỏi hẹp (vài cụm người nổi tiếng) nên chưa nói được gì về cả tập; luật M4 phải qua nhãn người trước khi gộp.
-- Dữ liệu gửi đi: tên, path, `dang`, đầu mô tả của bản ghi mức C và cặp trùng tên; không gửi record id.
+| Nhóm cấp 1 | Bản ghi | NlpHUST | GLiNER | mDeBERTa |
+|---|--:|--:|--:|--:|
+| Người nổi tiếng & nhân vật công chúng | 44.946 | 84,9% | 80,2% | 93,7% |
+| Học tập & Giáo dục | 27.501 | 0,1% | 0,6% | 7,7% |
+| Quân sự, an ninh & bảo vệ trật tự | 4.712 | 47,6% | 45,9% | 79,0% |
+| Chân dung & nhóm người | 2.865 | 5,7% | 31,4% | 83,8% |
+| Trang phục & diện mạo | 3.960 | 0,7% | 5,9% | 42,9% |
+| Ẩm thực & ăn uống của con người | 1.648 | 0,1% | 1,6% | 27,9% |
 
-## Đo trên máy
+## Đối chiếu nhỏ với các dòng đã kiểm tay
 
-| Phép đo (RTX 4050 Laptop 6 GB) | Kết quả |
-|---|---|
-| Build đầy đủ lần đầu, model chạy trên GPU | 95.108 văn bản trong 445 s; cả build 7 phút 33 s |
-| Đỉnh bộ nhớ GPU / RAM | 1.925 MB / 3,6 GB |
-| Build lại từ cache | dưới 30 s |
+Từ `record_flags.csv`. Đây là các dòng có vấn đề đã được lọc ra, không phải mẫu ngẫu nhiên.
 
-Máy thứ hai chưa đo, nên chưa kiểm được hai máy cho cùng kết quả.
+| Nhóm dòng | NlpHUST đúng | GLiNER đúng | mDeBERTa đúng |
+|---|--:|--:|--:|
+| 80 dòng không phải người | 72 | 76 | 64 |
+| 21 tên ghép công ty và người (là người) | 0 | 0 | 19 |
+
+Với 21 tên ghép, ví dụ "BRG Group - Chủ tịch Nguyễn Thị Nga", NlpHUST vẫn nhận ra tên người ở cả 21; nó bị tính là không vì tiêu chí đòi đoạn người nằm ở đầu tên.
+
+## Chỗ sai thấy khi đọc ví dụ
+
+- **NlpHUST bỏ sót** nghệ danh ngắn và chú thích ảnh: "Wowy", "Bigcityboi", "Châu Bùi Instagram fashion icon", "Chân dung nghiêng nghệ sĩ cải lương Lệ Thủy". Trong nhóm người nổi tiếng nó nói không ở 6.799 bản ghi, lẫn cả đội và nhóm đúng là `Other`.
+- **NlpHUST nhận nhầm** trường mang tên người ("Trường Nguyễn Trãi (Huyện M'Đrắk, Đắk Lắk)", 37 bản ghi trong nhóm học tập) và tên dân tộc ("Cơ Tu").
+- **GLiNER** dễ coi nhóm người chung là người hơn.
+- **mDeBERTa** với câu hỏi hiện tại coi nhiều cảnh có người là người.
+
+## So với bản trước (luật và LLM, 10 loại)
+
+Bản trước cho 45.401 người; NlpHUST cho 40.852. Cả hai cùng nói là người ở 38.766 bản ghi, chỉ bản trước 6.635, chỉ NlpHUST 2.086. Không bên nào là đáp án. Output cũ còn ở `out/entity/legacy-10-types/`.
 
 ## Hạn chế
 
-- **E4 chiếm 40% và chỉ dựa vào nhóm path.** Ví dụ trong `Person`: cả 37 node tên mở đầu "Gia đình …" là E4; "Nhóm …" có 16 node E4, "Đội …" 8, "Hai …" 10 (trong đó "Hai Bà Trưng" là hai người).
-- **`Activity/C` còn 2.390 node, trong đó 1.736 thuộc nhóm “Quân sự, an ninh & bảo vệ trật tự”**, phần lớn là tên quân nhân, công an nằm trong nhóm path được gán `Activity`. LLM đã chuyển 669 bản ghi của nhóm này sang `Person/L`; phần còn lại cần hỏi tiếp hoặc sửa bảng nhóm.
-- **Hai bảng do agent soạn, chưa người soát:** cột `node_type` của 230 nhóm trong `contract/path_groups.csv`, và 15 dòng sửa chữ Cyrillic trong `src/entity/name_fixes.csv`.
-- **Còn nhiều node trùng** vì chưa luật gộp nào được chứng nhận (ví dụ 26 node `Person` tên mở đầu "Đông Nhi").
-- `aliases` giữ nguyên chuỗi gốc, kể cả mã HTML hỏng.
+- Chưa có nhãn người, nên chưa biết model hay cách nào đúng hơn.
+- Model chỉ đọc tên và câu đầu mô tả.
+- 101 dòng kiểm tay chưa được dùng để quyết định loại.
+- Node chưa có thuộc tính riêng cho người, chưa gộp trùng.
+- NlpHUST không ghi giấy phép; cần người quyết trước khi bàn giao.
+- 15 dòng sửa chữ Cyrillic trong `src/entity/name_fixes.csv` do agent soạn, chưa người soát.
 
-## Việc tiếp theo (cần người)
+## Việc tiếp theo
 
-1. Soát `path_groups.csv` (ưu tiên nhóm quân sự, an ninh) và `name_fixes.csv`.
-2. Gán nhãn `Person/E2`, `School/E2` (mỗi tầng 313 bản ghi) và các tầng E1 (nhỏ, gán toàn bộ).
-3. Gán nhãn cặp cho M1, M2.
-4. Hỏi nốt LLM, sau đó gán nhãn các tầng L và luật M4.
-5. Gán nhãn E4 của `Person`, hoặc thêm luật cho các tên nhóm kể trên.
+1. Gán 400 bản ghi ở trang "Gán nhãn", rồi `python3 -m src.entity score`.
+2. Thêm luật (dòng kiểm tay, tên ghép, trường mang tên người) và thuộc tính; đo lại trên cùng bộ.
+3. Thêm LLM cho bản ghi bất đồng, có trần lượt gọi (NlpHUST và GLiNER bất đồng khoảng 7.600 bản ghi); đo lại.
+4. Rút mẫu mới để chứng nhận trước khi ghi `confirmed`.

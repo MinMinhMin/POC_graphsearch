@@ -4,15 +4,337 @@
   origin: poc
   domain: People & Lifestyle
   meaning: Một người cụ thể, có tên (kể cả chú thích ảnh nói về đúng một người)
-  attributes: []
-  path_groups: []
-  record_count: 0
-  example_record_ids: []
+  attributes:
+  - decided_by
+  - type_status
+  - votes
+  path_groups:
+  - (không có path)
+  - Biểu diễn nghệ thuật & văn nghệ › Biểu diễn nghệ thuật & văn nghệ
+  - Chân dung & nhóm người › Nhóm dân tộc thiểu số
+  - Chân dung & nhóm người › Nhóm nghề nghiệp & lao động
+  - Chân dung & nhóm người › Nhóm thế hệ & độ tuổi
+  - Chân dung & nhóm người › Tu sĩ & chức sắc tôn giáo
+  - Chân dung & nhóm người › Vai trò cộng đồng & lãnh đạo truyền thống
+  - Chăm sóc & nuôi dưỡng người thân › Chăm sóc & nuôi dưỡng người thân
+  - Di cư & đời sống xa xứ › Di cư & đời sống xa xứ
+  - Giao thông & đi lại thường nhật › Giao thông & đi lại thường nhật
+  - Giải trí & đời sống tinh thần › Cosplay & hóa trang nhân vật
+  - Giải trí & đời sống tinh thần › Cà phê & tụ họp bạn bè
+  - Giải trí & đời sống tinh thần › Câu cá & thú vui ngoài trời tĩnh
+  - Giải trí & đời sống tinh thần › Du lịch & tham quan điểm đến
+  - Giải trí & đời sống tinh thần › Game & chơi điện tử
+  - Giải trí & đời sống tinh thần › Nuôi & chăm sóc thú cưng giải trí
+  - Giải trí & đời sống tinh thần › Phượt & khám phá ngoài trời
+  - Giải trí & đời sống tinh thần › Đọc sách & thưởng thức văn tự
+  - Học tập & Giáo dục › Trường phổ thông
+  - Nghề nghiệp & lao động › Mưu sinh đô thị & buôn bán vỉa hè
+  - Nghề nghiệp & lao động › Nghề kim loại, rèn đúc & chế tác
+  - Nghề nghiệp & lao động › Vận tải, bốc vác & giao thông lao động
+  - Người nổi tiếng & nhân vật công chúng › Ca sĩ & nhạc sĩ
+  - Người nổi tiếng & nhân vật công chúng › Chính khách, lãnh đạo nhà nước & quân sự
+  - Người nổi tiếng & nhân vật công chúng › Danh nhân lịch sử cổ-trung đại
+  - Người nổi tiếng & nhân vật công chúng › Diễn viên, nghệ sĩ điện ảnh & truyền hình
+  - Người nổi tiếng & nhân vật công chúng › Doanh nhân & lãnh đạo doanh nghiệp nổi tiếng
+  - Người nổi tiếng & nhân vật công chúng › Hoa hậu, người mẫu & nhân vật giải trí
+  - Người nổi tiếng & nhân vật công chúng › Nghệ nhân nhân dân, nghệ sĩ nhân dân & ưu tú
+  - Người nổi tiếng & nhân vật công chúng › Nhà khoa học, học giả & nhà giáo nổi bật
+  - Người nổi tiếng & nhân vật công chúng › Nhà văn, nhà thơ & nhà báo
+  - Người nổi tiếng & nhân vật công chúng › Thần nhân & nhân vật truyền thuyết dân gian
+  - Người nổi tiếng & nhân vật công chúng › Vận động viên & huấn luyện viên thể thao
+  - Nông nghiệp & sinh kế nông thôn › Canh tác lúa nước
+  - Nông nghiệp & sinh kế nông thôn › Làm vườn & trồng cây ăn quả
+  - Quân sự, an ninh & bảo vệ trật tự › Biên phòng & bộ đội biên giới
+  - Quân sự, an ninh & bảo vệ trật tự › Bảo vệ & an ninh tư nhân
+  - Quân sự, an ninh & bảo vệ trật tự › Bộ đội & lục quân
+  - Quân sự, an ninh & bảo vệ trật tự › Công an & cảnh sát
+  - Quân sự, an ninh & bảo vệ trật tự › Dân quân tự vệ & dự bị động viên
+  - Quân sự, an ninh & bảo vệ trật tự › Hải quân & cảnh sát biển
+  - Quân sự, an ninh & bảo vệ trật tự › Không quân & phòng không
+  - Quân sự, an ninh & bảo vệ trật tự › Nghi lễ & lễ tân quân sự
+  - Sinh hoạt & gia đình › Nấu nướng & bếp núc
+  - Sức khỏe & chăm sóc bản thân › Dinh dưỡng & bổ sung sức khỏe
+  - Sức khỏe & chăm sóc bản thân › Khám chữa bệnh & điều trị Tây y
+  - Sức khỏe & chăm sóc bản thân › Làm đẹp da mặt & thẩm mỹ
+  - Sức khỏe & chăm sóc bản thân › Sức khỏe thai sản & sinh sản
+  - Sức khỏe & chăm sóc bản thân › Tập thể dục & thể hình
+  - Sức khỏe & chăm sóc bản thân › Yoga, thiền & dưỡng sinh
+  - Thiện nguyện & hoạt động cộng đồng › Thiện nguyện & hoạt động cộng đồng
+  - Thể thao & vận động › Bơi lội & thể thao dưới nước
+  - Thể thao & vận động › Cờ vua & cờ tướng
+  - Thể thao & vận động › Khiêu vũ thể thao
+  - Thể thao & vận động › Trò chơi dân gian & thể thao truyền thống
+  - Thể thao & vận động › Võ thuật & võ cổ truyền
+  - Thể thao & vận động › Đạp xe thể thao
+  - Thủ công mỹ nghệ & nghề truyền thống › Chạm khắc & điêu khắc gỗ
+  - Thủ công mỹ nghệ & nghề truyền thống › Dệt & se sợi truyền thống
+  - Thủ công mỹ nghệ & nghề truyền thống › Làm hương truyền thống
+  - Thủ công mỹ nghệ & nghề truyền thống › Rèn & đúc kim loại truyền thống
+  - Thủ công mỹ nghệ & nghề truyền thống › Sơn mài & khảm trai
+  - Thủ công mỹ nghệ & nghề truyền thống › Đan lát mây tre nứa
+  - Thủ công mỹ nghệ & nghề truyền thống › Điêu khắc tượng & phù điêu tôn giáo
+  - Trang phục & diện mạo › Trang phục & diện mạo
+  - Vòng đời & nghi lễ › Lễ cưới hỏi
+  - Đời sống công sở & lao động trí óc › Giao dịch & đàm phán kinh doanh
+  - Đời sống công sở & lao động trí óc › Họp hành & hội ý nội bộ
+  - Đời sống công sở & lao động trí óc › Tiếp tân & lễ tân văn phòng
+  - Đời sống số & công nghệ cá nhân › Giải trí & streaming số
+  - Đời sống số & công nghệ cá nhân › Mua sắm trực tuyến
+  - Đời sống số & công nghệ cá nhân › Sử dụng AI & công nghệ thông minh cá nhân
+  - Đời sống số & công nghệ cá nhân › Thanh toán & tài chính số
+  - Đời sống tâm linh & tín ngưỡng cá nhân › Xem bói & tử vi cá nhân
+  - Đời sống tâm linh & tín ngưỡng cá nhân › · Đời sống tâm linh & tín ngưỡng cá nhân
+  - Ẩm thực & ăn uống của con người › Uống trà & cà phê truyền thống
+  - Ẩm thực & ăn uống của con người › Đi chợ & mua sắm thực phẩm
+  record_count: 40852
+  example_record_ids:
+  - 0001bb3a-91f9-4e92-b1cc-3e71e56c79be
+  - 00040807-d535-40c3-b2fc-bd60dbcc2730
+  - 00072563-e8f3-4372-883a-7d978b216d07
+  - 0007b423-43d1-4c08-afe1-8fb2cd4b2836
+  - 000c920e-8edb-4e3f-89e0-966aa06c4c1e
 - name: Other
   origin: data
   domain: null
   meaning: Mọi bản ghi không phải một người cụ thể; chưa phân loại, xử lý sau
-  attributes: []
-  path_groups: []
-  record_count: 0
-  example_record_ids: []
+  attributes:
+  - decided_by
+  - type_status
+  - votes
+  path_groups:
+  - Biểu diễn nghệ thuật & văn nghệ › Biểu diễn nghệ thuật & văn nghệ
+  - Biểu diễn nghệ thuật & văn nghệ › Ngâm thơ & kể chuyện diễn xướng
+  - Chân dung & nhóm người › Khác
+  - Chân dung & nhóm người › Lực lượng vũ trang & an ninh
+  - Chân dung & nhóm người › Nhóm dân tộc thiểu số
+  - Chân dung & nhóm người › Nhóm nghề nghiệp & lao động
+  - Chân dung & nhóm người › Nhóm thế hệ & độ tuổi
+  - Chân dung & nhóm người › Tu sĩ & chức sắc tôn giáo
+  - Chân dung & nhóm người › Vai trò cộng đồng & lãnh đạo truyền thống
+  - Chăm sóc & nuôi dưỡng người thân › Chăm sóc & nuôi dưỡng người thân
+  - Chăm sóc & nuôi dưỡng người thân › Chăm sóc & nuôi dưỡng trẻ nhỏ (dưới 6 tuổi)
+  - Chăm sóc & nuôi dưỡng người thân › Tập tục chăm sóc người thân theo dân tộc thiểu số
+  - Di cư & đời sống xa xứ › Cộng đồng & hội đồng hương
+  - Di cư & đời sống xa xứ › Di cư & đời sống xa xứ
+  - Di cư & đời sống xa xứ › Thủ tục & giấy tờ xuất-nhập cảnh
+  - Giao thông & đi lại thường nhật › Giao thông & đi lại thường nhật
+  - Giải trí & đời sống tinh thần › Cosplay & hóa trang nhân vật
+  - Giải trí & đời sống tinh thần › Cà phê & tụ họp bạn bè
+  - Giải trí & đời sống tinh thần › Câu cá & thú vui ngoài trời tĩnh
+  - Giải trí & đời sống tinh thần › Cờ & trò chơi trí tuệ không điện tử
+  - Giải trí & đời sống tinh thần › Du lịch & tham quan điểm đến
+  - Giải trí & đời sống tinh thần › Game & chơi điện tử
+  - Giải trí & đời sống tinh thần › Hát karaoke & hát hò giải trí
+  - Giải trí & đời sống tinh thần › Khác
+  - Giải trí & đời sống tinh thần › Làm đồ thủ công & sáng tạo tại nhà
+  - Giải trí & đời sống tinh thần › Lễ hội âm nhạc & sự kiện giải trí ngoài trời
+  - Giải trí & đời sống tinh thần › Mua sắm & dạo phố giải trí
+  - Giải trí & đời sống tinh thần › Nghe nhạc & thưởng thức âm nhạc sống
+  - Giải trí & đời sống tinh thần › Nhiếp ảnh & quay phim nghiệp dư
+  - Giải trí & đời sống tinh thần › Nuôi & chăm sóc thú cưng giải trí
+  - Giải trí & đời sống tinh thần › Phượt & khám phá ngoài trời
+  - Giải trí & đời sống tinh thần › Sưu tầm & chơi đồ vật
+  - Giải trí & đời sống tinh thần › Vũ trường & đời sống về đêm
+  - Giải trí & đời sống tinh thần › Xem phim & nội dung màn hình
+  - Giải trí & đời sống tinh thần › Đọc sách & thưởng thức văn tự
+  - Học tập & Giáo dục › Cơ sở giáo dục nghề nghiệp
+  - Học tập & Giáo dục › Cơ sở giáo dục đại học
+  - Học tập & Giáo dục › Dạy học & Truyền đạt
+  - Học tập & Giáo dục › Hoạt động học trên lớp
+  - Học tập & Giáo dục › Hoạt động ngoại khóa & Trải nghiệm giáo dục
+  - Học tập & Giáo dục › Lễ nghi nhà trường
+  - Học tập & Giáo dục › Thi cử & Tuyển sinh
+  - Học tập & Giáo dục › Thực hành & Thực tập giáo dục
+  - Học tập & Giáo dục › Trường phổ thông
+  - Nghề nghiệp & lao động › Chăn nuôi & chăm sóc gia súc, gia cầm
+  - Nghề nghiệp & lao động › Chế biến thực phẩm & ẩm thực truyền thống
+  - Nghề nghiệp & lao động › Dịch vụ cá nhân & nghề sửa chữa
+  - Nghề nghiệp & lao động › Giáo dục & truyền nghề truyền thống
+  - Nghề nghiệp & lao động › Khai thác khoáng sản & tài nguyên thiên nhiên
+  - Nghề nghiệp & lao động › Lâm nghiệp, canh tác nương rẫy & khai thác lâm sản
+  - Nghề nghiệp & lao động › Mưu sinh đô thị & buôn bán vỉa hè
+  - Nghề nghiệp & lao động › Nghề biểu diễn & nghệ nhân dân gian (thực hành lao động nghề)
+  - Nghề nghiệp & lao động › Nghề kim loại, rèn đúc & chế tác
+  - Nghề nghiệp & lao động › Ngư nghiệp & đánh bắt thủy sản
+  - Nghề nghiệp & lao động › Nông nghiệp — trồng trọt & thu hoạch
+  - Nghề nghiệp & lao động › Thủ công mỹ nghệ & nghề làng nghề truyền thống
+  - Nghề nghiệp & lao động › Vận tải, bốc vác & giao thông lao động
+  - Nghề nghiệp & lao động › Xây dựng & nghề thợ xây
+  - Nghề nghiệp & lao động › Y tế & chữa bệnh truyền thống
+  - Người nổi tiếng & nhân vật công chúng › Ca sĩ & nhạc sĩ
+  - Người nổi tiếng & nhân vật công chúng › Chính khách, lãnh đạo nhà nước & quân sự
+  - Người nổi tiếng & nhân vật công chúng › Danh nhân lịch sử cổ-trung đại
+  - Người nổi tiếng & nhân vật công chúng › Diễn viên, nghệ sĩ điện ảnh & truyền hình
+  - Người nổi tiếng & nhân vật công chúng › Doanh nhân & lãnh đạo doanh nghiệp nổi tiếng
+  - Người nổi tiếng & nhân vật công chúng › Hoa hậu, người mẫu & nhân vật giải trí
+  - Người nổi tiếng & nhân vật công chúng › Nghệ nhân nhân dân, nghệ sĩ nhân dân & ưu tú
+  - Người nổi tiếng & nhân vật công chúng › Nhà khoa học, học giả & nhà giáo nổi bật
+  - Người nổi tiếng & nhân vật công chúng › Nhà văn, nhà thơ & nhà báo
+  - Người nổi tiếng & nhân vật công chúng › Thần nhân & nhân vật truyền thuyết dân gian
+  - Người nổi tiếng & nhân vật công chúng › Vận động viên & huấn luyện viên thể thao
+  - Nông nghiệp & sinh kế nông thôn › Canh tác lúa nước
+  - Nông nghiệp & sinh kế nông thôn › Chăn nuôi gia súc & gia cầm
+  - Nông nghiệp & sinh kế nông thôn › Khai thác lâm sản & tài nguyên rừng
+  - Nông nghiệp & sinh kế nông thôn › Khác
+  - Nông nghiệp & sinh kế nông thôn › Làm vườn & trồng cây ăn quả
+  - Nông nghiệp & sinh kế nông thôn › Mò cua bắt ốc & lợp tôm
+  - Nông nghiệp & sinh kế nông thôn › Nghề muối
+  - Nông nghiệp & sinh kế nông thôn › Nuôi trồng thủy sản truyền thống
+  - Nông nghiệp & sinh kế nông thôn › Sơ chế & bảo quản nông thủy sản
+  - Nông nghiệp & sinh kế nông thôn › Trồng dâu nuôi tằm & ươm tơ
+  - Nông nghiệp & sinh kế nông thôn › Trồng màu & canh tác rẫy
+  - Nông nghiệp & sinh kế nông thôn › Đánh bắt thủy sản biển
+  - Nông nghiệp & sinh kế nông thôn › Đánh bắt thủy sản sông đồng
+  - Quan hệ & cộng đồng › Chia buồn & hỗ trợ tang gia
+  - Quan hệ & cộng đồng › Giao tiếp xã giao & tiếp khách
+  - Quan hệ & cộng đồng › Hòa giải & giải quyết mâu thuẫn cộng đồng
+  - Quan hệ & cộng đồng › Họp nhóm & sinh hoạt tổ dân phố
+  - Quan hệ & cộng đồng › Hội đồng hương & gặp mặt cộng đồng gốc
+  - Quan hệ & cộng đồng › Mừng & chia vui cộng đồng
+  - Quan hệ & cộng đồng › Thăm hỏi & viếng thăm
+  - Quan hệ & cộng đồng › Tương trợ & giúp đỡ xóm làng
+  - Quan hệ & cộng đồng › Tụ họp bạn bè & câu lạc bộ sở thích
+  - Quân sự, an ninh & bảo vệ trật tự › Biên phòng & bộ đội biên giới
+  - Quân sự, an ninh & bảo vệ trật tự › Bảo vệ & an ninh tư nhân
+  - Quân sự, an ninh & bảo vệ trật tự › Bộ đội & lục quân
+  - Quân sự, an ninh & bảo vệ trật tự › Công an & cảnh sát
+  - Quân sự, an ninh & bảo vệ trật tự › Cảnh khuyển & động vật nghiệp vụ
+  - Quân sự, an ninh & bảo vệ trật tự › Cảnh sát giao thông & tuần tra đường bộ
+  - Quân sự, an ninh & bảo vệ trật tự › Cấp cứu 115 & xe cứu thương
+  - Quân sự, an ninh & bảo vệ trật tự › Cứu hỏa & phòng cháy chữa cháy
+  - Quân sự, an ninh & bảo vệ trật tự › Dân quân tự vệ & dự bị động viên
+  - Quân sự, an ninh & bảo vệ trật tự › Hải quân & cảnh sát biển
+  - Quân sự, an ninh & bảo vệ trật tự › Không quân & phòng không
+  - Quân sự, an ninh & bảo vệ trật tự › Kiểm lâm & bảo vệ rừng
+  - Quân sự, an ninh & bảo vệ trật tự › Nghi lễ & lễ tân quân sự
+  - Quân sự, an ninh & bảo vệ trật tự › Tìm kiếm cứu nạn & ứng phó thảm họa
+  - Sinh hoạt & gia đình › Bữa ăn & mâm cơm gia đình
+  - Sinh hoạt & gia đình › Chăm sóc & nuôi dưỡng trẻ nhỏ
+  - Sinh hoạt & gia đình › Chăn nuôi vật nhỏ quanh nhà
+  - Sinh hoạt & gia đình › Dọn dẹp & giữ gìn nhà cửa
+  - Sinh hoạt & gia đình › Giặt giũ & chăm sóc quần áo
+  - Sinh hoạt & gia đình › Học hành & đọc sách trong gia đình
+  - Sinh hoạt & gia đình › Ngủ & nghỉ ngơi
+  - Sinh hoạt & gia đình › Nấu nướng & bếp núc
+  - Sinh hoạt & gia đình › Sinh hoạt & gia đình
+  - Sinh hoạt & gia đình › Sửa chữa nhỏ & thủ công trong nhà
+  - Sinh hoạt & gia đình › Trồng cây & chăm sóc vườn hộ gia đình
+  - Sinh hoạt & gia đình › Vui chơi & giải trí trong nhà
+  - Sinh hoạt & gia đình › Vệ sinh cá nhân trong gia đình
+  - Sức khỏe & chăm sóc bản thân › Dinh dưỡng & bổ sung sức khỏe
+  - Sức khỏe & chăm sóc bản thân › Khám chữa bệnh & điều trị Tây y
+  - Sức khỏe & chăm sóc bản thân › Làm đẹp da mặt & thẩm mỹ
+  - Sức khỏe & chăm sóc bản thân › Nha khoa
+  - Sức khỏe & chăm sóc bản thân › Phục hồi chức năng & vật lý trị liệu
+  - Sức khỏe & chăm sóc bản thân › Spa, massage & liệu pháp cơ thể
+  - Sức khỏe & chăm sóc bản thân › Sức khỏe thai sản & sinh sản
+  - Sức khỏe & chăm sóc bản thân › Sức khỏe tâm thần & tâm lý trị liệu
+  - Sức khỏe & chăm sóc bản thân › Tập thể dục & thể hình
+  - Sức khỏe & chăm sóc bản thân › Vệ sinh & chăm sóc cá nhân hàng ngày
+  - Sức khỏe & chăm sóc bản thân › Y học cổ truyền & dân gian
+  - Sức khỏe & chăm sóc bản thân › Yoga, thiền & dưỡng sinh
+  - Thiện nguyện & hoạt động cộng đồng › Thiện nguyện & hoạt động cộng đồng
+  - Thể thao & vận động › Bóng bàn
+  - Thể thao & vận động › Bóng chuyền
+  - Thể thao & vận động › Bóng rổ
+  - Thể thao & vận động › Bóng đá
+  - Thể thao & vận động › Bơi lội & thể thao dưới nước
+  - Thể thao & vận động › Cầu lông
+  - Thể thao & vận động › Cờ vua & cờ tướng
+  - Thể thao & vận động › Cử tạ & thể dục dụng cụ
+  - Thể thao & vận động › Esports & thể thao điện tử
+  - Thể thao & vận động › Golf
+  - Thể thao & vận động › Gym & thể hình
+  - Thể thao & vận động › Khiêu vũ thể thao
+  - Thể thao & vận động › Quần vợt & tennis
+  - Thể thao & vận động › Thể thao khuyết tật & Paralympic
+  - Thể thao & vận động › Thể thao khác
+  - Thể thao & vận động › Thể thao mạo hiểm & leo núi
+  - Thể thao & vận động › Trò chơi dân gian & thể thao truyền thống
+  - Thể thao & vận động › Võ thuật & võ cổ truyền
+  - Thể thao & vận động › Điền kinh
+  - Thể thao & vận động › Đua thuyền & thể thao mặt nước
+  - Thể thao & vận động › Đạp xe thể thao
+  - Thủ công mỹ nghệ & nghề truyền thống › Chạm khắc & điêu khắc gỗ
+  - Thủ công mỹ nghệ & nghề truyền thống › Chạm khắc đá mỹ nghệ
+  - Thủ công mỹ nghệ & nghề truyền thống › Dệt & se sợi truyền thống
+  - Thủ công mỹ nghệ & nghề truyền thống › In & làm tranh dân gian thủ công
+  - Thủ công mỹ nghệ & nghề truyền thống › Làm giấy thủ công & đồ vàng mã
+  - Thủ công mỹ nghệ & nghề truyền thống › Làm gốm & đất nung
+  - Thủ công mỹ nghệ & nghề truyền thống › Làm hương truyền thống
+  - Thủ công mỹ nghệ & nghề truyền thống › Làm nhạc cụ truyền thống
+  - Thủ công mỹ nghệ & nghề truyền thống › Làm nón & mũ truyền thống
+  - Thủ công mỹ nghệ & nghề truyền thống › Làm đồ gỗ tre sơn & trang sức tự nhiên
+  - Thủ công mỹ nghệ & nghề truyền thống › Làm đồ thủy tinh & men sứ trang trí
+  - Thủ công mỹ nghệ & nghề truyền thống › Nghề đan móc len & thủ công sợi hiện đại truyền thống
+  - Thủ công mỹ nghệ & nghề truyền thống › Nhuộm & in hoa văn vải
+  - Thủ công mỹ nghệ & nghề truyền thống › Rèn & đúc kim loại truyền thống
+  - Thủ công mỹ nghệ & nghề truyền thống › Sơn mài & khảm trai
+  - Thủ công mỹ nghệ & nghề truyền thống › Thêu ren & may thủ công
+  - Thủ công mỹ nghệ & nghề truyền thống › Thủ công da & đồ da truyền thống
+  - Thủ công mỹ nghệ & nghề truyền thống › Đan lát mây tre nứa
+  - Thủ công mỹ nghệ & nghề truyền thống › Điêu khắc tượng & phù điêu tôn giáo
+  - Trang phục & diện mạo › Diện mạo đặc trưng & phong tục làm đẹp
+  - Trang phục & diện mạo › Thời trang & phong cách ăn mặc Việt Nam đặc trưng
+  - Trang phục & diện mạo › Trang phục & diện mạo
+  - Tệ nạn, vi phạm & khủng hoảng cá nhân › Buôn lậu, hàng giả & gian lận thương mại
+  - Tệ nạn, vi phạm & khủng hoảng cá nhân › Bạo hành & xâm hại trẻ em
+  - Tệ nạn, vi phạm & khủng hoảng cá nhân › Bạo lực thể xác & ẩu đả
+  - Tệ nạn, vi phạm & khủng hoảng cá nhân › Cờ bạc & cá cược bất hợp pháp
+  - Tệ nạn, vi phạm & khủng hoảng cá nhân › Khủng hoảng cá nhân & vô gia cư
+  - Tệ nạn, vi phạm & khủng hoảng cá nhân › Kiểm tra & xử lý vi phạm (cảnh thực thi pháp luật)
+  - Tệ nạn, vi phạm & khủng hoảng cá nhân › Ma túy & sử dụng chất gây nghiện
+  - Tệ nạn, vi phạm & khủng hoảng cá nhân › Mại dâm & buôn bán tình dục
+  - Tệ nạn, vi phạm & khủng hoảng cá nhân › Nghiện rượu bia & rối loạn hành vi do chất
+  - Tệ nạn, vi phạm & khủng hoảng cá nhân › Trộm cắp, cướp giật & gian lận tài sản
+  - Tệ nạn, vi phạm & khủng hoảng cá nhân › Tín dụng đen & đòi nợ thuê
+  - Tệ nạn, vi phạm & khủng hoảng cá nhân › Vi phạm giao thông nghiêm trọng & tai nạn do vi phạm
+  - Vòng đời & nghi lễ › Lễ cưới hỏi
+  - Vòng đời & nghi lễ › Lễ giỗ & thờ cúng tổ tiên
+  - Vòng đời & nghi lễ › Lễ mừng thọ
+  - Vòng đời & nghi lễ › Lễ sinh nở & sau sinh
+  - Vòng đời & nghi lễ › Lễ tang ma & cải táng
+  - Vòng đời & nghi lễ › Lễ trưởng thành
+  - Đời sống công sở & lao động trí óc › Giao dịch & đàm phán kinh doanh
+  - Đời sống công sở & lao động trí óc › Họp hành & hội ý nội bộ
+  - Đời sống công sở & lao động trí óc › Làm việc tại bàn giấy & văn phòng
+  - Đời sống công sở & lao động trí óc › Làm việc từ xa & không gian làm việc chung
+  - Đời sống công sở & lao động trí óc › Nghiên cứu & lao động trí óc chuyên môn
+  - Đời sống công sở & lao động trí óc › Phỏng vấn & tuyển dụng
+  - Đời sống công sở & lao động trí óc › Thuyết trình & báo cáo công việc
+  - Đời sống công sở & lao động trí óc › Tiếp tân & lễ tân văn phòng
+  - Đời sống công sở & lao động trí óc › Trực tổng đài & chăm sóc khách hàng
+  - Đời sống công sở & lao động trí óc › Đào tạo & tập huấn tại nơi làm việc
+  - Đời sống công sở & lao động trí óc › Đời sống & sinh hoạt nơi công sở
+  - Đời sống số & công nghệ cá nhân › Chơi game điện tử
+  - Đời sống số & công nghệ cá nhân › Giao tiếp & nhắn tin số
+  - Đời sống số & công nghệ cá nhân › Giải trí & streaming số
+  - Đời sống số & công nghệ cá nhân › Học tập trực tuyến
+  - Đời sống số & công nghệ cá nhân › Livestream & tạo nội dung số
+  - Đời sống số & công nghệ cá nhân › Làm việc & năng suất số
+  - Đời sống số & công nghệ cá nhân › Mua sắm trực tuyến
+  - Đời sống số & công nghệ cá nhân › Sử dụng AI & công nghệ thông minh cá nhân
+  - Đời sống số & công nghệ cá nhân › Sử dụng mạng xã hội
+  - Đời sống số & công nghệ cá nhân › Thanh toán & tài chính số
+  - Đời sống tâm linh & tín ngưỡng cá nhân › Cúng giỗ & cúng rằm tại gia
+  - Đời sống tâm linh & tín ngưỡng cá nhân › Khất thực & cúng dường cá nhân
+  - Đời sống tâm linh & tín ngưỡng cá nhân › Phong thủy & kiêng kỵ cá nhân
+  - Đời sống tâm linh & tín ngưỡng cá nhân › Thực hành tâm linh đầu năm & ngày lành
+  - Đời sống tâm linh & tín ngưỡng cá nhân › Xem bói & tử vi cá nhân
+  - Đời sống tâm linh & tín ngưỡng cá nhân › · Đời sống tâm linh & tín ngưỡng cá nhân
+  - Ẩm thực & ăn uống của con người › Nhậu & uống bia rượu cộng đồng
+  - Ẩm thực & ăn uống của con người › Nấu ăn & chế biến thực phẩm tại nhà
+  - Ẩm thực & ăn uống của con người › Tụ họp & liên hoan ăn uống
+  - Ẩm thực & ăn uống của con người › Uống trà & cà phê truyền thống
+  - Ẩm thực & ăn uống của con người › Ăn chay & kiêng theo tín ngưỡng
+  - Ẩm thực & ăn uống của con người › Ăn cỗ & tiệc tùng nghi lễ
+  - Ẩm thực & ăn uống của con người › Ăn hàng & ăn ngoài quán
+  - Ẩm thực & ăn uống của con người › Ăn vặt & thưởng thức ẩm thực đường phố
+  - Ẩm thực & ăn uống của con người › Đi chợ & mua sắm thực phẩm
+  record_count: 70483
+  example_record_ids:
+  - 00017fc1-ae64-407b-8be2-e70a14722775
+  - 000226a9-924e-4c51-9831-d20b6f624e0a
+  - 000236f3-8f20-4dfd-b36f-c4fb289c229f
+  - 00046591-7e4a-43c4-8127-bbbbbd71ac90
+  - 0005d227-d9f3-4c13-89a3-c40a65a30c9f

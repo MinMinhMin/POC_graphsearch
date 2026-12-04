@@ -1,5 +1,7 @@
 # Node Identification Implementation Plan
 
+> **Đã thay thế (04/12/2026).** Phân loại 10 loại node, mức bằng chứng, luật, LLM và UI trong tài liệu này không còn dùng. Node của bản ghi nay chỉ có `Person` và `Other`; xem [thiết kế trích node người](../specs/2026-12-04-person-node-design.md). Giữ lại làm lịch sử.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** `python3 -m src.entity build` tạo `nodes.jsonl`, `id_map.jsonl` cho 111.335 bản ghi, mỗi node có loại và trạng thái `confirmed` hoặc `tentative`; chỉ `confirmed` khi tầng của nó được người gán nhãn chứng nhận đạt 98%.

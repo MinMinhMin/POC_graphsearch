@@ -1,5 +1,7 @@
 # Record Flags Implementation Plan
 
+> **Cập nhật (04/12/2026).** Cột `node_type` của `record_flags.csv` nay chỉ còn rỗng hoặc `Other`; các giá trị `Organization`, `Company`, `Event` trong tài liệu này đã gộp vào `Other` (TASK_SPLIT.md mục 2.2, 2.12). Lý do từng dòng vẫn ở cột `reason`.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Thêm `contract/record_flags.csv` (cờ lỗi và loại node theo từng bản ghi), được `contract.check` kiểm và `TASK_SPLIT.md` mô tả, không sửa data đầu vào.

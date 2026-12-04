@@ -1,5 +1,7 @@
 # Kiểm tra lọc `branch_B.jsonl`: có lẫn với domain E và G không?
 
+> **Cập nhật (04/12/2026).** Cột `node_type` của `record_flags.csv` nay chỉ còn rỗng hoặc `Other`; các giá trị `Organization`, `Company`, `Event` được đề xuất trong báo cáo này đã gộp vào `Other` (TASK_SPLIT.md mục 2.2, 2.12). Lý do từng dòng vẫn ở cột `reason`.
+
 Ngày kiểm tra: 03/12/2026. Dữ liệu: `branch_B.jsonl`, `branch_E.jsonl`, `branch_G.jsonl` trong `All_batch_POC` (`data/branch_B.jsonl` giống hệt từng byte với bản B ở đó). Không file data nào bị sửa.
 
 - Danh sách từng bản ghi bị gắn cờ: [branch_B_domain_audit.csv](branch_B_domain_audit.csv) (3.445 dòng)

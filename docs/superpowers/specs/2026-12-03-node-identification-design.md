@@ -1,5 +1,7 @@
 # Thiết kế: xác định node cho `feat/entity`
 
+> **Đã thay thế (04/12/2026).** Phân loại 10 loại node, mức bằng chứng, luật, LLM và UI trong tài liệu này không còn dùng. Node của bản ghi nay chỉ có `Person` và `Other`; xem [thiết kế trích node người](2026-12-04-person-node-design.md). Giữ lại làm lịch sử.
+
 Ngày: 03/12/2026. Trạng thái: **đã duyệt** ngày 03/12/2026. Căn cứ: [TASK_SPLIT.md](../../../TASK_SPLIT.md), [báo cáo kiểm tra data](../../report/branch_B_domain_audit.md).
 
 Chỗ ghi "(đề xuất)" là quyết định do người viết đặt, đã được duyệt cùng bản thiết kế.
