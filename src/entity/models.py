@@ -1,4 +1,4 @@
-"""Ba model local nhận node người (thiết kế 04/12 mục 3, 5).
+"""Hai model local tách tên người (thiết kế tách node người, mục 2).
 
 torch, transformers, gliner, huggingface_hub chỉ được import khi thật sự tải hoặc chạy model.
 """
@@ -16,7 +16,6 @@ class Spec:
     title: str
     repo: str
     revision: str
-    kind: str                 # "ner": tìm đoạn tên người; "nli": xét một câu giả thuyết
     files: tuple              # chỉ safetensors và file cấu hình
     batch_size: int
     vram_mb: int              # VRAM cần trống trước khi nạp; đỉnh đo trên RTX 4050 với batch_size mặc định cộng dư
@@ -25,26 +24,18 @@ class Spec:
 
 MODELS = {spec.key: spec for spec in (
     Spec("nlphust", "NlpHUST (tên riêng tiếng Việt)", "NlpHUST/ner-vietnamese-electra-base",
-         "0292941f879af923edf4acf5b082b41f7492b352", "ner",
+         "0292941f879af923edf4acf5b082b41f7492b352",
          ("config.json", "model.safetensors", "tokenizer.json", "tokenizer_config.json", "vocab.txt",
           "special_tokens_map.json"), 32, 2000, "trang model không ghi giấy phép"),
     Spec("gliner", "GLiNER đa ngôn ngữ", "urchade/gliner_multi-v2.1",
-         "443d26d654e0324125a96bebd8e796c14ff2efe6", "ner", ("gliner_config.json", "model.safetensors"),
+         "443d26d654e0324125a96bebd8e796c14ff2efe6", ("gliner_config.json", "model.safetensors"),
          8, 4000, "Apache-2.0"),
-    Spec("nli", "mDeBERTa (hỏi: đây là một người?)", "MoritzLaurer/mDeBERTa-v3-base-xnli-multilingual-nli-2mil7",
-         "b5113eb38ab63efdd7f280f8c144ea8b13f978ce", "nli",
-         ("config.json", "model.safetensors", "tokenizer.json", "tokenizer_config.json", "special_tokens_map.json",
-          "spm.model", "added_tokens.json"), 32, 2200, "MIT"),
 )}
 GLINER_TOKENIZER = ("microsoft/mdeberta-v3-base", "a0484667b22365f84929a935b5e50a51f71f159d")
 TOKENIZER_FILES = ["config.json", "spm.model", "tokenizer_config.json"]
-GLINER_LABELS = ["person", "organization", "location"]
+GLINER_LABELS = ["tên người", "địa điểm", "tổ chức"]       # nhãn đầu là người; hai nhãn sau để model có chỗ khác
 GLINER_FLOOR = 0.5                         # ngưỡng lúc chạy; điểm được lưu để đọc lại
 MIN_SCORE = {"nlphust": 0.0, "gliner": 0.55}
-NAME_START = 12                            # đoạn người phải bắt đầu trong 12 ký tự đầu (cho phép chức danh)
-NAME_COVER = 0.3                           # và phủ ít nhất 30% tên
-HYPOTHESIS = "Đây là một người cụ thể."
-NLI_THRESHOLD = 0.5
 INSTALL = "pip install -r src/entity/requirements-model.txt"
 
 
@@ -57,34 +48,13 @@ class ModelError(Exception):
 def cache_key(name):
     """Mã của mọi thứ quyết định kết quả thô; đổi thì phải chạy lại model."""
     spec = MODELS[name]
-    if spec.kind == "nli":
-        asked = HYPOTHESIS
-    elif name == "gliner":
-        asked = f"{','.join(GLINER_LABELS)}|{GLINER_FLOOR}|{GLINER_TOKENIZER[1]}"
-    else:
-        asked = "first"
+    asked = f"{','.join(GLINER_LABELS)}|{GLINER_FLOOR}|{GLINER_TOKENIZER[1]}" if name == "gliner" else "PERSON|first"
     return f"{spec.repo}@{spec.revision}|{asked}"
 
 
-def spans(name, raw):
-    """[(đầu, cuối)] các đoạn tên người đủ điểm."""
-    return [(start, end) for start, end, score in raw["spans"] if score >= MIN_SCORE[name]]
-
-
-def is_person(name, node_name, raw):
-    """raw -> model có cho rằng bản ghi là một người không. Văn bản đưa model bắt đầu bằng node_name."""
-    if MODELS[name].kind == "nli":
-        return raw["score"] >= NLI_THRESHOLD
-    length = len(node_name)
-    return any(start <= NAME_START and start < length and min(end, length) - start >= NAME_COVER * length
-               for start, end in spans(name, raw))
-
-
-def segments(name, raw, text):
-    """Các đoạn văn bản model nhận là tên người."""
-    if MODELS[name].kind == "nli":
-        return []
-    return [text[start:end] for start, end in spans(name, raw)]
+def person_spans(name, raw):
+    """[(đầu, cuối, điểm)] các đoạn tên người đủ điểm trong một đoạn văn."""
+    return [(start, end, score) for start, end, score in raw["spans"] if score >= MIN_SCORE[name]]
 
 
 # ---- tải và nạp ----
@@ -192,33 +162,11 @@ def _load_gliner(spec, device, batch_size):
         with torch.no_grad():
             found = net.inference(list(texts), GLINER_LABELS, threshold=GLINER_FLOOR, batch_size=batch_size)
         return [{"spans": [[int(e["start"]), int(e["end"]), round(float(e["score"]), 4)]
-                           for e in entities if e["label"] == "person"]} for entities in found]
+                           for e in entities if e["label"] == GLINER_LABELS[0]]} for entities in found]
     return predict
 
 
-def _load_nli(spec, device, batch_size):
-    import torch
-    from transformers import AutoModelForSequenceClassification, AutoTokenizer
-    folder = _snapshot(spec)
-    tokenizer = AutoTokenizer.from_pretrained(folder)
-    net = AutoModelForSequenceClassification.from_pretrained(folder, use_safetensors=True).to(device).eval()
-    labels = {value.lower(): int(key) for key, value in net.config.id2label.items()}
-    columns = [labels["entailment"], labels["contradiction"]]
-
-    def predict(texts):
-        scores = []
-        for start in range(0, len(texts), batch_size):
-            batch = list(texts[start:start + batch_size])
-            inputs = tokenizer(batch, [HYPOTHESIS] * len(batch), truncation="only_first", max_length=256,
-                               padding=True, return_tensors="pt").to(device)
-            with torch.no_grad():
-                logits = net(**inputs).logits.float()
-            scores += torch.softmax(logits[:, columns], dim=1)[:, 0].tolist()
-        return [{"score": round(score, 4)} for score in scores]
-    return predict
-
-
-_LOADERS = {"nlphust": _load_nlphust, "gliner": _load_gliner, "nli": _load_nli}
+_LOADERS = {"nlphust": _load_nlphust, "gliner": _load_gliner}
 
 
 class Backend:

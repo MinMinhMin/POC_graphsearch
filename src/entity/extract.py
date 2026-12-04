@@ -45,8 +45,10 @@ def read_flags(path):
         raise InputError(f"không đọc được {path}: {error!r}") from error
 
 
-def input_hash(value):
-    return hashlib.sha256(value.encode("utf-8")).hexdigest()[:16]
+def input_hash(segments):
+    """Mã của mọi đoạn đưa model cho một bản ghi."""
+    joined = "\n".join(f"{field}\t{value}" for field, value in segments)
+    return hashlib.sha256(joined.encode("utf-8")).hexdigest()[:16]
 
 
 def person_directory(out_dir):
@@ -73,9 +75,9 @@ def gpu_used_mb():
 
 def run_one(name, records, flags, out_dir, cache_dir, device="auto", batch_size=None, progress=None):
     """Chạy một model; trả về số liệu và ghi <out>/entity/person/<name>.jsonl, <name>.stats.json."""
-    inputs = {r["id"]: text.model_input(r, flags.get(r["id"], frozenset())) for r in records}
+    inputs = {r["id"]: text.segments(r, flags.get(r["id"], frozenset())) for r in records}
     store = cache.JsonlCache(Path(cache_dir) / f"{name}.cache.jsonl")
-    keys = {value: store.key(models.cache_key(name), value) for _, value in inputs.values()}
+    keys = {value: store.key(models.cache_key(name), value) for segments in inputs.values() for _, value in segments}
     missing = sorted((value for value, key in keys.items() if store.get(key) is None), key=lambda v: (len(v), v))
     backend, load_seconds, seconds = None, 0.0, 0.0
     if missing:
@@ -90,15 +92,18 @@ def run_one(name, records, flags, out_dir, cache_dir, device="auto", batch_size=
             if progress:
                 progress(start + len(chunk), len(missing))
         seconds = time.perf_counter() - began
-    rows, persons = [], 0
-    for record_id, (node_name, value) in inputs.items():
-        raw = store.get(keys[value])
-        persons += models.is_person(name, node_name, raw)
-        rows.append({"record_id": record_id, "input": input_hash(value), "raw": raw})
+    rows, persons, with_person = [], 0, 0
+    for record_id, segments in inputs.items():
+        raws = [store.get(keys[value]) for _, value in segments]
+        found = sum(len(models.person_spans(name, raw)) for raw in raws)
+        persons += found
+        with_person += bool(found)
+        rows.append({"record_id": record_id, "input": input_hash(segments), "segments": raws})
     stats = {"model": name, "cache_key": models.cache_key(name), "records": len(rows), "persons": persons,
-             "cached": len(keys) - len(missing), "computed": len(missing), "seconds": round(seconds, 1),
-             "load_seconds": round(load_seconds, 1), "device": getattr(backend, "device", None),
-             "vram_peak_mb": backend.peak_mb() if backend else None, "ram_peak_mb": _ram_peak_mb()}
+             "records_with_person": with_person, "texts": len(keys), "cached": len(keys) - len(missing),
+             "computed": len(missing), "seconds": round(seconds, 1), "load_seconds": round(load_seconds, 1),
+             "device": getattr(backend, "device", None), "vram_peak_mb": backend.peak_mb() if backend else None,
+             "ram_peak_mb": _ram_peak_mb()}
     directory = person_directory(out_dir)
     files.write_files({directory / f"{name}.jsonl": files.jsonl(rows)})
     previous = read_stats(out_dir, name)
@@ -127,7 +132,8 @@ def write_stats(out_dir, name, stats):
 
 
 def load_results(out_dir, name, records, flags):
-    """record_id -> kết quả thô; None khi chưa chạy, chạy bằng model khác, thiếu bản ghi hoặc data đã đổi."""
+    """record_id -> kết quả thô của từng đoạn; None khi chưa chạy, chạy bằng model khác, thiếu bản ghi
+    hoặc data đã đổi."""
     stats = read_stats(out_dir, name)
     if not stats or stats.get("cache_key") != models.cache_key(name):
         return None
@@ -135,9 +141,9 @@ def load_results(out_dir, name, records, flags):
     found = {}
     for record in records:
         row = rows.get(record["id"])
-        if not row or row["input"] != input_hash(text.model_input(record, flags.get(record["id"], frozenset()))[1]):
+        if not row or row["input"] != input_hash(text.segments(record, flags.get(record["id"], frozenset()))):
             return None
-        found[record["id"]] = row["raw"]
+        found[record["id"]] = row["segments"]
     return found
 
 
@@ -161,8 +167,8 @@ def spawn(argv, on_line=None):
 
 def summary(stats):
     title = models.MODELS[stats["model"]].title
-    line = (f"{title}: {stats['records']} bản ghi, {stats['persons']} là người; "
-            f"{stats['computed']} văn bản mới, {stats['cached']} lấy từ cache")
+    line = (f"{title}: {stats['records']} bản ghi, {stats['persons']} đoạn tên người trong "
+            f"{stats['records_with_person']} bản ghi; {stats['computed']} đoạn văn mới, {stats['cached']} lấy từ cache")
     if stats["computed"]:
         line += f"; nạp {stats['load_seconds']} s, chạy {stats['seconds']} s trên {stats['device']}"
         if stats["vram_peak_mb"]:

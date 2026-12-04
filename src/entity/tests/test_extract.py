@@ -8,7 +8,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from src.entity import extract, models, text
+from src.entity import extract, models
 from src.entity.tests import support
 from src.entity.tests.support import FakeBackend
 
@@ -29,24 +29,28 @@ class Extract(unittest.TestCase):
     def load(self, name="nlphust"):
         return extract.load_results(self.ws.out, name, self.records, self.flags)
 
-    def test_every_record_gets_a_raw_result(self):
+    def test_every_record_gets_a_result_per_segment(self):
         stats = self.run_one()
-        self.assertEqual(sorted(self.load()), [r["id"] for r in support.RECORDS])
-        self.assertEqual((stats["records"], stats["persons"], stats["model"]), (6, 4, "nlphust"))
+        found = self.load()
+        self.assertEqual(sorted(found), [r["id"] for r in support.RECORDS])
+        self.assertEqual(len(found["a1"]), 3)                       # tên và hai câu mô tả
+        self.assertEqual((stats["records"], stats["records_with_person"], stats["persons"], stats["model"]),
+                         (7, 6, 9, "nlphust"))
         for key in ("seconds", "load_seconds", "ram_peak_mb", "vram_peak_mb", "device", "cache_key"):
             self.assertIn(key, stats)
 
-    def test_flagged_description_is_not_shown_to_the_model(self):
+    def test_name_and_description_sentences_are_read_but_not_a_flagged_description(self):
         self.run_one()
-        self.assertIn("Trần Thị Bích (Vingroup)", FakeBackend.seen)
-        self.assertIn("Nguyễn Văn An. Nguyễn Văn An là một ca sĩ.", FakeBackend.seen)
+        self.assertIn("Trần Văn Cường (giữ)", FakeBackend.seen)
+        self.assertIn("Ông là bạn của Lê Lợi.", FakeBackend.seen)
+        self.assertNotIn("Hari Won hát.", FakeBackend.seen)
 
     def test_second_run_loads_no_model_and_writes_the_same(self):
         self.run_one()
         first = (self.cache / "nlphust.jsonl").read_bytes()
         FakeBackend.loads.clear()
         stats = self.run_one()
-        self.assertEqual((FakeBackend.loads, stats["cached"]), ([], 6))
+        self.assertEqual((FakeBackend.loads, stats["computed"]), ([], 0))
         self.assertEqual((self.cache / "nlphust.jsonl").read_bytes(), first)
 
     def test_incomplete_or_stale_results_are_not_used(self):
@@ -66,13 +70,13 @@ class Extract(unittest.TestCase):
     def test_command_runs_one_model(self):
         code, output = self.ws.run("extract", "--model", "nlphust")
         self.assertEqual(code, 0, output)
-        self.assertIn("4 là người", output)
+        self.assertIn("9 đoạn tên người trong 6 bản ghi", output)
 
     def test_all_runs_each_model_in_turn_and_reports_free_memory(self):
         code, output = self.ws.run("extract", "--model", "all")
         self.assertEqual(code, 0, output)
-        self.assertEqual(FakeBackend.loads, ["nlphust", "gliner", "nli"])
-        self.assertEqual(output.count("VRAM sau khi"), 3)
+        self.assertEqual(FakeBackend.loads, ["nlphust", "gliner"])
+        self.assertEqual(output.count("VRAM sau khi"), 2)
         stats = json.loads((self.cache / "gliner.stats.json").read_text(encoding="utf-8"))
         self.assertEqual(stats["vram_after_mb"], 12)
 
@@ -80,15 +84,15 @@ class Extract(unittest.TestCase):
         def broken(*args, **kwargs):
             raise models.ModelError("không thấy GPU: dùng --device cpu")
         with mock.patch.object(models, "load", broken):
-            code, output = self.ws.run("extract", "--model", "nli")
+            code, output = self.ws.run("extract", "--model", "gliner")
         self.assertEqual(code, 1)
         self.assertIn("--device cpu", output)
         self.assertNotIn("Traceback", output)
-        self.assertIsNone(self.load("nli"))
+        self.assertIsNone(self.load("gliner"))
 
     def test_duplicate_record_id_fails(self):
         self.ws.write_records(support.RECORDS + support.RECORDS[:1])
-        code, output = self.ws.run("extract", "--model", "nli")
+        code, output = self.ws.run("extract", "--model", "gliner")
         self.assertEqual(code, 1)
         self.assertIn("a1", output)
 
@@ -140,7 +144,7 @@ class Spawn(unittest.TestCase):
                 parent.wait(timeout=20)
 
     def test_input_hash_follows_the_text(self):
-        self.assertNotEqual(extract.input_hash(text.clean("a")), extract.input_hash(text.clean("b")))
+        self.assertNotEqual(extract.input_hash([("canonical_name", "a")]), extract.input_hash([("description", "a")]))
 
 
 if __name__ == "__main__":

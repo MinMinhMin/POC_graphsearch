@@ -10,17 +10,12 @@ from src.entity.tests import support
 from src.entity.tests.support import FakeBackend
 
 
-class Decide(unittest.TestCase):
-    VOTES = {"nlphust": True, "gliner": False, "nli": True}
-
-    def test_decisions(self):
-        expected = {"nlphust": True, "gliner": False, "nli": True, "majority": True, "any": True, "all": False}
-        self.assertEqual({d: build.decide(d, self.VOTES) for d in build.DECISIONS}, expected)
-        self.assertFalse(build.decide("majority", {"nlphust": True, "gliner": False, "nli": False}))
-
-    def test_models_needed(self):
-        self.assertEqual(build.models_for("gliner"), ("gliner",))
-        self.assertEqual(build.models_for("majority"), ("nlphust", "gliner", "nli"))
+class Persons(unittest.TestCase):
+    def test_punctuation_and_single_letters_are_not_people(self):
+        record = support.record("x", "A, B (Lê An).")
+        raws = [{"spans": [[1, 3, 0.9], [3, 4, 0.9], [5, 13, 0.9]]}]
+        found = build.persons(record, frozenset(), "nlphust", raws)
+        self.assertEqual([(p.name, p.mentions[0]["start"], p.mentions[0]["end"]) for p in found], [("Lê An", 6, 11)])
 
 
 class Build(unittest.TestCase):
@@ -35,50 +30,55 @@ class Build(unittest.TestCase):
         self.assertEqual(code, 0, text)
         return text
 
-    def types(self):
-        return {key: node["node_type"] for key, node in self.ws.by("out/nodes.jsonl", "node_id").items()}
+    def nodes(self, directory="out"):
+        return self.ws.by(f"{directory}/nodes.jsonl", "node_id")
 
-    def test_one_node_per_record_person_or_other(self):
+    def mapping(self):
+        found = {}
+        for row in self.ws.rows("out/id_map.jsonl"):
+            found.setdefault(row["record_id"], []).append((row["node_id"], row["role"]))
+        return found
+
+    def test_one_node_per_person_and_an_other_node_when_the_name_has_nobody(self):
         self.build()
-        self.assertEqual(self.types(), {"a1": "Person", "b2": "Other", "c3": "Other", "d4": "Person",
-                                        "e5": "Person", "f6": "Person"})
-        rows = self.ws.by("out/id_map.jsonl", "record_id")
-        self.assertEqual(len(rows), 6)
-        self.assertEqual(rows["e5"]["flags"], ["name_description_mismatch"])
-        self.assertEqual((rows["a1"]["method"], rows["a1"]["node_id"]), ("identity", "a1"))
+        nodes = self.nodes()
+        self.assertEqual({key: (n["node_type"], n["name"]) for key, n in nodes.items()}, {
+            "a1~p1": ("Person", "Nguyễn Văn An"), "a1~p2": ("Person", "Lê Lợi"),
+            "b2": ("Other", "Trường THPT Ví Dụ"), "b2~p1": ("Person", "Lê Lợi"),
+            "c3~p1": ("Person", "Trấn Thành"), "c3~p2": ("Person", "Hari Won"),
+            "d4~p1": ("Person", "Cụ Lan"), "e5": ("Other", "Phơi đồ ngoài ban công"),
+            "f6~p1": ("Person", "Trần Văn Cường"), "g7~p1": ("Person", "Lê Bá")})
+        self.assertEqual(self.mapping(), {
+            "a1": [("a1~p1", "subject"), ("a1~p2", "mentioned")],
+            "b2": [("b2", "subject"), ("b2~p1", "mentioned")],
+            "c3": [("c3~p1", "mentioned"), ("c3~p2", "mentioned")],
+            "d4": [("d4~p1", "subject")], "e5": [("e5", "subject")], "f6": [("f6~p1", "subject")],
+            "g7": [("g7~p1", "subject")]})
         self.assertEqual(check_directory(self.ws.out, self.ws.ontology, self.ws.data, self.ws.record_flags).errors, [])
 
-    def test_missing_results_are_computed_first_and_only_for_the_needed_model(self):
+    def test_a_person_node_says_where_it_was_found_and_keeps_the_record_metadata(self):
         self.build()
-        self.assertEqual(FakeBackend.loads, ["nlphust"])
+        node = self.nodes()["a1~p1"]
+        self.assertEqual([(m["field"], m["text"]) for m in node["attributes"]["mentions"]],
+                         [("canonical_name", "Nguyễn Văn An"), ("description", "Nguyễn Văn An là một ca sĩ.")])
+        self.assertEqual((node["attributes"]["extracted_by"], node["attributes"]["type_status"]),
+                         ("nlphust", "tentative"))
+        owner = self.nodes()["f6~p1"]
+        self.assertEqual(owner["aliases"], ["C. Trần", "Cường Trần", "Trần Văn Cường (giữ)"])
+        self.assertEqual((owner["attributes"]["record"]["dang"], owner["attributes"]["record"]["canonical_name"]),
+                         ("Danh nhân", "Trần Văn Cường (giữ)"))
+        row = next(r for r in self.ws.rows("out/id_map.jsonl") if r["node_id"] == "a1~p2")
+        self.assertEqual((row["method"], row["confidence"], row["flags"]), ("rule", 0.9, []))
+        self.assertIn("description", row["reason"])
 
-    def test_decision_by_several_models(self):
-        self.build("--decision", "majority")
-        self.assertEqual((self.types()["d4"], self.types()["c3"]), ("Person", "Other"))
-        self.build("--decision", "any")
-        self.assertEqual(self.types()["c3"], "Person")
-        self.build("--decision", "all")
-        self.assertEqual(self.types()["d4"], "Other")
-        differing = [row["record_id"] for row in self.ws.rows("out/entity/disagreements.jsonl")]
-        self.assertEqual(differing, ["c3", "d4"])
-
-    def test_node_keeps_other_names_and_says_who_decided(self):
-        self.ws.write_records((*support.RECORDS, support.record("g7", "Lê &amp; Ba"), support.record("h8", "  ")))
+    def test_each_model_keeps_its_own_output(self):
         self.build()
-        nodes = self.ws.by("out/nodes.jsonl", "node_id")
-        self.assertEqual(nodes["e5"]["aliases"], ["Bích Trần", "T. Bích"])
-        self.assertEqual((nodes["g7"]["name"], nodes["g7"]["aliases"]), ("Lê & Ba", ["Lê &amp; Ba"]))
-        self.assertEqual(nodes["h8"]["name"], "h8")
-        self.assertEqual(nodes["a1"]["attributes"],
-                         {"type_status": "tentative", "decided_by": "nlphust", "votes": {"nlphust": True}})
-
-    def test_noisy_name_is_cleaned_for_the_node_but_not_for_the_model(self):
-        self.ws = support.Workspace(self.ws.root, records=(support.record("f6", "Lê Bá Cường (giữ)"),),
-                                    flags={"f6": "name_noise"})
-        self.build()
-        [node] = self.ws.rows("out/nodes.jsonl")
-        self.assertEqual((node["name"], node["aliases"]), ("Lê Bá Cường", ["Lê Bá Cường (giữ)"]))
-        self.assertEqual(FakeBackend.seen, ["Lê Bá Cường (giữ)"])
+        self.build("--model", "gliner", "--no-publish")
+        self.assertEqual(FakeBackend.loads, ["nlphust", "gliner"])
+        self.assertIn("Cụ Lan", self.nodes()["d4~p1"]["name"])                    # out/ vẫn là của nlphust
+        self.assertEqual(self.nodes("out/models/gliner")["d4~p1"]["name"], "Bà Cụ Lan")
+        self.assertEqual(self.nodes("out/models/nlphust"), self.nodes())
+        self.assertNotIn("a1~p2", self.nodes("out/models/gliner"))
 
     def test_rebuild_is_identical_without_loading_a_model(self):
         self.build()
@@ -91,10 +91,10 @@ class Build(unittest.TestCase):
     def test_changed_data_runs_the_model_again(self):
         self.build()
         FakeBackend.loads.clear()
-        self.ws.write_records((support.record("a1", "Tên đã đổi"), *support.RECORDS[1:]))
+        self.ws.write_records((support.record("a1", "Không ai"), *support.RECORDS[1:]))
         self.build()
         self.assertEqual(FakeBackend.loads, ["nlphust"])
-        self.assertEqual(self.types()["a1"], "Other")
+        self.assertEqual(self.nodes()["a1"]["node_type"], "Other")
 
     def test_failing_model_stops_the_build(self):
         def broken(*args, **kwargs):
@@ -105,15 +105,16 @@ class Build(unittest.TestCase):
         self.assertIn("--device cpu", text)
         self.assertFalse((self.ws.out / "nodes.jsonl").exists())
 
-    def test_update_ontology(self):
+    def test_summary_and_ontology(self):
         self.build("--update-ontology")
-        text = (self.ws.ontology / "node_types.yaml").read_text(encoding="utf-8")
-        self.assertTrue(text.startswith("# chú thích đầu file\n"))
-        items = {item["name"]: item for item in yaml.safe_load(text)}
-        self.assertEqual((items["Person"]["record_count"], items["Other"]["record_count"]), (4, 2))
-        self.assertEqual(items["Other"]["example_record_ids"], ["b2", "c3"])
-        self.assertEqual(items["Person"]["path_groups"], ["Nhóm › Con"])
-        self.assertEqual(items["Person"]["attributes"], ["decided_by", "type_status", "votes"])
+        summary = (self.ws.out / "entity" / "summary.json").read_text(encoding="utf-8")
+        for expected in ('"person_nodes": 8', '"other_nodes": 2', '"records_with_person": 6',
+                         '"records_with_several_in_name": 1'):
+            self.assertIn(expected, summary)
+        content = (self.ws.ontology / "node_types.yaml").read_text(encoding="utf-8")
+        items = {item["name"]: item for item in yaml.safe_load(content)}
+        self.assertEqual((items["Person"]["record_count"], items["Other"]["record_count"]), (8, 2))
+        self.assertEqual(items["Person"]["example_record_ids"], ["a1", "b2", "c3", "d4", "f6"])
 
 
 if __name__ == "__main__":

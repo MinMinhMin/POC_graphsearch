@@ -18,24 +18,24 @@ def record(record_id, name, description="", aliases=(), path="B › Nhóm › Co
 
 
 RECORDS = (
-    record("a1", "Nguyễn Văn An", "Nguyễn Văn An là một ca sĩ."),
-    record("b2", "Trường THPT Ví Dụ", "Trường THPT Ví Dụ là một trường học."),
-    record("c3", "Phơi đồ ngoài ban công"),
-    record("d4", "Cụ Lan", "Cụ Lan tập yoga mỗi sáng."),
-    record("e5", "Trần Thị Bích (Vingroup)", "Mô tả của người khác.", aliases=["Bích Trần"], aka=["T. Bích"]),
-    record("f6", "Lê Bá Cường", ""),
+    record("a1", "Nguyễn Văn An", "Nguyễn Văn An là một ca sĩ. Ông là bạn của Lê Lợi."),
+    record("b2", "Trường THPT Ví Dụ", "Trường mang tên Lê Lợi."),
+    record("c3", "Đám cưới Trấn Thành và Hari Won"),
+    record("d4", "Bà Cụ Lan tập yoga"),
+    record("e5", "Phơi đồ ngoài ban công"),
+    record("f6", "Trần Văn Cường (giữ)", aliases=["Cường Trần"], aka=["C. Trần"], dang="Danh nhân"),
+    record("g7", "Lê Bá", "Hari Won hát."),
 )
-FLAGS = {"e5": "name_description_mismatch", "f6": "test_record"}
-# ai được mỗi model giả coi là người: ba ý kiến khác nhau ở d4 và c3
+FLAGS = {"f6": "name_noise", "g7": "name_description_mismatch"}
+# tên mỗi model giả nhận ra; hai model khác nhau ở "Lê Lợi" và cách viết "Cụ Lan"
 PEOPLE = {
-    "nlphust": ("Nguyễn Văn An", "Cụ Lan", "Trần Thị Bích", "Lê Bá Cường"),
-    "gliner": ("Nguyễn Văn An", "Trần Thị Bích", "Lê Bá Cường"),
-    "nli": ("Nguyễn Văn An", "Cụ Lan", "Trần Thị Bích", "Lê Bá Cường", "Phơi đồ"),
+    "nlphust": ("Nguyễn Văn An", "Lê Lợi", "Trấn Thành", "Hari Won", "Cụ Lan", "Trần Văn Cường", "Lê Bá"),
+    "gliner": ("Nguyễn Văn An", "Trấn Thành", "Hari Won", "Bà Cụ Lan", "Trần Văn Cường", "Lê Bá"),
 }
 
 
 class FakeBackend:
-    """Thay models.load: nhận người theo đầu văn bản, ghi lại văn bản đã được hỏi."""
+    """Thay models.load: đánh dấu mọi tên đã biết trong đoạn văn, ghi lại đoạn đã được hỏi."""
     seen = []
     loads = []
     device = "cpu"
@@ -46,14 +46,8 @@ class FakeBackend:
 
     def __call__(self, texts):
         FakeBackend.seen.extend(texts)
-        found = []
-        for text in texts:
-            hit = next((p for p in PEOPLE[self.name] if text.startswith(p)), None)
-            if models.MODELS[self.name].kind == "nli":
-                found.append({"score": 0.9 if hit else 0.1})
-            else:
-                found.append({"spans": [[0, len(hit), 0.9]] if hit else []})
-        return found
+        return [{"spans": [[text.index(p), text.index(p) + len(p), 0.9] for p in PEOPLE[self.name] if p in text]}
+                for text in texts]
 
     def peak_mb(self):
         return None

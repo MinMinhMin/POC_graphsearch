@@ -3,7 +3,7 @@ import argparse
 import signal
 import sys
 
-from src.entity import build, extract, gold, models
+from src.entity import build, extract, models
 
 
 def _common():
@@ -45,21 +45,11 @@ def parser():
     command = commands.add_parser("build", parents=[_common(), _running()], help="tạo nodes.jsonl, id_map.jsonl")
     command.add_argument("--path-groups", default="contract/path_groups.csv", help="chưa dùng ở giai đoạn chỉ model")
     command.add_argument("--ontology", default="ontology")
-    command.add_argument("--decision", choices=list(build.DECISIONS), default="nlphust",
-                         help="ai quyết định Person: một model, majority (2/3), any, all")
+    command.add_argument("--model", choices=list(models.MODELS), default="nlphust", help="model tách tên người")
+    command.add_argument("--no-publish", action="store_true",
+                         help="chỉ ghi out/models/<model>/, không đụng out/nodes.jsonl")
     command.add_argument("--update-ontology", action="store_true", help="ghi số đếm vào node_types.yaml")
     command.set_defaults(run=build.main)
-
-    command = commands.add_parser("sample-labels", parents=[_common()], help="rút bộ bản ghi để người gán nhãn")
-    command.add_argument("--random", type=int, default=gold.RANDOM_SIZE)
-    command.add_argument("--disagreement", type=int, default=gold.DISAGREEMENT_SIZE)
-    command.add_argument("--seed", type=int, default=1)
-    command.add_argument("--eval", default="eval/entity")
-    command.set_defaults(run=gold.sample_main)
-
-    command = commands.add_parser("score", parents=[_common()], help="chấm từng model theo nhãn, ghi báo cáo")
-    command.add_argument("--eval", default="eval/entity")
-    command.set_defaults(run=gold.score_main)
 
     command = commands.add_parser("fetch-models", help="tải model đã ghim revision")
     command.add_argument("--model", choices=choices, default="all")

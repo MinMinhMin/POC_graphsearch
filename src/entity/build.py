@@ -1,20 +1,22 @@
-"""Dựng node Person / Other từ kết quả thô của model local (thiết kế 04/12 mục 5).
+"""Dựng node từ kết quả tách tên của MỘT model (thiết kế tách node người, mục 2 đến 4).
 
-Kết quả model được giữ riêng với cách quyết định, nên đổi cách quyết định không phải chạy lại model.
+Mỗi người tìm được là một node Person. Bản ghi mà canonical_name không có người giữ một node Other của nó.
+Không gộp node giữa các bản ghi.
 """
 import json
 import sys
+from dataclasses import dataclass, field
 from pathlib import Path
 
 import yaml
 
+from contract import ids
 from contract.make_path_groups import path_levels
 from src.entity import extract, files, models, names, text
 
 PERSON, OTHER = "Person", "Other"
-_ALL = tuple(models.MODELS)
-DECISIONS = {"nlphust": ("nlphust",), "gliner": ("gliner",), "nli": ("nli",),
-             "majority": _ALL, "any": _ALL, "all": _ALL}
+NAME_FIELD = "canonical_name"
+_TRIM = " \t.,;:!?()[]{}\"'“”‘’«»-–—/|&+*"
 NO_PATH = "(không có path)"
 EXAMPLES = 5
 
@@ -23,76 +25,115 @@ class BuildError(Exception):
     """Không dựng được node; thông báo nêu cách sửa."""
 
 
-def models_for(decision):
-    return DECISIONS[decision]
+@dataclass
+class Person:
+    name: str
+    field: str                 # trường gặp đầu tiên
+    score: float
+    mentions: list = field(default_factory=list)
 
 
-def decide(decision, votes):
-    """votes: model -> bool. True nghĩa là Person."""
-    chosen = [votes[name] for name in models_for(decision)]
-    if decision == "majority":
-        return sum(chosen) >= 2
-    if decision == "all":
-        return all(chosen)
-    return any(chosen)
+def model_directory(out_dir, model):
+    return Path(out_dir) / "models" / model
 
 
-def votes(records, flags, results):
-    """record_id -> {model: bool} cho những model có trong results (model -> record_id -> kết quả thô)."""
+def _span(segment, start, end):
+    """(tên, đầu, cuối) sau khi bỏ dấu câu hai đầu; None nếu không còn gì giống một tên."""
+    while start < end and segment[start] in _TRIM:
+        start += 1
+    while end > start and segment[end - 1] in _TRIM:
+        end -= 1
+    value = segment[start:end]
+    return (value, start, end) if len(value) >= 2 and any(c.isalpha() for c in value) else None
+
+
+def persons(record, flags, model, raws):
+    """Các người trong một bản ghi, theo thứ tự trường rồi vị trí. Cùng một chuỗi tên thì là một người."""
     found = {}
-    for record in records:
-        name = text.model_input(record, flags.get(record["id"], frozenset()))[0]
-        found[record["id"]] = {model: models.is_person(model, name, results[model][record["id"]])
-                               for model in _ALL if model in results}
-    return found
+    for (source, segment), raw in zip(text.segments(record, flags), raws, strict=True):
+        for start, end, score in sorted(models.person_spans(model, raw)):
+            cleaned = _span(segment, start, min(end, len(segment)))
+            if not cleaned:
+                continue
+            value, start, end = cleaned
+            key = ids.normalize_name(value)
+            person = found.setdefault(key, Person(value, source, score))
+            person.score = max(person.score, score)
+            person.mentions.append({"field": source, "start": start, "end": end, "text": segment, "score": score})
+    return list(found.values())
 
 
-def load_all(out_dir, records, flags):
-    """model -> kết quả thô, chỉ những model có kết quả đầy đủ và đúng với data này."""
-    found = {name: extract.load_results(out_dir, name, records, flags) for name in _ALL}
-    return {name: rows for name, rows in found.items() if rows is not None}
+def _metadata(record):
+    """Metadata của bản ghi, trừ mô tả (đã nằm trong mentions và data gốc)."""
+    attrs = {key: value for key, value in (record.get("attrs") or {}).items() if key != "description"}
+    return {NAME_FIELD: record.get(NAME_FIELD), "aliases": record.get("aliases") or [], **attrs}
 
 
-def _aliases(record, name):
+def _other_names(record, name, with_canonical):
     aka = (record.get("attrs") or {}).get("aka") or []
-    values = [record.get("canonical_name"), *(record.get("aliases") or []), *([aka] if isinstance(aka, str) else aka)]
+    values = [*(record.get("aliases") or []), *([aka] if isinstance(aka, str) else aka)]
+    if with_canonical:
+        values.append(record.get(NAME_FIELD))
     return sorted({" ".join((value or "").split()) for value in values} - {"", name})
 
 
-def assemble(records, flags, ballots, decision):
-    """ballots: kết quả của votes(). -> (nodes, id_map, disagreements, summary)."""
-    nodes, id_map, disagreements = [], [], []
+def _node(node_id, node_type, name, aliases, record, attributes):
+    return {"node_id": node_id, "node_type": node_type, "name": name, "aliases": aliases,
+            "attributes": {"type_status": "tentative", **attributes, "record": _metadata(record)},
+            "source_ids": [record["id"]]}
+
+
+def assemble(records, flags, results, model):
+    """results: record_id -> kết quả thô từng đoạn của model. -> (nodes, id_map, summary)."""
     fixes = names.load_fixes()
+    nodes, id_map = [], []
+    counts = {"records_with_person": 0, "records_with_several_in_name": 0}
     for record in sorted(records, key=lambda r: r["id"]):
         key = record["id"]
-        name = names.clean_name(record, "name_noise" in flags.get(key, frozenset()), fixes)
-        said = ballots[key]
-        node_type = PERSON if decide(decision, said) else OTHER
-        nodes.append({"node_id": key, "node_type": node_type, "name": name, "aliases": _aliases(record, name),
-                      "attributes": {"type_status": "tentative", "decided_by": decision, "votes": said},
-                      "source_ids": [key]})
-        id_map.append({"record_id": key, "node_id": key, "method": "identity", "confidence": 1.0, "reason": "",
-                       "flags": sorted(flags.get(key, ()))})
-        if len(set(said.values())) > 1:
-            disagreements.append({"record_id": key, "name": name, "node_type": node_type, "votes": said})
-    persons = sum(node["node_type"] == PERSON for node in nodes)
-    summary = {"total_records": len(nodes), "persons": persons, "others": len(nodes) - persons, "decision": decision,
-               "models": sorted({name for said in ballots.values() for name in said})}
-    return nodes, id_map, disagreements, summary
+        marked = flags.get(key, frozenset())
+        noisy = "name_noise" in marked
+        people = persons(record, marked, model, results[key])
+        in_name = [person for person in people if person.mentions[0]["field"] == NAME_FIELD]
+        counts["records_with_person"] += bool(people)
+        counts["records_with_several_in_name"] += len(in_name) > 1
+        rows = []
+        if not in_name:                                   # bản thân bản ghi không phải người
+            name = names.clean_name(record, noisy, fixes)
+            nodes.append(_node(key, OTHER, name, _other_names(record, name, True), record, {"extracted_by": model}))
+            rows.append((key, "identity", 1.0, "", "subject"))
+        subject = in_name[0] if len(in_name) == 1 else None
+        for number, person in enumerate(people, 1):
+            node_id = ids.person_node_id(key, number)
+            aliases = _other_names(record, person.name, noisy) if person is subject else []
+            nodes.append(_node(node_id, PERSON, person.name, aliases, record,
+                               {"extracted_by": model, "mentions": person.mentions}))
+            rows.append((node_id, "rule", person.score, f"tách từ {person.field} bằng {models.MODELS[model].title}",
+                         "subject" if person is subject else "mentioned"))
+        id_map += [{"record_id": key, "node_id": node_id, "method": method, "confidence": round(confidence, 4),
+                    "reason": reason, "flags": sorted(marked), "role": role}
+                   for node_id, method, confidence, reason, role in rows]
+    people_nodes = sum(node["node_type"] == PERSON for node in nodes)
+    summary = {"model": model, "total_records": len(records), "person_nodes": people_nodes,
+               "other_nodes": len(nodes) - people_nodes, **counts}
+    return nodes, id_map, summary
 
 
-def write_outputs(out_dir, nodes, id_map, disagreements, summary):
-    out_dir = Path(out_dir)
-    files.write_files({
-        out_dir / "nodes.jsonl": files.jsonl(nodes),
-        out_dir / "id_map.jsonl": files.jsonl(id_map),
-        out_dir / "entity" / "disagreements.jsonl": files.jsonl(disagreements),
-        out_dir / "entity" / "summary.json": json.dumps(summary, ensure_ascii=False, indent=1) + "\n",
-    })
+def _files(directory, nodes, id_map, summary, summary_path):
+    return {directory / "nodes.jsonl": files.jsonl(nodes), directory / "id_map.jsonl": files.jsonl(id_map),
+            summary_path: json.dumps(summary, ensure_ascii=False, indent=1) + "\n"}
+
+
+def write_outputs(out_dir, nodes, id_map, summary, publish=True):
+    """Luôn ghi bản của model vào out/models/<model>/; publish: ghi cả out/nodes.jsonl, out/id_map.jsonl."""
+    own = model_directory(out_dir, summary["model"])
+    wanted = _files(own, nodes, id_map, summary, own / "summary.json")
+    if publish:
+        wanted.update(_files(Path(out_dir), nodes, id_map, summary, Path(out_dir) / "entity" / "summary.json"))
+    files.write_files(wanted)
 
 
 def update_ontology(path, records, nodes):
-    """Cập nhật record_count, path_groups, example_record_ids, tên thuộc tính; giữ chú thích đầu file."""
+    """Cập nhật record_count (số node), path_groups, example_record_ids, tên thuộc tính; giữ chú thích đầu file."""
     path = Path(path)
     content = path.read_text(encoding="utf-8")
     header = ""
@@ -104,44 +145,46 @@ def update_ontology(path, records, nodes):
     entries = yaml.safe_load(content) or []
     for entry in entries:
         mine = [node for node in nodes if node["node_type"] == entry["name"]]
+        sources = {node["source_ids"][0] for node in mine}
         entry["record_count"] = len(mine)
-        entry["path_groups"] = sorted({" › ".join(p for p in group_of[n["node_id"]] if p) or NO_PATH for n in mine})
-        entry["example_record_ids"] = sorted(n["node_id"] for n in mine)[:EXAMPLES]
+        entry["path_groups"] = sorted({" › ".join(p for p in group_of[key] if p) or NO_PATH for key in sources})
+        entry["example_record_ids"] = sorted(sources)[:EXAMPLES]
         entry["attributes"] = sorted({*entry["attributes"], *(key for n in mine for key in n["attributes"])})
     files.write_files({path: header + yaml.safe_dump(entries, allow_unicode=True, sort_keys=False, width=1000)})
 
 
-def _extract_missing(args, records, flags):
-    results = load_all(args.out, records, flags)
-    for name in models_for(args.decision):
-        if name in results:
-            continue
-        print(f"chưa có kết quả của {models.MODELS[name].title} cho data này: chạy extract", flush=True)
-        argv = ["extract", "--model", name, "--data", str(args.data), "--record-flags", str(args.record_flags),
-                "--out", str(args.out), "--device", args.device]
-        if args.cache_dir:
-            argv += ["--cache-dir", str(args.cache_dir)]
-        if args.batch_size:
-            argv += ["--batch-size", str(args.batch_size)]
-        if extract.spawn(argv, lambda line: print(line, flush=True)):
-            raise BuildError(f"không chạy được {models.MODELS[name].title}; xem lỗi phía trên")
-        rows = extract.load_results(args.out, name, records, flags)
-        if rows is None:
-            raise BuildError(f"{models.MODELS[name].title} không cho đủ kết quả cho data này")
-        results[name] = rows
-    return results
+def load_or_extract(args, records, flags):
+    """Kết quả của model args.model cho data này; chưa có thì chạy extract trong tiến trình riêng."""
+    found = extract.load_results(args.out, args.model, records, flags)
+    if found is not None:
+        return found
+    title = models.MODELS[args.model].title
+    print(f"chưa có kết quả của {title} cho data này: chạy extract", flush=True)
+    argv = ["extract", "--model", args.model, "--data", str(args.data), "--record-flags", str(args.record_flags),
+            "--out", str(args.out), "--device", args.device]
+    if args.cache_dir:
+        argv += ["--cache-dir", str(args.cache_dir)]
+    if args.batch_size:
+        argv += ["--batch-size", str(args.batch_size)]
+    if extract.spawn(argv, lambda line: print(line, flush=True)):
+        raise BuildError(f"không chạy được {title}; xem lỗi phía trên")
+    found = extract.load_results(args.out, args.model, records, flags)
+    if found is None:
+        raise BuildError(f"{title} không cho đủ kết quả cho data này")
+    return found
 
 
 def run(args):
     records = extract.load_records(args.data)
     flags = extract.read_flags(args.record_flags)
-    results = _extract_missing(args, records, flags)
-    nodes, id_map, disagreements, summary = assemble(records, flags, votes(records, flags, results), args.decision)
-    write_outputs(args.out, nodes, id_map, disagreements, summary)
+    nodes, id_map, summary = assemble(records, flags, load_or_extract(args, records, flags), args.model)
+    write_outputs(args.out, nodes, id_map, summary, not args.no_publish)
     if args.update_ontology:
         update_ontology(Path(args.ontology) / "node_types.yaml", records, nodes)
-    print(f"{summary['total_records']} bản ghi -> {summary['persons']} Person, {summary['others']} Other "
-          f"(quyết định theo {args.decision}; {len(disagreements)} bản ghi các model bất đồng) -> {args.out}")
+    where = args.out if not args.no_publish else model_directory(args.out, args.model)
+    print(f"{models.MODELS[args.model].title}: {summary['total_records']} bản ghi -> {summary['person_nodes']} node "
+          f"Person, {summary['other_nodes']} node Other; {summary['records_with_several_in_name']} bản ghi có từ hai "
+          f"người trong tên -> {where}")
 
 
 def main(args):
