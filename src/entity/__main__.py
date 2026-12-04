@@ -3,7 +3,7 @@ import argparse
 import signal
 import sys
 
-from src.entity import build, extract, gold, models
+from src.entity import build, extract, gold, models, verify
 
 
 def _common():
@@ -39,14 +39,14 @@ def parser():
 
     command = commands.add_parser("extract", parents=[_common(), _running()],
                                   help="chạy model local trên data, mỗi model một tiến trình")
-    command.add_argument("--model", choices=choices, required=True)
+    command.add_argument("--model", choices=choices, default=models.DEFAULT, help="mặc định: %(default)s")
     command.set_defaults(run=extract.main)
 
     command = commands.add_parser("build", parents=[_common(), _running()], help="tạo nodes.jsonl, id_map.jsonl")
     command.add_argument("--path-groups", default="contract/path_groups.csv", help="chưa dùng ở giai đoạn chỉ model")
     command.add_argument("--ontology", default="ontology")
-    command.add_argument("--model", choices=list(build.CHOICES), default="nlphust",
-                         help="model tách tên người; combined: kết hợp cả hai")
+    command.add_argument("--model", choices=list(build.CHOICES), default=models.DEFAULT,
+                         help="model tách tên người (mặc định: %(default)s); combined: kết hợp cả hai")
     command.add_argument("--drop-gliner-roles", action="store_true",
                          help="bản kết hợp: bỏ cụm vai trò chung mà chỉ GLiNER thấy")
     command.add_argument("--no-publish", action="store_true",
@@ -64,6 +64,17 @@ def parser():
     command = commands.add_parser("score", parents=[_common()], help="chấm từng model theo nhãn, ghi báo cáo")
     command.add_argument("--eval", default="eval/entity")
     command.set_defaults(run=gold.score_main)
+
+    command = commands.add_parser("verify", parents=[_common()],
+                                  help="nhờ LLM (9router) chấm mù bộ bản ghi mẫu, so với các bản output")
+    command.add_argument("--eval", default="eval/entity")
+    command.add_argument("--llm-model", default=verify.DEFAULT_MODEL)
+    command.add_argument("--second", help="model LLM thứ hai chấm cùng bộ, để đo hai LLM đồng ý tới đâu")
+    command.add_argument("--effort", default=verify.DEFAULT_EFFORT, choices=["low", "medium", "high"])
+    command.add_argument("--batch", type=int, default=5, help="số bản ghi mỗi lần gọi")
+    command.add_argument("--workers", type=int, default=3, help="số lần gọi chạy cùng lúc")
+    command.add_argument("--limit", type=int, help="chỉ hỏi chừng này bản ghi đầu (để thử)")
+    command.set_defaults(run=verify.main)
 
     command = commands.add_parser("fetch-models", help="tải model đã ghim revision")
     command.add_argument("--model", choices=choices, default="all")

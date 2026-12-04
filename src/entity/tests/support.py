@@ -104,7 +104,7 @@ class Workspace:
         found = ["--data", str(self.data), "--record-flags", str(self.record_flags), "--out", str(self.out)]
         if command == "build":
             found += ["--ontology", str(self.ontology), "--path-groups", str(self.path_groups)]
-        if command in ("sample-labels", "score"):
+        if command in ("sample-labels", "score", "verify"):
             found += ["--eval", str(self.eval)]
         return found
 

@@ -67,6 +67,10 @@ class Extract(unittest.TestCase):
                 **{**models.MODELS["nlphust"].__dict__, "revision": "0" * 40})}):
             self.assertIsNone(self.load())
 
+    def test_without_a_choice_only_the_default_model_nlphust_runs(self):
+        code, output = self.ws.run("extract")
+        self.assertEqual((code, FakeBackend.loads), (0, ["nlphust"]), output)
+
     def test_command_runs_one_model(self):
         code, output = self.ws.run("extract", "--model", "nlphust")
         self.assertEqual(code, 0, output)

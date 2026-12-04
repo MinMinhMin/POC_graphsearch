@@ -2,7 +2,7 @@
 
 Đọc `canonical_name` và mô tả của từng bản ghi trong `data/branch_B.jsonl`, tách ra **từng người được nhắc**. Mỗi người là một node `Person` mang đúng cụm tên của họ. Thiết kế: [tách node người từ văn bản](../../docs/superpowers/specs/2026-12-04-person-entity-design.md).
 
-Hiện chỉ dùng model local: chưa có luật phân loại, chưa có LLM, **chưa gộp người trùng**. Mọi node là `tentative`.
+Node được tạo bằng model local, **mặc định NlpHUST**; LLM chỉ dùng để kiểm (`verify`). Chưa có luật phân loại, **chưa gộp người trùng** (bước sau). Mọi node là `tentative`.
 
 Mọi lệnh chạy từ gốc repo.
 
@@ -36,7 +36,7 @@ python3 -m venv .venv
 | `nlphust` | `NlpHUST/ner-vietnamese-electra-base` | đoạn `PERSON` | trang model không ghi |
 | `gliner` | `urchade/gliner_multi-v2.1` | đoạn nhãn `tên người` (cạnh `địa điểm`, `tổ chức`), điểm ≥ 0,55 | Apache-2.0 |
 
-Build theo `nlphust`, `gliner`, hoặc `combined` (kết hợp cả hai).
+**Luồng mặc định dùng NlpHUST** (tách node người, trước bước gộp). `gliner` và `combined` (kết hợp cả hai) giữ lại để so; lý do chọn ở [entity-llm-verify.md](../../docs/report/entity-llm-verify.md).
 
 ## Bản kết hợp
 
@@ -53,11 +53,20 @@ Cách viết còn lại nằm trong `aliases`; `attributes.found_by` ghi model n
 
 ## Chạy
 
+Luồng mặc định (NlpHUST):
+
 ```bash
-.venv/bin/python -m src.entity extract --model all              # hai model lần lượt, mỗi model một tiến trình
-.venv/bin/python -m src.entity build --model gliner --no-publish  # chỉ ghi out/models/gliner/
-.venv/bin/python -m src.entity build --model combined           # ghi out/models/combined/ và out/nodes.jsonl, id_map.jsonl
+.venv/bin/python -m src.entity extract                    # model đọc data, ghi kết quả thô
+.venv/bin/python -m src.entity build --update-ontology    # ghi out/nodes.jsonl, id_map.jsonl
 .venv/bin/python -m contract.check --dir out --data data/branch_B.jsonl
+```
+
+Các bản để so, không đụng `out/`:
+
+```bash
+.venv/bin/python -m src.entity extract --model all                 # hai model lần lượt, mỗi model một tiến trình
+.venv/bin/python -m src.entity build --model gliner --no-publish
+.venv/bin/python -m src.entity build --model combined --no-publish
 ```
 
 - Mỗi model chạy trong tiến trình riêng; thoát là trả hết VRAM. Dừng giữa chừng thì tiến trình model cũng dừng; phần đã tính còn trong cache.
@@ -73,6 +82,17 @@ Cách viết còn lại nằm trong `aliases`; `attributes.found_by` ghi model n
 ```
 
 Tên được so sau khi bỏ chức danh, danh xưng ("Bà", "Cụ"), phần trong ngoặc và chữ hoa. Số đo tính trên phần ngẫu nhiên. Nhãn chỉ do người ghi (`eval/entity/person_names.jsonl`, `labels.jsonl`).
+
+## Kiểm bằng LLM (codex qua 9router)
+
+```bash
+.venv/bin/python -m src.entity verify --second cx/gpt-6.1-terra
+```
+
+- Đọc bộ bản ghi mẫu (`eval/entity/person_gold.json`). LLM nhận đủ tên, mô tả, tên khác, `path`, `dang`; **không** nhận id và **không thấy** model tách ra gì.
+- Chấm bốn bản: `nlphust`, `gliner`, `combined`, `combined_filtered` (cần đã `build` ba bản đầu). `--second` cho một model LLM thứ hai chấm cùng bộ để xem hai LLM đồng ý tới đâu.
+- Cần `CLOUD_BASE_URL`, `CLOUD_API_KEY` trong `.env`. Mô hình mặc định `cx/gpt-6.2-sol`, reasoning `medium`. Câu đã hỏi nằm trong cache.
+- Kết quả ở `out/entity/verify/`. Đây là **đáp án của LLM, không phải nhãn người**: không ghi vào `eval/entity/labels.jsonl`.
 
 ## UI
 

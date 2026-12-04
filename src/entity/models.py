@@ -31,6 +31,7 @@ MODELS = {spec.key: spec for spec in (
          "443d26d654e0324125a96bebd8e796c14ff2efe6", ("gliner_config.json", "model.safetensors"),
          8, 4000, "Apache-2.0"),
 )}
+DEFAULT = "nlphust"                        # model của luồng tách node người trước bước gộp
 GLINER_TOKENIZER = ("microsoft/mdeberta-v3-base", "a0484667b22365f84929a935b5e50a51f71f159d")
 TOKENIZER_FILES = ["config.json", "spm.model", "tokenizer_config.json"]
 GLINER_LABELS = ["tên người", "địa điểm", "tổ chức"]       # nhãn đầu là người; hai nhãn sau để model có chỗ khác
