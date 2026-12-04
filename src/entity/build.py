@@ -17,6 +17,10 @@ from src.entity import extract, files, models, names, text
 PERSON, OTHER = "Person", "Other"
 NAME_FIELD = "canonical_name"
 _TRIM = " \t.,;:!?()[]{}\"'“”‘’«»-–—/|&+*"
+_PRONOUNS = frozenset(
+    "ông bà anh chị cô chú bác em cụ bé cậu dì mợ thím họ người ta mình nó hắn ngài chàng nàng vị thầy ấy này đó kia"
+    .split())
+_TITLE_ONLY = frozenset(title.casefold() for title in names.TITLES)
 NO_PATH = "(không có path)"
 EXAMPLES = 5
 
@@ -31,6 +35,12 @@ class Person:
     field: str                 # trường gặp đầu tiên
     score: float
     mentions: list = field(default_factory=list)
+
+
+def is_name(value):
+    """Chuỗi chỉ gồm đại từ, danh xưng hoặc một chức danh trơn thì không phải tên của ai."""
+    folded = ids.normalize_name(value)
+    return folded not in _TITLE_ONLY and not all(word in _PRONOUNS for word in folded.split())
 
 
 def model_directory(out_dir, model):
@@ -56,6 +66,8 @@ def persons(record, flags, model, raws):
             if not cleaned:
                 continue
             value, start, end = cleaned
+            if not is_name(value):
+                continue
             key = ids.normalize_name(value)
             person = found.setdefault(key, Person(value, source, score))
             person.score = max(person.score, score)

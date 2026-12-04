@@ -1,54 +1,65 @@
-# entity: trích node người
+# entity: tách node người
 
-Mỗi bản ghi của `data/branch_B.jsonl` thành một node: `Person` (nói về đúng một người cụ thể, có tên) hoặc `Other` (mọi thứ còn lại, phân loại sau). Thiết kế: [trích node người](../../docs/superpowers/specs/2026-12-04-person-node-design.md).
+Đọc `canonical_name` và mô tả của từng bản ghi trong `data/branch_B.jsonl`, tách ra **từng người được nhắc**. Mỗi người là một node `Person` mang đúng cụm tên của họ. Thiết kế: [tách node người từ văn bản](../../docs/superpowers/specs/2026-12-04-person-entity-design.md).
 
-Hiện là **giai đoạn chỉ model local**: chưa có luật phân loại, chưa có LLM. Mọi node là `tentative`.
+Hiện chỉ dùng model local: chưa có luật phân loại, chưa có LLM, **chưa gộp người trùng**. Mọi node là `tentative`.
 
 Mọi lệnh chạy từ gốc repo.
+
+## Node được tạo thế nào
+
+| Bản ghi | Node |
+|---|---|
+| "Bà Trần Thị Mai 75 tuổi cầu lông Hồ Gươm" | một `Person` "Trần Thị Mai" (NlpHUST) hoặc "Bà Trần Thị Mai" (GLiNER) |
+| "Đám cưới Trấn Thành và Hari Won" | hai `Person` |
+| Tên không có người, ví dụ một trường học | một `Other` của bản ghi, cộng các `Person` được nhắc trong mô tả |
+
+- `node_id`: node của bản ghi là `record_id`; node người là `<record_id>~p<số>`.
+- `id_map.jsonl` có ít nhất một dòng mỗi bản ghi; `role` là `subject` hoặc `mentioned` (TASK_SPLIT.md mục 2.4).
+- Đoạn model trả về mà chỉ gồm đại từ, danh xưng hoặc chức danh trơn ("Ông", "cô", "Hoa hậu") không thành node.
+- Cùng một chuỗi tên lặp lại trong một bản ghi tính một node. Tên thật, hiệu của cùng một người vẫn là các node riêng cho tới khi có bước gộp.
 
 ## Cài đặt
 
 ```bash
 python3 -m venv .venv
 .venv/bin/pip install -r src/entity/requirements-model.txt -r src/entity/requirements-ui.txt
-.venv/bin/python -m src.entity fetch-models        # ba model đã ghim revision, chỉ safetensors; một lần
+.venv/bin/python -m src.entity fetch-models        # hai model đã ghim revision, chỉ safetensors; một lần
 ```
 
 Đã đo trên RTX 4050 Laptop 6 GB với `torch 2.15.0+cu132`. Máy CPU thêm `--extra-index-url https://download.pytorch.org/whl/cpu` khi cài và chạy với `--device cpu`.
 
-## Ba model
+## Hai model
 
-| Tên trong lệnh | Model | Cách đọc | Giấy phép |
+| Tên trong lệnh | Model | Lấy gì | Giấy phép |
 |---|---|---|---|
-| `nlphust` | `NlpHUST/ner-vietnamese-electra-base` | nhận tên riêng tiếng Việt | trang model không ghi |
-| `gliner` | `urchade/gliner_multi-v2.1` | tìm đoạn theo nhãn "person" | Apache-2.0 |
-| `nli` | `MoritzLaurer/mDeBERTa-v3-base-xnli-multilingual-nli-2mil7` | xét câu "Đây là một người cụ thể." | MIT |
+| `nlphust` | `NlpHUST/ner-vietnamese-electra-base` | đoạn `PERSON` | trang model không ghi |
+| `gliner` | `urchade/gliner_multi-v2.1` | đoạn nhãn `tên người` (cạnh `địa điểm`, `tổ chức`), điểm ≥ 0,55 | Apache-2.0 |
 
-Model chỉ đọc **tên và câu đầu mô tả**. Hai model tên riêng được tính là "người" khi có đoạn người bắt đầu ở đầu tên (trong 12 ký tự đầu) và phủ ít nhất 30% tên.
+Mỗi lần build dùng **một** model; không trộn hai model.
 
 ## Chạy
 
 ```bash
-.venv/bin/python -m src.entity extract --model all     # ba model lần lượt, mỗi model một tiến trình
-.venv/bin/python -m src.entity build                   # nodes.jsonl, id_map.jsonl (mặc định theo nlphust)
+.venv/bin/python -m src.entity extract --model all              # hai model lần lượt, mỗi model một tiến trình
+.venv/bin/python -m src.entity build --model gliner --no-publish  # chỉ ghi out/models/gliner/
+.venv/bin/python -m src.entity build --model nlphust            # ghi out/models/nlphust/ và out/nodes.jsonl, id_map.jsonl
 .venv/bin/python -m contract.check --dir out --data data/branch_B.jsonl
 ```
 
-- Mỗi model chạy trong tiến trình riêng; thoát là trả hết VRAM và RAM. Lệnh in VRAM sau mỗi lượt.
-- Model không bao giờ được nạp khi VRAM trống ít hơn mức cần; lệnh nói thiếu bao nhiêu. Hết VRAM thì giảm `--batch-size`.
-- Kết quả thô ở `out/entity/person/`. Chạy lại không tính lại; bị ngắt giữa chừng thì phần đã tính vẫn còn.
-- `build --decision` chọn ai quyết định: `nlphust`, `gliner`, `nli`, `majority` (2 trong 3), `any`, `all`. Đổi cách quyết định không phải chạy lại model. Thiếu kết quả thì `build` tự chạy `extract`.
-- Cùng data và cùng kết quả model thì `nodes.jsonl`, `id_map.jsonl` giống hệt từng byte.
+- Mỗi model chạy trong tiến trình riêng; thoát là trả hết VRAM. Dừng giữa chừng thì tiến trình model cũng dừng; phần đã tính còn trong cache.
+- Thiếu VRAM thì lệnh nói thiếu bao nhiêu; hết VRAM thì giảm `--batch-size`.
+- `build` tự chạy `extract` nếu chưa có kết quả cho data hiện tại. Cùng data và cùng kết quả model thì output giống hệt từng byte.
 
-## Đo xem model nào đúng
+## Đo xem model nào tách đúng
 
 ```bash
-.venv/bin/python -m src.entity sample-labels      # 300 bản ghi ngẫu nhiên + 100 bản ghi các model bất đồng
-# gán ở trang "Gán nhãn" của UI
-.venv/bin/python -m src.entity score              # độ đúng của từng cách, ghi out/reports/entity.json
+.venv/bin/python -m src.entity sample-labels      # 300 bản ghi ngẫu nhiên + 100 bản ghi hai model khác nhau
+# gán ở trang "Gán nhãn": gõ mỗi tên người một dòng, "Không có người", hoặc "Không chắc"
+.venv/bin/python -m src.entity score              # mỗi model: bao nhiêu tên đúng, tìm được bao nhiêu người
 ```
 
-Số đo tính trên phần ngẫu nhiên; phần bất đồng để xem lỗi. "Không chắc" không tính. Bộ đã rút thì không rút lại. Nhãn chỉ do người ghi: `eval/entity/labels.jsonl`.
+Tên được so sau khi bỏ chức danh, danh xưng ("Bà", "Cụ"), phần trong ngoặc và chữ hoa. Số đo tính trên phần ngẫu nhiên. Nhãn chỉ do người ghi (`eval/entity/person_names.jsonl`, `labels.jsonl`).
 
 ## UI
 
@@ -58,9 +69,9 @@ Số đo tính trên phần ngẫu nhiên; phần bất đồng để xem lỗi.
 
 | Trang | Dùng để |
 |---|---|
-| Tìm người | chọn bản ghi (data, file tải lên, JSON dán) → chạy model → xem ai là người, model nhận ra đoạn nào → tải danh sách |
-| So sánh model | chạy trên toàn data, so thời gian, VRAM, RAM, số người, độ đúng theo nhãn; xem ví dụ node sẽ ghi (và file đang có trong `out/`), rồi ghi `nodes.jsonl` |
-| Gán nhãn | đọc từng bản ghi và bấm Người, Không phải người, hoặc Không chắc |
+| Tìm người | chọn bản ghi, chọn một model, xem từng người tách được, tô đậm trong văn bản, tải CSV |
+| So sánh hai model | chạy cả hai trên toàn data, xem bản ghi khác nhau, độ đúng theo nhãn, xem trước rồi ghi `out/` |
+| Gán nhãn | liệt kê tên người của từng bản ghi |
 
 UI chỉ nghe ở `127.0.0.1`. Sửa code xong phải khởi động lại UI.
 
@@ -68,10 +79,11 @@ UI chỉ nghe ở `127.0.0.1`. Sửa code xong phải khởi động lại UI.
 
 | File | Nội dung |
 |---|---|
-| `out/nodes.jsonl`, `out/id_map.jsonl` | hợp đồng với các nhánh khác; `attributes` có `type_status`, `decided_by`, `votes` |
-| `out/entity/person/<model>.jsonl`, `.stats.json`, `.cache.jsonl` | kết quả thô, số liệu chạy, cache |
-| `out/entity/disagreements.jsonl` | bản ghi các model nói khác nhau |
-| `out/entity/summary.json` | số `Person`, `Other` của lần build gần nhất |
+| `out/nodes.jsonl`, `out/id_map.jsonl` | hợp đồng với các nhánh khác, theo model được ghi ra |
+| `out/models/<model>/` | nodes, id_map, summary của từng model để so |
+| `out/entity/person/<model>.*` | kết quả thô, số liệu chạy, cache |
+
+Node người có `attributes.mentions` (trường, câu, vị trí, điểm) và `attributes.record` (metadata của bản ghi).
 
 ## Test
 
@@ -81,4 +93,4 @@ python3 -m unittest discover -s src/entity/tests -t .        # test UI bỏ qua 
 .venv/bin/python -m unittest discover -s src/entity/tests -t .
 ```
 
-Phân loại 10 loại, luật, LLM và gộp trùng của bản trước nằm ở commit `85009d9`.
+Bản phân loại cả bản ghi nằm ở commit `b212aca`; bản 10 loại, luật và LLM ở commit `85009d9`.

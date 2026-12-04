@@ -18,6 +18,23 @@ class Persons(unittest.TestCase):
         self.assertEqual([(p.name, p.mentions[0]["start"], p.mentions[0]["end"]) for p in found], [("Lê An", 6, 11)])
 
 
+class Names(unittest.TestCase):
+    def test_pronouns_and_bare_titles_are_not_names(self):
+        for value in ("Ông", "ông", "cô", "ông bà", "Họ", "Hoa hậu", "nghệ nhân", "Cậu bé", "NSND"):
+            with self.subTest(value=value):
+                self.assertFalse(build.is_name(value))
+
+    def test_names_with_such_words_are_kept(self):
+        for value in ("Ông Lê An", "Cụ Lan", "Bà Triệu", "Anh Thơ", "Trường Giang", "Nữ công nhân", "Wowy"):
+            with self.subTest(value=value):
+                self.assertTrue(build.is_name(value))
+
+    def test_a_pronoun_span_makes_no_node(self):
+        record = support.record("x", "Ông Ba. Ông hát.")
+        found = build.persons(record, frozenset(), "gliner", [{"spans": [[0, 6, 0.9], [8, 11, 0.9]]}])
+        self.assertEqual([p.name for p in found], ["Ông Ba"])
+
+
 class Build(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()

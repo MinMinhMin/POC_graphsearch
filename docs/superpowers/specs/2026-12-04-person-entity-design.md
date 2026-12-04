@@ -12,6 +12,7 @@ Node người là **từng người được nhắc**, tên là đúng cụm ch�
 
 - Model: `NlpHUST` hoặc `GLiNER`. **Bỏ mDeBERTa**, bỏ mọi cách kết hợp model. Mỗi lần build dùng đúng một model; output mỗi model nằm riêng để so.
 - Nguồn tách: `canonical_name`, `description`, `attrs.description` (khác nhau thì đọc cả hai). Bỏ mô tả của bản ghi cờ `name_description_mismatch`.
+- Đoạn chỉ gồm đại từ, danh xưng hoặc chức danh trơn không phải tên, không thành node (thêm sau lần chạy thật: GLiNER coi "Ông", "cô" trong mô tả là người).
 - Mỗi tên tìm được là một node `Person`. Cùng một chuỗi tên lặp lại **trong một bản ghi** tính một node. Không gộp giữa các bản ghi.
 - Bản ghi mà `canonical_name` **không có người** giữ một node `Other` của chính nó, kể cả khi mô tả có nhắc người, để không mất bản thân bản ghi.
 - `aliases`, `attrs.aka` thuộc về node "chủ" của bản ghi (xem 3). Metadata còn lại (`path`, `dang`, …) đi kèm trong `attributes.record`.
