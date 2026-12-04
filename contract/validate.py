@@ -171,7 +171,7 @@ def main(argv=None):
                                   read_record_flags(args.record_flags))
     if args.nodes:
         types = {node["node_id"]: node["node_type"] for node in read_jsonl(args.nodes)}
-    id_map = _read_map(args.id_map, "record_id", "node_id")
+    id_map = ids.record_map(read_jsonl(args.id_map)) if args.id_map else {}
     flags = _read_map(args.id_map, "record_id", "flags")
     mention_map = _read_map(args.mention_map, "mention_id", "target_id")
     ontology = load_ontology(args.ontology)

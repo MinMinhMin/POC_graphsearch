@@ -180,8 +180,10 @@ Danh sách đầy đủ và số lượng loại node, loại quan hệ **không
 ```
 
 ```json
-{"record_id": "", "node_id": "", "method": "identity|rule|llm|manual", "confidence": 1.0, "reason": "", "flags": []}
+{"record_id": "", "node_id": "", "method": "identity|rule|llm|manual", "confidence": 1.0, "reason": "", "flags": [], "role": "subject|mentioned"}
 ```
+
+Một bản ghi có thể ứng với **nhiều node**: mỗi người tách được từ `canonical_name` hoặc mô tả là một node `Person` có `node_id` dạng `<record_id>~p<số>`. Node của chính bản ghi có `node_id` là `record_id`. Mỗi bản ghi có ít nhất một dòng `id_map`. `role` cho biết node đó nói về chính bản ghi (`subject`) hay là người được nhắc (`mentioned`); thiếu `role` nghĩa là `subject`. Một bản ghi có nhiều nhất một `subject`: node `Other` của nó, hoặc người duy nhất trong `canonical_name`; `canonical_name` có từ hai người thì không có.
 
 `flags` ghi lỗi dữ liệu, ví dụ `name_description_mismatch` (mô tả nói về đối tượng khác với tên). Các cờ đã kiểm tra trước nằm ở mục 2.12.
 
@@ -262,7 +264,8 @@ Kịch bản `supported` phải có `relation_chain` gồm các quan hệ có tr
 
 ### 2.9. Quy tắc ID và kiểm cạnh
 
-- `node_id`: `record_id` nhỏ nhất (theo thứ tự chuỗi) trong nhóm gộp; không gộp thì bằng `record_id`.
+- `node_id`: `record_id` nhỏ nhất (theo thứ tự chuỗi) trong nhóm gộp; không gộp thì bằng `record_id`. Node người tách ra từ bản ghi đó: thêm hậu tố `~p<số>` (mục 2.4).
+- Đầu quan hệ `{"record_id": …}` trỏ tới node `subject` của bản ghi (hoặc node duy nhất của nó). Bản ghi có nhiều node mà không có `subject` thì đầu quan hệ ghi thẳng `node_id`.
 - `mention_id`: hash của `node_type` và tên chuẩn hóa (Unicode NFC, chữ thường, gộp khoảng trắng, giữ dấu). Với người, hash thêm `record_id` nguồn để người trùng tên không tự gộp.
 - Khóa quan hệ: (`relation_type`, source, target, `start_date`) sau khi áp hai bảng map; quan hệ đối xứng thì sắp xếp hai đầu.
 - Cạnh hợp lệ khi: loại có trong ontology; loại node hai đầu đúng khai báo (hoặc là `Other` theo mục 2.2); không tự nối chính mình; đủ `provenance`. Bước 2 dùng loại node sơ bộ trong `path_groups.csv` (`unknown` thì chưa kiểm loại), bước 4 dùng loại node trong `nodes.jsonl`.
@@ -334,9 +337,9 @@ Trước khi merge vào `main`: chạy `python3 -m unittest discover -s contract
 
 | Output | Yêu cầu | POC.md |
 |---|---|---|
-| `ontology/node_types.yaml` | Hai loại `Person`, `Other` xác định từ toàn bộ 111.335 bản ghi; tổng `record_count` bằng 111.335 | 2.2, D1 |
+| `ontology/node_types.yaml` | Hai loại `Person`, `Other` xác định từ toàn bộ 111.335 bản ghi; `record_count` là số node mỗi loại | 2.2, D1 |
 | `out/nodes.jsonl` | Mọi `node_type` có trong `node_types.yaml` | 2.2, D3 |
-| `out/id_map.jsonl` | Đúng 111.335 dòng, mỗi bản ghi thuộc đúng một node; dòng gộp có `reason`; gắn `flags` cho bản ghi lỗi, gồm mọi cờ đã khai ở 2.12 | 2.2, 2.4, D3 |
+| `out/id_map.jsonl` | Cả 111.335 bản ghi đều có mặt, mỗi bản ghi ít nhất một dòng (mục 2.4); dòng gộp có `reason`; gắn `flags` cho bản ghi lỗi, gồm mọi cờ đã khai ở 2.12 | 2.2, 2.4, D3 |
 | `out/mention_map.jsonl` | Mọi `target_id` tồn tại; không đủ căn cứ thì không gộp | 2.2 |
 | `src/entity/` | Lệnh `entity build`, `entity link`; chạy lại cùng input ra cùng output | 2.4, D4 |
 | `docs/ontology/nodes.md` | Loại node, thuộc tính, ví dụ | D1 |

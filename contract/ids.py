@@ -1,5 +1,6 @@
 """Quy tắc ID dùng chung cho 3 nhánh (TASK_SPLIT.md mục 2.9)."""
 import hashlib
+import re
 import unicodedata
 
 
@@ -14,6 +15,41 @@ def node_id(record_ids):
     if not group:
         raise ValueError("nhóm gộp rỗng")
     return min(group)
+
+
+def person_node_id(record_id, number):
+    """Node của người thứ number tách ra từ một bản ghi (TASK_SPLIT.md mục 2.4)."""
+    return f"{record_id}~p{number}"
+
+
+def is_node_id_of(value, record_ids):
+    """node_id hợp lệ của nhóm: record_id nhỏ nhất, hoặc node người tách ra từ bản ghi đó."""
+    first = node_id(record_ids)
+    return value == first or re.fullmatch(re.escape(first) + r"~p[1-9]\d*", value) is not None
+
+
+def record_map(id_rows):
+    """record_id -> node mà đầu quan hệ {"record_id": …} trỏ tới.
+
+    Đó là dòng subject (dòng không ghi role cũng là subject) hoặc dòng duy nhất của bản ghi; None khi bản ghi
+    có nhiều node mà không node nào là subject.
+    """
+    rows = {}
+    for row in id_rows:
+        rows.setdefault(row["record_id"], []).append(row)
+    found = {}
+    for record_id, mine in rows.items():
+        subjects = [row for row in mine if row.get("role", "subject") == "subject"]
+        chosen = subjects if len(subjects) == 1 else mine if len(mine) == 1 else []
+        found[record_id] = chosen[0]["node_id"] if chosen else None
+    return found
+
+
+def _node_of(key, id_map):
+    found = id_map.get(key, key)
+    if found is None:
+        raise ValueError(f"bản ghi {key} ứng với nhiều node người: đầu quan hệ phải ghi node_id")
+    return found
 
 
 def mention_id(node_type, name, record_id=None):
@@ -31,7 +67,7 @@ def resolve_endpoint(endpoint, id_map=None, mention_map=None):
     id_map = id_map or {}
     mention_map = mention_map or {}
     if "record_id" in endpoint:
-        return id_map.get(endpoint["record_id"], endpoint["record_id"])
+        return _node_of(endpoint["record_id"], id_map)
     current = endpoint["mention_id"]
     seen = {current}
     while current in mention_map:
@@ -39,7 +75,7 @@ def resolve_endpoint(endpoint, id_map=None, mention_map=None):
         if current in seen:
             raise ValueError(f"mention_map bị vòng tại {current}")
         seen.add(current)
-    return id_map.get(current, current)
+    return _node_of(current, id_map)
 
 
 def relation_key(relation_type, source_id, target_id, start_date, symmetric=False):

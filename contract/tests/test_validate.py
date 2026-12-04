@@ -53,6 +53,10 @@ class ValidateEdge(unittest.TestCase):
         self.assertEqual(validate.validate_edge(edge(target={"record_id": "r2"}), ONTOLOGY, types), [])
         self.assertReason(validate.validate_edge(edge(), ONTOLOGY, {"r1": "Other"}), "source")
 
+    def test_record_with_several_people_cannot_be_an_end(self):
+        reasons = validate.validate_edge(edge(), ONTOLOGY, {}, id_map={"r1": None})
+        self.assertReason(reasons, "nhiều node")
+
     def test_unknown_record_type_is_not_checked(self):
         self.assertEqual(validate.validate_edge(edge(), ONTOLOGY, {"r1": "unknown"}), [])
         self.assertEqual(validate.validate_edge(edge(), ONTOLOGY, {}), [])

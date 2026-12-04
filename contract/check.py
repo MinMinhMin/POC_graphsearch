@@ -192,11 +192,17 @@ class _Checker:
                 where = f"nodes.jsonl:{number}"
                 if types and node["node_type"] not in types.record_types:
                     self.error(where, f"node_type không có trong node_types.yaml: {node['node_type']}")
-                if node["node_id"] != ids.node_id(node["source_ids"]):
-                    self.error(where, "node_id phải là record_id nhỏ nhất trong source_ids")
+                if not ids.is_node_id_of(node["node_id"], node["source_ids"]):
+                    self.error(where, "node_id phải là record_id nhỏ nhất trong source_ids, hoặc node người "
+                                      "<record_id>~p<số>")
         if id_rows is None:
             return
-        self.duplicates("id_map.jsonl", [row["record_id"] for _, row in id_rows], "record_id")
+        self.duplicates("id_map.jsonl", [f"{row['record_id']} -> {row['node_id']}" for _, row in id_rows],
+                        "dòng (record_id, node_id)")
+        subjects = Counter(row["record_id"] for _, row in id_rows if row.get("role", "subject") == "subject")
+        for record_id, count in sorted(subjects.items()):
+            if count > 1:
+                self.error("id_map.jsonl", f"bản ghi {record_id} có {count} dòng subject, chỉ được một")
         if nodes is not None:
             known = {node["node_id"] for _, node in nodes}
             members = defaultdict(set)
@@ -234,15 +240,19 @@ class _Checker:
                     self.error(f"id_map.jsonl:{number}", f"thiếu cờ {flag} đã khai trong {name}")
 
     def edges(self, edges, id_rows, record_ids, records):
-        known = {row["record_id"] for _, row in id_rows} if id_rows is not None else record_ids
+        mapping = ids.record_map(row for _, row in id_rows) if id_rows is not None else {}
+        known = set(mapping) | {row["node_id"] for _, row in id_rows} if id_rows is not None else record_ids
         for number, edge in edges:
             where = f"edges.jsonl:{number}"
             provenance = edge["provenance"]
             for side in ("source", "target"):
                 endpoint = edge[side]
                 if "record_id" in endpoint:
-                    if known is not None and endpoint["record_id"] not in known:
-                        self.error(where, f"{side}: record_id không tồn tại: {endpoint['record_id']}")
+                    key = endpoint["record_id"]
+                    if known is not None and key not in known and (id_rows is not None or key.split("~p")[0] not in known):
+                        self.error(where, f"{side}: record_id không tồn tại: {key}")
+                    elif mapping.get(key, key) is None:
+                        self.error(where, f"{side}: bản ghi {key} ứng với nhiều node người, phải ghi node_id")
                 elif endpoint["mention_id"] != ids.mention_id(
                         endpoint["node_type"], endpoint["name"], provenance["record_id"]):
                     self.error(where, f"{side}: mention_id không theo quy tắc trong ids.py")
@@ -343,7 +353,7 @@ class _Checker:
 
         if edges is None or id_rows is None or mention_rows is None:
             return
-        id_map = {row["record_id"]: row["node_id"] for _, row in id_rows}
+        id_map = ids.record_map(row for _, row in id_rows)
         mention_map = {row["mention_id"]: row["target_id"] for _, row in mention_rows}
         skipped = {_canonical(row["edge"]) for _, row in rejected_rows or []}
         for number, edge in edges:
