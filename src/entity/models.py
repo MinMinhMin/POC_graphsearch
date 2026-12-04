@@ -66,7 +66,8 @@ def cache_key(name):
     return f"{spec.repo}@{spec.revision}|{asked}"
 
 
-def _spans(name, raw):
+def spans(name, raw):
+    """[(đầu, cuối)] các đoạn tên người đủ điểm."""
     return [(start, end) for start, end, score in raw["spans"] if score >= MIN_SCORE[name]]
 
 
@@ -76,14 +77,14 @@ def is_person(name, node_name, raw):
         return raw["score"] >= NLI_THRESHOLD
     length = len(node_name)
     return any(start <= NAME_START and start < length and min(end, length) - start >= NAME_COVER * length
-               for start, end in _spans(name, raw))
+               for start, end in spans(name, raw))
 
 
 def segments(name, raw, text):
     """Các đoạn văn bản model nhận là tên người."""
     if MODELS[name].kind == "nli":
         return []
-    return [text[start:end] for start, end in _spans(name, raw)]
+    return [text[start:end] for start, end in spans(name, raw)]
 
 
 # ---- tải và nạp ----
