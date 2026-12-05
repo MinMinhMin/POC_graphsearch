@@ -16,6 +16,12 @@ ONTOLOGY = validate.Ontology(
 )
 
 
+PEOPLE = validate.Ontology(
+    node_types=frozenset({"Person"}),
+    relations={"friend_of": {"source": {"types": ["Person"]}, "target": {"types": ["Person"]}}},
+)
+
+
 def mention(mention_id, node_type, name="x"):
     return {"mention_id": mention_id, "name": name, "node_type": node_type}
 
@@ -135,6 +141,29 @@ class PreliminaryTypesWithRecordFlags(unittest.TestCase):
 
     def test_other_flags_keep_group_type(self):
         self.assertEqual(self.types("Person", flags="name_noise")["r1"], "Person")
+
+
+class NodeEndsAndLearnedModel(unittest.TestCase):
+    ENDS = ({"node_id": "r1~p1"}, {"node_id": "r2~p1"})
+
+    def reasons(self, source, target, **kw):
+        types = {"r1~p1": "Person", "r2~p1": "Person"}
+        return validate.validate_edge(edge("friend_of", source, target, **kw), PEOPLE, types, id_map={"r1~p1": "other"})
+
+    def test_an_edge_between_two_nodes_found_by_a_model_is_valid(self):
+        self.assertEqual(self.reasons(*self.ENDS, method="model"), [])
+
+    def test_a_node_end_takes_no_second_kind_of_id(self):
+        found = self.reasons({"node_id": "r1~p1", "record_id": "r1"}, self.ENDS[1])
+        self.assertTrue(any("đúng một" in r for r in found), found)
+
+    def test_an_empty_node_id_is_rejected(self):
+        found = self.reasons({"node_id": ""}, self.ENDS[1])
+        self.assertTrue(any("node_id rỗng" in r for r in found), found)
+
+    def test_both_ends_on_one_node_is_a_self_loop(self):
+        found = self.reasons(self.ENDS[0], self.ENDS[0])
+        self.assertTrue(any("tự nối" in r for r in found), found)
 
 
 class CommandLine(unittest.TestCase):

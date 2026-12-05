@@ -63,7 +63,9 @@ def mention_id(node_type, name, record_id=None):
 
 
 def resolve_endpoint(endpoint, id_map=None, mention_map=None):
-    """ID cuối của một đầu quan hệ sau khi áp id_map và mention_map."""
+    """ID cuối của một đầu quan hệ sau khi áp id_map và mention_map; đầu ghi node_id thì giữ nguyên."""
+    if "node_id" in endpoint:
+        return endpoint["node_id"]
     id_map = id_map or {}
     mention_map = mention_map or {}
     if "record_id" in endpoint:

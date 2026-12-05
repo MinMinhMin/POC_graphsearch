@@ -244,6 +244,32 @@ class EdgeLinks(Workspace):
         self.assertEqual(result.errors, [])
 
 
+class NodeEnds(Workspace):
+    """Cạnh giữa hai node người, do một mô hình học tìm ra."""
+
+    def only_edges(self, source, target):
+        directory = self.tmp / "relations"
+        directory.mkdir()
+        record = self.rows("records.jsonl")[0]
+        shutil.copy(self.dir / "id_map.jsonl", directory)
+        edge = {"relation_type": "spouse_of", "source": source, "target": target, "attributes": {},
+                "provenance": {"record_id": record["id"], "field": "canonical_name",
+                               "evidence": record["canonical_name"], "method": "model", "confidence": 0.9,
+                               "extracted_at": ""}}
+        (directory / "edges.jsonl").write_text(json.dumps(edge, ensure_ascii=False) + "\n", encoding="utf-8")
+        return check.check_directory(directory, ontology_dir=FIXTURES, data=FIXTURES / "records.jsonl").errors
+
+    def test_ends_naming_existing_nodes_are_accepted(self):
+        first, second = sorted({row["node_id"] for row in self.rows("id_map.jsonl")})[:2]
+        errors = self.only_edges({"node_id": first}, {"node_id": second})
+        self.assertEqual([e for e in errors if e.startswith("edges.jsonl")], [])
+
+    def test_a_node_end_that_does_not_exist_is_reported(self):
+        first = self.rows("id_map.jsonl")[0]["node_id"]
+        errors = self.only_edges({"node_id": first}, {"node_id": "ghost~p1"})
+        self.assertTrue(any("ghost~p1" in e and "không tồn tại" in e for e in errors), errors)
+
+
 class GraphLinks(Workspace):
     def relationship(self, graph, relation_type):
         return next(r for r in graph["relationships"] if r["relation_type"] == relation_type)

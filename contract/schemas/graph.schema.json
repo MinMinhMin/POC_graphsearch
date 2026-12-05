@@ -95,6 +95,7 @@
                   "enum": [
                     "metadata",
                     "llm",
+                    "model",
                     "manual"
                   ]
                 },

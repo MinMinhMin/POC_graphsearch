@@ -241,13 +241,17 @@ class _Checker:
 
     def edges(self, edges, id_rows, record_ids, records):
         mapping = ids.record_map(row for _, row in id_rows) if id_rows is not None else {}
-        known = set(mapping) | {row["node_id"] for _, row in id_rows} if id_rows is not None else record_ids
+        nodes_known = {row["node_id"] for _, row in id_rows} if id_rows is not None else None
+        known = set(mapping) | nodes_known if id_rows is not None else record_ids
         for number, edge in edges:
             where = f"edges.jsonl:{number}"
             provenance = edge["provenance"]
             for side in ("source", "target"):
                 endpoint = edge[side]
-                if "record_id" in endpoint:
+                if "node_id" in endpoint:
+                    if nodes_known is not None and endpoint["node_id"] not in nodes_known:
+                        self.error(where, f"{side}: node_id không tồn tại: {endpoint['node_id']}")
+                elif "record_id" in endpoint:
                     key = endpoint["record_id"]
                     if known is not None and key not in known and (id_rows is not None or key.split("~p")[0] not in known):
                         self.error(where, f"{side}: record_id không tồn tại: {key}")

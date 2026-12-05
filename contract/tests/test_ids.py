@@ -86,6 +86,11 @@ class RelationKey(unittest.TestCase):
         )
 
 
+class NodeEnds(unittest.TestCase):
+    def test_a_node_end_is_already_the_final_id(self):
+        self.assertEqual(ids.resolve_endpoint({"node_id": "c~p1"}, {"c~p1": "x"}, {"c~p1": "y"}), "c~p1")
+
+
 class PeopleInRecords(unittest.TestCase):
     ROWS = [{"record_id": "a", "node_id": "a"},
             {"record_id": "b", "node_id": "b", "role": "subject"},

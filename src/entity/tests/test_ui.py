@@ -15,6 +15,7 @@ ROOT = Path(__file__).resolve().parents[3]
 APP = ROOT / "src" / "entity" / "ui" / "app.py"
 MAIN, COMPARE, LABELS = "Tìm người", "So sánh hai model", "Gán nhãn"
 GROUP, GRADE = "Gom người", "Chấm cặp"
+RELATION = "Quan hệ"
 MODEL_WORDS = ("NlpHUST", "GLiNER", "Chỉ NlpHUST thấy", "<mark>")
 CODES = ("E1", "E2", "E4", "type_level", "tầng", "mDeBERTa")
 
@@ -71,7 +72,7 @@ class UiCase(unittest.TestCase):
 @unittest.skipUnless(importlib.util.find_spec("streamlit"), "cần streamlit (src/entity/requirements-ui.txt)")
 class Ui(UiCase):
     def test_every_page_opens_without_out_and_shows_no_internal_code(self):
-        for page in (MAIN, COMPARE, LABELS, GROUP, GRADE):
+        for page in (MAIN, COMPARE, LABELS, GROUP, GRADE, RELATION):
             with self.subTest(page):
                 shown = self.text(self.open(page))
                 self.assertIn(page, shown)

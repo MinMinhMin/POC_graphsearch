@@ -6,9 +6,12 @@ import streamlit as st
 
 from src.entity import build, explore, extract, files, models
 from src.entity.grouping import browse, run
+from src.relation import browse as relation_browse
+from src.relation import pipeline as relation_pipeline
 
 MAIN, COMPARE, LABELS = "Tìm người", "So sánh hai model", "Gán nhãn"
 GROUP, GRADE = "Gom người", "Chấm cặp"
+RELATION = "Quan hệ"
 DEVICES = {"auto": "tự chọn", "cuda": "GPU", "cpu": "CPU"}
 LOG_LINES = 15
 
@@ -104,6 +107,18 @@ def _grouping(directory, marked):
 def grouping(directory):
     """Kết quả gom trong directory (browse.Result), None khi chưa đủ file."""
     return _grouping(str(directory), tuple(stamp(Path(directory) / name) for name in run.FILES))
+
+
+@st.cache_resource(max_entries=1, show_spinner="Đang đọc kết quả quan hệ…")
+def _relation(out, marked):
+    return relation_browse.load(out)
+
+
+def relation(out):
+    """Kết quả tìm quan hệ trong out/ (relation browse.Result), None khi chưa chạy."""
+    base = relation_pipeline.folder(out)
+    found = (base / "pairs.jsonl", base / "summary.json", Path(out) / "persons.jsonl")
+    return _relation(str(out), tuple(map(stamp, found)))
 
 
 @st.cache_resource(max_entries=1)

@@ -18,7 +18,8 @@ import yaml
 from contract import ids
 from contract.make_path_groups import path_levels, read_jsonl, read_path_groups
 
-METHODS = {"metadata", "llm", "manual"}
+METHODS = {"metadata", "llm", "model", "manual"}
+ENDPOINT_IDS = ("record_id", "node_id", "mention_id")
 PERSON = "Person"
 UNCLASSIFIED = "Other"          # bản ghi không phải một người cụ thể, chưa phân loại (TASK_SPLIT.md mục 2.2)
 MISMATCH_FLAG = "name_description_mismatch"
@@ -75,10 +76,11 @@ def read_record_flags(path):
 
 
 def _endpoint_problem(endpoint):
-    if not isinstance(endpoint, dict) or ("record_id" in endpoint) == ("mention_id" in endpoint):
-        return "phải có đúng một trong record_id hoặc mention_id"
-    if "record_id" in endpoint:
-        return None if endpoint["record_id"] else "record_id rỗng"
+    found = [key for key in ENDPOINT_IDS if isinstance(endpoint, dict) and key in endpoint]
+    if len(found) != 1:
+        return "phải có đúng một trong record_id, node_id hoặc mention_id"
+    if found[0] != "mention_id":
+        return None if endpoint[found[0]] else f"{found[0]} rỗng"
     missing = [k for k in ("mention_id", "name", "node_type") if not endpoint.get(k)]
     return f"mention thiếu {', '.join(missing)}" if missing else None
 

@@ -198,14 +198,14 @@ Một bản ghi có thể ứng với **nhiều node**: mỗi người tách đ�
 
 ### 2.6. `out/edges.jsonl` và `out/mention_map.jsonl`
 
-Mỗi dòng của `edges.jsonl` là một lần quan sát. Đầu quan hệ là bản ghi trong data (`record_id`) hoặc tên được nhắc đến (`mention_id`).
+Mỗi dòng của `edges.jsonl` là một lần quan sát. Đầu quan hệ là bản ghi trong data (`record_id`), một node có sẵn trong `nodes.jsonl` (`{"node_id": ""}`, dùng cho node người tách ra từ dòng; người sau khi gom tra qua `membership.jsonl`) hoặc tên được nhắc đến (`mention_id`).
 
 ```json
 {"relation_type": "works_for",
  "source": {"record_id": ""},
  "target": {"mention_id": "", "name": "Vingroup", "node_type": "Company"},
  "attributes": {"role": "Chủ tịch", "start_date": null, "end_date": null},
- "provenance": {"record_id": "", "field": "description", "evidence": "", "method": "metadata|llm|manual",
+ "provenance": {"record_id": "", "field": "description", "evidence": "", "method": "metadata|llm|model|manual",
                 "confidence": 0.9, "extracted_at": ""}}
 ```
 
@@ -213,6 +213,7 @@ Mỗi dòng của `edges.jsonl` là một lần quan sát. Đầu quan hệ là 
 {"mention_id": "", "target_id": "<node_id hoặc mention_id đại diện>", "method": "rule|llm|manual", "confidence": 0.9, "reason": ""}
 ```
 
+- `method: model` là cạnh do mô hình phân loại tìm ra (feat/relation dùng model lọc trên máy và dịch vụ Jev).
 - `provenance.record_id` là bản ghi chứa bằng chứng. `provenance.field` là tên trường, trường trong `attrs` viết dạng chấm: `canonical_name`, `description`, `attrs.description`, `attrs.where`.
 - Cạnh có `method` khác `metadata`: `evidence` là đoạn trích nguyên văn từ trường đó.
 - `attributes` không dùng khóa `conflicts` (dành cho mục 2.10).
@@ -267,7 +268,7 @@ Kịch bản `supported` phải có `relation_chain` gồm các quan hệ có tr
 ### 2.9. Quy tắc ID và kiểm cạnh
 
 - `node_id`: `record_id` nhỏ nhất (theo thứ tự chuỗi) trong nhóm gộp; không gộp thì bằng `record_id`. Node người tách ra từ bản ghi đó: thêm hậu tố `~p<số>` (mục 2.4).
-- Đầu quan hệ `{"record_id": …}` trỏ tới node `subject` của bản ghi (hoặc node duy nhất của nó). Bản ghi có nhiều node mà không có `subject` thì đầu quan hệ ghi thẳng `node_id`.
+- Đầu quan hệ `{"record_id": …}` trỏ tới node `subject` của bản ghi (hoặc node duy nhất của nó). Bản ghi có nhiều node mà không có `subject` thì đầu quan hệ ghi thẳng `node_id`. Đầu `{"node_id": …}` giữ nguyên node đó, không áp `id_map` hay `mention_map`.
 - `mention_id`: hash của `node_type` và tên chuẩn hóa (Unicode NFC, chữ thường, gộp khoảng trắng, giữ dấu). Với người, hash thêm `record_id` nguồn để người trùng tên không tự gộp.
 - Khóa quan hệ: (`relation_type`, source, target, `start_date`) sau khi áp hai bảng map; quan hệ đối xứng thì sắp xếp hai đầu.
 - Cạnh hợp lệ khi: loại có trong ontology; loại node hai đầu đúng khai báo (hoặc là `Other` theo mục 2.2); không tự nối chính mình; đủ `provenance`. Bước 2 dùng loại node sơ bộ trong `path_groups.csv` (`unknown` thì chưa kiểm loại), bước 4 dùng loại node trong `nodes.jsonl`.
