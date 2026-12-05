@@ -68,19 +68,18 @@ Mỗi nhánh chỉ sửa thư mục và file của mình; thêm loại node, lo�
 
 | Bước | Lệnh | Đọc | Ghi vào `--out` |
 |---|---|---|---|
-| 1 | `python3 -m src.entity build` | `--data`, `--path-groups`, `--record-flags`, `--ontology` | `nodes.jsonl`, `id_map.jsonl` |
-| 2 | `python3 -m src.relation extract` | `--data`, `--path-groups`, `--ontology` | `edges.jsonl` |
-| 3 | `python3 -m src.entity link` | `--in` (`nodes.jsonl`, `edges.jsonl`), `--data`, `--ontology` | `mention_map.jsonl` |
-| 4 | `python3 -m src.graph load [--reset]` | `--in` (4 file trên), `--ontology` | graph database, `rejected_edges.jsonl` |
-| 5 | `python3 -m src.graph export` | graph database, `--ontology` | `graph.json` |
+| 1 | `python3 -m src.entity build` | `--data`, `--record-flags`, `--ontology` | `nodes.jsonl`, `id_map.jsonl` |
+| 2 | `python3 -m src.entity group` | `nodes.jsonl`, `id_map.jsonl` trong `--out`; mô hình gom (`--model`) | `membership.jsonl`, `persons.jsonl`, `suggestions.jsonl`, `grouping_summary.json` |
+| 3 | `python3 -m src.relation extract` | `--data`, `--ontology`; `nodes.jsonl`, `id_map.jsonl`, `membership.jsonl` trong `--out` | `edges.jsonl` |
+| 4 | `python3 -m src.entity link` (**chưa có lệnh này**; cạnh hiện tại không dùng `mention_id` nên không cần) | `--in` (`nodes.jsonl`, `edges.jsonl`), `--data`, `--ontology` | `mention_map.jsonl` |
+| 5 | `python3 -m src.graph load [--reset]` | `--in` (`nodes.jsonl`, `id_map.jsonl`, `edges.jsonl`; thêm `mention_map.jsonl`, `membership.jsonl`, `persons.jsonl` nếu có, theo mục 2.10), `--ontology` | graph database, `rejected_edges.jsonl` |
+| 6 | `python3 -m src.graph export` | graph database, `--ontology` | `graph.json` |
 
-Giá trị mặc định: `--data data/branch_B.jsonl`, `--path-groups contract/path_groups.csv`, `--record-flags contract/record_flags.csv`, `--ontology ontology`, `--in out`, `--out out`. Mã thoát 0 là thành công. `load` tạo mới và cập nhật vào database hiện có; `--reset` xóa database trước khi nạp. Thông tin kết nối database do `feat/graph-query` quy định.
+Giá trị mặc định: `--data data/branch_B.jsonl`, `--record-flags contract/record_flags.csv`, `--ontology ontology`, `--in out`, `--out out`. Mã thoát 0 là thành công. `load` tạo mới và cập nhật vào database hiện có; `--reset` xóa database trước khi nạp. Thông tin kết nối database do `feat/graph-query` quy định.
 
-Chạy một nhánh trên dữ liệu mẫu:
+Chạy bước nạp và xuất trên dữ liệu mẫu (`fixtures/` có sẵn kết quả các bước trước; nó chưa có `membership.jsonl`, `persons.jsonl` nên không chạy được bước 2, 3 và không kiểm được phần người đã gom ở 2.10):
 
 ```bash
-python3 -m src.relation extract --data fixtures/records.jsonl --path-groups fixtures/path_groups.csv --ontology fixtures
-python3 -m src.entity link --in fixtures --data fixtures/records.jsonl --ontology fixtures
 python3 -m src.graph load --in fixtures --ontology fixtures --reset
 python3 -m src.graph load --in fixtures/update --ontology fixtures
 python3 -m src.graph export --ontology fixtures      # out/graph.json phải khớp fixtures/update/graph.json
@@ -189,6 +188,36 @@ Một bản ghi có thể ứng với **nhiều node**: mỗi người tách đ�
 
 `flags` ghi lỗi dữ liệu, ví dụ `name_description_mismatch` (mô tả nói về đối tượng khác với tên). Các cờ đã kiểm tra trước nằm ở mục 2.12.
 
+Khóa của một dòng `id_map` là cặp (`record_id`, `node_id`), **không phải riêng `record_id`**. Bảng record → node dựng bằng `contract.ids.record_map`; cờ của một bản ghi là gộp cờ của mọi dòng cùng `record_id`.
+
+#### Người đã gom: `out/membership.jsonl`, `out/persons.jsonl`, `out/suggestions.jsonl`
+
+Bước gom tìm các node `Person` cùng chỉ một người. `nodes.jsonl` và `id_map.jsonl` **không đổi**: một người xuất hiện ở năm bản ghi vẫn là năm node.
+
+`membership.jsonl`, mỗi node `Person` đúng một dòng:
+
+```json
+{"node_id": "", "person_id": "", "status": "grouped|single|name_only|test_record", "score": 0.99}
+```
+
+`persons.jsonl`, mỗi người một dòng:
+
+```json
+{"person_id": "", "name": "", "aliases": [], "node_ids": [""], "source_ids": [""]}
+```
+
+`suggestions.jsonl`, cặp người **có thể** là một nhưng chưa gộp (không dùng khi dựng graph):
+
+```json
+{"person_id_a": "", "person_id_b": "", "score": 0.75}
+```
+
+- `person_id` là `node_id` nhỏ nhất (theo thứ tự chuỗi) trong `node_ids`, nên trông giống một `node_id`. Trong `nodes.jsonl`, `id_map.jsonl`, `edges.jsonl` chuỗi đó chỉ **một node**; trong `persons.jsonl` và `graph.json` nó chỉ **cả người**.
+- `node_ids` của một người khớp đúng các dòng `membership` cùng `person_id`; `source_ids` là hợp `source_ids` của các node đó.
+- `status`: `grouped` người có từ hai node; `single` có đem so nhưng không gộp với ai; `name_only` node chỉ có cái tên nên không đem so; `test_record` node của bản ghi thử. `score` chỉ có ở `grouped`, còn lại là `null`.
+- Tên người **không duy nhất**. Không gộp theo tên.
+- Ba file này chưa có schema trong `contract/`, `contract.check` chưa kiểm.
+
 ### 2.5. `eval/relation/candidates.jsonl` (quan hệ ứng viên từ bước quét mở)
 
 ```json
@@ -218,6 +247,14 @@ Mỗi dòng của `edges.jsonl` là một lần quan sát. Đầu quan hệ là 
 - Cạnh có `method` khác `metadata`: `evidence` là đoạn trích nguyên văn từ trường đó.
 - `attributes` không dùng khóa `conflicts` (dành cho mục 2.10).
 - `mention_map` chỉ nối hai mention cùng `node_type`.
+
+Cạnh `Person`–`Person` hiện có của `feat/relation`:
+
+- Hai đầu là `{"node_id": …}` của hai node **cùng đứng trong bản ghi bằng chứng**. Đầu quan hệ không ghi `person_id`.
+- Mỗi cặp người (hai `person_id`) chỉ được xét một lần, từ một bản ghi được chọn; cặp có quan hệ ra đúng một cạnh. Cạnh đó là quan hệ giữa hai **người**: đổi đầu qua `membership.jsonl` theo mục 2.10. Cặp đứng chung ở nhiều bản ghi vẫn chỉ có một bằng chứng.
+- `attributes` là `{}` (chưa trích `role`, `start_date`, `end_date`). `method` là `model`; `confidence` là xác suất mô hình trả cho loại quan hệ đã chọn.
+- Không có đầu `mention_id`, nên chưa có `mention_map.jsonl`.
+- Quan hệ đối xứng: thứ tự `source`, `target` trong `edges.jsonl` không mang nghĩa.
 
 ### 2.7. `out/graph.json` và `out/rejected_edges.jsonl`
 
@@ -270,7 +307,7 @@ Kịch bản `supported` phải có `relation_chain` gồm các quan hệ có tr
 - `node_id`: `record_id` nhỏ nhất (theo thứ tự chuỗi) trong nhóm gộp; không gộp thì bằng `record_id`. Node người tách ra từ bản ghi đó: thêm hậu tố `~p<số>` (mục 2.4).
 - Đầu quan hệ `{"record_id": …}` trỏ tới node `subject` của bản ghi (hoặc node duy nhất của nó). Bản ghi có nhiều node mà không có `subject` thì đầu quan hệ ghi thẳng `node_id`. Đầu `{"node_id": …}` giữ nguyên node đó, không áp `id_map` hay `mention_map`.
 - `mention_id`: hash của `node_type` và tên chuẩn hóa (Unicode NFC, chữ thường, gộp khoảng trắng, giữ dấu). Với người, hash thêm `record_id` nguồn để người trùng tên không tự gộp.
-- Khóa quan hệ: (`relation_type`, source, target, `start_date`) sau khi áp hai bảng map; quan hệ đối xứng thì sắp xếp hai đầu.
+- Khóa quan hệ: (`relation_type`, source, target, `start_date`) sau khi áp hai bảng map; quan hệ đối xứng thì sắp xếp hai đầu. Khi dựng graph, hai đầu được đổi tiếp sang `person_id` trước khi lập khóa (mục 2.10).
 - Cạnh hợp lệ khi: loại có trong ontology; loại node hai đầu đúng khai báo (hoặc là `Other` theo mục 2.2); không tự nối chính mình; đủ `provenance`. Bước 2 dùng loại node sơ bộ trong `path_groups.csv` (`unknown` thì chưa kiểm loại), bước 4 dùng loại node trong `nodes.jsonl`.
 - Bước 4 còn loại cạnh lấy từ `description` hoặc `attrs.description` của bản ghi bị cờ `name_description_mismatch`.
 
@@ -280,13 +317,37 @@ Quy ước của team (`POC.md` không quy định chi tiết). `merge.py` cài 
 
 | Đối tượng | Quy tắc |
 |---|---|
-| Node có bản ghi | Mọi dòng của `nodes.jsonl`, giữ nguyên trường, thêm `external: false` |
+| Node có bản ghi | Mọi dòng của `nodes.jsonl` **không có trong `membership.jsonl`**, giữ nguyên trường, thêm `external: false` |
+| Node người đã gom | Mỗi dòng `persons.jsonl` một node: `node_id` là `person_id`; `node_type` là `Person`; `name`, `aliases`, `source_ids` lấy từ dòng đó; `attributes` là `{"members": {<node_id>: <attributes của node đó trong nodes.jsonl>}}`; `external: false`. Node thành viên không thành node riêng (node trùng chữ với `person_id` cũng được thay bằng node người) |
 | Node ngoài | Chỉ tạo khi có ít nhất một cạnh được chấp nhận trỏ tới. `node_id` là `mention_id` đại diện (cuối chuỗi `mention_map`). `name` là cách viết của mention đại diện có nhiều quan sát khác nhau nhất (bằng nhau lấy chuỗi nhỏ nhất); `aliases` là các cách viết khác của mọi mention trỏ về nó, đã sắp xếp. Tính trên mọi cạnh trong `edges.jsonl`, kể cả cạnh bị loại. `attributes: {}`, `source_ids: []` (`merge.external_node`) |
 | Quan hệ | Một quan hệ cho mỗi khóa ở 2.9. Quan hệ đối xứng lưu `source_id` nhỏ hơn `target_id` |
 | Bằng chứng | Trùng (`record_id`, `field`, `evidence`, `method`) thì giữ một bản: `confidence` cao hơn, rồi `extracted_at` mới hơn (`merge.merge_provenance`) |
 | Thuộc tính | Lấy giá trị khác rỗng của cạnh có `confidence` cao nhất (bằng nhau: `extracted_at` mới hơn, rồi cạnh đọc trước). Giá trị khác ghi vào `attributes.conflicts.<tên>` (`merge.merge_attributes`) |
 
-Cập nhật (nạp thêm lô): kết quả phải bằng dựng một lần từ hợp mọi cạnh đã nạp, nên loader cần giữ đủ thuộc tính của từng cạnh. Node trong lô mới thay node cũ có chung `source_ids`, vì vậy lô phải liệt kê đủ `source_ids` của node đó; dòng `id_map`, `mention_map` mới thay dòng cũ cùng khóa. Tách một nhóm gộp thì nạp lại bằng `--reset`. `rejected_edges.jsonl` chứa cạnh bị loại của lô vừa nạp, chép nguyên cạnh gốc vào `edge`.
+#### Người đã gom: thứ tự xử lý một cạnh
+
+1. Phân giải hai đầu theo 2.9, được hai `node_id`.
+2. Kiểm cạnh (`validate.py`) trên hai `node_id` đó, với loại node trong `nodes.jsonl` và cờ của bản ghi.
+3. Đổi mỗi đầu có trong `membership.jsonl` sang `person_id`.
+4. Hai đầu thành cùng một người thì cạnh bị loại, vào `rejected_edges.jsonl`.
+5. Quan hệ đối xứng: sắp hai đầu **sau** bước 3 (thứ tự theo `person_id` có thể ngược với thứ tự theo `node_id`).
+6. Gộp theo khóa, bằng chứng, thuộc tính như bảng trên. `provenance` giữ nguyên: `record_id` vẫn là bản ghi chứa câu bằng chứng.
+
+`membership.jsonl` và `persons.jsonl` đi cùng nhau. Thiếu một trong hai, `membership` trỏ tới node không có hoặc không phải `Person`, hoặc hai file không khớp nhau thì loader báo lỗi và không nạp. Node `Person` không có trong `membership` đứng thành node riêng; không có hai file này thì mọi node đứng riêng, nên `fixtures/` giữ nguyên kết quả.
+
+#### Cập nhật (nạp thêm lô)
+
+Kết quả phải bằng dựng một lần từ hợp mọi cạnh đã nạp, nên loader giữ đủ thuộc tính của từng cạnh và giữ cạnh ở dạng gốc (đầu `node_id`), chỉ đổi sang `person_id` lúc dựng.
+
+| File trong lô | Thay dữ liệu cũ thế nào |
+|---|---|
+| `nodes.jsonl` | Gom `source_ids` của **cả lô** trước, xóa mọi node cũ có chung `source_ids`, rồi mới thêm mọi node của lô. Không xóa từng node một: nhiều node của một bản ghi có chung `source_ids`. Lô phải liệt kê đủ node và đủ `source_ids` của những bản ghi nó đụng tới |
+| `id_map.jsonl` | Bản ghi nào có trong lô thì mọi dòng cũ của bản ghi đó bị thay; khóa dòng là (`record_id`, `node_id`) |
+| `mention_map.jsonl` | Dòng mới thay dòng cũ cùng `mention_id` |
+| `membership.jsonl`, `persons.jsonl` | Luôn là bản đầy đủ của cả graph: lô có hai file này thì thay toàn bộ bản cũ, không có thì giữ bản cũ |
+| `edges.jsonl` | Cộng thêm; dòng giống hệt chỉ tính một lần |
+
+Tách một nhóm gộp ở `nodes.jsonl`, hoặc chạy lại pipeline trên cả data (cạnh cũ không tự mất), thì nạp lại bằng `--reset`. `rejected_edges.jsonl` chứa cạnh bị loại của lô vừa nạp, chép nguyên cạnh gốc vào `edge`.
 
 ### 2.11. Kiểm file: `contract.check`
 
@@ -295,6 +356,8 @@ python3 -m contract.check --dir <thư mục> [--ontology <thư mục>] [--data <
 ```
 
 Kiểm các file có trong thư mục theo schema và liên kết giữa chúng: `id_map` khớp `nodes`, phủ đủ data và có đủ cờ đã khai ở `record_flags.csv` (mục 2.12); `mention_id` đúng quy tắc; `evidence` có trong trường nguồn; `mention_map` trỏ đúng, không vòng; `graph.json` khớp ontology, không trùng khóa, không thiếu cạnh được chấp nhận. Loại node hai đầu của từng cạnh do `validate.py` kiểm. Mã thoát: 0 đạt, 1 có lỗi, 2 không có file nào để kiểm. Chỉ file có mặt mới được kiểm, nên xem dòng `đã kiểm:`.
+
+**Chưa sửa:** phần kiểm `graph.json` chưa hiểu node người đã gom ở 2.10. Nó đòi `node_id` là `record_id` nhỏ nhất trong `source_ids`, đòi mọi dòng `nodes.jsonl` có mặt trong graph, và đối chiếu cạnh mà không qua `membership`. Vì vậy một `graph.json` dựng **đúng** 2.10 từ dữ liệu hiện tại vẫn bị báo hàng chục nghìn lỗi. Các file đầu vào kiểm bình thường. Cho tới khi `contract/check.py` được sửa, đừng đổi cách dựng graph để làm vừa lệnh kiểm này.
 
 ### 2.12. `contract/record_flags.csv`
 
@@ -343,6 +406,7 @@ Trước khi merge vào `main`: chạy `python3 -m unittest discover -s contract
 | `ontology/node_types.yaml` | Hai loại `Person`, `Other` xác định từ toàn bộ 101.153 bản ghi; `record_count` là số node mỗi loại | 2.2, D1 |
 | `out/nodes.jsonl` | Mọi `node_type` có trong `node_types.yaml` | 2.2, D3 |
 | `out/id_map.jsonl` | Cả 101.153 bản ghi đều có mặt, mỗi bản ghi ít nhất một dòng (mục 2.4); dòng gộp có `reason`; gắn `flags` cho bản ghi lỗi, gồm mọi cờ đã khai ở 2.12 | 2.2, 2.4, D3 |
+| `out/membership.jsonl`, `persons.jsonl`, `suggestions.jsonl` | Mỗi node `Person` đúng một dòng `membership`; định dạng ở mục 2.4 | 2.2, D3 |
 | `out/mention_map.jsonl` | Mọi `target_id` tồn tại; không đủ căn cứ thì không gộp | 2.2 |
 | `src/entity/` | Lệnh `entity build`, `entity link`; chạy lại cùng input ra cùng output | 2.4, D4 |
 | `docs/ontology/nodes.md` | Loại node, thuộc tính, ví dụ | D1 |
@@ -355,6 +419,7 @@ Trước khi merge vào `main`: chạy `python3 -m unittest discover -s contract
 |---|---|
 | `data/branch_B.jsonl`, `contract/path_groups.csv`, `contract/record_flags.csv` | `main` |
 | `ontology/node_types.yaml` | `main` (bản ban đầu), sau đó bản của `feat/entity` |
+| `out/nodes.jsonl`, `id_map.jsonl`, `membership.jsonl` | `feat/entity` |
 
 Bản ghi cờ `name_description_mismatch`: nên bỏ qua mô tả khi trích, vì bước 4 sẽ loại. Bản ghi cờ `composite_name`: tên là nguồn cạnh `works_for` hoặc `owns` khi đủ bằng chứng.
 
@@ -374,9 +439,13 @@ Bản ghi cờ `name_description_mismatch`: nên bỏ qua mô tả khi trích, v
 | Input | Từ |
 |---|---|
 | `fixtures/` | `main` |
-| `out/nodes.jsonl`, `id_map.jsonl`, `mention_map.jsonl` | `feat/entity` |
+| `data/branch_B.jsonl` (bản đã bỏ chép, mục 2.1; dùng cho `contract.check --data`) | `feat/entity` |
+| `out/nodes.jsonl`, `id_map.jsonl`, `membership.jsonl`, `persons.jsonl` | `feat/entity` |
+| `out/mention_map.jsonl` | `feat/entity`, chưa có |
 | `out/edges.jsonl` | `feat/relation` |
 | `ontology/*.yaml` | `feat/entity`, `feat/relation` |
+
+Các thay đổi `contract/` đi cùng định dạng này đang nằm ở `feat/relation`, chưa vào `main`. Hướng dẫn đọc dữ liệu hiện tại, chỗ cần sửa trong `src/graph/` và con số mong đợi: `docs/handoff/graph-query.md`.
 
 | Output | Yêu cầu | POC.md |
 |---|---|---|
