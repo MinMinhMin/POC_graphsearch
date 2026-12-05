@@ -2,6 +2,8 @@
 
 Ngày 04/12/2026. Luồng **mặc định dùng model NlpHUST** và là luồng đã sinh ra `out/` hiện tại. Mọi số liệu đo trên chính output này. Bước gộp người trùng đứng **sau** luồng này và chưa làm. Báo cáo ngắn: [entity.md](entity.md). Cách chạy: [README](../../src/entity/README.md).
 
+> **05/12/2026:** data đã bỏ 10.182 bản ghi chép (còn 101.153 bản ghi) và `out/` đã tách lại: **49.866 node `Person`**, 61.127 node `Other`. Các số dưới đây đo ngày 04/12/2026 trên data chưa lọc. Node của các bản ghi được giữ lại không đổi.
+
 ## 1. Tóm tắt
 
 | | Kết quả |

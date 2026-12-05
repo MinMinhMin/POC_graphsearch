@@ -5,8 +5,10 @@ from pathlib import Path
 import streamlit as st
 
 from src.entity import build, explore, extract, files, models
+from src.entity.grouping import browse, run
 
 MAIN, COMPARE, LABELS = "Tìm người", "So sánh hai model", "Gán nhãn"
+GROUP, GRADE = "Gom người", "Chấm cặp"
 DEVICES = {"auto": "tự chọn", "cuda": "GPU", "cpu": "CPU"}
 LOG_LINES = 15
 
@@ -82,6 +84,26 @@ def _rows(path, marked):
 
 def rows(path):
     return _rows(str(path), stamp(path)) if Path(path).is_file() else []
+
+
+@st.cache_resource(max_entries=1, show_spinner="Đang đọc node người…")
+def _people(out, marked):
+    return browse.load_nodes(out)
+
+
+def people(out):
+    """Node người trong out/ (browse.Nodes)."""
+    return _people(str(out), tuple(stamp(Path(out) / name) for name in ("nodes.jsonl", "id_map.jsonl")))
+
+
+@st.cache_resource(max_entries=2, show_spinner="Đang đọc kết quả gom…")
+def _grouping(directory, marked):
+    return browse.load_result(directory)
+
+
+def grouping(directory):
+    """Kết quả gom trong directory (browse.Result), None khi chưa đủ file."""
+    return _grouping(str(directory), tuple(stamp(Path(directory) / name) for name in run.FILES))
 
 
 @st.cache_resource(max_entries=1)

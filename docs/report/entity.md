@@ -2,6 +2,8 @@
 
 Ngày 04/12/2026. **Phương pháp chi tiết: [entity-method.md](entity-method.md).** Chỉ số máy đọc: `out/reports/entity.json`. Cách chạy: [src/entity/README.md](../../src/entity/README.md). Thiết kế: [tách node người từ văn bản](../superpowers/specs/2026-12-04-person-entity-design.md).
 
+> **05/12/2026:** data đã bỏ 10.182 bản ghi chép (còn 101.153 bản ghi) và `out/` đã tách lại: **49.866 node `Person`**, 61.127 node `Other`. Các số dưới đây đo ngày 04/12/2026 trên data chưa lọc. Node của các bản ghi được giữ lại không đổi.
+
 ## Kết luận
 
 - Luồng tách node người (trước bước gộp) **mặc định dùng NlpHUST**. `out/` theo luồng này: **63.388 node `Person`** và 62.950 node `Other`.

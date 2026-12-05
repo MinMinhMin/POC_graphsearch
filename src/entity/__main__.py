@@ -3,7 +3,8 @@ import argparse
 import signal
 import sys
 
-from src.entity import build, extract, gold, models, verify
+from src.entity import build, dedup, extract, gold, models, verify
+from src.entity.grouping import encoder, evaluate, run, sample, train, wiki
 
 
 def _common():
@@ -22,11 +23,17 @@ def _running():
     return running
 
 
+ENCODER = "encoder"                    # bộ mã hóa của bước gom
+
+
 def _fetch_models(args):
-    for name in models.MODELS if args.model == "all" else [args.model]:
+    for name in [*models.MODELS, ENCODER] if args.model == "all" else [args.model]:
         try:
-            print(f"{models.MODELS[name].title} đã sẵn sàng: {models.fetch(name)}")
-        except (models.ModelError, OSError) as error:
+            if name == ENCODER:
+                print(f"bộ mã hóa {encoder.REPO} đã sẵn sàng: {encoder.fetch()}")
+            else:
+                print(f"{models.MODELS[name].title} đã sẵn sàng: {models.fetch(name)}")
+        except (models.ModelError, encoder.EncoderError, OSError) as error:
             print(f"lỗi: {error}", file=sys.stderr)
             return 1
     return 0
@@ -36,6 +43,13 @@ def parser():
     top = argparse.ArgumentParser(prog="python3 -m src.entity", description=__doc__)
     commands = top.add_subparsers(dest="command", required=True)
     choices = [*models.MODELS, "all"]
+
+    command = commands.add_parser("dedup", help="bỏ bản ghi chép trong data, giữ bản gốc ở file riêng")
+    command.add_argument("--data", default="data/branch_B.jsonl", help="file được lọc tại chỗ")
+    command.add_argument("--original", default="data/branch_B.original.jsonl", help="bản gốc; chưa có thì tạo")
+    command.add_argument("--map", default="contract/duplicate_records.csv", help="ghi id bị bỏ và id được giữ")
+    command.add_argument("--keep", default="fixtures/records.jsonl", help="không bỏ id xuất hiện trong file này")
+    command.set_defaults(run=dedup.main)
 
     command = commands.add_parser("extract", parents=[_common(), _running()],
                                   help="chạy model local trên data, mỗi model một tiến trình")
@@ -76,8 +90,59 @@ def parser():
     command.add_argument("--limit", type=int, help="chỉ hỏi chừng này bản ghi đầu (để thử)")
     command.set_defaults(run=verify.main)
 
+    command = commands.add_parser("wiki", help="dựng dữ liệu dạy bước gom từ dump Wikipedia tiếng Việt")
+    command.add_argument("--dump", required=True, help="file *-pages-articles.xml.bz2")
+    command.add_argument("--out", default="data/wiki")
+    command.add_argument("--limit-pages", type=int, help="chỉ đọc chừng này bài để thử")
+    command.add_argument("--sample", default="out/review/wiki_pairs_sample.md", help="mẫu 50 cặp cho người xem")
+    command.set_defaults(run=wiki.main)
+
+    command = commands.add_parser("group-eval", help="đo cách mã hóa của bước gom trên dữ liệu Wikipedia")
+    command.add_argument("--data", default="data/wiki", help="thư mục do lệnh wiki ghi")
+    command.add_argument("--modes", nargs="+", choices=list(encoder.MODES), default=["mean", "span"],
+                         help="mean: A, trung bình cả đoạn; span: B, token của tên; marked: C, mô hình đã dạy")
+    command.add_argument("--trained", help="thư mục mô hình do group-train ghi, cần cho cách marked")
+    command.add_argument("--out", default="out", help="output tách node, để lấy phần node không có câu")
+    command.add_argument("--report", default="out/entity/grouping/eval.json")
+    command.add_argument("--device", choices=["auto", "cpu", "cuda"], default="auto")
+    command.add_argument("--limit", type=int, help="chỉ đo chừng này node đầu mỗi tập (để thử)")
+    command.set_defaults(run=evaluate.main)
+
+    command = commands.add_parser("group-train", help="tinh chỉnh bộ mã hóa của bước gom trên dữ liệu Wikipedia")
+    command.add_argument("--data", default="data/wiki", help="thư mục do lệnh wiki ghi")
+    command.add_argument("--out", default="out/entity/grouping-model")
+    command.add_argument("--pooling", choices=list(encoder.POOLINGS), default="mean",
+                         help="mean: trung bình cả đoạn; mark: vector tại dấu [M]")
+    command.add_argument("--epochs", type=int, default=train.EPOCHS)
+    command.add_argument("--batch", type=int, default=train.BATCH)
+    command.add_argument("--accumulate", type=int, default=train.ACCUMULATE, help="số lô cho một lần cập nhật")
+    command.add_argument("--lr", type=float, default=train.LEARNING_RATE)
+    command.add_argument("--temperature", type=float, default=train.TEMPERATURE)
+    command.add_argument("--seed", type=int, default=1)
+    command.add_argument("--device", choices=["auto", "cpu", "cuda"], default="auto")
+    command.add_argument("--limit", type=int, help="chỉ dạy trên chừng này node đầu (để thử)")
+    command.add_argument("--dump", help="tên bản dump đã dùng, để ghi vào train.json")
+    command.add_argument("--dump-sha1", help="mã kiểm của bản dump")
+    command.set_defaults(run=train.main)
+
+    command = commands.add_parser("group", help="gom node người trong out/ thành người")
+    command.add_argument("--out", default="out", help="thư mục có nodes.jsonl, id_map.jsonl; ghi kết quả vào đây")
+    command.add_argument("--to", help="ghi bốn file kết quả vào thư mục này thay cho --out, để xem trước")
+    command.add_argument("--model", default="out/entity/grouping-model", help="mô hình do group-train ghi")
+    command.add_argument("--report", default="out/entity/grouping/eval.json",
+                         help="báo cáo đo của đúng mô hình đó, để lấy ngưỡng")
+    command.add_argument("--device", choices=["auto", "cpu", "cuda"], default="auto")
+    command.set_defaults(run=run.main)
+
+    command = commands.add_parser("group-sample", help="rút mẫu cặp đã gom để chủ repo chấm tay")
+    command.add_argument("--out", default="out", help="thư mục có nodes.jsonl, id_map.jsonl, membership.jsonl")
+    command.add_argument("--data", default="data/branch_B.jsonl", help="để in mô tả của dòng cho người chấm")
+    command.add_argument("--review", default="out/review/group_pairs_sample.md")
+    command.add_argument("--seed", type=int, default=1)
+    command.set_defaults(run=sample.main)
+
     command = commands.add_parser("fetch-models", help="tải model đã ghim revision")
-    command.add_argument("--model", choices=choices, default="all")
+    command.add_argument("--model", choices=[*choices, ENCODER], default="all")
     command.set_defaults(run=_fetch_models)
     return top
 

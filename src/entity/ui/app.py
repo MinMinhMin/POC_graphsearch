@@ -1,4 +1,4 @@
-"""UI thử việc tách node người. Chạy từ gốc repo: .venv/bin/streamlit run src/entity/ui/app.py"""
+"""UI thử việc tách và gom node người. Chạy từ gốc repo: .venv/bin/streamlit run src/entity/ui/app.py"""
 import sys
 from pathlib import Path
 
@@ -8,9 +8,10 @@ if str(ROOT) not in sys.path:
 
 import streamlit as st  # noqa: E402
 
-from src.entity.ui import common, compare_page, find_page, label_page  # noqa: E402
+from src.entity.ui import common, compare_page, find_page, grade_page, group_page, label_page  # noqa: E402
 
-PAGES = {common.MAIN: find_page.render, common.COMPARE: compare_page.render, common.LABELS: label_page.render}
+PAGES = {common.MAIN: find_page.render, common.COMPARE: compare_page.render, common.LABELS: label_page.render,
+         common.GROUP: group_page.render, common.GRADE: grade_page.render}
 
 st.set_page_config(page_title="Trích node người", layout="wide")
 st.sidebar.markdown("**Trích node người**")

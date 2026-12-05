@@ -91,36 +91,38 @@ python3 -m src.graph export --ontology fixtures      # out/graph.json phải kh�
 
 ### 2.1. Input: `data/branch_B.jsonl`
 
-111.335 dòng, mỗi dòng một bản ghi.
+101.153 dòng, mỗi dòng một bản ghi.
+
+Đây là data **đã bỏ 10.182 bản ghi chép** (giống nhau mọi thứ trừ `id`, `g500k_hold`, `refresh`). Ai nhận file gốc 111.335 dòng thì chạy `python3 -m src.entity dedup` một lần: lệnh giữ bản gốc ở `data/branch_B.original.jsonl`, lọc `data/branch_B.jsonl` tại chỗ và ghi id bị bỏ cùng id được giữ vào `contract/duplicate_records.csv`. Còn đúng một cặp chép được giữ vì `fixtures/` dùng cả hai bản.
 
 | Trường | Kiểu | Ghi chú |
 |---|---|---|
 | `id` | string | Duy nhất |
-| `canonical_name` | string | 20.453 dòng có tên trùng với dòng khác |
-| `description` | string hoặc null | 24.288 dòng có giá trị |
+| `canonical_name` | string | 627 dòng có tên trùng với dòng khác |
+| `description` | string hoặc null | 14.432 dòng có giá trị |
 | `attrs` | object | 31 khóa, xem dưới |
-| `aliases` | list string | 785 dòng khác rỗng |
+| `aliases` | list string | 718 dòng khác rỗng |
 
-Khóa trong `attrs` (số dòng có khóa): `tier`, `branch` (111.335, luôn là `B`); `path` (111.332); `dang` (32.676); `source`, `import_batch` (32.563); `refresh`, `g500k_hold` (9.844, object); `category`, `description` (1.887); `where` (1.885); `visual_cues` (1.446, list); `aka` (1.219, list); `describe_source`, `describe_status` (428); `brand` (168, có null); các khóa còn lại dưới 160 dòng.
+Khóa trong `attrs` (số dòng có khóa): `tier`, `branch` (101.153, luôn là `B`); `path` (101.150); `dang` (28.755); `source`, `import_batch` (28.658); `refresh`, `g500k_hold` (2, object); `category`, `description` (1.684); `where` (1.683); `visual_cues` (1.259, list); `aka` (1.062, list); `describe_source`, `describe_status` (372); `brand` (142, có null); các khóa còn lại dưới 160 dòng.
 
-Gộp `description` và `attrs.description`: 24.393 dòng có mô tả. Data **không có trường quan hệ**.
+Gộp `description` và `attrs.description`: 14.537 dòng có mô tả. Data **không có trường quan hệ**.
 
 `attrs.path` có dạng `B › cấp1 › cấp2 › cấp3` (cấp3 có thể thiếu): 24 nhóm cấp 1, 229 nhóm cấp 2.
 
 | Nhóm cấp 1 | Bản ghi (có mô tả) | Nhóm cấp 1 | Bản ghi (có mô tả) |
 |---|---|---|---|
-| Người nổi tiếng & nhân vật công chúng | 44.946 (19.441) | Đời sống số & công nghệ cá nhân | 1.666 (4) |
-| Học tập & Giáo dục | 27.501 (926) | Ẩm thực & ăn uống của con người | 1.648 (99) |
-| Quân sự, an ninh & bảo vệ trật tự | 4.712 (45) | Thể thao & vận động | 1.232 (192) |
-| Trang phục & diện mạo | 3.960 (1.881) | Biểu diễn nghệ thuật & văn nghệ | 1.051 (580) |
-| Thủ công mỹ nghệ & nghề truyền thống | 3.111 (403) | Đời sống tâm linh & tín ngưỡng cá nhân | 867 (61) |
-| Chân dung & nhóm người | 2.865 (448) | Thiện nguyện & hoạt động cộng đồng | 837 (23) |
-| Sức khỏe & chăm sóc bản thân | 2.771 (11) | Vòng đời & nghi lễ | 727 (169) |
-| Nông nghiệp & sinh kế nông thôn | 2.414 (26) | Quan hệ & cộng đồng | 710 (0) |
-| Nghề nghiệp & lao động | 2.317 (23) | Chăm sóc & nuôi dưỡng người thân | 621 (29) |
-| Giải trí & đời sống tinh thần | 2.180 (5) | Di cư & đời sống xa xứ | 535 (2) |
-| Sinh hoạt & gia đình | 2.063 (2) | Tệ nạn, vi phạm & khủng hoảng cá nhân | 317 (1) |
-| Giao thông & đi lại thường nhật | 1.979 (20) | Đời sống công sở & lao động trí óc | 302 (2) |
+| Người nổi tiếng & nhân vật công chúng | 36.562 (11.339) | Đời sống số & công nghệ cá nhân | 1.666 (4) |
+| Học tập & Giáo dục | 27.499 (926) | Ẩm thực & ăn uống của con người | 1.600 (54) |
+| Quân sự, an ninh & bảo vệ trật tự | 4.682 (34) | Thể thao & vận động | 1.167 (127) |
+| Trang phục & diện mạo | 3.085 (1.008) | Biểu diễn nghệ thuật & văn nghệ | 795 (324) |
+| Thủ công mỹ nghệ & nghề truyền thống | 2.926 (218) | Đời sống tâm linh & tín ngưỡng cá nhân | 836 (32) |
+| Chân dung & nhóm người | 2.710 (294) | Thiện nguyện & hoạt động cộng đồng | 835 (21) |
+| Sức khỏe & chăm sóc bản thân | 2.765 (6) | Vòng đời & nghi lễ | 646 (88) |
+| Nông nghiệp & sinh kế nông thôn | 2.401 (13) | Quan hệ & cộng đồng | 710 (0) |
+| Nghề nghiệp & lao động | 2.303 (13) | Chăm sóc & nuôi dưỡng người thân | 607 (16) |
+| Giải trí & đời sống tinh thần | 2.178 (3) | Di cư & đời sống xa xứ | 535 (2) |
+| Sinh hoạt & gia đình | 2.058 (1) | Tệ nạn, vi phạm & khủng hoảng cá nhân | 317 (1) |
+| Giao thông & đi lại thường nhật | 1.966 (12) | Đời sống công sở & lao động trí óc | 301 (1) |
 
 Ngoài ra có 3 bản ghi không có `path`.
 
@@ -295,7 +297,7 @@ Kiểm các file có trong thư mục theo schema và liên kết giữa chúng:
 
 ### 2.12. `contract/record_flags.csv`
 
-`branch_B.jsonl` giữ nguyên. Lỗi dữ liệu và loại node đã kiểm tra theo từng bản ghi nằm ở file này; căn cứ và cách lọc ở `docs/report/branch_B_domain_audit.md`.
+Việc bỏ bản chép (2.1) là thay đổi duy nhất trên `branch_B.jsonl`. Lỗi dữ liệu và loại node đã kiểm tra theo từng bản ghi nằm ở file này; căn cứ và cách lọc ở `docs/report/branch_B_domain_audit.md`.
 
 ```csv
 record_id,flags,node_type,reason
@@ -303,13 +305,13 @@ record_id,flags,node_type,reason
 
 UTF-8, mỗi `record_id` một dòng, sắp theo `record_id`; nhiều cờ ngăn bằng `|`; mỗi dòng có ít nhất `flags` hoặc `node_type`.
 
-| Giá trị | Số dòng đợt đầu | Nghĩa | Cách xử lý |
+| Giá trị | Số dòng | Nghĩa | Cách xử lý |
 |---|---:|---|---|
-| `name_description_mismatch` | 54 | Mô tả nói về đối tượng khác hoặc là rác wiki | Không dùng mô tả để gộp hay làm thuộc tính; bước 4 loại cạnh lấy từ mô tả (2.9) |
-| `name_noise` | 320 | Tên có ghi chú biên tập, ký tự Cyrillic, lặp chữ hoặc mã số | Dọn tên cho node, giữ tên gốc trong `aliases` |
+| `name_description_mismatch` | 42 | Mô tả nói về đối tượng khác hoặc là rác wiki | Không dùng mô tả để gộp hay làm thuộc tính; bước 4 loại cạnh lấy từ mô tả (2.9) |
+| `name_noise` | 257 | Tên có ghi chú biên tập, ký tự Cyrillic, lặp chữ hoặc mã số | Dọn tên cho node, giữ tên gốc trong `aliases` |
 | `test_record` | 5 | Bản ghi thử hoặc placeholder | Không gộp với bản ghi thật |
-| `composite_name` | 21 | Tên ghép công ty và người | Node là `Person`; công ty là đối tượng được nhắc đến |
-| `node_type` = `Other` | 80 | Bản ghi đã kiểm tay là không phải một người cụ thể (tổ chức, công ty, sự kiện) | Dùng thay loại suy từ `path_groups.csv` |
+| `composite_name` | 11 | Tên ghép công ty và người | Node là `Person`; công ty là đối tượng được nhắc đến |
+| `node_type` = `Other` | 77 | Bản ghi đã kiểm tay là không phải một người cụ thể (tổ chức, công ty, sự kiện) | Dùng thay loại suy từ `path_groups.csv` |
 
 - Có cờ vẫn không xóa: mọi bản ghi vào `id_map`.
 - `feat/entity` chép `flags` vào `id_map`; `contract.check` báo lỗi nếu thiếu. `node_type` không bị `contract.check` ép; muốn đổi thì sửa file này.
@@ -337,9 +339,9 @@ Trước khi merge vào `main`: chạy `python3 -m unittest discover -s contract
 
 | Output | Yêu cầu | POC.md |
 |---|---|---|
-| `ontology/node_types.yaml` | Hai loại `Person`, `Other` xác định từ toàn bộ 111.335 bản ghi; `record_count` là số node mỗi loại | 2.2, D1 |
+| `ontology/node_types.yaml` | Hai loại `Person`, `Other` xác định từ toàn bộ 101.153 bản ghi; `record_count` là số node mỗi loại | 2.2, D1 |
 | `out/nodes.jsonl` | Mọi `node_type` có trong `node_types.yaml` | 2.2, D3 |
-| `out/id_map.jsonl` | Cả 111.335 bản ghi đều có mặt, mỗi bản ghi ít nhất một dòng (mục 2.4); dòng gộp có `reason`; gắn `flags` cho bản ghi lỗi, gồm mọi cờ đã khai ở 2.12 | 2.2, 2.4, D3 |
+| `out/id_map.jsonl` | Cả 101.153 bản ghi đều có mặt, mỗi bản ghi ít nhất một dòng (mục 2.4); dòng gộp có `reason`; gắn `flags` cho bản ghi lỗi, gồm mọi cờ đã khai ở 2.12 | 2.2, 2.4, D3 |
 | `out/mention_map.jsonl` | Mọi `target_id` tồn tại; không đủ căn cứ thì không gộp | 2.2 |
 | `src/entity/` | Lệnh `entity build`, `entity link`; chạy lại cùng input ra cùng output | 2.4, D4 |
 | `docs/ontology/nodes.md` | Loại node, thuộc tính, ví dụ | D1 |
@@ -357,7 +359,7 @@ Bản ghi cờ `name_description_mismatch`: nên bỏ qua mô tả khi trích, v
 
 | Output | Yêu cầu | POC.md |
 |---|---|---|
-| `eval/relation/candidates.jsonl` | Quét **mở** (không giới hạn danh sách quan hệ) trên toàn bộ 111.335 bản ghi: mô tả của 24.393 bản ghi, tên và `attrs` của tất cả | 2.1, 2.2 |
+| `eval/relation/candidates.jsonl` | Quét **mở** (không giới hạn danh sách quan hệ) trên toàn bộ 101.153 bản ghi: mô tả của 14.537 bản ghi, tên và `attrs` của tất cả | 2.1, 2.2 |
 | `ontology/relation_types.yaml` | Gom từ toàn bộ ứng viên; mỗi loại đủ trường ở 2.3, có `evidence_count` và ví dụ; không có hai loại trùng nghĩa; gồm quan hệ trong domain và giữa 3 domain. Merge bản đầu vào `main` ngay khi có, không đợi trích xong | 2.1, D1 |
 | `ontology/mention_types.yaml` | Mọi loại node của đầu quan hệ không có trong `node_types.yaml` | 2.1, D1 |
 | `out/edges.jsonl` | 100% qua `validate.py`; cạnh từ văn bản có `evidence` trích nguyên văn; cạnh từ metadata ghi rõ trường nguồn | 2.2, D3 |

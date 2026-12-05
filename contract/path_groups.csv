@@ -1,21 +1,21 @@
 level1,level2,record_count,with_description,node_type
 ,,3,0,Person
-Biểu diễn nghệ thuật & văn nghệ,Biểu diễn nghệ thuật & văn nghệ,1011,557,Other
-Biểu diễn nghệ thuật & văn nghệ,Ngâm thơ & kể chuyện diễn xướng,40,23,Other
-Chân dung & nhóm người,Khác,75,14,Other
+Biểu diễn nghệ thuật & văn nghệ,Biểu diễn nghệ thuật & văn nghệ,764,310,Other
+Biểu diễn nghệ thuật & văn nghệ,Ngâm thơ & kể chuyện diễn xướng,31,14,Other
+Chân dung & nhóm người,Khác,68,7,Other
 Chân dung & nhóm người,Lực lượng vũ trang & an ninh,60,0,Other
-Chân dung & nhóm người,Nhóm dân tộc thiểu số,852,312,Other
-Chân dung & nhóm người,Nhóm nghề nghiệp & lao động,1253,2,Other
-Chân dung & nhóm người,Nhóm thế hệ & độ tuổi,290,11,Other
-Chân dung & nhóm người,Tu sĩ & chức sắc tôn giáo,265,73,Other
-Chân dung & nhóm người,Vai trò cộng đồng & lãnh đạo truyền thống,70,36,Other
-Chăm sóc & nuôi dưỡng người thân,Chăm sóc & nuôi dưỡng người thân,502,17,Other
+Chân dung & nhóm người,Nhóm dân tộc thiểu số,747,207,Other
+Chân dung & nhóm người,Nhóm nghề nghiệp & lao động,1251,1,Other
+Chân dung & nhóm người,Nhóm thế hệ & độ tuổi,285,6,Other
+Chân dung & nhóm người,Tu sĩ & chức sắc tôn giáo,240,48,Other
+Chân dung & nhóm người,Vai trò cộng đồng & lãnh đạo truyền thống,59,25,Other
+Chăm sóc & nuôi dưỡng người thân,Chăm sóc & nuôi dưỡng người thân,493,9,Other
 Chăm sóc & nuôi dưỡng người thân,Chăm sóc & nuôi dưỡng trẻ nhỏ (dưới 6 tuổi),42,0,Other
-Chăm sóc & nuôi dưỡng người thân,Tập tục chăm sóc người thân theo dân tộc thiểu số,77,12,Other
+Chăm sóc & nuôi dưỡng người thân,Tập tục chăm sóc người thân theo dân tộc thiểu số,72,7,Other
 Di cư & đời sống xa xứ,Cộng đồng & hội đồng hương,22,2,Other
 Di cư & đời sống xa xứ,Di cư & đời sống xa xứ,509,0,Other
 Di cư & đời sống xa xứ,Thủ tục & giấy tờ xuất-nhập cảnh,4,0,Other
-Giao thông & đi lại thường nhật,Giao thông & đi lại thường nhật,1979,20,Other
+Giao thông & đi lại thường nhật,Giao thông & đi lại thường nhật,1966,12,Other
 Giải trí & đời sống tinh thần,Cosplay & hóa trang nhân vật,100,0,Other
 Giải trí & đời sống tinh thần,Cà phê & tụ họp bạn bè,165,0,Other
 Giải trí & đời sống tinh thần,Câu cá & thú vui ngoài trời tĩnh,87,0,Other
@@ -26,7 +26,7 @@ Giải trí & đời sống tinh thần,Hát karaoke & hát hò giải trí,57,0
 Giải trí & đời sống tinh thần,Khác,12,0,Other
 Giải trí & đời sống tinh thần,Làm đồ thủ công & sáng tạo tại nhà,80,0,Other
 Giải trí & đời sống tinh thần,Lễ hội âm nhạc & sự kiện giải trí ngoài trời,16,0,Other
-Giải trí & đời sống tinh thần,Mua sắm & dạo phố giải trí,149,4,Other
+Giải trí & đời sống tinh thần,Mua sắm & dạo phố giải trí,147,2,Other
 Giải trí & đời sống tinh thần,Nghe nhạc & thưởng thức âm nhạc sống,22,0,Other
 Giải trí & đời sống tinh thần,Nhiếp ảnh & quay phim nghiệp dư,97,0,Other
 Giải trí & đời sống tinh thần,Nuôi & chăm sóc thú cưng giải trí,293,0,Other
@@ -40,7 +40,7 @@ Học tập & Giáo dục,Cơ sở giáo dục đại học,95,47,Other
 Học tập & Giáo dục,Dạy học & Truyền đạt,23,0,Other
 Học tập & Giáo dục,Hoạt động học trên lớp,194,0,Other
 Học tập & Giáo dục,Hoạt động ngoại khóa & Trải nghiệm giáo dục,36,0,Other
-Học tập & Giáo dục,Lễ nghi nhà trường,875,0,Other
+Học tập & Giáo dục,Lễ nghi nhà trường,873,0,Other
 Học tập & Giáo dục,Thi cử & Tuyển sinh,46,0,Other
 Học tập & Giáo dục,Thực hành & Thực tập giáo dục,60,0,Other
 Học tập & Giáo dục,Trường phổ thông,25273,581,Other
@@ -50,35 +50,35 @@ Nghề nghiệp & lao động,Dịch vụ cá nhân & nghề sửa chữa,107,0,
 Nghề nghiệp & lao động,Giáo dục & truyền nghề truyền thống,21,0,Other
 Nghề nghiệp & lao động,Khai thác khoáng sản & tài nguyên thiên nhiên,64,0,Other
 Nghề nghiệp & lao động,"Lâm nghiệp, canh tác nương rẫy & khai thác lâm sản",115,0,Other
-Nghề nghiệp & lao động,Mưu sinh đô thị & buôn bán vỉa hè,1002,8,Other
-Nghề nghiệp & lao động,Nghề biểu diễn & nghệ nhân dân gian (thực hành lao động nghề),12,2,Other
+Nghề nghiệp & lao động,Mưu sinh đô thị & buôn bán vỉa hè,997,4,Other
+Nghề nghiệp & lao động,Nghề biểu diễn & nghệ nhân dân gian (thực hành lao động nghề),11,1,Other
 Nghề nghiệp & lao động,"Nghề kim loại, rèn đúc & chế tác",73,0,Other
-Nghề nghiệp & lao động,Ngư nghiệp & đánh bắt thủy sản,62,0,Other
-Nghề nghiệp & lao động,Nông nghiệp — trồng trọt & thu hoạch,157,0,Other
-Nghề nghiệp & lao động,Thủ công mỹ nghệ & nghề làng nghề truyền thống,123,13,Other
+Nghề nghiệp & lao động,Ngư nghiệp & đánh bắt thủy sản,61,0,Other
+Nghề nghiệp & lao động,Nông nghiệp — trồng trọt & thu hoạch,156,0,Other
+Nghề nghiệp & lao động,Thủ công mỹ nghệ & nghề làng nghề truyền thống,117,8,Other
 Nghề nghiệp & lao động,"Vận tải, bốc vác & giao thông lao động",244,0,Other
 Nghề nghiệp & lao động,Xây dựng & nghề thợ xây,167,0,Other
 Nghề nghiệp & lao động,Y tế & chữa bệnh truyền thống,21,0,Other
-Người nổi tiếng & nhân vật công chúng,Ca sĩ & nhạc sĩ,8497,7180,Person
-Người nổi tiếng & nhân vật công chúng,"Chính khách, lãnh đạo nhà nước & quân sự",4345,1750,Person
-Người nổi tiếng & nhân vật công chúng,Danh nhân lịch sử cổ-trung đại,4714,1703,Person
-Người nổi tiếng & nhân vật công chúng,"Diễn viên, nghệ sĩ điện ảnh & truyền hình",2637,42,Person
-Người nổi tiếng & nhân vật công chúng,Doanh nhân & lãnh đạo doanh nghiệp nổi tiếng,2618,1392,Person
-Người nổi tiếng & nhân vật công chúng,"Hoa hậu, người mẫu & nhân vật giải trí",5556,2871,Person
-Người nổi tiếng & nhân vật công chúng,"Nghệ nhân nhân dân, nghệ sĩ nhân dân & ưu tú",2402,35,Person
-Người nổi tiếng & nhân vật công chúng,"Nhà khoa học, học giả & nhà giáo nổi bật",3490,987,Person
-Người nổi tiếng & nhân vật công chúng,"Nhà văn, nhà thơ & nhà báo",4302,859,Person
-Người nổi tiếng & nhân vật công chúng,Thần nhân & nhân vật truyền thuyết dân gian,133,90,Person
-Người nổi tiếng & nhân vật công chúng,Vận động viên & huấn luyện viên thể thao,6252,2532,Person
-Nông nghiệp & sinh kế nông thôn,Canh tác lúa nước,714,2,Other
+Người nổi tiếng & nhân vật công chúng,Ca sĩ & nhạc sĩ,5201,3885,Person
+Người nổi tiếng & nhân vật công chúng,"Chính khách, lãnh đạo nhà nước & quân sự",3578,1008,Person
+Người nổi tiếng & nhân vật công chúng,Danh nhân lịch sử cổ-trung đại,4250,1285,Person
+Người nổi tiếng & nhân vật công chúng,"Diễn viên, nghệ sĩ điện ảnh & truyền hình",2567,42,Person
+Người nổi tiếng & nhân vật công chúng,Doanh nhân & lãnh đạo doanh nghiệp nổi tiếng,1995,782,Person
+Người nổi tiếng & nhân vật công chúng,"Hoa hậu, người mẫu & nhân vật giải trí",4209,1554,Person
+Người nổi tiếng & nhân vật công chúng,"Nghệ nhân nhân dân, nghệ sĩ nhân dân & ưu tú",2399,35,Person
+Người nổi tiếng & nhân vật công chúng,"Nhà khoa học, học giả & nhà giáo nổi bật",3114,623,Person
+Người nổi tiếng & nhân vật công chúng,"Nhà văn, nhà thơ & nhà báo",3928,527,Person
+Người nổi tiếng & nhân vật công chúng,Thần nhân & nhân vật truyền thuyết dân gian,90,47,Person
+Người nổi tiếng & nhân vật công chúng,Vận động viên & huấn luyện viên thể thao,5231,1551,Person
+Nông nghiệp & sinh kế nông thôn,Canh tác lúa nước,713,1,Other
 Nông nghiệp & sinh kế nông thôn,Chăn nuôi gia súc & gia cầm,270,0,Other
 Nông nghiệp & sinh kế nông thôn,Khai thác lâm sản & tài nguyên rừng,63,0,Other
-Nông nghiệp & sinh kế nông thôn,Khác,57,4,Other
-Nông nghiệp & sinh kế nông thôn,Làm vườn & trồng cây ăn quả,277,4,Other
-Nông nghiệp & sinh kế nông thôn,Mò cua bắt ốc & lợp tôm,73,2,Other
-Nông nghiệp & sinh kế nông thôn,Nghề muối,39,10,Other
+Nông nghiệp & sinh kế nông thôn,Khác,55,2,Other
+Nông nghiệp & sinh kế nông thôn,Làm vườn & trồng cây ăn quả,275,2,Other
+Nông nghiệp & sinh kế nông thôn,Mò cua bắt ốc & lợp tôm,72,1,Other
+Nông nghiệp & sinh kế nông thôn,Nghề muối,34,5,Other
 Nông nghiệp & sinh kế nông thôn,Nuôi trồng thủy sản truyền thống,110,0,Other
-Nông nghiệp & sinh kế nông thôn,Sơ chế & bảo quản nông thủy sản,405,4,Other
+Nông nghiệp & sinh kế nông thôn,Sơ chế & bảo quản nông thủy sản,403,2,Other
 Nông nghiệp & sinh kế nông thôn,Trồng dâu nuôi tằm & ươm tơ,47,0,Other
 Nông nghiệp & sinh kế nông thôn,Trồng màu & canh tác rẫy,109,0,Other
 Nông nghiệp & sinh kế nông thôn,Đánh bắt thủy sản biển,174,0,Other
@@ -94,27 +94,27 @@ Quan hệ & cộng đồng,Tương trợ & giúp đỡ xóm làng,109,0,Other
 Quan hệ & cộng đồng,Tụ họp bạn bè & câu lạc bộ sở thích,225,0,Other
 "Quân sự, an ninh & bảo vệ trật tự",Biên phòng & bộ đội biên giới,162,0,Other
 "Quân sự, an ninh & bảo vệ trật tự",Bảo vệ & an ninh tư nhân,73,0,Other
-"Quân sự, an ninh & bảo vệ trật tự",Bộ đội & lục quân,1684,14,Other
-"Quân sự, an ninh & bảo vệ trật tự",Công an & cảnh sát,1030,5,Other
+"Quân sự, an ninh & bảo vệ trật tự",Bộ đội & lục quân,1671,14,Other
+"Quân sự, an ninh & bảo vệ trật tự",Công an & cảnh sát,1028,5,Other
 "Quân sự, an ninh & bảo vệ trật tự",Cảnh khuyển & động vật nghiệp vụ,34,0,Other
 "Quân sự, an ninh & bảo vệ trật tự",Cảnh sát giao thông & tuần tra đường bộ,77,0,Other
 "Quân sự, an ninh & bảo vệ trật tự",Cấp cứu 115 & xe cứu thương,29,0,Other
 "Quân sự, an ninh & bảo vệ trật tự",Cứu hỏa & phòng cháy chữa cháy,349,0,Other
-"Quân sự, an ninh & bảo vệ trật tự",Dân quân tự vệ & dự bị động viên,158,20,Other
-"Quân sự, an ninh & bảo vệ trật tự",Hải quân & cảnh sát biển,274,4,Other
-"Quân sự, an ninh & bảo vệ trật tự",Không quân & phòng không,137,0,Other
+"Quân sự, an ninh & bảo vệ trật tự",Dân quân tự vệ & dự bị động viên,149,11,Other
+"Quân sự, an ninh & bảo vệ trật tự",Hải quân & cảnh sát biển,273,3,Other
+"Quân sự, an ninh & bảo vệ trật tự",Không quân & phòng không,136,0,Other
 "Quân sự, an ninh & bảo vệ trật tự",Kiểm lâm & bảo vệ rừng,551,0,Other
-"Quân sự, an ninh & bảo vệ trật tự",Nghi lễ & lễ tân quân sự,117,2,Other
+"Quân sự, an ninh & bảo vệ trật tự",Nghi lễ & lễ tân quân sự,113,1,Other
 "Quân sự, an ninh & bảo vệ trật tự",Tìm kiếm cứu nạn & ứng phó thảm họa,37,0,Other
 Sinh hoạt & gia đình,Bữa ăn & mâm cơm gia đình,94,0,Other
 Sinh hoạt & gia đình,Chăm sóc & nuôi dưỡng trẻ nhỏ,515,0,Other
 Sinh hoạt & gia đình,Chăn nuôi vật nhỏ quanh nhà,12,0,Other
 Sinh hoạt & gia đình,Dọn dẹp & giữ gìn nhà cửa,6,0,Other
-Sinh hoạt & gia đình,Giặt giũ & chăm sóc quần áo,129,0,Other
+Sinh hoạt & gia đình,Giặt giũ & chăm sóc quần áo,128,0,Other
 Sinh hoạt & gia đình,Học hành & đọc sách trong gia đình,35,0,Other
 Sinh hoạt & gia đình,Ngủ & nghỉ ngơi,138,0,Other
 Sinh hoạt & gia đình,Nấu nướng & bếp núc,52,0,Other
-Sinh hoạt & gia đình,Sinh hoạt & gia đình,901,2,Other
+Sinh hoạt & gia đình,Sinh hoạt & gia đình,897,1,Other
 Sinh hoạt & gia đình,Sửa chữa nhỏ & thủ công trong nhà,45,0,Other
 Sinh hoạt & gia đình,Trồng cây & chăm sóc vườn hộ gia đình,23,0,Other
 Sinh hoạt & gia đình,Vui chơi & giải trí trong nhà,12,0,Other
@@ -124,14 +124,14 @@ Sức khỏe & chăm sóc bản thân,Khám chữa bệnh & điều trị Tây y
 Sức khỏe & chăm sóc bản thân,Làm đẹp da mặt & thẩm mỹ,213,0,Other
 Sức khỏe & chăm sóc bản thân,Nha khoa,123,0,Other
 Sức khỏe & chăm sóc bản thân,Phục hồi chức năng & vật lý trị liệu,188,0,Other
-Sức khỏe & chăm sóc bản thân,"Spa, massage & liệu pháp cơ thể",162,2,Other
+Sức khỏe & chăm sóc bản thân,"Spa, massage & liệu pháp cơ thể",161,1,Other
 Sức khỏe & chăm sóc bản thân,Sức khỏe thai sản & sinh sản,160,0,Other
 Sức khỏe & chăm sóc bản thân,Sức khỏe tâm thần & tâm lý trị liệu,168,0,Other
 Sức khỏe & chăm sóc bản thân,Tập thể dục & thể hình,573,0,Other
 Sức khỏe & chăm sóc bản thân,Vệ sinh & chăm sóc cá nhân hàng ngày,74,0,Other
-Sức khỏe & chăm sóc bản thân,Y học cổ truyền & dân gian,108,9,Other
+Sức khỏe & chăm sóc bản thân,Y học cổ truyền & dân gian,103,5,Other
 Sức khỏe & chăm sóc bản thân,"Yoga, thiền & dưỡng sinh",419,0,Other
-Thiện nguyện & hoạt động cộng đồng,Thiện nguyện & hoạt động cộng đồng,837,23,Other
+Thiện nguyện & hoạt động cộng đồng,Thiện nguyện & hoạt động cộng đồng,835,21,Other
 Thể thao & vận động,Bóng bàn,21,0,Other
 Thể thao & vận động,Bóng chuyền,35,0,Other
 Thể thao & vận động,Bóng rổ,14,0,Other
@@ -148,33 +148,33 @@ Thể thao & vận động,Quần vợt & tennis,10,0,Other
 Thể thao & vận động,Thể thao khuyết tật & Paralympic,36,0,Other
 Thể thao & vận động,Thể thao khác,42,0,Other
 Thể thao & vận động,Thể thao mạo hiểm & leo núi,34,0,Other
-Thể thao & vận động,Trò chơi dân gian & thể thao truyền thống,53,4,Other
-Thể thao & vận động,Võ thuật & võ cổ truyền,452,188,Other
+Thể thao & vận động,Trò chơi dân gian & thể thao truyền thống,51,2,Other
+Thể thao & vận động,Võ thuật & võ cổ truyền,389,125,Other
 Thể thao & vận động,Điền kinh,52,0,Other
 Thể thao & vận động,Đua thuyền & thể thao mặt nước,49,0,Other
 Thể thao & vận động,Đạp xe thể thao,74,0,Other
-Thủ công mỹ nghệ & nghề truyền thống,Chạm khắc & điêu khắc gỗ,216,59,Other
-Thủ công mỹ nghệ & nghề truyền thống,Chạm khắc đá mỹ nghệ,130,28,Other
-Thủ công mỹ nghệ & nghề truyền thống,Dệt & se sợi truyền thống,344,50,Other
-Thủ công mỹ nghệ & nghề truyền thống,In & làm tranh dân gian thủ công,116,36,Other
-Thủ công mỹ nghệ & nghề truyền thống,Làm giấy thủ công & đồ vàng mã,80,2,Other
-Thủ công mỹ nghệ & nghề truyền thống,Làm gốm & đất nung,252,14,Other
-Thủ công mỹ nghệ & nghề truyền thống,Làm hương truyền thống,305,12,Other
-Thủ công mỹ nghệ & nghề truyền thống,Làm nhạc cụ truyền thống,154,89,Other
-Thủ công mỹ nghệ & nghề truyền thống,Làm nón & mũ truyền thống,129,19,Other
-Thủ công mỹ nghệ & nghề truyền thống,Làm đồ gỗ tre sơn & trang sức tự nhiên,51,11,Other
+Thủ công mỹ nghệ & nghề truyền thống,Chạm khắc & điêu khắc gỗ,188,31,Other
+Thủ công mỹ nghệ & nghề truyền thống,Chạm khắc đá mỹ nghệ,116,14,Other
+Thủ công mỹ nghệ & nghề truyền thống,Dệt & se sợi truyền thống,320,26,Other
+Thủ công mỹ nghệ & nghề truyền thống,In & làm tranh dân gian thủ công,101,21,Other
+Thủ công mỹ nghệ & nghề truyền thống,Làm giấy thủ công & đồ vàng mã,79,1,Other
+Thủ công mỹ nghệ & nghề truyền thống,Làm gốm & đất nung,246,8,Other
+Thủ công mỹ nghệ & nghề truyền thống,Làm hương truyền thống,300,7,Other
+Thủ công mỹ nghệ & nghề truyền thống,Làm nhạc cụ truyền thống,112,47,Other
+Thủ công mỹ nghệ & nghề truyền thống,Làm nón & mũ truyền thống,120,10,Other
+Thủ công mỹ nghệ & nghề truyền thống,Làm đồ gỗ tre sơn & trang sức tự nhiên,46,6,Other
 Thủ công mỹ nghệ & nghề truyền thống,Làm đồ thủy tinh & men sứ trang trí,6,0,Other
 Thủ công mỹ nghệ & nghề truyền thống,Nghề đan móc len & thủ công sợi hiện đại truyền thống,27,0,Other
-Thủ công mỹ nghệ & nghề truyền thống,Nhuộm & in hoa văn vải,166,13,Other
-Thủ công mỹ nghệ & nghề truyền thống,Rèn & đúc kim loại truyền thống,265,9,Other
-Thủ công mỹ nghệ & nghề truyền thống,Sơn mài & khảm trai,109,6,Other
-Thủ công mỹ nghệ & nghề truyền thống,Thêu ren & may thủ công,361,6,Other
-Thủ công mỹ nghệ & nghề truyền thống,Thủ công da & đồ da truyền thống,38,3,Other
-Thủ công mỹ nghệ & nghề truyền thống,Đan lát mây tre nứa,322,40,Other
-Thủ công mỹ nghệ & nghề truyền thống,Điêu khắc tượng & phù điêu tôn giáo,40,6,Other
-Trang phục & diện mạo,Diện mạo đặc trưng & phong tục làm đẹp,50,35,Other
-Trang phục & diện mạo,Thời trang & phong cách ăn mặc Việt Nam đặc trưng,24,6,Other
-Trang phục & diện mạo,Trang phục & diện mạo,3886,1840,Other
+Thủ công mỹ nghệ & nghề truyền thống,Nhuộm & in hoa văn vải,160,7,Other
+Thủ công mỹ nghệ & nghề truyền thống,Rèn & đúc kim loại truyền thống,261,5,Other
+Thủ công mỹ nghệ & nghề truyền thống,Sơn mài & khảm trai,107,4,Other
+Thủ công mỹ nghệ & nghề truyền thống,Thêu ren & may thủ công,358,3,Other
+Thủ công mỹ nghệ & nghề truyền thống,Thủ công da & đồ da truyền thống,37,2,Other
+Thủ công mỹ nghệ & nghề truyền thống,Đan lát mây tre nứa,305,23,Other
+Thủ công mỹ nghệ & nghề truyền thống,Điêu khắc tượng & phù điêu tôn giáo,37,3,Other
+Trang phục & diện mạo,Diện mạo đặc trưng & phong tục làm đẹp,34,19,Other
+Trang phục & diện mạo,Thời trang & phong cách ăn mặc Việt Nam đặc trưng,21,3,Other
+Trang phục & diện mạo,Trang phục & diện mạo,3030,986,Other
 "Tệ nạn, vi phạm & khủng hoảng cá nhân","Buôn lậu, hàng giả & gian lận thương mại",16,0,Other
 "Tệ nạn, vi phạm & khủng hoảng cá nhân",Bạo hành & xâm hại trẻ em,24,1,Other
 "Tệ nạn, vi phạm & khủng hoảng cá nhân",Bạo lực thể xác & ẩu đả,9,0,Other
@@ -187,12 +187,12 @@ Trang phục & diện mạo,Trang phục & diện mạo,3886,1840,Other
 "Tệ nạn, vi phạm & khủng hoảng cá nhân","Trộm cắp, cướp giật & gian lận tài sản",15,0,Other
 "Tệ nạn, vi phạm & khủng hoảng cá nhân",Tín dụng đen & đòi nợ thuê,20,0,Other
 "Tệ nạn, vi phạm & khủng hoảng cá nhân",Vi phạm giao thông nghiêm trọng & tai nạn do vi phạm,10,0,Other
-Vòng đời & nghi lễ,Lễ cưới hỏi,279,49,Other
-Vòng đời & nghi lễ,Lễ giỗ & thờ cúng tổ tiên,53,32,Other
-Vòng đời & nghi lễ,Lễ mừng thọ,25,14,Other
-Vòng đời & nghi lễ,Lễ sinh nở & sau sinh,56,21,Other
-Vòng đời & nghi lễ,Lễ tang ma & cải táng,193,46,Other
-Vòng đời & nghi lễ,Lễ trưởng thành,121,7,Other
+Vòng đời & nghi lễ,Lễ cưới hỏi,256,26,Other
+Vòng đời & nghi lễ,Lễ giỗ & thờ cúng tổ tiên,38,17,Other
+Vòng đời & nghi lễ,Lễ mừng thọ,18,7,Other
+Vòng đời & nghi lễ,Lễ sinh nở & sau sinh,46,11,Other
+Vòng đời & nghi lễ,Lễ tang ma & cải táng,170,23,Other
+Vòng đời & nghi lễ,Lễ trưởng thành,118,4,Other
 Đời sống công sở & lao động trí óc,Giao dịch & đàm phán kinh doanh,21,0,Other
 Đời sống công sở & lao động trí óc,Họp hành & hội ý nội bộ,31,0,Other
 Đời sống công sở & lao động trí óc,Làm việc tại bàn giấy & văn phòng,42,0,Other
@@ -203,7 +203,7 @@ Vòng đời & nghi lễ,Lễ trưởng thành,121,7,Other
 Đời sống công sở & lao động trí óc,Tiếp tân & lễ tân văn phòng,14,0,Other
 Đời sống công sở & lao động trí óc,Trực tổng đài & chăm sóc khách hàng,14,0,Other
 Đời sống công sở & lao động trí óc,Đào tạo & tập huấn tại nơi làm việc,16,0,Other
-Đời sống công sở & lao động trí óc,Đời sống & sinh hoạt nơi công sở,67,2,Other
+Đời sống công sở & lao động trí óc,Đời sống & sinh hoạt nơi công sở,66,1,Other
 Đời sống số & công nghệ cá nhân,Chơi game điện tử,84,0,Other
 Đời sống số & công nghệ cá nhân,Giao tiếp & nhắn tin số,138,0,Other
 Đời sống số & công nghệ cá nhân,Giải trí & streaming số,214,0,Other
@@ -214,18 +214,18 @@ Vòng đời & nghi lễ,Lễ trưởng thành,121,7,Other
 Đời sống số & công nghệ cá nhân,Sử dụng AI & công nghệ thông minh cá nhân,112,1,Other
 Đời sống số & công nghệ cá nhân,Sử dụng mạng xã hội,277,0,Other
 Đời sống số & công nghệ cá nhân,Thanh toán & tài chính số,141,0,Other
-Đời sống tâm linh & tín ngưỡng cá nhân,Cúng giỗ & cúng rằm tại gia,55,30,Other
-Đời sống tâm linh & tín ngưỡng cá nhân,Khất thực & cúng dường cá nhân,17,6,Other
+Đời sống tâm linh & tín ngưỡng cá nhân,Cúng giỗ & cúng rằm tại gia,40,15,Other
+Đời sống tâm linh & tín ngưỡng cá nhân,Khất thực & cúng dường cá nhân,14,3,Other
 Đời sống tâm linh & tín ngưỡng cá nhân,Phong thủy & kiêng kỵ cá nhân,4,0,Other
 Đời sống tâm linh & tín ngưỡng cá nhân,Thực hành tâm linh đầu năm & ngày lành,20,0,Other
 Đời sống tâm linh & tín ngưỡng cá nhân,Xem bói & tử vi cá nhân,5,0,Other
-Đời sống tâm linh & tín ngưỡng cá nhân,· Đời sống tâm linh & tín ngưỡng cá nhân,766,25,Other
+Đời sống tâm linh & tín ngưỡng cá nhân,· Đời sống tâm linh & tín ngưỡng cá nhân,753,14,Other
 Ẩm thực & ăn uống của con người,Nhậu & uống bia rượu cộng đồng,108,0,Other
 Ẩm thực & ăn uống của con người,Nấu ăn & chế biến thực phẩm tại nhà,161,0,Other
 Ẩm thực & ăn uống của con người,Tụ họp & liên hoan ăn uống,318,0,Other
-Ẩm thực & ăn uống của con người,Uống trà & cà phê truyền thống,328,4,Other
-Ẩm thực & ăn uống của con người,Ăn chay & kiêng theo tín ngưỡng,58,30,Other
-Ẩm thực & ăn uống của con người,Ăn cỗ & tiệc tùng nghi lễ,62,24,Other
+Ẩm thực & ăn uống của con người,Uống trà & cà phê truyền thống,324,2,Other
+Ẩm thực & ăn uống của con người,Ăn chay & kiêng theo tín ngưỡng,43,15,Other
+Ẩm thực & ăn uống của con người,Ăn cỗ & tiệc tùng nghi lễ,52,14,Other
 Ẩm thực & ăn uống của con người,Ăn hàng & ăn ngoài quán,144,0,Other
-Ẩm thực & ăn uống của con người,Ăn vặt & thưởng thức ẩm thực đường phố,301,12,Other
-Ẩm thực & ăn uống của con người,Đi chợ & mua sắm thực phẩm,168,29,Other
+Ẩm thực & ăn uống của con người,Ăn vặt & thưởng thức ẩm thực đường phố,296,7,Other
+Ẩm thực & ăn uống của con người,Đi chợ & mua sắm thực phẩm,154,16,Other
