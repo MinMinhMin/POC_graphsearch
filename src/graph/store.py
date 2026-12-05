@@ -5,16 +5,24 @@ Hai bản cài đặt cùng giao diện:
                 NEO4J_PASSWORD, NEO4J_DATABASE.
   MemoryStore : giữ trong bộ nhớ (tùy chọn ghi ra file JSON), dùng để test khi chưa có Docker.
 
-Database giữ hai thứ:
+Database giữ:
   - sổ cái (:_Ledger): toàn bộ đầu vào đã nạp (state của build.py). Nhờ đó nạp thêm lô luôn
     cho kết quả bằng dựng một lần từ hợp mọi lô.
   - graph: node (:Entity:<node_type>) và quan hệ (loại quan hệ lấy từ ontology), dựng từ sổ cái.
+  - chỉ mục tên: (:NameKey {key})-[:NAMES]->(:Entity), khóa theo resolve.node_keys, có ràng buộc unique
+    (tức có index); thêm full-text index trên n.name_folded để tìm theo từng từ.
+  - (:_Meta {id: "graph"}): bộ dữ liệu và thư mục ontology của lần nạp gần nhất.
+
+Tìm tên và truy vấn chạy trên database; chỉ export và bản đối chiếu Python mới đọc cả graph về.
 """
 import json
 import os
 import re
+import time
+from datetime import datetime, timezone
 from pathlib import Path
 
+from src.graph import edgefilter, resolve
 from src.graph.build import KINDS, canonical, empty_state, relation_id
 
 IDENTIFIER = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
@@ -42,6 +50,9 @@ def rel_props(rel, symmetric=False):
     for name, value in attributes.items():
         if name != "conflicts" and value is not None and isinstance(value, (str, int, float, bool)):
             props[f"attr_{name}"] = value
+    for name in edgefilter.FILTER_ATTRIBUTES:  # khóa chuẩn hóa (bỏ dấu) để lọc theo chức vụ, vị trí không phụ thuộc dấu
+        if f"attr_{name}" in props:  # có cả khi khóa rỗng ("-"): missing_filter_keys phân biệt "chưa nạp lại" với "không có chữ"
+            props[edgefilter.prop(name)] = edgefilter.key(attributes[name])
     return {k: v for k, v in props.items() if v is not None}
 
 
@@ -50,8 +61,14 @@ def node_props(node):
         "node_id": node["node_id"], "node_type": node["node_type"], "name": node["name"],
         "aliases": node["aliases"], "source_ids": node["source_ids"], "external": node["external"],
         "attributes_json": canonical(node["attributes"]),
+        "name_folded": resolve.folded_name_text(node["name"], node["aliases"]),
     }
     return props
+
+
+def lucene_term(word):
+    """Một từ đưa vào câu truy vấn full-text: thoát mọi ký tự đặc biệt của Lucene."""
+    return re.sub(r'([+\-&|!(){}\[\]^"~*?:\\/])', r"\\\1", word)
 
 
 class MemoryStore:
@@ -92,6 +109,21 @@ class MemoryStore:
     def query(self, cypher, params=None):
         raise NotImplementedError("MemoryStore không chạy Cypher")
 
+    def name_index(self):
+        return resolve.NameIndex(self.graph or {"nodes": [], "relationships": []})
+
+    def filter_values(self):
+        return edgefilter.values_of(self.graph or {"relationships": []})
+
+    def set_meta(self, meta):
+        self.meta = dict(meta)
+
+    def get_meta(self):
+        return getattr(self, "meta", {})
+
+    def missing_filter_keys(self):
+        return 0
+
     def close(self):
         pass
 
@@ -103,15 +135,28 @@ class Neo4jStore:
         except ImportError as error:
             raise SystemExit("Thiếu thư viện neo4j: pip install -r src/graph/requirements.txt") from error
         self.database = database or os.environ.get("NEO4J_DATABASE", "neo4j")
+        self.uri = uri or os.environ.get("NEO4J_URI", "bolt://localhost:7687")
+        # Cảnh báo kiểu "property key chưa có" khi database còn rỗng chỉ gây nhiễu.
         self.driver = GraphDatabase.driver(
-            uri or os.environ.get("NEO4J_URI", "bolt://localhost:7687"),
+            self.uri,
             auth=(user or os.environ.get("NEO4J_USER", "neo4j"),
-                  password or os.environ.get("NEO4J_PASSWORD", "pocgraph123")))
+                  password or os.environ.get("NEO4J_PASSWORD", "pocgraph123")),
+            notifications_min_severity="OFF")
         self.driver.verify_connectivity()
         self._schema()
 
+    # Thời gian Neo4j server tự báo cho câu gần nhất (ms): chờ có kết quả đầu tiên + đọc hết kết quả.
+    # Không gồm mạng và phần driver; đo latency dùng để tách thời gian database khỏi thời gian của app.
+    last_server_ms = None
+
+    @staticmethod
+    def _server_ms(summary):
+        parts = [summary.result_available_after, summary.result_consumed_after]
+        return float(sum(p for p in parts if p is not None)) if any(p is not None for p in parts) else None
+
     def _run(self, query, **params):
-        records, _, _ = self.driver.execute_query(query, params, database_=self.database)
+        records, summary, _ = self.driver.execute_query(query, params, database_=self.database)
+        self.last_server_ms = self._server_ms(summary)
         return [record.data() for record in records]
 
     def _schema(self):
@@ -119,8 +164,13 @@ class Neo4jStore:
                   "FOR (n:Entity) REQUIRE n.node_id IS UNIQUE")
         self._run("CREATE CONSTRAINT ledger_lid IF NOT EXISTS "
                   "FOR (l:_Ledger) REQUIRE l.lid IS UNIQUE")
+        self._run("CREATE CONSTRAINT name_key IF NOT EXISTS "
+                  "FOR (k:NameKey) REQUIRE k.key IS UNIQUE")
+        self._run("CREATE FULLTEXT INDEX entity_name_folded IF NOT EXISTS "
+                  "FOR (n:Entity) ON EACH [n.name_folded]")
 
     def reset(self):
+        self._forget_filters()
         # IN TRANSACTIONS chỉ chạy được ở giao dịch tự động, không qua execute_query.
         with self.driver.session(database=self.database) as session:
             session.run("MATCH (n) CALL (n) { DETACH DELETE n } IN TRANSACTIONS OF 10000 ROWS").consume()
@@ -146,6 +196,7 @@ class Neo4jStore:
 
     def sync_graph(self, graph, ontology):
         """Đưa database về đúng graph: thêm, cập nhật và xóa phần không còn."""
+        self._forget_filters()
         all_types = sorted(ontology.node_types)
         by_type = {}
         for node in graph["nodes"]:
@@ -166,6 +217,18 @@ class Neo4jStore:
                     + "FOREACH (_ IN CASE WHEN row.external THEN [1] ELSE [] END | SET n:External) "
                       "FOREACH (_ IN CASE WHEN row.external THEN [] ELSE [1] END | REMOVE n:External)",
                     rows=rows[i:i + BATCH])
+
+        name_rows = [{"node_id": n["node_id"],
+                      "keys": [{"key": k, "matched": m} for k, m in resolve.node_keys(n["name"], n["aliases"])]}
+                     for n in graph["nodes"]]
+        for i in range(0, len(name_rows), BATCH):
+            self._run(
+                "UNWIND $rows AS row MATCH (n:Entity {node_id: row.node_id}) "
+                "OPTIONAL MATCH (n)<-[old:NAMES]-(:NameKey) DELETE old "
+                "WITH DISTINCT n, row UNWIND row.keys AS k "
+                "MERGE (key:NameKey {key: k.key}) MERGE (key)-[r:NAMES]->(n) SET r.matched = k.matched",
+                rows=name_rows[i:i + BATCH])
+        self._run("MATCH (k:NameKey) WHERE NOT (k)-[:NAMES]->() DELETE k")
 
         keys, by_relation = [], {}
         for rel in graph["relationships"]:
@@ -199,7 +262,116 @@ class Neo4jStore:
         return {"nodes": nodes, "relationships": rels}
 
     def query(self, cypher, params=None):
+        self._forget_filters()  # câu này có thể ghi: bảng giá trị lọc và kết quả kiểm khóa dựng lại ở lần hỏi sau
         return self._run(cypher, **(params or {}))
+
+    def read(self, cypher, params=None):
+        """Chạy câu Cypher trong giao dịch chỉ đọc; trả bản ghi gốc của driver (giữ được Path, Node).
+
+        Câu có ghi (CREATE, MERGE, DELETE, SET...) bị Neo4j từ chối thay vì chạy.
+        """
+        from neo4j import READ_ACCESS
+        def work(tx):
+            result = tx.run(cypher, params or {})
+            records = list(result)
+            return records, self._server_ms(result.consume())
+
+        with self.driver.session(database=self.database, default_access_mode=READ_ACCESS) as session:
+            records, self.last_server_ms = session.execute_read(work)
+        return records
+
+    # Tìm tên ---------------------------------------------------------------------------------------
+
+    def name_index(self):
+        return resolve.StoreIndex(self)
+
+    # Bảng giá trị lọc được dựng lại mỗi câu hỏi nếu không nhớ: quét mọi cạnh, mà graph đổi rất ít. Nhớ tối đa FILTER_TTL
+    # giây (một tiến trình khác, ví dụ lệnh load, có thể đổi database mà tiến trình này không biết) và bỏ khi chính nó ghi.
+    FILTER_TTL = 30.0
+    _filter_cache = None
+    _keys_ok_until = 0.0
+
+    def _forget_filters(self):
+        self._filter_cache, self._keys_ok_until = None, 0.0
+
+    def filter_values(self):
+        """[{"relation", "attribute", "key", "value", "count"}]: giá trị lọc có trên cạnh (mỗi khóa kèm một cách viết gốc)."""
+        cached = self._filter_cache
+        if cached and time.monotonic() - cached[0] < self.FILTER_TTL:
+            return [dict(v) for v in cached[1]]
+        out = self._read_filter_values()
+        self._filter_cache = (time.monotonic(), out)
+        return [dict(v) for v in out]
+
+    def _read_filter_values(self):
+        out = []
+        for attribute in edgefilter.FILTER_ATTRIBUTES:
+            prop = edgefilter.prop(attribute)
+            rows = self._run(
+                f"MATCH ()-[r]->() WHERE r.{prop} IS NOT NULL "
+                f"RETURN type(r) AS relation, r.{prop} AS key, count(*) AS count, "
+                f"head(collect(r.attr_{attribute})) AS value")
+            out += [{"relation": r["relation"], "attribute": attribute, "key": r["key"], "value": r["value"],
+                     "count": r["count"]} for r in rows]
+        return sorted(out, key=lambda r: (r["relation"], r["attribute"], r["key"]))
+
+    def missing_filter_keys(self):
+        """Số cạnh có thuộc tính lọc mà chưa có khóa chuẩn hóa: database nạp bằng bản cũ, cần nạp lại.
+
+        Kết quả 0 được nhớ FILTER_TTL giây (mỗi câu hỏi có lọc đều kiểm, mà quét mọi cạnh); kết quả khác 0 không nhớ để
+        nạp lại xong là dùng được ngay.
+        """
+        if time.monotonic() < self._keys_ok_until:
+            return 0
+        total = 0
+        for attribute in edgefilter.FILTER_ATTRIBUTES:
+            rows = self._run(f"MATCH ()-[r]->() WHERE r.attr_{attribute} IS NOT NULL AND r.{edgefilter.prop(attribute)} IS NULL "
+                             "RETURN count(r) AS n")
+            total += rows[0]["n"]
+        if total == 0:
+            self._keys_ok_until = time.monotonic() + self.FILTER_TTL
+        return total
+
+    _CANDIDATE = ("n.node_id AS node_id, n.name AS name, n.node_type AS node_type, "
+                  "COUNT { (n)--(:Entity) } AS n_relations, "
+                  "[(n)-[r]-(o:Entity) | {relation: type(r), "
+                  " direction: CASE WHEN startNode(r) = n THEN 'out' ELSE 'in' END, name: o.name}]"
+                  "[..%d] AS neighbours" % resolve.NEIGHBOURS)
+
+    def lookup_names(self, keys, types):
+        """Ứng viên cho từng khóa tên (có tiền tố mức), qua index trên :NameKey(key)."""
+        rows = self._run(
+            "UNWIND $keys AS k MATCH (:NameKey {key: k})-[m:NAMES]->(n:Entity) "
+            "WHERE size($types) = 0 OR n.node_type IN $types "
+            f"RETURN k AS key, split(k, ':')[0] AS match, m.matched AS matched, {self._CANDIDATE}",
+            keys=keys, types=types)
+        return rows
+
+    def search_names(self, words, types, limit):
+        """Tìm theo từng từ (đã bỏ dấu) trên full-text index: mọi từ phải có mặt."""
+        text = " AND ".join(lucene_term(w) for w in words)
+        return self._run(
+            "CALL db.index.fulltext.queryNodes('entity_name_folded', $text) YIELD node AS n, score "
+            "WHERE size($types) = 0 OR n.node_type IN $types "
+            f"RETURN 'partial' AS match, n.name AS matched, {self._CANDIDATE} "
+            "ORDER BY score DESC LIMIT $limit",
+            text=text, types=types, limit=limit)
+
+    # Thông tin chung -------------------------------------------------------------------------------
+
+    def stats(self):
+        nodes = self._run("MATCH (n:Entity) RETURN n.node_type AS type, n.external AS external, count(*) AS count "
+                          "ORDER BY type")
+        rels = self._run("MATCH (:Entity)-[r]->(:Entity) RETURN type(r) AS type, count(*) AS count ORDER BY type")
+        return {"nodes": nodes, "relationships": rels}
+
+    def set_meta(self, meta):
+        self._run("MERGE (m:_Meta {id: 'graph'}) SET m += $meta",
+                  meta={**meta, "loaded_at": datetime.now(timezone.utc).isoformat(timespec="seconds")})
+
+    def get_meta(self):
+        rows = self._run("MATCH (m:_Meta {id: 'graph'}) RETURN properties(m) AS meta")
+        return rows[0]["meta"] if rows else {}
 
     def close(self):
         self.driver.close()

@@ -1,0 +1,33 @@
+# [graph-query] Ontology riêng của bộ gold (src/graph/gold.py). Không phải ontology của dự án.
+- name: Company
+  origin: poc
+  domain: People & Lifestyle
+  meaning: ''
+  attributes: []
+  path_groups: []
+  record_count: 0
+  example_record_ids: []
+- name: Organization
+  origin: data
+  domain: People & Lifestyle
+  meaning: ''
+  attributes: []
+  path_groups: []
+  record_count: 0
+  example_record_ids: []
+- name: Event
+  origin: poc
+  domain: People & Lifestyle
+  meaning: ''
+  attributes: []
+  path_groups: []
+  record_count: 0
+  example_record_ids: []
+- name: Project
+  origin: poc
+  domain: People & Lifestyle
+  meaning: ''
+  attributes: []
+  path_groups: []
+  record_count: 0
+  example_record_ids: []

@@ -1,0 +1,22 @@
+# [graph-query] Giao diện src/ui/app.py
+[server]
+headless = true
+address = "127.0.0.1"
+port = 8501
+
+[client]
+toolbarMode = "minimal"
+
+[browser]
+gatherUsageStats = false
+
+[theme]
+base = "light"
+primaryColor = "#1F7A6B"
+backgroundColor = "#EEF2F3"
+secondaryBackgroundColor = "#FFFFFF"
+textColor = "#1E2B3A"
+# Be Vietnam Pro được thiết kế cho dấu tiếng Việt; không tải được (máy không có mạng) thì dùng sans-serif.
+font = "Be Vietnam Pro:https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap, sans-serif"
+codeFont = "JetBrains Mono:https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap, monospace"
+headingFontWeights = [700, 600, 600, 600, 600, 600]

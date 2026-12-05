@@ -1,5 +1,6 @@
 # [graph-query] Một lệnh chạy database và pipeline demo trên fixtures:
 #   docker compose up --build graph
+# Giao diện hỏi đáp (http://localhost:8501), nạp dữ liệu từ thanh bên:  docker compose up --build ui
 # Chỉ chạy database (để chạy lệnh từ máy):  docker compose up -d neo4j
 # Mật khẩu mặc định chỉ dùng cho POC chạy cục bộ; đổi bằng biến môi trường NEO4J_PASSWORD.
 services:
@@ -41,6 +42,26 @@ services:
         python -m src.graph export --ontology fixtures &&
         python -m src.graph scenarios --ontology fixtures --show-query &&
         python -m src.graph report --ontology fixtures
+
+  ui:
+    build:
+      context: .
+      dockerfile: src/ui/Dockerfile
+    depends_on:
+      neo4j:
+        condition: service_healthy
+    environment:
+      NEO4J_URI: bolt://neo4j:7687
+      NEO4J_USER: neo4j
+      NEO4J_PASSWORD: ${NEO4J_PASSWORD:-pocgraph123}
+      # LLM phân tích câu hỏi (tùy chọn; thiếu thì dùng bộ luật). Chỉ gửi câu hỏi và ontology, không gửi dữ liệu graph.
+      CLOUD_BASE_URL: ${CLOUD_BASE_URL:-}
+      CLOUD_API_KEY: ${CLOUD_API_KEY:-}
+      CLOUD_MODEL: ${CLOUD_MODEL:-}
+    ports:
+      - "127.0.0.1:8501:8501"
+    volumes:
+      - ./out:/app/out
 
 volumes:
   neo4j_data:

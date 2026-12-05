@@ -9,3 +9,7 @@ __pycache__/
 .serena/
 .superpowers/
 CLAUDE.local.md
+.env
+
+# trang duyệt đáp án (chứa mô tả người thật, sinh lại bằng eval/graph/bench/make_review.py)
+eval/graph/bench/**/review.html

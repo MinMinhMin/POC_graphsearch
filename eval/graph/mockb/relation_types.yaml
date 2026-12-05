@@ -1,0 +1,224 @@
+# [graph-query] Ontology riêng của bộ gold (src/graph/gold.py). Không phải ontology của dự án.
+- name: works_for
+  origin: poc
+  group: Organizational
+  meaning: 'Làm việc hoặc giữ chức vụ tại tổ chức (gold: thêm Organization, School)'
+  source:
+    types:
+    - Person
+    domain: null
+  target:
+    types:
+    - Company
+    - Organization
+    - School
+    domain: null
+  inverse: ''
+  symmetric: false
+  constraints: []
+  attributes:
+  - role
+  - start_date
+  - end_date
+  extracted_by_team: true
+  evidence_count: 0
+  example_record_ids: []
+- name: owns
+  origin: poc
+  group: Ownership
+  meaning: ''
+  source:
+    types:
+    - Person
+    domain: null
+  target:
+    types:
+    - Company
+    - Organization
+    domain: null
+  inverse: ''
+  symmetric: false
+  constraints: []
+  attributes: []
+  extracted_by_team: true
+  evidence_count: 0
+  example_record_ids: []
+- name: participates_in
+  origin: poc
+  group: Event
+  meaning: ''
+  source:
+    types:
+    - Person
+    domain: null
+  target:
+    types:
+    - Event
+    domain: null
+  inverse: ''
+  symmetric: false
+  constraints: []
+  attributes:
+  - role
+  extracted_by_team: true
+  evidence_count: 0
+  example_record_ids: []
+- name: subsidiary_of
+  origin: poc
+  group: Business
+  meaning: ''
+  source:
+    types:
+    - Company
+    domain: null
+  target:
+    types:
+    - Company
+    domain: null
+  inverse: ''
+  symmetric: false
+  constraints: []
+  attributes: []
+  extracted_by_team: true
+  evidence_count: 0
+  example_record_ids: []
+- name: develops
+  origin: poc
+  group: Production
+  meaning: ''
+  source:
+    types:
+    - Company
+    domain: null
+  target:
+    types:
+    - Project
+    domain: null
+  inverse: ''
+  symmetric: false
+  constraints: []
+  attributes: []
+  extracted_by_team: true
+  evidence_count: 0
+  example_record_ids: []
+- name: organizes
+  origin: poc
+  group: Event
+  meaning: ''
+  source:
+    types:
+    - Company
+    - Organization
+    domain: null
+  target:
+    types:
+    - Event
+    domain: null
+  inverse: ''
+  symmetric: false
+  constraints: []
+  attributes: []
+  extracted_by_team: true
+  evidence_count: 0
+  example_record_ids: []
+- name: hosts
+  origin: poc
+  group: Event
+  meaning: ''
+  source:
+    types:
+    - Project
+    domain: null
+  target:
+    types:
+    - Event
+    domain: null
+  inverse: ''
+  symmetric: false
+  constraints: []
+  attributes: []
+  extracted_by_team: true
+  evidence_count: 0
+  example_record_ids: []
+- name: spouse_of
+  origin: data
+  group: Social
+  meaning: ''
+  source:
+    types:
+    - Person
+    domain: null
+  target:
+    types:
+    - Person
+    domain: null
+  inverse: ''
+  symmetric: true
+  constraints: []
+  attributes: &id001
+  - start_date
+  - end_date
+  extracted_by_team: true
+  evidence_count: 0
+  example_record_ids: []
+- name: plays_for
+  origin: data
+  group: Organizational
+  meaning: Thi đấu cho câu lạc bộ, đội tuyển (đề xuất cho feat/relation)
+  source:
+    types:
+    - Person
+    domain: null
+  target:
+    types:
+    - Organization
+    domain: null
+  inverse: ''
+  symmetric: false
+  constraints: []
+  attributes:
+  - position
+  - start_date
+  - end_date
+  extracted_by_team: true
+  evidence_count: 0
+  example_record_ids: []
+- name: studied_at
+  origin: data
+  group: Social
+  meaning: Học tại cơ sở giáo dục (đề xuất cho feat/relation)
+  source:
+    types:
+    - Person
+    domain: null
+  target:
+    types:
+    - School
+    domain: null
+  inverse: ''
+  symmetric: false
+  constraints: []
+  attributes: *id001
+  extracted_by_team: true
+  evidence_count: 0
+  example_record_ids: []
+- name: part_of
+  origin: data
+  group: Organizational
+  meaning: Cơ sở giáo dục thuộc hệ thống, tổ chức (đề xuất cho feat/relation)
+  source:
+    types:
+    - School
+    domain: null
+  target:
+    types:
+    - Company
+    - Organization
+    domain: null
+  inverse: ''
+  symmetric: false
+  constraints: []
+  attributes: []
+  extracted_by_team: true
+  evidence_count: 0
+  example_record_ids: []

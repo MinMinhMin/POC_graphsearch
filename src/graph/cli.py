@@ -5,7 +5,10 @@
   python3 -m src.graph scenarios          chạy kịch bản queries/scenarios.yaml
   python3 -m src.graph find TÊN           tìm node theo tên người dùng gõ, in ứng viên
   python3 -m src.graph ask --name TÊN --chain a,^b   tìm node xuất phát rồi chạy chuỗi quan hệ
-  python3 -m src.graph report             ghi out/reports/graph.json
+  python3 -m src.graph nl "CÂU HỎI"      câu hỏi tiếng Việt -> chuỗi quan hệ -> Cypher -> kết quả
+  python3 -m src.graph bench             đo latency cả luồng hỏi đáp (p50, p95 theo từng bước)
+  python3 -m src.graph nlbench           chấm rules, llm, auto trên bộ câu hỏi tiếng Việt có đáp án độc lập
+  python3 -m src.graph report            ghi out/reports/graph.json
 
 Mặc định: --in out, --out out, --ontology ontology. Backend chọn bằng --backend hoặc GRAPH_BACKEND
 (neo4j | memory; mặc định neo4j). Mã thoát: 0 thành công, 1 có lỗi hoặc kịch bản không đạt.
@@ -21,7 +24,7 @@ from pathlib import Path
 import yaml
 
 from contract.validate import load_ontology
-from src.graph import build, query, resolve
+from src.graph import build, edgefilter, query, resolve
 from src.graph.store import open_store
 
 STATE_FILE = ".memory_state.json"
@@ -39,25 +42,37 @@ def reason_kind(reason):
     return reason.split(":")[0] if reason.startswith(("source", "target")) else reason.split(";")[0]
 
 
-def cmd_load(args):
-    batch, found = build.read_batch(args.input)
+def load_dir(store, input_dir, ontology_dir, reset=False):
+    """Nạp một lô (thư mục theo TASK_SPLIT mục 2) vào store.
+
+    Trả (graph, cạnh bị loại của lô này, danh sách file đã đọc); graph None khi thư mục không có file nào.
+    """
+    batch, found = build.read_batch(input_dir)
     if not found:
-        print(f"không thấy file đầu vào nào trong {args.input}", file=sys.stderr)
-        return 2
-    ontology = load_ontology(args.ontology)
-    store = open_store(args.backend, args.state)
-    try:
-        if args.reset:
-            store.reset()
-        state = build.apply_batch(store.read_state(), batch)
-        graph, rejected, reasons = build.build_graph(state, ontology, build.ontology_version(args.ontology))
-        store.write_state(state)
-        store.sync_graph(graph, ontology)
-    finally:
-        store.close()
+        return None, [], found
+    ontology = load_ontology(ontology_dir)
+    if reset:
+        store.reset()
+    state = build.apply_batch(store.read_state(), batch)
+    graph, rejected, _ = build.build_graph(state, ontology, build.ontology_version(ontology_dir))
+    store.write_state(state)
+    store.sync_graph(graph, ontology)
+    store.set_meta({"dataset": str(input_dir), "ontology_dir": str(ontology_dir)})
     in_batch = {build.edge_key(e) for e in batch["edges"]}
     out_rows = [{"edge": r["edge"], "reason": r["reason"]} for r in rejected
                 if build.edge_key(r["edge"]) in in_batch]
+    return graph, out_rows, found
+
+
+def cmd_load(args):
+    store = open_store(args.backend, args.state)
+    try:
+        graph, out_rows, found = load_dir(store, args.input, args.ontology, args.reset)
+    finally:
+        store.close()
+    if graph is None:
+        print(f"không thấy file đầu vào nào trong {args.input}", file=sys.stderr)
+        return 2
     write_jsonl(Path(args.out) / "rejected_edges.jsonl", out_rows)
     print(f"đã đọc: {', '.join(found)}")
     print(f"graph: {len(graph['nodes'])} node, {len(graph['relationships'])} quan hệ; "
@@ -127,23 +142,13 @@ def cmd_scenarios(args):
     return 0 if ok == len(results) else 1
 
 
-def load_graph_or_exit(args):
+def cmd_find(args):
+    """Tìm node theo tên. Neo4j: tra trên index trong database; memory: dựng chỉ mục từ graph đã lưu."""
     store = open_store(args.backend, args.state)
     try:
-        graph = read_graph(store, args.ontology)
-    except BaseException:
+        status, found = resolve.resolve(store.name_index(), args.name, set(args.type) or None)
+    finally:
         store.close()
-        raise
-    if graph is None:
-        store.close()
-        raise SystemExit("database chưa có graph; chạy load trước")
-    return store, graph
-
-
-def cmd_find(args):
-    store, graph = load_graph_or_exit(args)
-    store.close()
-    status, found = resolve.resolve(resolve.NameIndex(graph), args.name, set(args.type) or None)
     for candidate in found[:args.limit]:
         print(resolve.describe(candidate))
     print({"none": "không thấy node nào", "one": "một ứng viên", "many": f"{len(found)} ứng viên, chọn một node_id"}[status])
@@ -151,19 +156,25 @@ def cmd_find(args):
 
 
 def cmd_ask(args):
+    """Chạy một chuỗi quan hệ từ node tìm theo tên hoặc node_id.
+
+    Neo4j: chạy Cypher trên database, không đọc cả graph; thêm --check để so với bản đối chiếu Python.
+    memory: chỉ có bản đối chiếu Python.
+    """
     if bool(args.name) == bool(args.node_id):
         print("cần đúng một trong --name và --node-id", file=sys.stderr)
         return 1
     ontology = load_ontology(args.ontology)
-    store, graph = load_graph_or_exit(args)
+    store = open_store(args.backend, args.state)
     try:
+        index = store.name_index()
         if args.node_id:
-            if args.node_id not in {n["node_id"] for n in graph["nodes"]}:
+            if not _node_exists(store, args.node_id):
                 print(f"không có node_id {args.node_id}", file=sys.stderr)
                 return 1
             node_id = args.node_id
         else:
-            status, found = resolve.resolve(resolve.NameIndex(graph), args.name, set(args.type) or None)
+            status, found = resolve.resolve(index, args.name, set(args.type) or None)
             if status != "one":
                 for candidate in found[:args.limit]:
                     print(resolve.describe(candidate))
@@ -172,7 +183,10 @@ def cmd_ask(args):
             node_id = found[0]["node_id"]
         params = {query.NODE_ID_PARAM: node_id}
         chain = [step.strip() for step in args.chain.split(",") if step.strip()]
-        oracle = query.traverse(graph, chain, params, ontology)
+        oracle = None
+        if args.backend == "memory" or args.check:
+            graph = read_graph(store, args.ontology)
+            oracle = query.traverse(graph, chain, params, ontology)
         try:
             rows = store.query(query.chain_to_cypher(chain, params, ontology), params)
             actual = sorted(({"node_id": r["node_id"], "name": r["name"]} for r in rows),
@@ -185,10 +199,185 @@ def cmd_ask(args):
     for row in actual:
         print(f"{row['node_id']}  {row['name']}")
     print(f"{len(actual)} kết quả")
-    if actual != oracle:
+    if oracle is not None and actual != oracle:
         print("CẢNH BÁO: kết quả Cypher khác bản đối chiếu Python", file=sys.stderr)
         return 1
     return 0
+
+
+def _node_exists(store, node_id):
+    if hasattr(store, "read"):
+        return bool(store.read("MATCH (n:Entity {node_id: $id}) RETURN 1", {"id": node_id}))
+    graph = store.read_graph() or {"nodes": []}
+    return node_id in {n["node_id"] for n in graph["nodes"]}
+
+
+def cmd_nl(args):
+    """Câu hỏi tiếng Việt -> chuỗi quan hệ -> Cypher -> kết quả trên Neo4j."""
+    from src.graph import engine, llm, nl
+    client = None if args.mode == "rules" else llm.ChatClient.from_env()
+    store = open_store(args.backend, args.state)
+    try:
+        # Ontology đi cùng dữ liệu: lấy thư mục ghi lúc nạp, trừ khi chỉ định --ontology.
+        ontology = load_ontology(args.ontology or (store.get_meta() or {}).get("ontology_dir") or "ontology")
+        out = engine.answer(args.question, store, ontology, client, args.mode, args.node_id, args.limit)
+    finally:
+        store.close()
+    if args.json:
+        print(json.dumps(out, ensure_ascii=False, indent=2))
+        return 0 if out["status"] == "answered" else 1
+    for error in out["parse_errors"]:
+        print(f"(bỏ qua {error})")
+    plan = out["plan"]
+    if plan:
+        steps = " → ".join(f"{s} ({nl.step_label(s)})" for s in plan["chain"]) or (
+            f"(thuộc tính: {nl.attribute_label(plan['attribute'])})" if plan["intent"] == "attribute"
+            else "(quan hệ quanh thực thể)")
+        shown_filters = "".join(
+            f"; lọc {edgefilter.label(f['attribute'], plan['chain'][f['step']].lstrip('^'))} \"{f['value']}\" ở bước {f['step'] + 1}"
+            for f in plan.get("filters") or [])
+        print(f"phân tích [{plan['parser']}]: thực thể \"{plan['entity']}\"; chuỗi {steps}{shown_filters}")
+    for note in out["notes"]:
+        print(f"lưu ý: {note}")
+    if out["status"] == "choose":
+        for candidate in out["candidates"][:args.limit]:
+            print(resolve.describe(candidate))
+        print("nhiều ứng viên: chạy lại với --node-id")
+        return 2
+    if out["status"] != "answered":
+        print(out["error"], file=sys.stderr)
+        return 1
+    if out["homonyms"]:
+        print("cùng tên gốc còn: " + "; ".join(f"{c['name']} ({c['node_id']})" for c in out["homonyms"]))
+    result = out["result"]
+    print(f"xuất phát từ {out['start']['name']} ({out['start']['node_id']})")
+    if result.get("attribute"):
+        print(f"{result['attribute']['label']}: {result['attribute']['value']}")
+        print(format_timings(out["timings"]))
+        return 0
+    try:  # điền sẵn giá trị: dán thẳng vào Neo4j Browser được; ứng dụng vẫn chạy câu có tham số
+        shown = query.inline_params(result["cypher"], result["params"])
+    except (KeyError, TypeError, ValueError):
+        shown = result["cypher"]
+    print("Cypher (dán thẳng vào Neo4j Browser):\n  " + shown.replace("\n", "\n  "))
+    for row in result["rows"]:
+        extra = f"  [{row['relation']} {'→' if row['direction'] == 'out' else '←'}]" if "relation" in row else \
+            f"  ({row['support']} đường)"
+        for attribute, values in (row.get("filter_values") or {}).items():
+            extra += f"  {attribute}: {'; '.join(str(v) for v in values)}"
+        if result.get("shown"):
+            value = row.get("attribute")
+            extra += f"  {result['shown']['label']}: {'—' if value is None else value}"
+        print(f"{row['node_id']}  {row['name']}  {row['node_type']}{extra}")
+    print(f"{len(result['rows'])} kết quả" + (f" (còn nữa, đã cắt ở {args.limit}; thêm --limit để xem hết)"
+                                             if result.get("truncated") else ""))
+    print(format_timings(out["timings"]))
+    return 0
+
+
+def format_timings(t):
+    from src.graph.latency import STAGE_LABELS
+    parts = [f"{STAGE_LABELS[k].lower()} {t[k]:.1f}" for k in ("parse_ms", "llm_ms", "resolve_ms", "cypher_ms",
+                                                              "neo4j_server_ms") if t[k] or k == "cypher_ms"]
+    return f"latency: tổng {t['total_ms']:.1f} ms ({', '.join(parts)}; {t['db_calls']} lần gọi database)"
+
+
+def _dataset_questions(path):
+    items = yaml.safe_load(Path(path).read_text(encoding="utf-8")) or []
+    return [s["question"] for s in items if s.get("status", "supported") == "supported"]
+
+
+def cmd_bench(args):
+    """Đo latency cả luồng hỏi đáp trên Neo4j: chạy mỗi câu hỏi warmup lần (bỏ qua) rồi repeats lần."""
+    from src.graph import latency, llm
+    client = None if args.mode == "rules" else llm.ChatClient.from_env()
+    store = open_store(args.backend, args.state)
+    try:
+        meta = store.get_meta() or {}
+        ontology = load_ontology(args.ontology or meta.get("ontology_dir") or "ontology")
+        questions = args.question
+        if not questions:
+            candidates = [args.scenarios] if args.scenarios else \
+                [Path(meta.get("dataset") or ".") / "scenarios.yaml", Path("queries/scenarios.yaml")]
+            path = next((Path(c) for c in candidates if Path(c).exists()), None)
+            if path is None:
+                print("không có file kịch bản: chỉ định --scenarios hoặc --question", file=sys.stderr)
+                return 1
+            questions = _dataset_questions(path)
+            print(f"câu hỏi từ {path}")
+        if args.mode != "rules" and client is None:
+            print("LLM chưa cấu hình (CLOUD_*): đo với bộ luật")
+        report = latency.bench(store, ontology, questions, client, args.mode, args.repeats, args.warmup, args.limit,
+                               progress=lambda i, n: print(f"\r{i}/{n} câu", end="", file=sys.stderr))
+        print(file=sys.stderr)
+    finally:
+        store.close()
+    print(f"{len(questions)} câu hỏi x {args.repeats} lần (bỏ {args.warmup} lần khởi động), mode {args.mode}; ms\n")
+    print(f"{'tổng p50':>9} {'p95':>7} {'lần đầu':>8} {'phân tích':>9} {'LLM':>6} {'tìm node':>8} "
+          f"{'Cypher':>7} {'server':>7}  câu hỏi")
+    for q in report["questions"]:
+        st = q["stages"]
+        if st["total_ms"] is None:
+            continue
+        print(f"{st['total_ms']['p50']:9.1f} {st['total_ms']['p95']:7.1f} {q['cold_total_ms']:8.1f} "
+              f"{st['parse_ms']['p50']:9.1f} {st['llm_ms']['p50']:6.1f} {st['resolve_ms']['p50']:8.1f} "
+              f"{st['cypher_ms']['p50']:7.1f} {st['neo4j_server_ms']['p50']:7.1f}  "
+              f"{q['question'][:60]}{'' if q['status'] == 'answered' else '  [' + q['status'] + ']'}")
+    print(f"\n{'bước':<24} {'p50':>8} {'p95':>8} {'trung bình':>10} {'lớn nhất':>9}")
+    for stage, label in latency.STAGE_LABELS.items():
+        sm = report["overall"][stage]
+        if sm:
+            print(f"{label:<24} {sm['p50']:8.1f} {sm['p95']:8.1f} {sm['mean']:10.1f} {sm['max']:9.1f}")
+    if args.save:
+        path = Path(args.out) / "reports" / "latency.json"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps({"branch": "feat/graph-query", "commit": git_commit(), **report},
+                                   ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        print(f"\nđã ghi {path}")
+    return 0
+
+
+def cmd_nlbench(args):
+    """Chấm bộ phân tích câu hỏi (rules, llm, auto) trên eval/graph/bench/questions.yaml; không ghi database."""
+    from src.graph import llm, nlbench
+    questions = nlbench.load_questions(args.questions, args.split)
+    skipped = len(nlbench.load_questions(args.questions, args.split, include_rejected=True)) - len(questions)
+    if skipped:
+        print(f"bỏ {skipped} câu thuộc nhóm người duyệt chấm Sai (review: rejected); sửa SPEC rồi dựng lại bộ câu hỏi",
+              file=sys.stderr)
+    modes = [m for m in args.modes.split(",") if m]
+    bad = sorted(set(modes) - set(nlbench.MODES))
+    if bad:
+        print(f"chế độ không hợp lệ: {', '.join(bad)} (chọn trong {', '.join(nlbench.MODES)})", file=sys.stderr)
+        return 2
+    client = llm.ChatClient.from_env() if set(modes) - {"rules"} else None
+    if client is None and set(modes) - {"rules"}:
+        print("LLM chưa cấu hình (CLOUD_*): bỏ qua chế độ llm và auto", file=sys.stderr)
+    store = open_store(args.backend, args.state)
+    try:
+        meta = store.get_meta() or {}
+        nlbench.check_dataset(store, questions)
+        ontology = load_ontology(args.ontology or meta.get("ontology_dir") or "ontology")
+        report = nlbench.run(questions, store, ontology, client, modes,
+                             progress=lambda m, i, n: print(f"\r{m}: {i}/{n}", end="", file=sys.stderr))
+        print(file=sys.stderr)
+    finally:
+        store.close()
+    info = {"dataset": meta.get("dataset"), "split": args.split, "commit": git_commit(),
+            "llm_model": os.environ.get("CLOUD_MODEL") if client else None}
+    print(nlbench.render_markdown(report, {k: v for k, v in info.items() if v}))
+    if args.save:
+        json_path, md_path = nlbench.save(report, args.save, info)
+        print(f"\nđã ghi {json_path} và {md_path}", file=sys.stderr)
+    status = 0
+    if args.baseline:
+        baseline = json.loads(Path(args.baseline).read_text(encoding="utf-8"))
+        for mode, items in nlbench.regressions(report, baseline).items():
+            for item in items:
+                print(f"HỒI QUY [{mode}] {item['id']}: {item['question']} ({', '.join(item['labels'])})",
+                      file=sys.stderr)
+                status = 1
+    return status
 
 
 def git_commit():
@@ -241,7 +430,8 @@ def parser():
     sub = p.add_subparsers(dest="command", required=True)
 
     def common(sp, scenarios=False):
-        sp.add_argument("--ontology", default="ontology")
+        sp.add_argument("--ontology", help="thư mục ontology (mặc định ontology; lệnh nl: ontology của lô "
+                                            "đã nạp vào database)")
         sp.add_argument("--out", default="out")
         sp.add_argument("--backend", choices=("neo4j", "memory"), default=os.environ.get("GRAPH_BACKEND", "neo4j"))
         sp.add_argument("--state", help="file lưu trạng thái cho backend memory (mặc định <out>/" + STATE_FILE + ")")
@@ -274,7 +464,37 @@ def parser():
     ask.add_argument("--chain", required=True, help="chuỗi quan hệ cách nhau bằng dấu phẩy, ví dụ works_for,^works_for")
     ask.add_argument("--type", action="append", default=[], help="chỉ lấy node_type này khi tìm theo tên")
     ask.add_argument("--limit", type=int, default=10)
+    ask.add_argument("--check", action="store_true", help="so kết quả Cypher với bản đối chiếu Python (đọc cả graph)")
     ask.set_defaults(func=cmd_ask)
+    nlp = sub.add_parser("nl", help=cmd_nl.__doc__)
+    common(nlp)
+    nlp.add_argument("question")
+    nlp.add_argument("--mode", choices=("auto", "llm", "pick", "rules"), default="auto",
+                     help="auto: LLM nếu đã cấu hình CLOUD_*, lỗi thì dùng luật")
+    nlp.add_argument("--node-id", help="chọn node xuất phát khi tên khớp nhiều node")
+    nlp.add_argument("--limit", type=int, default=50)
+    nlp.add_argument("--json", action="store_true")
+    nlp.set_defaults(func=cmd_nl)
+    bench = sub.add_parser("bench", help=cmd_bench.__doc__)
+    common(bench)
+    bench.add_argument("--scenarios", help="lấy câu hỏi supported từ file này (mặc định scenarios.yaml của lô "
+                                           "đã nạp, rồi queries/scenarios.yaml)")
+    bench.add_argument("--question", action="append", default=[], help="câu hỏi cần đo (lặp được)")
+    bench.add_argument("--repeats", type=int, default=10)
+    bench.add_argument("--warmup", type=int, default=1)
+    bench.add_argument("--mode", choices=("auto", "llm", "pick", "rules"), default="rules")
+    bench.add_argument("--limit", type=int, default=50)
+    bench.add_argument("--save", action="store_true", help="ghi <out>/reports/latency.json")
+    bench.set_defaults(func=cmd_bench)
+    nlb = sub.add_parser("nlbench", help=cmd_nlbench.__doc__)
+    common(nlb)
+    nlb.add_argument("--questions", default="eval/graph/bench/questions.yaml")
+    nlb.add_argument("--split", choices=("all", "dev", "test", "fresh"), default="all",
+                     help="dev để chỉnh luật và prompt, test chỉ để chấm; mặc định chạy cả hai")
+    nlb.add_argument("--modes", default="rules,llm,auto", help="các chế độ cách nhau bằng dấu phẩy: rules, llm, auto, pick (pick: LLM chọn bước trong danh sách)")
+    nlb.add_argument("--save", metavar="THƯ_MỤC", help="ghi nlbench.json và nlbench.md vào thư mục này")
+    nlb.add_argument("--baseline", metavar="FILE", help="nlbench.json cũ: thoát mã 1 nếu câu từng đạt nay không đạt")
+    nlb.set_defaults(func=cmd_nlbench)
     report = sub.add_parser("report")
     common(report, scenarios=True)
     report.set_defaults(func=cmd_report)
@@ -282,7 +502,11 @@ def parser():
 
 
 def main(argv=None):
+    from src.graph.llm import load_env
+    load_env()  # .env ở gốc repo (NEO4J_*, CLOUD_*); không ghi đè biến đã đặt
     args = parser().parse_args(argv)
+    if args.ontology is None and args.command not in ("nl", "bench", "nlbench"):
+        args.ontology = "ontology"
     if args.state is None and args.backend == "memory":
         args.state = str(Path(args.out) / STATE_FILE)
     return args.func(args)

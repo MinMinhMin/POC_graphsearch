@@ -1,0 +1,1282 @@
+# [graph-query] Bộ câu hỏi tiếng Việt, baseline đợt 1 (sinh bằng eval/graph/bench/make_bench.py, không sửa tay).
+# Graph: eval/graph/silver. Đáp án (start, chain, expected) do Claude ghi ngày 2026-12-04. review: claude-mock là chưa
+# người duyệt; đã chấm bằng review.html thì là tên người duyệt, doubt (nghi ngờ) hoặc rejected (sai, loại khỏi điểm).
+#
+# dataset: tên thư mục trong eval/graph mà đáp án dựng trên đó (database phải đang nạp đúng bộ này).
+# kind: answer | empty | ambiguous | out_of_scope.  split: dev (chỉnh luật, prompt) | test (chỉ để chấm).
+# Các biến thể cùng group chung đáp án và chung split.
+# start: node_id xuất phát (ambiguous: mọi ứng viên trùng tên; out_of_scope: rỗng).
+# expected: node_id cuối chuỗi, khớp một-một (thiếu hay thừa một node đều sai).
+- id: B01-1
+  dataset: silver
+  group: B01
+  split: test
+  kind: answer
+  variant: dau
+  question: Phạm Nhật Vượng làm việc ở đâu?
+  hops: 1
+  direction: forward
+  start: &id001
+  - 40546c50-6c7e-4fd0-aa79-e3ec7740ea0f
+  start_names:
+  - Phạm Nhật Vượng
+  chain: &id002
+  - works_for
+  expected: &id003
+  - m:116b9e36e5c64f4f
+  expected_names:
+  - Vingroup
+  review: claude-mock
+  note: ''
+- id: B01-2
+  dataset: silver
+  group: B01
+  split: test
+  kind: answer
+  variant: khong_dau
+  question: pham nhat vuong lam viec o dau
+  hops: 1
+  direction: forward
+  start: *id001
+  start_names:
+  - Phạm Nhật Vượng
+  chain: *id002
+  expected: *id003
+  expected_names:
+  - Vingroup
+  review: claude-mock
+  note: ''
+- id: B02-1
+  dataset: silver
+  group: B02
+  split: dev
+  kind: answer
+  variant: dau
+  question: Huỳnh Tấn Tài từng thi đấu cho câu lạc bộ nào?
+  hops: 1
+  direction: forward
+  start: &id004
+  - 59e79f34-ea2f-4786-ad02-a17d58aa6a07
+  start_names:
+  - Huỳnh Tấn Tài
+  chain: &id005
+  - plays_for
+  expected: &id006
+  - m:94dad6bdee6877a9
+  expected_names:
+  - Hoàng Anh Gia Lai
+  review: claude-mock
+  note: ''
+- id: B02-2
+  dataset: silver
+  group: B02
+  split: dev
+  kind: answer
+  variant: khong_dau
+  question: huynh tan tai thi dau cho clb nao
+  hops: 1
+  direction: forward
+  start: *id004
+  start_names:
+  - Huỳnh Tấn Tài
+  chain: *id005
+  expected: *id006
+  expected_names:
+  - Hoàng Anh Gia Lai
+  review: claude-mock
+  note: ''
+- id: B03-1
+  dataset: silver
+  group: B03
+  split: dev
+  kind: answer
+  variant: dau
+  question: Lê Thị Thu Thủy làm việc cho những công ty nào?
+  hops: 1
+  direction: forward
+  start: &id007
+  - 72e33fb6-63ce-4329-8333-5c1dab272545
+  start_names:
+  - Lê Thị Thu Thủy
+  chain: &id008
+  - works_for
+  expected: &id009
+  - m:116b9e36e5c64f4f
+  - m:5ca66772984ce325
+  expected_names:
+  - Vingroup
+  - VinFast
+  review: claude-mock
+  note: ''
+- id: B03-2
+  dataset: silver
+  group: B03
+  split: dev
+  kind: answer
+  variant: alias
+  question: Lê Thị Thu Thuỷ giữ chức vụ ở những tổ chức nào?
+  hops: 1
+  direction: forward
+  start: *id007
+  start_names:
+  - Lê Thị Thu Thủy
+  chain: *id008
+  expected: *id009
+  expected_names:
+  - Vingroup
+  - VinFast
+  review: claude-mock
+  note: ''
+- id: B03-3
+  dataset: silver
+  group: B03
+  split: dev
+  kind: answer
+  variant: khong_dau
+  question: le thi thu thuy lam viec o dau
+  hops: 1
+  direction: forward
+  start: *id007
+  start_names:
+  - Lê Thị Thu Thủy
+  chain: *id008
+  expected: *id009
+  expected_names:
+  - Vingroup
+  - VinFast
+  review: claude-mock
+  note: ''
+- id: B04-1
+  dataset: silver
+  group: B04
+  split: test
+  kind: answer
+  variant: dau
+  question: Võ Quang Huệ đang làm việc ở đâu?
+  hops: 1
+  direction: forward
+  start: &id010
+  - 159d71be-de0d-4b7a-a017-bbde0bef0fff
+  start_names:
+  - Võ Quang Huệ
+  chain: &id011
+  - works_for
+  expected: &id012
+  - m:116b9e36e5c64f4f
+  expected_names:
+  - Vingroup
+  review: claude-mock
+  note: ''
+- id: B04-2
+  dataset: silver
+  group: B04
+  split: test
+  kind: answer
+  variant: alias
+  question: Vo Quang Hue cong tac o dau?
+  hops: 1
+  direction: forward
+  start: *id010
+  start_names:
+  - Võ Quang Huệ
+  chain: *id011
+  expected: *id012
+  expected_names:
+  - Vingroup
+  review: claude-mock
+  note: ''
+- id: B23-1
+  dataset: silver
+  group: B23
+  split: test
+  kind: answer
+  variant: alias
+  question: Mầm non Vinschool Hà Tĩnh thuộc hệ thống nào?
+  hops: 1
+  direction: forward
+  start:
+  - 06dcc468-4bd5-4cba-8507-7006f2a76d96
+  start_names:
+  - Trường mầm non Vinschool New Center Hà Tĩnh (Hà Tĩnh)
+  chain:
+  - part_of
+  expected:
+  - m:51103b74bc581256
+  expected_names:
+  - Vinschool
+  review: claude-mock
+  note: ''
+- id: B24-1
+  dataset: silver
+  group: B24
+  split: dev
+  kind: answer
+  variant: alias
+  question: Ca sĩ Trọng Tấn làm việc ở đâu?
+  hops: 1
+  direction: forward
+  start:
+  - 149a4c2a-9065-4e4a-b5b1-85d3db26d528
+  start_names:
+  - Trọng Tấn
+  chain:
+  - works_for
+  expected:
+  - m:0fd91eb6543ee0c0
+  expected_names:
+  - Học viện Âm nhạc Quốc gia Việt Nam
+  review: claude-mock
+  note: ''
+- id: B25-1
+  dataset: silver
+  group: B25
+  split: dev
+  kind: answer
+  variant: dau
+  question: Nguyễn Thanh Thủy (nghệ sĩ đàn tranh) học ở trường nào?
+  hops: 1
+  direction: forward
+  start:
+  - 014ef2fe-ff58-4cca-a8c0-f493467128c0
+  start_names:
+  - Nguyễn Thanh Thủy (nghệ sĩ đàn tranh)
+  chain:
+  - studied_at
+  expected:
+  - m:0fd91eb6543ee0c0
+  expected_names:
+  - Học viện Âm nhạc Quốc gia Việt Nam
+  review: claude-mock
+  note: ''
+- id: B05-1
+  dataset: silver
+  group: B05
+  split: dev
+  kind: answer
+  variant: dau
+  question: Những ai giữ chức vụ tại Vingroup?
+  hops: 1
+  direction: reverse
+  start: &id013
+  - m:116b9e36e5c64f4f
+  start_names:
+  - Vingroup
+  chain: &id014
+  - ^works_for
+  expected: &id015
+  - 0b6667d1-4603-49f0-bb9c-2dffa035073e
+  - 159d71be-de0d-4b7a-a017-bbde0bef0fff
+  - 40546c50-6c7e-4fd0-aa79-e3ec7740ea0f
+  - 72e33fb6-63ce-4329-8333-5c1dab272545
+  - 862d1eb5-ced9-492a-a0ad-127f70a94a1f
+  - 8f776b44-9cda-446d-b014-a3133860d1e1
+  - ac816f65-e6ff-41b1-9e60-0456dd1e7f82
+  expected_names:
+  - Nguyễn Diệu Linh
+  - Võ Quang Huệ
+  - Phạm Nhật Vượng
+  - Lê Thị Thu Thủy
+  - Nguyễn Việt Quang
+  - Phạm Văn Khương
+  - Michael Lohscheller
+  review: claude-mock
+  note: ''
+- id: B05-2
+  dataset: silver
+  group: B05
+  split: dev
+  kind: answer
+  variant: khong_dau
+  question: ai lam viec tai vingroup
+  hops: 1
+  direction: reverse
+  start: *id013
+  start_names:
+  - Vingroup
+  chain: *id014
+  expected: *id015
+  expected_names:
+  - Nguyễn Diệu Linh
+  - Võ Quang Huệ
+  - Phạm Nhật Vượng
+  - Lê Thị Thu Thủy
+  - Nguyễn Việt Quang
+  - Phạm Văn Khương
+  - Michael Lohscheller
+  review: claude-mock
+  note: ''
+- id: B06-1
+  dataset: silver
+  group: B06
+  split: dev
+  kind: answer
+  variant: dau
+  question: Ai từng thi đấu cho Hoàng Anh Gia Lai?
+  hops: 1
+  direction: reverse
+  start: &id016
+  - m:94dad6bdee6877a9
+  start_names:
+  - Hoàng Anh Gia Lai
+  chain: &id017
+  - ^plays_for
+  expected: &id018
+  - 0b639a85-86b7-4bb5-8a39-1d661f80a894
+  - 0dbc2a6e-dfe3-481f-8f17-84d0231489b2
+  - 1a151066-b611-4dca-80c2-15cc60b849d5
+  - 1eb1da30-1e9f-4d7a-aba6-58bf3f9cff24
+  - 59e79f34-ea2f-4786-ad02-a17d58aa6a07
+  expected_names:
+  - Trần Trung Kiên
+  - Lương Xuân Trường
+  - Ryan Ha
+  - Trần Gia Bảo
+  - Huỳnh Tấn Tài
+  review: claude-mock
+  note: ''
+- id: B06-2
+  dataset: silver
+  group: B06
+  split: dev
+  kind: answer
+  variant: khong_dau
+  question: ai tung thi dau cho hoang anh gia lai
+  hops: 1
+  direction: reverse
+  start: *id016
+  start_names:
+  - Hoàng Anh Gia Lai
+  chain: *id017
+  expected: *id018
+  expected_names:
+  - Trần Trung Kiên
+  - Lương Xuân Trường
+  - Ryan Ha
+  - Trần Gia Bảo
+  - Huỳnh Tấn Tài
+  review: claude-mock
+  note: ''
+- id: B07-1
+  dataset: silver
+  group: B07
+  split: dev
+  kind: answer
+  variant: dau
+  question: Ai từng học tại Học viện Âm nhạc Quốc gia Việt Nam?
+  hops: 1
+  direction: reverse
+  start: &id019
+  - m:0fd91eb6543ee0c0
+  start_names:
+  - Học viện Âm nhạc Quốc gia Việt Nam
+  chain: &id020
+  - ^studied_at
+  expected: &id021
+  - 0043021b-9002-4c41-8b61-db8b8d27ce1f
+  - 00957bbe-e830-4734-b1e5-742813617e19
+  - 014ef2fe-ff58-4cca-a8c0-f493467128c0
+  - 02b34c2d-4d33-4bbf-ab99-49ea24d308df
+  - 03352052-a358-4d52-805a-4538a1eb3a2a
+  - 058326cd-7ae3-44ba-aa6e-37ffb43d34b5
+  - 0df062e4-b4d0-47f4-aaf4-d6dcb33c330d
+  - 1087f1ab-bc66-4a59-b860-7eb673093e96
+  - 1231bb3f-9640-4ab0-b851-92f58e604257
+  - 165920fa-e297-4ce2-b435-ed2c89edbdd2
+  - 166bf751-386c-4119-979b-c82862f03996
+  expected_names:
+  - Nhạc sĩ Đặng An Nguyên
+  - Bằng Kiều
+  - Nguyễn Thanh Thủy (nghệ sĩ đàn tranh)
+  - NSƯT Đinh Trang
+  - Nguyễn Thu Hằng (Sao Mai 2015)
+  - NSND Đồng Quang Vinh
+  - Trần Thanh Phương
+  - NSND Phạm Ngọc Khôi
+  - Quỳnh Anh (ca sĩ sinh 1993)
+  - SlimV
+  - Du Thiên
+  review: claude-mock
+  note: ''
+- id: B07-2
+  dataset: silver
+  group: B07
+  split: dev
+  kind: answer
+  variant: khong_dau
+  question: ai tung hoc tai hoc vien am nhac quoc gia viet nam
+  hops: 1
+  direction: reverse
+  start: *id019
+  start_names:
+  - Học viện Âm nhạc Quốc gia Việt Nam
+  chain: *id020
+  expected: *id021
+  expected_names:
+  - Nhạc sĩ Đặng An Nguyên
+  - Bằng Kiều
+  - Nguyễn Thanh Thủy (nghệ sĩ đàn tranh)
+  - NSƯT Đinh Trang
+  - Nguyễn Thu Hằng (Sao Mai 2015)
+  - NSND Đồng Quang Vinh
+  - Trần Thanh Phương
+  - NSND Phạm Ngọc Khôi
+  - Quỳnh Anh (ca sĩ sinh 1993)
+  - SlimV
+  - Du Thiên
+  review: claude-mock
+  note: ''
+- id: B08-1
+  dataset: silver
+  group: B08
+  split: test
+  kind: answer
+  variant: dau
+  question: Những trường nào thuộc hệ thống Vinschool?
+  hops: 1
+  direction: reverse
+  start: &id022
+  - m:51103b74bc581256
+  start_names:
+  - Vinschool
+  chain: &id023
+  - ^part_of
+  expected: &id024
+  - 06dcc468-4bd5-4cba-8507-7006f2a76d96
+  - 09edf647-9cf7-4af8-80e9-85a5f9fd21e0
+  - 2837e075-5d43-4271-b7c3-1dd3c0e3a060
+  - 290fb54b-9925-494e-8949-197b2e208cbc
+  - 3c00c2d1-a504-4fcf-9774-1416888a592e
+  - 3c1e1422-fd2c-4068-8542-ffe37efe1e1a
+  - 40a92762-2352-4148-8a57-5bcf050250c2
+  - 5d23e700-be3b-4bc1-ac7b-9b0994581ffd
+  expected_names:
+  - Trường mầm non Vinschool New Center Hà Tĩnh (Hà Tĩnh)
+  - Trường tiểu học Vinschool The Harmony - Phúc Đồng (Hà Nội)
+  - Trường Tiểu học Vinschool Gardenia (Hà Nội)
+  - Trường Tiểu học, THCS & THPT Vinschool Thăng Long (Hà Nội)
+  - Trường Tiểu học, THCS & THPT Vinschool Central Park (TP.HCM)
+  - Trường phổ thông Vinschool Harmony (Quận Long Biên, Hà Nội)
+  - Trường tiểu học Vinschool - Minh Khai (Hà Nội)
+  - Trường Tiểu học, THCS & THPT Vinschool Ocean Park (Hà Nội)
+  review: claude-mock
+  note: ''
+- id: B08-2
+  dataset: silver
+  group: B08
+  split: test
+  kind: answer
+  variant: khong_dau
+  question: truong nao thuoc he thong vinschool
+  hops: 1
+  direction: reverse
+  start: *id022
+  start_names:
+  - Vinschool
+  chain: *id023
+  expected: *id024
+  expected_names:
+  - Trường mầm non Vinschool New Center Hà Tĩnh (Hà Tĩnh)
+  - Trường tiểu học Vinschool The Harmony - Phúc Đồng (Hà Nội)
+  - Trường Tiểu học Vinschool Gardenia (Hà Nội)
+  - Trường Tiểu học, THCS & THPT Vinschool Thăng Long (Hà Nội)
+  - Trường Tiểu học, THCS & THPT Vinschool Central Park (TP.HCM)
+  - Trường phổ thông Vinschool Harmony (Quận Long Biên, Hà Nội)
+  - Trường tiểu học Vinschool - Minh Khai (Hà Nội)
+  - Trường Tiểu học, THCS & THPT Vinschool Ocean Park (Hà Nội)
+  review: claude-mock
+  note: ''
+- id: B09-1
+  dataset: silver
+  group: B09
+  split: dev
+  kind: answer
+  variant: dau
+  question: Vingroup có những công ty con nào?
+  hops: 1
+  direction: reverse
+  start: &id025
+  - m:116b9e36e5c64f4f
+  start_names:
+  - Vingroup
+  chain: &id026
+  - ^subsidiary_of
+  expected: &id027
+  - m:4c429805fa5fd3eb
+  - m:51103b74bc581256
+  - m:69cd77380bf3da2d
+  - m:d1ec267f3853fe64
+  expected_names:
+  - V-Green
+  - Vinschool
+  - Vinmec
+  - Vinhomes
+  review: claude-mock
+  note: ''
+- id: B09-2
+  dataset: silver
+  group: B09
+  split: dev
+  kind: answer
+  variant: khong_dau
+  question: cong ty con cua vingroup la nhung cong ty nao
+  hops: 1
+  direction: reverse
+  start: *id025
+  start_names:
+  - Vingroup
+  chain: *id026
+  expected: *id027
+  expected_names:
+  - V-Green
+  - Vinschool
+  - Vinmec
+  - Vinhomes
+  review: claude-mock
+  note: ''
+- id: B26-1
+  dataset: silver
+  group: B26
+  split: dev
+  kind: answer
+  variant: dau
+  question: Những cầu thủ nào thi đấu cho Công an Hà Nội?
+  hops: 1
+  direction: reverse
+  start:
+  - m:af4ceeb74873c56b
+  start_names:
+  - Công an Hà Nội
+  chain:
+  - ^plays_for
+  expected:
+  - 055064e2-e52f-4469-85d1-9cbf3b2d045a
+  - 12249cce-e5d9-4831-b65e-d12994730015
+  - 12579026-ac76-4e6e-9714-e5770d6a2ccd
+  - 187edb73-9884-4cdc-97dc-b55cf1e645a8
+  - 1bb7548e-5a83-4261-8793-40cc4fb5880e
+  - 1ccce7d6-80dc-4ddf-8b60-1ef1aaff7f9f
+  - 25733698-2350-49b6-bfda-29ef792d27bd
+  - 75145075-f53d-46e4-b24e-1bca6afff7f9
+  expected_names:
+  - Phạm Văn Luân
+  - Cao Pendant Quang Vinh
+  - Lê Văn Đô
+  - Văn Hậu (Đoàn Văn Hậu)
+  - Bùi Hoàng Việt Anh
+  - Hà Văn Phương
+  - Bùi Xuân Thịnh
+  - Đinh Thanh Bình
+  review: claude-mock
+  note: ''
+- id: B10-1
+  dataset: silver
+  group: B10
+  split: test
+  kind: answer
+  variant: dau
+  question: Phạm Thanh Thúy có những đồng nghiệp nào?
+  hops: 2
+  direction: mixed
+  start: &id028
+  - 291d6a7e-3581-4cdb-8d99-fe971c50c5ad
+  start_names:
+  - Phạm Thanh Thúy
+  chain: &id029
+  - works_for
+  - ^works_for
+  expected: &id030
+  - 46fdb2ed-7504-4f42-82ac-92420c152981
+  - 8f776b44-9cda-446d-b014-a3133860d1e1
+  - b26ddeee-8cf6-43c9-a5e7-504f9a95c4f5
+  expected_names:
+  - Lưu Thị Ánh Xuân
+  - Phạm Văn Khương
+  - Nguyễn Anh Quỳnh
+  review: claude-mock
+  note: ''
+- id: B10-2
+  dataset: silver
+  group: B10
+  split: test
+  kind: answer
+  variant: dien_dat
+  question: Những ai cùng làm việc với Phạm Thanh Thúy?
+  hops: 2
+  direction: mixed
+  start: *id028
+  start_names:
+  - Phạm Thanh Thúy
+  chain: *id029
+  expected: *id030
+  expected_names:
+  - Lưu Thị Ánh Xuân
+  - Phạm Văn Khương
+  - Nguyễn Anh Quỳnh
+  review: claude-mock
+  note: ''
+- id: B11-1
+  dataset: silver
+  group: B11
+  split: test
+  kind: answer
+  variant: dau
+  question: Ai là đồng đội của Huỳnh Tấn Tài?
+  hops: 2
+  direction: mixed
+  start: &id031
+  - 59e79f34-ea2f-4786-ad02-a17d58aa6a07
+  start_names:
+  - Huỳnh Tấn Tài
+  chain: &id032
+  - plays_for
+  - ^plays_for
+  expected: &id033
+  - 0b639a85-86b7-4bb5-8a39-1d661f80a894
+  - 0dbc2a6e-dfe3-481f-8f17-84d0231489b2
+  - 1a151066-b611-4dca-80c2-15cc60b849d5
+  - 1eb1da30-1e9f-4d7a-aba6-58bf3f9cff24
+  expected_names:
+  - Trần Trung Kiên
+  - Lương Xuân Trường
+  - Ryan Ha
+  - Trần Gia Bảo
+  review: claude-mock
+  note: ''
+- id: B11-2
+  dataset: silver
+  group: B11
+  split: test
+  kind: answer
+  variant: khong_dau
+  question: dong doi cua huynh tan tai la ai
+  hops: 2
+  direction: mixed
+  start: *id031
+  start_names:
+  - Huỳnh Tấn Tài
+  chain: *id032
+  expected: *id033
+  expected_names:
+  - Trần Trung Kiên
+  - Lương Xuân Trường
+  - Ryan Ha
+  - Trần Gia Bảo
+  review: claude-mock
+  note: ''
+- id: B12-1
+  dataset: silver
+  group: B12
+  split: test
+  kind: answer
+  variant: dau
+  question: Những ai học cùng trường với Nhạc sĩ Đặng An Nguyên?
+  hops: 2
+  direction: mixed
+  start: &id034
+  - 0043021b-9002-4c41-8b61-db8b8d27ce1f
+  start_names:
+  - Nhạc sĩ Đặng An Nguyên
+  chain: &id035
+  - studied_at
+  - ^studied_at
+  expected: &id036
+  - 00957bbe-e830-4734-b1e5-742813617e19
+  - 014ef2fe-ff58-4cca-a8c0-f493467128c0
+  - 02b34c2d-4d33-4bbf-ab99-49ea24d308df
+  - 03352052-a358-4d52-805a-4538a1eb3a2a
+  - 058326cd-7ae3-44ba-aa6e-37ffb43d34b5
+  - 0df062e4-b4d0-47f4-aaf4-d6dcb33c330d
+  - 1087f1ab-bc66-4a59-b860-7eb673093e96
+  - 1231bb3f-9640-4ab0-b851-92f58e604257
+  - 165920fa-e297-4ce2-b435-ed2c89edbdd2
+  - 166bf751-386c-4119-979b-c82862f03996
+  expected_names:
+  - Bằng Kiều
+  - Nguyễn Thanh Thủy (nghệ sĩ đàn tranh)
+  - NSƯT Đinh Trang
+  - Nguyễn Thu Hằng (Sao Mai 2015)
+  - NSND Đồng Quang Vinh
+  - Trần Thanh Phương
+  - NSND Phạm Ngọc Khôi
+  - Quỳnh Anh (ca sĩ sinh 1993)
+  - SlimV
+  - Du Thiên
+  review: claude-mock
+  note: ''
+- id: B12-2
+  dataset: silver
+  group: B12
+  split: test
+  kind: answer
+  variant: dien_dat
+  question: Đặng An Nguyên có những bạn học nào?
+  hops: 2
+  direction: mixed
+  start: *id034
+  start_names:
+  - Nhạc sĩ Đặng An Nguyên
+  chain: *id035
+  expected: *id036
+  expected_names:
+  - Bằng Kiều
+  - Nguyễn Thanh Thủy (nghệ sĩ đàn tranh)
+  - NSƯT Đinh Trang
+  - Nguyễn Thu Hằng (Sao Mai 2015)
+  - NSND Đồng Quang Vinh
+  - Trần Thanh Phương
+  - NSND Phạm Ngọc Khôi
+  - Quỳnh Anh (ca sĩ sinh 1993)
+  - SlimV
+  - Du Thiên
+  review: claude-mock
+  note: ''
+- id: B13-1
+  dataset: silver
+  group: B13
+  split: test
+  kind: answer
+  variant: dau
+  question: Những ai làm việc ở các công ty con của Vingroup?
+  hops: 2
+  direction: reverse
+  start: &id037
+  - m:116b9e36e5c64f4f
+  start_names:
+  - Vingroup
+  chain: &id038
+  - ^subsidiary_of
+  - ^works_for
+  expected: &id039
+  - 01380392-7c31-4232-a565-97e52adbc578
+  - 05e6939f-66cd-45f0-8eeb-9e8be49ba244
+  - 291d6a7e-3581-4cdb-8d99-fe971c50c5ad
+  - 46fdb2ed-7504-4f42-82ac-92420c152981
+  - 862d1eb5-ced9-492a-a0ad-127f70a94a1f
+  - 8f776b44-9cda-446d-b014-a3133860d1e1
+  - b26ddeee-8cf6-43c9-a5e7-504f9a95c4f5
+  expected_names:
+  - Lê Thúy Anh
+  - Phan Hà Thủy
+  - Phạm Thanh Thúy
+  - Lưu Thị Ánh Xuân
+  - Nguyễn Việt Quang
+  - Phạm Văn Khương
+  - Nguyễn Anh Quỳnh
+  review: claude-mock
+  note: ''
+- id: B13-2
+  dataset: silver
+  group: B13
+  split: test
+  kind: answer
+  variant: khong_dau
+  question: nhung ai lam viec o cac cong ty con cua vingroup
+  hops: 2
+  direction: reverse
+  start: *id037
+  start_names:
+  - Vingroup
+  chain: *id038
+  expected: *id039
+  expected_names:
+  - Lê Thúy Anh
+  - Phan Hà Thủy
+  - Phạm Thanh Thúy
+  - Lưu Thị Ánh Xuân
+  - Nguyễn Việt Quang
+  - Phạm Văn Khương
+  - Nguyễn Anh Quỳnh
+  review: claude-mock
+  note: ''
+- id: B14-1
+  dataset: silver
+  group: B14
+  split: dev
+  kind: answer
+  variant: dau
+  question: Những trường nào thuộc hệ thống của công ty con của Vingroup?
+  hops: 2
+  direction: reverse
+  start:
+  - m:116b9e36e5c64f4f
+  start_names:
+  - Vingroup
+  chain:
+  - ^subsidiary_of
+  - ^part_of
+  expected:
+  - 06dcc468-4bd5-4cba-8507-7006f2a76d96
+  - 09edf647-9cf7-4af8-80e9-85a5f9fd21e0
+  - 2837e075-5d43-4271-b7c3-1dd3c0e3a060
+  - 290fb54b-9925-494e-8949-197b2e208cbc
+  - 3c00c2d1-a504-4fcf-9774-1416888a592e
+  - 3c1e1422-fd2c-4068-8542-ffe37efe1e1a
+  - 40a92762-2352-4148-8a57-5bcf050250c2
+  - 5d23e700-be3b-4bc1-ac7b-9b0994581ffd
+  expected_names:
+  - Trường mầm non Vinschool New Center Hà Tĩnh (Hà Tĩnh)
+  - Trường tiểu học Vinschool The Harmony - Phúc Đồng (Hà Nội)
+  - Trường Tiểu học Vinschool Gardenia (Hà Nội)
+  - Trường Tiểu học, THCS & THPT Vinschool Thăng Long (Hà Nội)
+  - Trường Tiểu học, THCS & THPT Vinschool Central Park (TP.HCM)
+  - Trường phổ thông Vinschool Harmony (Quận Long Biên, Hà Nội)
+  - Trường tiểu học Vinschool - Minh Khai (Hà Nội)
+  - Trường Tiểu học, THCS & THPT Vinschool Ocean Park (Hà Nội)
+  review: claude-mock
+  note: ''
+- id: B15-1
+  dataset: silver
+  group: B15
+  split: dev
+  kind: answer
+  variant: dau
+  question: Phạm Thanh Thúy làm việc ở công ty thuộc tập đoàn nào?
+  hops: 2
+  direction: forward
+  start: &id040
+  - 291d6a7e-3581-4cdb-8d99-fe971c50c5ad
+  start_names:
+  - Phạm Thanh Thúy
+  chain: &id041
+  - works_for
+  - subsidiary_of
+  expected: &id042
+  - m:116b9e36e5c64f4f
+  expected_names:
+  - Vingroup
+  review: claude-mock
+  note: ''
+- id: B15-2
+  dataset: silver
+  group: B15
+  split: dev
+  kind: answer
+  variant: khong_dau
+  question: pham thanh thuy lam viec o cong ty thuoc tap doan nao
+  hops: 2
+  direction: forward
+  start: *id040
+  start_names:
+  - Phạm Thanh Thúy
+  chain: *id041
+  expected: *id042
+  expected_names:
+  - Vingroup
+  review: claude-mock
+  note: ''
+- id: B20-1
+  dataset: silver
+  group: B20
+  split: test
+  kind: answer
+  variant: dau
+  question: Người học cùng trường với Nhạc sĩ Đặng An Nguyên đang làm việc ở đâu?
+  hops: 3
+  direction: mixed
+  start: &id043
+  - 0043021b-9002-4c41-8b61-db8b8d27ce1f
+  start_names:
+  - Nhạc sĩ Đặng An Nguyên
+  chain: &id044
+  - studied_at
+  - ^studied_at
+  - works_for
+  expected: &id045
+  - m:0fd91eb6543ee0c0
+  expected_names:
+  - Học viện Âm nhạc Quốc gia Việt Nam
+  review: claude-mock
+  note: ''
+- id: B20-2
+  dataset: silver
+  group: B20
+  split: test
+  kind: answer
+  variant: khong_dau
+  question: nguoi hoc cung truong voi nhac si dang an nguyen dang lam viec o dau
+  hops: 3
+  direction: mixed
+  start: *id043
+  start_names:
+  - Nhạc sĩ Đặng An Nguyên
+  chain: *id044
+  expected: *id045
+  expected_names:
+  - Học viện Âm nhạc Quốc gia Việt Nam
+  review: claude-mock
+  note: ''
+- id: B21-1
+  dataset: silver
+  group: B21
+  split: test
+  kind: answer
+  variant: dau
+  question: Những người làm việc ở công ty con của Vingroup còn làm việc ở những tổ chức nào?
+  hops: 3
+  direction: mixed
+  start:
+  - m:116b9e36e5c64f4f
+  start_names:
+  - Vingroup
+  chain:
+  - ^subsidiary_of
+  - ^works_for
+  - works_for
+  expected:
+  - m:4c429805fa5fd3eb
+  - m:d1ec267f3853fe64
+  expected_names:
+  - V-Green
+  - Vinhomes
+  review: claude-mock
+  note: Có cạnh song song giữa hai node (khác start_date hoặc role). Đáp án không đi lại qua cùng cặp node; nếu tính mỗi dòng
+    cạnh là một cạnh riêng thì thêm ['Vinmec'].
+- id: B22-1
+  dataset: silver
+  group: B22
+  split: test
+  kind: answer
+  variant: dau
+  question: Những công ty nào cùng tập đoàn với công ty mà Phạm Thanh Thúy làm việc?
+  hops: 3
+  direction: mixed
+  start:
+  - 291d6a7e-3581-4cdb-8d99-fe971c50c5ad
+  start_names:
+  - Phạm Thanh Thúy
+  chain:
+  - works_for
+  - subsidiary_of
+  - ^subsidiary_of
+  expected:
+  - m:4c429805fa5fd3eb
+  - m:51103b74bc581256
+  - m:69cd77380bf3da2d
+  - m:d1ec267f3853fe64
+  expected_names:
+  - V-Green
+  - Vinschool
+  - Vinmec
+  - Vinhomes
+  review: claude-mock
+  note: ''
+- id: B16-1
+  dataset: silver
+  group: B16
+  split: dev
+  kind: empty
+  variant: dau
+  question: Lê Thị Thu Thủy làm việc ở công ty thuộc tập đoàn nào?
+  hops: 2
+  direction: forward
+  start:
+  - 72e33fb6-63ce-4329-8333-5c1dab272545
+  start_names:
+  - Lê Thị Thu Thủy
+  chain:
+  - works_for
+  - subsidiary_of
+  expected: []
+  expected_names: []
+  review: claude-mock
+  note: ''
+- id: B17-1
+  dataset: silver
+  group: B17
+  split: dev
+  kind: empty
+  variant: dau
+  question: Phạm Nhật Vượng học tại trường nào?
+  hops: 1
+  direction: forward
+  start:
+  - 40546c50-6c7e-4fd0-aa79-e3ec7740ea0f
+  start_names:
+  - Phạm Nhật Vượng
+  chain:
+  - studied_at
+  expected: []
+  expected_names: []
+  review: claude-mock
+  note: ''
+- id: B18-1
+  dataset: silver
+  group: B18
+  split: dev
+  kind: empty
+  variant: dau
+  question: Đồng đội của Huỳnh Tấn Tài còn thi đấu cho những câu lạc bộ nào?
+  hops: 3
+  direction: mixed
+  start:
+  - 59e79f34-ea2f-4786-ad02-a17d58aa6a07
+  start_names:
+  - Huỳnh Tấn Tài
+  chain:
+  - plays_for
+  - ^plays_for
+  - plays_for
+  expected: []
+  expected_names: []
+  review: claude-mock
+  note: ''
+- id: B19-1
+  dataset: silver
+  group: B19
+  split: test
+  kind: empty
+  variant: dau
+  question: Lệ Quyên (bolero) làm việc ở đâu?
+  hops: 1
+  direction: forward
+  start:
+  - 455b63d6-6023-4aa7-a692-e49b07b8e665
+  start_names:
+  - Lệ Quyên (bolero)
+  chain:
+  - works_for
+  expected: []
+  expected_names: []
+  review: claude-mock
+  note: ''
+- id: B27-1
+  dataset: silver
+  group: B27
+  split: test
+  kind: empty
+  variant: dau
+  question: Vợ của Phạm Nhật Vượng là ai?
+  hops: 1
+  direction: forward
+  start:
+  - 40546c50-6c7e-4fd0-aa79-e3ec7740ea0f
+  start_names:
+  - Phạm Nhật Vượng
+  chain:
+  - spouse_of
+  expected: []
+  expected_names: []
+  review: claude-mock
+  note: ''
+- id: A01-1
+  dataset: silver
+  group: A01
+  split: dev
+  kind: ambiguous
+  variant: dau
+  question: Lệ Quyên làm việc ở đâu?
+  hops: 1
+  direction: forward
+  start: &id046
+  - 00e51cfa-d4e8-4435-8000-75499d4b6114
+  - 455b63d6-6023-4aa7-a692-e49b07b8e665
+  - 6acb372a-4c0e-4edf-b4de-20b8deb49dc7
+  - caff7792-9839-44e4-a7ed-5f84c2d49773
+  - 65430bb7-a717-445e-9910-1c529f27372c
+  start_names:
+  - Lệ Quyên
+  - Lệ Quyên (bolero)
+  - Lệ Quyên (bài chòi)
+  - Lệ Quyên (thí sinh HHVN)
+  - Lệ Quyên (tuồng)
+  chain: &id047
+  - works_for
+  expected: &id048 []
+  expected_names: []
+  review: claude-mock
+  note: ''
+- id: A01-2
+  dataset: silver
+  group: A01
+  split: dev
+  kind: ambiguous
+  variant: khong_dau
+  question: le quyen lam viec o dau
+  hops: 1
+  direction: forward
+  start: *id046
+  start_names:
+  - Lệ Quyên
+  - Lệ Quyên (bolero)
+  - Lệ Quyên (bài chòi)
+  - Lệ Quyên (thí sinh HHVN)
+  - Lệ Quyên (tuồng)
+  chain: *id047
+  expected: *id048
+  expected_names: []
+  review: claude-mock
+  note: ''
+- id: A02-1
+  dataset: silver
+  group: A02
+  split: dev
+  kind: ambiguous
+  variant: dau
+  question: Nguyễn Thanh Thủy học ở trường nào?
+  hops: 1
+  direction: forward
+  start: &id049
+  - 014ef2fe-ff58-4cca-a8c0-f493467128c0
+  - 5ecdb8df-e4f4-4efd-90ed-a07ea088df09
+  start_names:
+  - Nguyễn Thanh Thủy (nghệ sĩ đàn tranh)
+  - Nguyễn Thanh Thủy (tin học)
+  chain: &id050
+  - studied_at
+  expected: &id051 []
+  expected_names: []
+  review: claude-mock
+  note: ''
+- id: A02-2
+  dataset: silver
+  group: A02
+  split: dev
+  kind: ambiguous
+  variant: khong_dau
+  question: nguyen thanh thuy hoc o truong nao
+  hops: 1
+  direction: forward
+  start: *id049
+  start_names:
+  - Nguyễn Thanh Thủy (nghệ sĩ đàn tranh)
+  - Nguyễn Thanh Thủy (tin học)
+  chain: *id050
+  expected: *id051
+  expected_names: []
+  review: claude-mock
+  note: ''
+- id: A03-1
+  dataset: silver
+  group: A03
+  split: test
+  kind: ambiguous
+  variant: dau
+  question: Lê Anh Dũng làm việc ở đâu?
+  hops: 1
+  direction: forward
+  start: &id052
+  - 017843da-25b7-4fb7-af66-dddcfa1d0d01
+  - 659febc6-ede2-4437-9f0f-aeab96596447
+  start_names:
+  - Lê Anh Dũng
+  - Ca sĩ Lê Anh Dũng (dân gian)
+  chain: &id053
+  - works_for
+  expected: &id054 []
+  expected_names: []
+  review: claude-mock
+  note: ''
+- id: A03-2
+  dataset: silver
+  group: A03
+  split: test
+  kind: ambiguous
+  variant: khong_dau
+  question: le anh dung lam viec o dau
+  hops: 1
+  direction: forward
+  start: *id052
+  start_names:
+  - Lê Anh Dũng
+  - Ca sĩ Lê Anh Dũng (dân gian)
+  chain: *id053
+  expected: *id054
+  expected_names: []
+  review: claude-mock
+  note: ''
+- id: S01-1
+  dataset: silver
+  group: S01
+  split: dev
+  kind: out_of_scope
+  variant: dau
+  question: Hôm nay thời tiết Hà Nội thế nào?
+  hops: 0
+  direction: null
+  start: &id055 []
+  start_names: []
+  chain: &id056 []
+  expected: &id057 []
+  expected_names: []
+  review: claude-mock
+  note: ''
+- id: S01-2
+  dataset: silver
+  group: S01
+  split: dev
+  kind: out_of_scope
+  variant: khong_dau
+  question: hom nay thoi tiet ha noi the nao
+  hops: 0
+  direction: null
+  start: *id055
+  start_names: []
+  chain: *id056
+  expected: *id057
+  expected_names: []
+  review: claude-mock
+  note: ''
+- id: S02-1
+  dataset: silver
+  group: S02
+  split: dev
+  kind: out_of_scope
+  variant: dau
+  question: Phạm Nhật Vượng sinh năm nào?
+  hops: 0
+  direction: null
+  start: []
+  start_names: []
+  chain: []
+  expected: []
+  expected_names: []
+  review: claude-mock
+  note: ''
+- id: S03-1
+  dataset: silver
+  group: S03
+  split: dev
+  kind: out_of_scope
+  variant: dau
+  question: Ai là tổng thống Hoa Kỳ hiện nay?
+  hops: 0
+  direction: null
+  start: []
+  start_names: []
+  chain: []
+  expected: []
+  expected_names: []
+  review: claude-mock
+  note: ''
+- id: S04-1
+  dataset: silver
+  group: S04
+  split: test
+  kind: out_of_scope
+  variant: dau
+  question: Doanh thu của Vingroup năm 2023 là bao nhiêu?
+  hops: 0
+  direction: null
+  start: []
+  start_names: []
+  chain: []
+  expected: []
+  expected_names: []
+  review: claude-mock
+  note: ''
+- id: S05-1
+  dataset: silver
+  group: S05
+  split: test
+  kind: out_of_scope
+  variant: dau
+  question: Elon Musk làm việc ở đâu?
+  hops: 0
+  direction: null
+  start: []
+  start_names: []
+  chain: []
+  expected: []
+  expected_names: []
+  review: claude-mock
+  note: ''

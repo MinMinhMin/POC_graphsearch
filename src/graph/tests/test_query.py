@@ -32,6 +32,20 @@ def homonym_graph():
             "relationships": [rel("p-start", "c-1"), rel("p-a", "c-1"), rel("p-b", "c-1")]}
 
 
+def parallel_edge_graph():
+    """Một người có hai cạnh works_for tới cùng công ty (khác start_date): hai quan hệ riêng theo contract."""
+    node = lambda node_id, node_type, name: {"node_id": node_id, "node_type": node_type, "name": name,
+                                             "aliases": [], "attributes": {}, "source_ids": [], "external": False}
+    rel = lambda relation, source, target, start=None: {"relation_type": relation, "source_id": source,
+                                                         "target_id": target, "attributes": {"start_date": start},
+                                                         "provenance": []}
+    return {"nodes": [node("g", "Company", "Tập đoàn"), node("a", "Company", "Công ty A"),
+                      node("b", "Company", "Công ty B"), node("x", "Person", "Người X"), node("y", "Person", "Người Y")],
+            "relationships": [rel("subsidiary_of", "a", "g"), rel("subsidiary_of", "b", "g"),
+                              rel("works_for", "x", "a"), rel("works_for", "x", "a", "2017"),  # song song
+                              rel("works_for", "y", "a"), rel("works_for", "y", "b")]}
+
+
 def names(rows):
     return [r["name"] for r in rows]
 
@@ -149,6 +163,39 @@ class OracleTest(unittest.TestCase):
         scenarios = yaml.safe_load((ROOT / "queries" / "scenarios.yaml").read_text(encoding="utf-8"))
         for s in (s for s in scenarios if s["status"] == "supported"):
             self.assertEqual(s["query"], query.chain_to_cypher(s["relation_chain"], s["params"], self.ontology), s["id"])
+
+
+class ParallelEdgeTest(unittest.TestCase):
+    """Cạnh song song không được dùng để quay lại node vừa đi qua."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.ontology = load_ontology(ROOT / "eval" / "graph" / "silver")
+        cls.parallel = parallel_edge_graph()
+
+    def chain(self):
+        return ["^subsidiary_of", "^works_for", "works_for"]
+
+    def test_oracle_does_not_return_to_the_company_it_came_from(self):
+        # Người X chỉ làm ở A (hai cạnh): "còn làm ở đâu" không được trả lại A. Người Y làm ở A và B.
+        got = query.traverse(self.parallel, self.chain(), {"node_id": "g"}, self.ontology)
+        self.assertEqual(names(got), ["Công ty A", "Công ty B"])  # nhờ Y; X không đóng góp thêm gì
+
+    def test_oracle_without_the_other_person_returns_nothing(self):
+        graph = {**self.parallel, "relationships": [r for r in self.parallel["relationships"]
+                                                    if r["source_id"] != "y"]}
+        got = query.traverse(graph, self.chain(), {"node_id": "g"}, self.ontology)
+        self.assertEqual(names(got), [])  # trước khi sửa: trả "Công ty A" qua cạnh song song
+
+    def test_cypher_has_matching_distinct_condition(self):
+        cypher = query.chain_to_cypher(self.chain(), {"node_id": "g"}, self.ontology)
+        self.assertIn("MATCH p = ", cypher)
+        self.assertIn("NOT (startNode(relationships(p)[1]) = startNode(relationships(p)[2])", cypher)
+
+    def test_chain_without_repeated_relation_is_unchanged(self):
+        cypher = query.chain_to_cypher(["works_for"], {"node_id": "g"}, self.ontology)
+        self.assertNotIn("relationships(p)", cypher)
+        self.assertTrue(cypher.startswith("MATCH (s:"))
 
 
 class HomonymTest(unittest.TestCase):

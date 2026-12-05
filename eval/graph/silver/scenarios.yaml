@@ -1,0 +1,245 @@
+# [graph-query] Kịch bản trên bộ silver. expected do Claude ghi từ edges.jsonl đã duyệt (không chạy lệnh scenarios để lấy đáp án);
+# cần người duyệt lại trước khi dùng làm gold.
+- id: G-V01
+  group: công việc, chức vụ
+  question: Những ai giữ chức vụ tại Vingroup?
+  relation_chain:
+  - ^works_for
+  params:
+    company: Vingroup
+  query: ''
+  expected:
+  - Lê Thị Thu Thủy
+  - Michael Lohscheller
+  - Nguyễn Diệu Linh
+  - Nguyễn Việt Quang
+  - Phạm Nhật Vượng
+  - Phạm Văn Khương
+  - Võ Quang Huệ
+  status: supported
+  reason: ''
+- id: G-V02
+  group: quan hệ cá nhân
+  question: Phạm Thanh Thúy có những đồng nghiệp nào cùng làm tại một công ty?
+  relation_chain:
+  - works_for
+  - ^works_for
+  params:
+    node_id: 291d6a7e-3581-4cdb-8d99-fe971c50c5ad
+  query: ''
+  expected:
+  - Nguyễn Anh Quỳnh
+  - Lưu Thị Ánh Xuân
+  - Phạm Văn Khương
+  status: supported
+  reason: ''
+- id: G-V03
+  group: tổ chức
+  question: Những trường nào thuộc hệ thống của công ty con của Vingroup?
+  relation_chain:
+  - ^subsidiary_of
+  - ^part_of
+  params:
+    company: Vingroup
+  query: ''
+  expected:
+  - Trường Tiểu học Vinschool Gardenia (Hà Nội)
+  - Trường Tiểu học, THCS & THPT Vinschool Central Park (TP.HCM)
+  - Trường Tiểu học, THCS & THPT Vinschool Ocean Park (Hà Nội)
+  - Trường Tiểu học, THCS & THPT Vinschool Thăng Long (Hà Nội)
+  - Trường mầm non Vinschool New Center Hà Tĩnh (Hà Tĩnh)
+  - Trường phổ thông Vinschool Harmony (Quận Long Biên, Hà Nội)
+  - Trường tiểu học Vinschool - Minh Khai (Hà Nội)
+  - Trường tiểu học Vinschool The Harmony - Phúc Đồng (Hà Nội)
+  status: supported
+  reason: ''
+- id: G-V04
+  group: công việc, chức vụ
+  question: Những ai làm việc ở các công ty con của Vingroup?
+  relation_chain:
+  - ^subsidiary_of
+  - ^works_for
+  params:
+    company: Vingroup
+  query: ''
+  expected:
+  - Nguyễn Anh Quỳnh
+  - Phạm Thanh Thúy
+  - Lưu Thị Ánh Xuân
+  - Phạm Văn Khương
+  - Lê Thúy Anh
+  - Nguyễn Việt Quang
+  - Phan Hà Thủy
+  status: supported
+  reason: ''
+- id: G-V05
+  group: tổ chức
+  question: Phạm Thanh Thúy làm việc ở công ty thuộc tập đoàn nào?
+  relation_chain:
+  - works_for
+  - subsidiary_of
+  params:
+    node_id: 291d6a7e-3581-4cdb-8d99-fe971c50c5ad
+  query: ''
+  expected:
+  - Vingroup
+  status: supported
+  reason: ''
+- id: G-V06
+  group: công việc, chức vụ
+  question: Phạm Nhật Vượng làm việc ở đâu?
+  relation_chain:
+  - works_for
+  params:
+    person: Phạm Nhật Vượng
+  query: ''
+  expected:
+  - Vingroup
+  status: supported
+  reason: ''
+- id: G-F01
+  group: thể thao
+  question: Ai từng thi đấu cho Hoàng Anh Gia Lai?
+  relation_chain:
+  - ^plays_for
+  params:
+    club: Hoàng Anh Gia Lai
+  query: ''
+  expected:
+  - Huỳnh Tấn Tài
+  - Lương Xuân Trường
+  - Ryan Ha
+  - Trần Gia Bảo
+  - Trần Trung Kiên
+  status: supported
+  reason: ''
+- id: G-F02
+  group: thể thao
+  question: Huỳnh Tấn Tài từng thi đấu cho những câu lạc bộ nào?
+  relation_chain:
+  - plays_for
+  params:
+    node_id: 59e79f34-ea2f-4786-ad02-a17d58aa6a07
+  query: ''
+  expected:
+  - Hoàng Anh Gia Lai
+  status: supported
+  reason: ''
+- id: G-F03
+  group: thể thao
+  question: Ai từng là đồng đội của Huỳnh Tấn Tài ở câu lạc bộ?
+  relation_chain:
+  - plays_for
+  - ^plays_for
+  params:
+    node_id: 59e79f34-ea2f-4786-ad02-a17d58aa6a07
+  query: ''
+  expected:
+  - Lương Xuân Trường
+  - Ryan Ha
+  - Trần Gia Bảo
+  - Trần Trung Kiên
+  status: supported
+  reason: ''
+- id: G-F04
+  group: thể thao
+  question: Đồng đội của Huỳnh Tấn Tài còn thi đấu cho những câu lạc bộ nào?
+  relation_chain:
+  - plays_for
+  - ^plays_for
+  - plays_for
+  params:
+    node_id: 59e79f34-ea2f-4786-ad02-a17d58aa6a07
+  query: ''
+  expected: []
+  status: supported
+  reason: ''
+- id: G-M01
+  group: học vấn
+  question: Ai từng học tại Học viện Âm nhạc Quốc gia Việt Nam?
+  relation_chain:
+  - ^studied_at
+  params:
+    school: Học viện Âm nhạc Quốc gia Việt Nam
+  query: ''
+  expected:
+  - Bằng Kiều
+  - Du Thiên
+  - NSND Phạm Ngọc Khôi
+  - NSND Đồng Quang Vinh
+  - NSƯT Đinh Trang
+  - Nguyễn Thanh Thủy (nghệ sĩ đàn tranh)
+  - Nguyễn Thu Hằng (Sao Mai 2015)
+  - Nhạc sĩ Đặng An Nguyên
+  - Quỳnh Anh (ca sĩ sinh 1993)
+  - SlimV
+  - Trần Thanh Phương
+  status: supported
+  reason: ''
+- id: G-M02
+  group: học vấn
+  question: Những ai học cùng trường với Nhạc sĩ Đặng An Nguyên?
+  relation_chain:
+  - studied_at
+  - ^studied_at
+  params:
+    node_id: 0043021b-9002-4c41-8b61-db8b8d27ce1f
+  query: ''
+  expected:
+  - Bằng Kiều
+  - Du Thiên
+  - NSND Phạm Ngọc Khôi
+  - NSND Đồng Quang Vinh
+  - NSƯT Đinh Trang
+  - Nguyễn Thanh Thủy (nghệ sĩ đàn tranh)
+  - Nguyễn Thu Hằng (Sao Mai 2015)
+  - Quỳnh Anh (ca sĩ sinh 1993)
+  - SlimV
+  - Trần Thanh Phương
+  status: supported
+  reason: ''
+- id: G-M03
+  group: học vấn
+  question: Người học cùng trường với Nhạc sĩ Đặng An Nguyên đang làm việc ở đâu?
+  relation_chain:
+  - studied_at
+  - ^studied_at
+  - works_for
+  params:
+    node_id: 0043021b-9002-4c41-8b61-db8b8d27ce1f
+  query: ''
+  expected:
+  - Học viện Âm nhạc Quốc gia Việt Nam
+  status: supported
+  reason: ''
+- id: G-M04
+  group: công việc, chức vụ
+  question: Những ai làm việc tại Học viện Âm nhạc Quốc gia Việt Nam?
+  relation_chain:
+  - ^works_for
+  params:
+    school: Học viện Âm nhạc Quốc gia Việt Nam
+  query: ''
+  expected:
+  - Anh Thơ
+  - Bùi Công Duy
+  - Lê Anh Dũng
+  - NSND Quốc Hưng
+  - NSND Trung Kiên (thanh nhạc/opera)
+  - NSND Trần Thu Hà (piano/Học viện Âm nhạc QGVN)
+  - Nguyễn Thanh Thủy (nghệ sĩ đàn tranh)
+  - Nguyễn Thu Hằng (Sao Mai 2015)
+  - Trọng Tấn
+  status: supported
+  reason: ''
+- id: G-H01
+  group: đồng tên
+  question: Lệ Quyên nào làm việc hoặc học ở các tổ chức trong bộ này?
+  relation_chain: []
+  params:
+    person: Lệ Quyên
+  query: ''
+  expected: []
+  status: unsupported
+  reason: 'Định dạng kịch bản không biểu diễn được bước chọn ứng viên: có 5 node tên Lệ Quyên khác nhau (ca sĩ, bolero, bài
+    chòi, tuồng, thí sinh HHVN); kiểm bằng `find` và giao diện.'

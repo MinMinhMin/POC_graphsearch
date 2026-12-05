@@ -1,0 +1,3679 @@
+# [graph-query] Bộ câu hỏi tiếng Việt trên dataset mockb (sinh bằng eval/graph/bench/make_bench.py, không sửa tay).
+# Graph: eval/graph/mockb. Đáp án (start, chain, expected) do Claude ghi ngày 2026-12-05. review: claude-mock là chưa
+# người duyệt; đã chấm bằng review.html thì là tên người duyệt, doubt (nghi ngờ) hoặc rejected (sai, loại khỏi điểm).
+#
+# dataset: tên thư mục trong eval/graph mà đáp án dựng trên đó (database phải đang nạp đúng bộ này).
+# kind: answer | empty | ambiguous | out_of_scope | attribute | overview.  split: dev (chỉnh luật, prompt) | test (chỉ để chấm) | fresh (viết sau khi chỉnh luật xong, chạy một lần).
+# Các biến thể cùng group chung đáp án và chung split.
+# start: node_id xuất phát (ambiguous: mọi ứng viên trùng tên; out_of_scope: rỗng).
+# expected: node_id cuối chuỗi, khớp một-một (thiếu hay thừa một node đều sai).
+# attribute: hỏi thuộc tính của node. expected_value là giá trị graph đang lưu; null nghĩa là graph không có,
+#   hệ thống phải trả no_info (không đoán). overview: chỉ nêu thực thể, trả các quan hệ quanh node (chain rỗng).
+- id: M01-1
+  dataset: mockb
+  group: M01
+  split: dev
+  kind: answer
+  variant: dau
+  question: Phạm Hùng Việt công tác tại những đơn vị nào?
+  hops: 1
+  direction: forward
+  start: &id001
+  - 0139c246-f282-423c-9263-f9e9520c1973
+  start_names:
+  - Phạm Hùng Việt
+  chain: &id002
+  - works_for
+  expected: &id003
+  - m:0115ece811186219
+  - m:81609b3a251b6f1b
+  expected_names:
+  - Đại học Quốc gia Hà Nội
+  - Đại học Khoa học Tự nhiên
+  review: claude-mock
+  note: ''
+- id: M01-2
+  dataset: mockb
+  group: M01
+  split: dev
+  kind: answer
+  variant: khong_dau
+  question: pham hung viet dang lam viec o dau
+  hops: 1
+  direction: forward
+  start: *id001
+  start_names:
+  - Phạm Hùng Việt
+  chain: *id002
+  expected: *id003
+  expected_names:
+  - Đại học Quốc gia Hà Nội
+  - Đại học Khoa học Tự nhiên
+  review: claude-mock
+  note: ''
+- id: M02-1
+  dataset: mockb
+  group: M02
+  split: test
+  kind: answer
+  variant: dau
+  question: Nguyễn Công Nhật đã khoác áo những câu lạc bộ nào?
+  hops: 1
+  direction: forward
+  start: &id004
+  - 3d7244e6-d8b5-4dd6-aea3-dd972001ab82
+  start_names:
+  - Nguyễn Công Nhật
+  chain: &id005
+  - plays_for
+  expected: &id006
+  - m:824408fc8da77dbf
+  - m:831334bf3194cdab
+  expected_names:
+  - SHB Đà Nẵng
+  - Hà Nội FC
+  review: claude-mock
+  note: ''
+- id: M02-2
+  dataset: mockb
+  group: M02
+  split: test
+  kind: answer
+  variant: khong_dau
+  question: nguyen cong nhat tung da cho clb nao
+  hops: 1
+  direction: forward
+  start: *id004
+  start_names:
+  - Nguyễn Công Nhật
+  chain: *id005
+  expected: *id006
+  expected_names:
+  - SHB Đà Nẵng
+  - Hà Nội FC
+  review: claude-mock
+  note: ''
+- id: M03-1
+  dataset: mockb
+  group: M03
+  split: dev
+  kind: answer
+  variant: dau
+  question: Nguyễn Xuân Lợi từng tham gia sự kiện nào?
+  hops: 1
+  direction: forward
+  start: &id007
+  - 029ed3ea-8765-4899-a0c7-4bbb73961d62
+  start_names:
+  - Nguyễn Xuân Lợi
+  chain: &id008
+  - participates_in
+  expected: &id009
+  - m:10bd61c61dc0edf5
+  - m:62ca1bae9a1bcd1e
+  - m:fea8f1a9049b107c
+  expected_names:
+  - SEA Games 33
+  - SEA Games 29
+  - SEA Games 31
+  review: claude-mock
+  note: ''
+- id: M03-2
+  dataset: mockb
+  group: M03
+  split: dev
+  kind: answer
+  variant: dien_dat
+  question: Nguyễn Xuân Lợi đã góp mặt ở những giải đấu nào?
+  hops: 1
+  direction: forward
+  start: *id007
+  start_names:
+  - Nguyễn Xuân Lợi
+  chain: *id008
+  expected: *id009
+  expected_names:
+  - SEA Games 33
+  - SEA Games 29
+  - SEA Games 31
+  review: claude-mock
+  note: ''
+- id: M04-1
+  dataset: mockb
+  group: M04
+  split: test
+  kind: answer
+  variant: dau
+  question: Michael Lohscheller giữ chức vụ ở những công ty nào?
+  hops: 1
+  direction: forward
+  start: &id010
+  - ac816f65-e6ff-41b1-9e60-0456dd1e7f82
+  start_names:
+  - Michael Lohscheller
+  chain: &id011
+  - works_for
+  expected: &id012
+  - m:116b9e36e5c64f4f
+  - m:5ca66772984ce325
+  expected_names:
+  - Vingroup
+  - VinFast
+  review: claude-mock
+  note: ''
+- id: M04-2
+  dataset: mockb
+  group: M04
+  split: test
+  kind: answer
+  variant: dien_dat
+  question: Ông Michael Lohscheller đang làm việc cho đơn vị nào?
+  hops: 1
+  direction: forward
+  start: *id010
+  start_names:
+  - Michael Lohscheller
+  chain: *id011
+  expected: *id012
+  expected_names:
+  - Vingroup
+  - VinFast
+  review: claude-mock
+  note: ''
+- id: M05-1
+  dataset: mockb
+  group: M05
+  split: test
+  kind: answer
+  variant: dau
+  question: Nguyễn Quang Tuấn tốt nghiệp trường nào?
+  hops: 1
+  direction: forward
+  start: &id013
+  - 57caea01-f3c3-479f-9432-d29e807ce1cd
+  start_names:
+  - Nguyễn Quang Tuấn
+  chain: &id014
+  - studied_at
+  expected: &id015
+  - m:c47b925ff006ae44
+  expected_names:
+  - Đại học Y Hà Nội
+  review: claude-mock
+  note: ''
+- id: M05-2
+  dataset: mockb
+  group: M05
+  split: test
+  kind: answer
+  variant: khong_dau
+  question: nguyen quang tuan tot nghiep truong nao
+  hops: 1
+  direction: forward
+  start: *id013
+  start_names:
+  - Nguyễn Quang Tuấn
+  chain: *id014
+  expected: *id015
+  expected_names:
+  - Đại học Y Hà Nội
+  review: claude-mock
+  note: ''
+- id: M06-1
+  dataset: mockb
+  group: M06
+  split: test
+  kind: answer
+  variant: dau
+  question: Đỗ Thị Quyên đã tham dự những giải đấu nào?
+  hops: 1
+  direction: forward
+  start: &id016
+  - ea5b3b50-27d9-4a55-9dba-b414f2413b86
+  start_names:
+  - Đỗ Thị Quyên
+  chain: &id017
+  - participates_in
+  expected: &id018
+  - m:2f071114ae308dab
+  - m:2fa6eba721d2954b
+  - m:5e90049916e9184d
+  - m:f7982700c30b521c
+  expected_names:
+  - SEA Games 25
+  - SEA Games 26
+  - SEA Games 27
+  - SEA Games 28
+  review: claude-mock
+  note: ''
+- id: M06-2
+  dataset: mockb
+  group: M06
+  split: test
+  kind: answer
+  variant: khong_dau
+  question: do thi quyen tham du nhung su kien nao
+  hops: 1
+  direction: forward
+  start: *id016
+  start_names:
+  - Đỗ Thị Quyên
+  chain: *id017
+  expected: *id018
+  expected_names:
+  - SEA Games 25
+  - SEA Games 26
+  - SEA Games 27
+  - SEA Games 28
+  review: claude-mock
+  note: ''
+- id: M07-1
+  dataset: mockb
+  group: M07
+  split: test
+  kind: answer
+  variant: dau
+  question: Ca sĩ Bằng Kiều học ở trường nào?
+  hops: 1
+  direction: forward
+  start: &id019
+  - 00957bbe-e830-4734-b1e5-742813617e19
+  start_names:
+  - Bằng Kiều
+  chain: &id020
+  - studied_at
+  expected: &id021
+  - m:0fd91eb6543ee0c0
+  expected_names:
+  - Học viện Âm nhạc Quốc gia Việt Nam
+  review: claude-mock
+  note: ''
+- id: M07-2
+  dataset: mockb
+  group: M07
+  split: test
+  kind: answer
+  variant: alias
+  question: Bằng Kiều (acoustic) từng theo học ở đâu?
+  hops: 1
+  direction: forward
+  start: *id019
+  start_names:
+  - Bằng Kiều
+  chain: *id020
+  expected: *id021
+  expected_names:
+  - Học viện Âm nhạc Quốc gia Việt Nam
+  review: claude-mock
+  note: ''
+- id: M08-1
+  dataset: mockb
+  group: M08
+  split: dev
+  kind: answer
+  variant: dau
+  question: Bùi Tiến Dũng thi đấu cho đội bóng nào?
+  hops: 1
+  direction: forward
+  start: &id022
+  - 0660b6c0-3965-4d20-b341-4092c1cc617c
+  start_names:
+  - Bùi Tiến Dũng
+  chain: &id023
+  - plays_for
+  expected: &id024
+  - m:b832dd07e91c461a
+  expected_names:
+  - Thể Công – Viettel
+  review: claude-mock
+  note: ''
+- id: M08-2
+  dataset: mockb
+  group: M08
+  split: dev
+  kind: answer
+  variant: alias
+  question: Hậu vệ Bùi Tiến Dũng (CLB Viettel) từng chơi cho đội nào?
+  hops: 1
+  direction: forward
+  start: *id022
+  start_names:
+  - Bùi Tiến Dũng
+  chain: *id023
+  expected: *id024
+  expected_names:
+  - Thể Công – Viettel
+  review: claude-mock
+  note: ''
+- id: M09-1
+  dataset: mockb
+  group: M09
+  split: test
+  kind: answer
+  variant: dau
+  question: Những ai đang làm việc tại FPT?
+  hops: 1
+  direction: reverse
+  start: &id025
+  - m:0e1dfbb7f4d4d6c6
+  start_names:
+  - FPT
+  chain: &id026
+  - ^works_for
+  expected: &id027
+  - 0517da3c-4bb6-4ab6-9eaf-7754ecde1cd3
+  - 061d6aaa-2af9-4e8c-91d3-11f4f6a53d12
+  - 18e7e668-e5c6-4386-9bd6-04a93b4ac4e6
+  - 2051f923-9949-4df3-a5c4-59498f23db76
+  - 205f548e-3a59-45ed-9e66-690849dd01e8
+  - 2b3af241-98c4-44f4-a72e-769cfd0e44b2
+  - 30dd68b1-ca57-4929-9828-6c5f625c13ba
+  - 3422a829-0c85-4e05-9d91-b100c2e1c8c3
+  - 45035d7c-7770-484c-9023-e8295aa0bb71
+  - 453051f3-b3e5-42ae-960a-03ae980b14a3
+  - 459205e1-21de-4ca9-8165-193f53efeba1
+  - 46e2c4ce-b6d8-4893-9e52-e5f8d3b40b15
+  - 5381ee78-5325-4075-8130-1cfd63d88e7f
+  - 70600aae-03e8-468e-a2e2-531dca70cf13
+  - 7bd5784c-3b7e-459a-8ec1-74ccee32ae54
+  - 8a1db7dd-5884-47da-80d9-df3a228ef44d
+  - a6e0641d-043a-4073-8484-ed17bf9640be
+  - b821b6a4-342b-415a-8bf7-b3c9def3c4dd
+  - b8cef295-a72f-432c-948c-979db37627ca
+  - c66e01ed-c026-4023-baed-bacac20123a9
+  - eebe06c9-859d-4763-a9b0-f39d517494b8
+  expected_names:
+  - Hoàng Nam Tiến (FPT Telecom/FPT)
+  - Phạm Hùng Quý
+  - Hoàng Nam Tiến (FPT)
+  - Đỗ Cao Bảo (FPT)
+  - Trương Đình Anh
+  - Chân dung doanh nhân Trương Gia Bình (FPT)
+  - Vũ Anh Tú (FPT CTO)
+  - Bùi Quang Ngọc (FPT)
+  - Chân dung studio Trương Gia Bình FPT
+  - Chân dung doanh nhân Trương Gia Bình (FPT)
+  - Founders FPT Trương Gia Bình - Lê Quang Tiến
+  - Trương Gia Bình
+  - Headshot doanh nhân Trương Gia Bình FPT
+  - Đỗ Cao Bảo (FPT)
+  - Chân dung studio Trương Gia Bình FPT
+  - Nguyễn Khắc Thành (FPT/ĐH FPT)
+  - Nguyễn Thành Nam
+  - Hoàng Nam Tiến (FPT)
+  - Nguyễn Khắc Thành (FPT/ĐH FPT)
+  - Nguyễn Thành Nam - Cựu CEO FPT, FUNiX
+  - Trương Gia Bình
+  review: claude-mock
+  note: ''
+- id: M09-2
+  dataset: mockb
+  group: M09
+  split: test
+  kind: answer
+  variant: khong_dau
+  question: ai lam viec o fpt
+  hops: 1
+  direction: reverse
+  start: *id025
+  start_names:
+  - FPT
+  chain: *id026
+  expected: *id027
+  expected_names:
+  - Hoàng Nam Tiến (FPT Telecom/FPT)
+  - Phạm Hùng Quý
+  - Hoàng Nam Tiến (FPT)
+  - Đỗ Cao Bảo (FPT)
+  - Trương Đình Anh
+  - Chân dung doanh nhân Trương Gia Bình (FPT)
+  - Vũ Anh Tú (FPT CTO)
+  - Bùi Quang Ngọc (FPT)
+  - Chân dung studio Trương Gia Bình FPT
+  - Chân dung doanh nhân Trương Gia Bình (FPT)
+  - Founders FPT Trương Gia Bình - Lê Quang Tiến
+  - Trương Gia Bình
+  - Headshot doanh nhân Trương Gia Bình FPT
+  - Đỗ Cao Bảo (FPT)
+  - Chân dung studio Trương Gia Bình FPT
+  - Nguyễn Khắc Thành (FPT/ĐH FPT)
+  - Nguyễn Thành Nam
+  - Hoàng Nam Tiến (FPT)
+  - Nguyễn Khắc Thành (FPT/ĐH FPT)
+  - Nguyễn Thành Nam - Cựu CEO FPT, FUNiX
+  - Trương Gia Bình
+  review: claude-mock
+  note: ''
+- id: M09-3
+  dataset: mockb
+  group: M09
+  split: test
+  kind: answer
+  variant: dien_dat
+  question: Nhân sự của FPT gồm những ai?
+  hops: 1
+  direction: reverse
+  start: *id025
+  start_names:
+  - FPT
+  chain: *id026
+  expected: *id027
+  expected_names:
+  - Hoàng Nam Tiến (FPT Telecom/FPT)
+  - Phạm Hùng Quý
+  - Hoàng Nam Tiến (FPT)
+  - Đỗ Cao Bảo (FPT)
+  - Trương Đình Anh
+  - Chân dung doanh nhân Trương Gia Bình (FPT)
+  - Vũ Anh Tú (FPT CTO)
+  - Bùi Quang Ngọc (FPT)
+  - Chân dung studio Trương Gia Bình FPT
+  - Chân dung doanh nhân Trương Gia Bình (FPT)
+  - Founders FPT Trương Gia Bình - Lê Quang Tiến
+  - Trương Gia Bình
+  - Headshot doanh nhân Trương Gia Bình FPT
+  - Đỗ Cao Bảo (FPT)
+  - Chân dung studio Trương Gia Bình FPT
+  - Nguyễn Khắc Thành (FPT/ĐH FPT)
+  - Nguyễn Thành Nam
+  - Hoàng Nam Tiến (FPT)
+  - Nguyễn Khắc Thành (FPT/ĐH FPT)
+  - Nguyễn Thành Nam - Cựu CEO FPT, FUNiX
+  - Trương Gia Bình
+  review: claude-mock
+  note: ''
+- id: M10-1
+  dataset: mockb
+  group: M10
+  split: test
+  kind: answer
+  variant: dau
+  question: Những cầu thủ nào từng thi đấu cho Hà Nội FC?
+  hops: 1
+  direction: reverse
+  start: &id028
+  - m:831334bf3194cdab
+  start_names:
+  - Hà Nội FC
+  chain: &id029
+  - ^plays_for
+  expected: &id030
+  - 0978ee72-fa36-4ef4-8a1f-d0c8c0ac6a7b
+  - 1132f50c-0e75-46b3-8abf-88f0c3fcdbcf
+  - 13cac3e0-0f9f-4764-975d-4df89e3a4ea0
+  - 15f5cb6d-2ec0-4b46-b71c-3ad60fb9feb7
+  - 165e08a0-ced4-4fea-bdb1-a116a4d8d384
+  - 1bceff96-5e26-4b6d-a2f5-f2def1e0dc5e
+  - 2833a472-ba2c-40de-99be-e02466b5d93e
+  - 32a2795c-ac40-4f09-80a1-7558ec6e7c51
+  - 3a6713fd-5c15-4a0a-8011-fdb6885eecc8
+  - 3cf161c8-7201-4bca-aa2b-25fe527e0c2f
+  - 3d7244e6-d8b5-4dd6-aea3-dd972001ab82
+  - 40b3c9a5-f02e-4c68-86a6-3646b72d69b8
+  - 4946d76c-79d3-41cd-9652-f8b61dda62c7
+  - 569ccb95-c411-453d-8342-87ad4a219f97
+  - 6f1a73bf-ef0c-44c3-b65f-b4f9a684edfe
+  - 74807dcd-2b0e-44f6-806b-64a10645a7af
+  - 7d8cd111-c951-4fac-bd48-de588bfd3e50
+  - 7f8812f7-6be8-45f1-acca-70d8fca5468d
+  - ad5c862a-8761-41e3-95bc-b3c89f0a26f2
+  - bce57c2b-5130-4690-a1e7-cef142745af5
+  - ce491f80-0dde-4757-9447-0e684a6aefbd
+  - cf8ad390-de74-44d5-bcbc-158582e1c7df
+  - e1898519-51d7-4967-9afb-a392c0a32332
+  - ec9cb89f-102b-433f-88a1-6453b7c22cde
+  - f766443a-9777-43d5-b708-09e1046f1ff3
+  expected_names:
+  - Đỗ Hoàng Hên
+  - Đỗ Hùng Dũng
+  - Phạm Hải Yến
+  - Trung vệ Đỗ Duy Mạnh
+  - Nguyễn Hải Yến (dancesport)
+  - Phạm Xuân Mạnh
+  - Đỗ Hùng Dũng
+  - Trung vệ Đỗ Duy Mạnh
+  - Nguyễn Văn Trường
+  - Thái Thị Thảo
+  - Nguyễn Công Nhật
+  - Thạch Bảo Khanh
+  - Thạch Bảo Khanh
+  - Đặng Văn Tới
+  - Thành Lương
+  - Thái Thị Thảo
+  - Thành Lương
+  - Nguyễn Thị Ngọc Anh (lặn)
+  - Đặng Văn Tới
+  - Phạm Thành Lương
+  - Nguyễn Văn Quyết
+  - Nguyễn Văn Trường
+  - Đỗ Duy Mạnh
+  - Phạm Thành Lương
+  - Đỗ Duy Mạnh
+  review: claude-mock
+  note: ''
+- id: M10-2
+  dataset: mockb
+  group: M10
+  split: test
+  kind: answer
+  variant: khong_dau
+  question: ai tung thi dau cho ha noi fc
+  hops: 1
+  direction: reverse
+  start: *id028
+  start_names:
+  - Hà Nội FC
+  chain: *id029
+  expected: *id030
+  expected_names:
+  - Đỗ Hoàng Hên
+  - Đỗ Hùng Dũng
+  - Phạm Hải Yến
+  - Trung vệ Đỗ Duy Mạnh
+  - Nguyễn Hải Yến (dancesport)
+  - Phạm Xuân Mạnh
+  - Đỗ Hùng Dũng
+  - Trung vệ Đỗ Duy Mạnh
+  - Nguyễn Văn Trường
+  - Thái Thị Thảo
+  - Nguyễn Công Nhật
+  - Thạch Bảo Khanh
+  - Thạch Bảo Khanh
+  - Đặng Văn Tới
+  - Thành Lương
+  - Thái Thị Thảo
+  - Thành Lương
+  - Nguyễn Thị Ngọc Anh (lặn)
+  - Đặng Văn Tới
+  - Phạm Thành Lương
+  - Nguyễn Văn Quyết
+  - Nguyễn Văn Trường
+  - Đỗ Duy Mạnh
+  - Phạm Thành Lương
+  - Đỗ Duy Mạnh
+  review: claude-mock
+  note: ''
+- id: M10-3
+  dataset: mockb
+  group: M10
+  split: test
+  kind: answer
+  variant: dien_dat
+  question: Đội hình của Hà Nội FC có những ai?
+  hops: 1
+  direction: reverse
+  start: *id028
+  start_names:
+  - Hà Nội FC
+  chain: *id029
+  expected: *id030
+  expected_names:
+  - Đỗ Hoàng Hên
+  - Đỗ Hùng Dũng
+  - Phạm Hải Yến
+  - Trung vệ Đỗ Duy Mạnh
+  - Nguyễn Hải Yến (dancesport)
+  - Phạm Xuân Mạnh
+  - Đỗ Hùng Dũng
+  - Trung vệ Đỗ Duy Mạnh
+  - Nguyễn Văn Trường
+  - Thái Thị Thảo
+  - Nguyễn Công Nhật
+  - Thạch Bảo Khanh
+  - Thạch Bảo Khanh
+  - Đặng Văn Tới
+  - Thành Lương
+  - Thái Thị Thảo
+  - Thành Lương
+  - Nguyễn Thị Ngọc Anh (lặn)
+  - Đặng Văn Tới
+  - Phạm Thành Lương
+  - Nguyễn Văn Quyết
+  - Nguyễn Văn Trường
+  - Đỗ Duy Mạnh
+  - Phạm Thành Lương
+  - Đỗ Duy Mạnh
+  review: claude-mock
+  note: ''
+- id: M11-1
+  dataset: mockb
+  group: M11
+  split: test
+  kind: answer
+  variant: dau
+  question: Những ai đã tham gia SEA Games 31?
+  hops: 1
+  direction: reverse
+  start: &id031
+  - m:fea8f1a9049b107c
+  start_names:
+  - SEA Games 31
+  chain: &id032
+  - ^participates_in
+  expected: &id033
+  - 02708c35-6f13-4e71-b572-2979367eb82b
+  - 029ed3ea-8765-4899-a0c7-4bbb73961d62
+  - 029f5235-c939-4ab6-896b-ebe3e1105ec9
+  - 063500f0-418a-4c26-9573-8774bd2e2024
+  - 0b929563-40f1-483c-983c-28d338aa8d80
+  - 0e7ee213-263e-45cb-b53f-b061bd94f88f
+  - 2ac37d8b-0bed-4128-9206-8728010c644b
+  - 382100f5-30ff-451d-964b-73e33793087f
+  - 4314041e-3312-4599-8767-0f37b197243d
+  - 4742b70a-18a8-4c39-8733-fef0617eb0c9
+  - 571b8263-bad1-4ef0-b2a9-5d2ec3ac99f1
+  - 641e1804-f19a-4fc6-afeb-79079633d9b2
+  - 65ddf7d7-c4b1-4cf8-966b-d91296ae5e9c
+  - 66aa4aa3-548f-44df-8e10-6fb6d9141d5f
+  - 66c573ea-1375-481b-a750-17d5aecfb17f
+  - 99965408-6ba4-4ed8-8bda-74e849f4ff4b
+  - e20c0e91-9b92-4a1f-a68c-96b6b2a9b575
+  - e9e63fbd-f470-4c15-b237-03a432a276f7
+  expected_names:
+  - Nguyễn Thị Hằng (lặn)
+  - Nguyễn Xuân Lợi
+  - Đặng Hồng Sơn (boxing)
+  - Đặng Thị Linh (vật cổ điển)
+  - Nguyễn Linh Na
+  - Lê Phương Thảo (bắn cung)
+  - Đào Hồng Sơn (bắn cung)
+  - Nguyễn Đức Tuân
+  - Zeref (Liên Quân - Saigon Phantom)
+  - Đức Bảo
+  - Lê Phương Thảo (bắn cung)
+  - Nguyễn Đức Tuân
+  - Đặng Hồng Sơn (boxing)
+  - Đức Bảo
+  - Phan Thế Gia Hiển
+  - Bạc Thị Khiêm
+  - Bạc Thị Khiêm
+  - Đào Hồng Sơn (bắn cung)
+  review: claude-mock
+  note: ''
+- id: M11-2
+  dataset: mockb
+  group: M11
+  split: test
+  kind: answer
+  variant: khong_dau
+  question: ai tham du sea games 31
+  hops: 1
+  direction: reverse
+  start: *id031
+  start_names:
+  - SEA Games 31
+  chain: *id032
+  expected: *id033
+  expected_names:
+  - Nguyễn Thị Hằng (lặn)
+  - Nguyễn Xuân Lợi
+  - Đặng Hồng Sơn (boxing)
+  - Đặng Thị Linh (vật cổ điển)
+  - Nguyễn Linh Na
+  - Lê Phương Thảo (bắn cung)
+  - Đào Hồng Sơn (bắn cung)
+  - Nguyễn Đức Tuân
+  - Zeref (Liên Quân - Saigon Phantom)
+  - Đức Bảo
+  - Lê Phương Thảo (bắn cung)
+  - Nguyễn Đức Tuân
+  - Đặng Hồng Sơn (boxing)
+  - Đức Bảo
+  - Phan Thế Gia Hiển
+  - Bạc Thị Khiêm
+  - Bạc Thị Khiêm
+  - Đào Hồng Sơn (bắn cung)
+  review: claude-mock
+  note: ''
+- id: M11-3
+  dataset: mockb
+  group: M11
+  split: test
+  kind: answer
+  variant: dien_dat
+  question: Có những vận động viên nào góp mặt tại SEA Games 31?
+  hops: 1
+  direction: reverse
+  start: *id031
+  start_names:
+  - SEA Games 31
+  chain: *id032
+  expected: *id033
+  expected_names:
+  - Nguyễn Thị Hằng (lặn)
+  - Nguyễn Xuân Lợi
+  - Đặng Hồng Sơn (boxing)
+  - Đặng Thị Linh (vật cổ điển)
+  - Nguyễn Linh Na
+  - Lê Phương Thảo (bắn cung)
+  - Đào Hồng Sơn (bắn cung)
+  - Nguyễn Đức Tuân
+  - Zeref (Liên Quân - Saigon Phantom)
+  - Đức Bảo
+  - Lê Phương Thảo (bắn cung)
+  - Nguyễn Đức Tuân
+  - Đặng Hồng Sơn (boxing)
+  - Đức Bảo
+  - Phan Thế Gia Hiển
+  - Bạc Thị Khiêm
+  - Bạc Thị Khiêm
+  - Đào Hồng Sơn (bắn cung)
+  review: claude-mock
+  note: ''
+- id: M12-1
+  dataset: mockb
+  group: M12
+  split: dev
+  kind: answer
+  variant: dau
+  question: Ai từng khoác áo đội tuyển bóng đá quốc gia Việt Nam?
+  hops: 1
+  direction: reverse
+  start: &id034
+  - m:a06912c103285221
+  start_names:
+  - Đội tuyển bóng đá quốc gia Việt Nam
+  chain: &id035
+  - ^plays_for
+  expected: &id036
+  - 0d51f544-f6d9-424b-ac76-1d96223019f4
+  - 0e1cd635-86d3-4a74-88e4-5c41f30240e3
+  - 110fa4ba-4cd2-4ec4-adec-fe01325740df
+  - 15f5cb6d-2ec0-4b46-b71c-3ad60fb9feb7
+  - 189e5849-7b39-45ac-b524-98a05b4a4d5e
+  - 25446bbb-9dfc-461c-ae10-62de20722180
+  - 2e8a2093-8d80-4360-9b9e-3224d481f9af
+  - 324e1f9c-292f-424f-91aa-136ea5585f3a
+  - 32a2795c-ac40-4f09-80a1-7558ec6e7c51
+  - 3a6713fd-5c15-4a0a-8011-fdb6885eecc8
+  - 3cf161c8-7201-4bca-aa2b-25fe527e0c2f
+  - 4d255a57-f092-4f57-8a7d-04b4663392cd
+  - 4e1b4d22-e880-4b4b-aba9-ee35a2678ad1
+  - 4f5dde77-0592-4339-9b91-9652d0b7c17c
+  - 5029cf57-2337-4116-a1bd-770857401c06
+  - 50b9a789-019b-4137-b598-59ebc52bdc2a
+  - 51cbc1d3-7c60-4ae2-9ef6-2c4804916c16
+  - 5eeeae9c-c7c8-4e42-9161-b17435469e58
+  - 60e5ef0f-09bf-44d8-8111-d82d149994c6
+  - 6b6a516d-5a80-4ff1-8439-7255191e5a41
+  - 6c6b3b6d-c907-49a5-a3d8-dbfde3e239b4
+  - 6d54b396-4e71-4725-8ecf-088e3abbfe15
+  - 6e006934-f190-4661-823e-9c2abf4fd88d
+  - 7188e66d-8e73-4584-bac2-6f434e59ba40
+  - 739d6d53-ea4c-48a8-8b40-160d97774b73
+  - 74807dcd-2b0e-44f6-806b-64a10645a7af
+  - 7549961a-d64c-4824-b176-32d9e225d547
+  - 781717bd-9a76-427c-8599-98fcc510e817
+  - 7bae180e-fb57-4739-85fc-4dcd1c278e7c
+  - 7f8812f7-6be8-45f1-acca-70d8fca5468d
+  - 846d05bb-822a-407a-bb03-dd0e9b40e27f
+  - 89fbcc72-3596-4b40-865c-461bf4b47091
+  - 8b09d1a7-d25f-4c86-996f-6d1ada2ef9bf
+  - 8c679ba1-0fca-4f48-bd31-a22ea11c9166
+  - 92a158e8-b708-4022-b3f3-e5dc86f4c81a
+  - 9d902387-81ea-4249-a2ea-be6ee248afca
+  - a416760d-d34b-453d-9c6a-d764edb79221
+  - a4234c32-00d7-40e8-9437-94d78b51f765
+  - a9b75572-63c9-4145-9d1f-259b3909ecd1
+  - a9d69b5b-724c-475b-8173-effb84401321
+  - ad6d762e-b5c9-4938-a6a6-db9435b4ca44
+  - b306fffe-267f-42e7-bc34-a78731313979
+  - b4337f03-ae94-4ef7-969c-1c5e48cd570f
+  - b7d44d4f-8abc-443e-8894-1995f87f6090
+  - ba260ba0-069a-4e0d-a44e-1dc343ffe413
+  - bc25c49e-49ec-43de-bf3a-1c1c92fe3643
+  - c01f8c13-49b9-411c-a5e3-02350a0a52fe
+  - c05c3f40-5d05-4b8c-8994-8c03853a59b4
+  - cf8ad390-de74-44d5-bcbc-158582e1c7df
+  - d8c590c0-673a-4770-a81a-fb3873c0371e
+  - ded72fa8-3bb6-4732-9e18-00e0a1c07ae1
+  - def4a191-0bb8-4028-982f-cc3bca218ae8
+  - e07708b3-8dac-4afc-a3ab-320bdb331bbb
+  - e1898519-51d7-4967-9afb-a392c0a32332
+  - f3764eee-f5a6-4b7e-abf6-e42af9b6f3c0
+  - f6903653-12d4-42b2-9dbb-263af6f3b9ff
+  - f766443a-9777-43d5-b708-09e1046f1ff3
+  expected_names:
+  - Âu Văn Hoàn
+  - Huỳnh Quang Thanh
+  - Phạm Văn Quyến
+  - Trung vệ Đỗ Duy Mạnh
+  - Huỳnh Quốc Anh
+  - Nguyễn Văn Sỹ
+  - Lê Phước Tứ
+  - Phùng Văn Nhiên
+  - Trung vệ Đỗ Duy Mạnh
+  - Nguyễn Văn Trường
+  - Thái Thị Thảo
+  - Phùng Văn Nhiên
+  - Vương Tiến Dũng
+  - Việt Hoàng (HLV Liên Quân)
+  - Huỳnh Quốc Anh
+  - Headshot cầu thủ Văn Hậu
+  - Nguyễn Văn Sỹ
+  - Trần Duy Khôi
+  - Nguyễn Hồng Ân (bóng rổ)
+  - Phạm Văn Quyến
+  - Phạm Như Thuần
+  - Nguyễn Đình Triệu
+  - Vũ Minh Hiếu
+  - Đoàn Việt Cường
+  - Đỗ Mạnh Dũng (bóng rổ)
+  - Thái Thị Thảo
+  - Trương Việt Hoàng
+  - Trần Duy Linh (bơi lội)
+  - Đoàn Việt Cường
+  - Nguyễn Thị Ngọc Anh (lặn)
+  - Nguyễn Văn Biển
+  - Nguyễn Văn Quyến
+  - Nguyễn Văn Biển
+  - Nguyễn Phúc Nguyên Chương
+  - Huỳnh Quang Thanh
+  - Thế Anh (Ba Đẻn)
+  - Nguyễn Phúc Nguyên Chương
+  - Triệu Quang Hà
+  - Nguyễn Thế Anh
+  - Văn Sỹ Hùng
+  - Nguyễn Mạnh Cường
+  - Triệu Quang Hà
+  - Trần Duy Linh (bơi lội)
+  - Nguyễn Đình Triệu
+  - Trần Duy Khôi
+  - Vương Tiến Dũng
+  - Vũ Minh Hiếu
+  - Ba Đẻn (Nguyễn Thế Anh)
+  - Nguyễn Văn Trường
+  - Trương Việt Hoàng
+  - Văn Sỹ Hùng
+  - Nguyễn Văn Quyến
+  - Nguyễn Thế Anh
+  - Đỗ Duy Mạnh
+  - Âu Văn Hoàn
+  - Phạm Như Thuần
+  - Đỗ Duy Mạnh
+  review: claude-mock
+  note: ''
+- id: M12-2
+  dataset: mockb
+  group: M12
+  split: dev
+  kind: answer
+  variant: khong_dau
+  question: ai tung khoac ao doi tuyen bong da quoc gia viet nam
+  hops: 1
+  direction: reverse
+  start: *id034
+  start_names:
+  - Đội tuyển bóng đá quốc gia Việt Nam
+  chain: *id035
+  expected: *id036
+  expected_names:
+  - Âu Văn Hoàn
+  - Huỳnh Quang Thanh
+  - Phạm Văn Quyến
+  - Trung vệ Đỗ Duy Mạnh
+  - Huỳnh Quốc Anh
+  - Nguyễn Văn Sỹ
+  - Lê Phước Tứ
+  - Phùng Văn Nhiên
+  - Trung vệ Đỗ Duy Mạnh
+  - Nguyễn Văn Trường
+  - Thái Thị Thảo
+  - Phùng Văn Nhiên
+  - Vương Tiến Dũng
+  - Việt Hoàng (HLV Liên Quân)
+  - Huỳnh Quốc Anh
+  - Headshot cầu thủ Văn Hậu
+  - Nguyễn Văn Sỹ
+  - Trần Duy Khôi
+  - Nguyễn Hồng Ân (bóng rổ)
+  - Phạm Văn Quyến
+  - Phạm Như Thuần
+  - Nguyễn Đình Triệu
+  - Vũ Minh Hiếu
+  - Đoàn Việt Cường
+  - Đỗ Mạnh Dũng (bóng rổ)
+  - Thái Thị Thảo
+  - Trương Việt Hoàng
+  - Trần Duy Linh (bơi lội)
+  - Đoàn Việt Cường
+  - Nguyễn Thị Ngọc Anh (lặn)
+  - Nguyễn Văn Biển
+  - Nguyễn Văn Quyến
+  - Nguyễn Văn Biển
+  - Nguyễn Phúc Nguyên Chương
+  - Huỳnh Quang Thanh
+  - Thế Anh (Ba Đẻn)
+  - Nguyễn Phúc Nguyên Chương
+  - Triệu Quang Hà
+  - Nguyễn Thế Anh
+  - Văn Sỹ Hùng
+  - Nguyễn Mạnh Cường
+  - Triệu Quang Hà
+  - Trần Duy Linh (bơi lội)
+  - Nguyễn Đình Triệu
+  - Trần Duy Khôi
+  - Vương Tiến Dũng
+  - Vũ Minh Hiếu
+  - Ba Đẻn (Nguyễn Thế Anh)
+  - Nguyễn Văn Trường
+  - Trương Việt Hoàng
+  - Văn Sỹ Hùng
+  - Nguyễn Văn Quyến
+  - Nguyễn Thế Anh
+  - Đỗ Duy Mạnh
+  - Âu Văn Hoàn
+  - Phạm Như Thuần
+  - Đỗ Duy Mạnh
+  review: claude-mock
+  note: ''
+- id: M13-1
+  dataset: mockb
+  group: M13
+  split: dev
+  kind: answer
+  variant: dau
+  question: Những ai từng theo học tại Đại học Quốc gia Hà Nội?
+  hops: 1
+  direction: reverse
+  start: &id037
+  - m:0115ece811186219
+  start_names:
+  - Đại học Quốc gia Hà Nội
+  chain: &id038
+  - ^studied_at
+  expected: &id039
+  - 07ce7239-127c-4d07-b98c-70cec137a429
+  - 4530227e-46e9-4235-befa-70cf3a53535c
+  - 4d217413-1180-4e19-9040-86d8d033fa53
+  - d119f6b2-2923-4c84-bf32-1aba06b3a76f
+  - fdae62e3-6539-4975-8f23-a6bacf23c4d6
+  expected_names:
+  - Nguyễn Thành Khánh (nhà báo)
+  - Dương Thị Hoàn
+  - Nguyễn Hữu Việt Hưng
+  - Nguyễn Hữu Việt Hưng
+  - Dương Thị Hoàn
+  review: claude-mock
+  note: ''
+- id: M13-2
+  dataset: mockb
+  group: M13
+  split: dev
+  kind: answer
+  variant: dien_dat
+  question: Cựu sinh viên Đại học Quốc gia Hà Nội gồm những ai?
+  hops: 1
+  direction: reverse
+  start: *id037
+  start_names:
+  - Đại học Quốc gia Hà Nội
+  chain: *id038
+  expected: *id039
+  expected_names:
+  - Nguyễn Thành Khánh (nhà báo)
+  - Dương Thị Hoàn
+  - Nguyễn Hữu Việt Hưng
+  - Nguyễn Hữu Việt Hưng
+  - Dương Thị Hoàn
+  review: claude-mock
+  note: ''
+- id: M14-1
+  dataset: mockb
+  group: M14
+  split: dev
+  kind: answer
+  variant: dau
+  question: Những công ty nào là công ty con của Vingroup?
+  hops: 1
+  direction: reverse
+  start: &id040
+  - m:116b9e36e5c64f4f
+  start_names:
+  - Vingroup
+  chain: &id041
+  - ^subsidiary_of
+  expected: &id042
+  - m:4c429805fa5fd3eb
+  - m:51103b74bc581256
+  - m:69cd77380bf3da2d
+  - m:d1ec267f3853fe64
+  expected_names:
+  - V-Green
+  - Vinschool
+  - Vinmec
+  - Vinhomes
+  review: claude-mock
+  note: ''
+- id: M14-2
+  dataset: mockb
+  group: M14
+  split: dev
+  kind: answer
+  variant: khong_dau
+  question: cac cong ty thanh vien cua vingroup
+  hops: 1
+  direction: reverse
+  start: *id040
+  start_names:
+  - Vingroup
+  chain: *id041
+  expected: *id042
+  expected_names:
+  - V-Green
+  - Vinschool
+  - Vinmec
+  - Vinhomes
+  review: claude-mock
+  note: ''
+- id: M15-1
+  dataset: mockb
+  group: M15
+  split: test
+  kind: answer
+  variant: dau
+  question: Ai đã tham gia Vietnam Idol?
+  hops: 1
+  direction: reverse
+  start: &id043
+  - m:e05a23b3a82d7b0e
+  start_names:
+  - Vietnam Idol
+  chain: &id044
+  - ^participates_in
+  expected: &id045
+  - 0394c6e9-278b-4969-ab1e-95a9e3d596f5
+  - 09dbcb8e-2472-452f-82d0-b38a2d888893
+  - 0b674423-15c4-40e7-bded-e46caa5a39e4
+  - 1e200bd9-6a3c-4524-87dc-c076bda09625
+  - 21696ed5-e4d4-472b-aa0f-2ec45dfb4738
+  - 2636c44d-39ed-443d-b39c-723b61535d3b
+  - 3223e296-e227-46ef-a1fe-2887413546c8
+  - 3713f3b1-0a47-46f7-8ca9-ac9436d1b0b9
+  - 47781b73-cfba-4a10-8c3e-0a07a8968890
+  - 49dbd86a-df78-4f38-a8b8-648c3fb9f46b
+  - 4fc0f721-20d1-468f-bb83-7bb0f41bf2b5
+  - 54be9123-49f7-40d2-bfd5-116065fed93b
+  - 5de98db4-5d2c-4139-aa6d-d74c051c9596
+  - 63d9bebf-a166-47bb-91f6-d4953dabd9ef
+  - 6a972f2e-8f24-42bd-86de-38474a3c41d3
+  - 6aa2d665-c6e6-44a8-82a4-0e1767fb52b4
+  - 6f6e98ad-1f7f-46a1-b6bd-218e25c00da5
+  - 7df3eac0-59ec-4547-bf30-af5177157e97
+  - 7eaab3fd-b1d2-4e98-a142-b867eb1ce552
+  expected_names:
+  - Bích Phương
+  - Bích Phương
+  - Văn Mai Hương
+  - Ya Suy
+  - Văn Mai Hương (Idol Á quân)
+  - Trọng Hiếu
+  - Quốc Thiên
+  - Hồ Văn Cường (quán quân Vietnam Idol Kids 2016)
+  - Phương Vy Idol
+  - Hà An Huy
+  - Quốc Thiên
+  - Văn Mai Hương (Idol Á quân)
+  - Uyên Linh
+  - Trọng Hiếu
+  - Thanh Duy
+  - Hồ Văn Cường (quán quân Vietnam Idol Kids 2016)
+  - Phương Vy
+  - Lamoon
+  - Hà Nhi (ballad)
+  review: claude-mock
+  note: ''
+- id: M15-2
+  dataset: mockb
+  group: M15
+  split: test
+  kind: answer
+  variant: dien_dat
+  question: Những thí sinh nào từng dự thi Vietnam Idol?
+  hops: 1
+  direction: reverse
+  start: *id043
+  start_names:
+  - Vietnam Idol
+  chain: *id044
+  expected: *id045
+  expected_names:
+  - Bích Phương
+  - Bích Phương
+  - Văn Mai Hương
+  - Ya Suy
+  - Văn Mai Hương (Idol Á quân)
+  - Trọng Hiếu
+  - Quốc Thiên
+  - Hồ Văn Cường (quán quân Vietnam Idol Kids 2016)
+  - Phương Vy Idol
+  - Hà An Huy
+  - Quốc Thiên
+  - Văn Mai Hương (Idol Á quân)
+  - Uyên Linh
+  - Trọng Hiếu
+  - Thanh Duy
+  - Hồ Văn Cường (quán quân Vietnam Idol Kids 2016)
+  - Phương Vy
+  - Lamoon
+  - Hà Nhi (ballad)
+  review: claude-mock
+  note: ''
+- id: M16-1
+  dataset: mockb
+  group: M16
+  split: test
+  kind: answer
+  variant: dau
+  question: Ai đang công tác tại Bệnh viện Bạch Mai?
+  hops: 1
+  direction: reverse
+  start: &id046
+  - m:98e58cad0133c9fe
+  start_names:
+  - Bệnh viện Bạch Mai
+  chain: &id047
+  - ^works_for
+  expected: &id048
+  - 08896a3d-7bd9-4130-82cf-8dd90a529071
+  - 23f69853-b893-438a-b08c-75fad3b6bbac
+  - 57caea01-f3c3-479f-9432-d29e807ce1cd
+  - 5e219911-5cc5-40ca-802f-ef895564f90c
+  - 69c8d28f-f467-4e25-a2ab-0a635426f031
+  - 9f6ed277-9669-4400-999e-17272212c4e2
+  - c516542d-cb89-4c64-9ce6-a7e959f7fca8
+  expected_names:
+  - Đào Văn Long
+  - Nguyễn Năng An
+  - Nguyễn Quang Tuấn
+  - Trần Hữu Tước
+  - Đào Văn Long
+  - Phạm Thị Thu Hồ (bác sĩ)
+  - Đặng Văn Chung
+  review: claude-mock
+  note: ''
+- id: M16-2
+  dataset: mockb
+  group: M16
+  split: test
+  kind: answer
+  variant: khong_dau
+  question: nhung ai lam viec o benh vien bach mai
+  hops: 1
+  direction: reverse
+  start: *id046
+  start_names:
+  - Bệnh viện Bạch Mai
+  chain: *id047
+  expected: *id048
+  expected_names:
+  - Đào Văn Long
+  - Nguyễn Năng An
+  - Nguyễn Quang Tuấn
+  - Trần Hữu Tước
+  - Đào Văn Long
+  - Phạm Thị Thu Hồ (bác sĩ)
+  - Đặng Văn Chung
+  review: claude-mock
+  note: ''
+- id: M17-1
+  dataset: mockb
+  group: M17
+  split: dev
+  kind: answer
+  variant: dau
+  question: Những ai tốt nghiệp Đại học Y Hà Nội?
+  hops: 1
+  direction: reverse
+  start: &id049
+  - m:c47b925ff006ae44
+  start_names:
+  - Đại học Y Hà Nội
+  chain: &id050
+  - ^studied_at
+  expected: &id051
+  - 053b370c-c2ab-46c5-aa8a-e0d2ccc294e5
+  - 57caea01-f3c3-479f-9432-d29e807ce1cd
+  - 9f6ed277-9669-4400-999e-17272212c4e2
+  expected_names:
+  - Lê Truyền
+  - Nguyễn Quang Tuấn
+  - Phạm Thị Thu Hồ (bác sĩ)
+  review: claude-mock
+  note: ''
+- id: M17-2
+  dataset: mockb
+  group: M17
+  split: dev
+  kind: answer
+  variant: khong_dau
+  question: ai hoc dai hoc y ha noi
+  hops: 1
+  direction: reverse
+  start: *id049
+  start_names:
+  - Đại học Y Hà Nội
+  chain: *id050
+  expected: *id051
+  expected_names:
+  - Lê Truyền
+  - Nguyễn Quang Tuấn
+  - Phạm Thị Thu Hồ (bác sĩ)
+  review: claude-mock
+  note: ''
+- id: M18-1
+  dataset: mockb
+  group: M18
+  split: test
+  kind: answer
+  variant: dau
+  question: Phạm Hùng Quý có những đồng nghiệp nào?
+  hops: 2
+  direction: mixed
+  start: &id052
+  - 061d6aaa-2af9-4e8c-91d3-11f4f6a53d12
+  start_names:
+  - Phạm Hùng Quý
+  chain: &id053
+  - works_for
+  - ^works_for
+  expected: &id054
+  - 0517da3c-4bb6-4ab6-9eaf-7754ecde1cd3
+  - 18e7e668-e5c6-4386-9bd6-04a93b4ac4e6
+  - 2051f923-9949-4df3-a5c4-59498f23db76
+  - 205f548e-3a59-45ed-9e66-690849dd01e8
+  - 2b3af241-98c4-44f4-a72e-769cfd0e44b2
+  - 30dd68b1-ca57-4929-9828-6c5f625c13ba
+  - 3422a829-0c85-4e05-9d91-b100c2e1c8c3
+  - 45035d7c-7770-484c-9023-e8295aa0bb71
+  - 453051f3-b3e5-42ae-960a-03ae980b14a3
+  - 459205e1-21de-4ca9-8165-193f53efeba1
+  - 46e2c4ce-b6d8-4893-9e52-e5f8d3b40b15
+  - 5381ee78-5325-4075-8130-1cfd63d88e7f
+  - 70600aae-03e8-468e-a2e2-531dca70cf13
+  - 7bd5784c-3b7e-459a-8ec1-74ccee32ae54
+  - 8a1db7dd-5884-47da-80d9-df3a228ef44d
+  - a6e0641d-043a-4073-8484-ed17bf9640be
+  - b821b6a4-342b-415a-8bf7-b3c9def3c4dd
+  - b8cef295-a72f-432c-948c-979db37627ca
+  - c66e01ed-c026-4023-baed-bacac20123a9
+  - eebe06c9-859d-4763-a9b0-f39d517494b8
+  expected_names:
+  - Hoàng Nam Tiến (FPT Telecom/FPT)
+  - Hoàng Nam Tiến (FPT)
+  - Đỗ Cao Bảo (FPT)
+  - Trương Đình Anh
+  - Chân dung doanh nhân Trương Gia Bình (FPT)
+  - Vũ Anh Tú (FPT CTO)
+  - Bùi Quang Ngọc (FPT)
+  - Chân dung studio Trương Gia Bình FPT
+  - Chân dung doanh nhân Trương Gia Bình (FPT)
+  - Founders FPT Trương Gia Bình - Lê Quang Tiến
+  - Trương Gia Bình
+  - Headshot doanh nhân Trương Gia Bình FPT
+  - Đỗ Cao Bảo (FPT)
+  - Chân dung studio Trương Gia Bình FPT
+  - Nguyễn Khắc Thành (FPT/ĐH FPT)
+  - Nguyễn Thành Nam
+  - Hoàng Nam Tiến (FPT)
+  - Nguyễn Khắc Thành (FPT/ĐH FPT)
+  - Nguyễn Thành Nam - Cựu CEO FPT, FUNiX
+  - Trương Gia Bình
+  review: claude-mock
+  note: ''
+- id: M18-2
+  dataset: mockb
+  group: M18
+  split: test
+  kind: answer
+  variant: dien_dat
+  question: Những ai làm việc cùng nơi với Phạm Hùng Quý?
+  hops: 2
+  direction: mixed
+  start: *id052
+  start_names:
+  - Phạm Hùng Quý
+  chain: *id053
+  expected: *id054
+  expected_names:
+  - Hoàng Nam Tiến (FPT Telecom/FPT)
+  - Hoàng Nam Tiến (FPT)
+  - Đỗ Cao Bảo (FPT)
+  - Trương Đình Anh
+  - Chân dung doanh nhân Trương Gia Bình (FPT)
+  - Vũ Anh Tú (FPT CTO)
+  - Bùi Quang Ngọc (FPT)
+  - Chân dung studio Trương Gia Bình FPT
+  - Chân dung doanh nhân Trương Gia Bình (FPT)
+  - Founders FPT Trương Gia Bình - Lê Quang Tiến
+  - Trương Gia Bình
+  - Headshot doanh nhân Trương Gia Bình FPT
+  - Đỗ Cao Bảo (FPT)
+  - Chân dung studio Trương Gia Bình FPT
+  - Nguyễn Khắc Thành (FPT/ĐH FPT)
+  - Nguyễn Thành Nam
+  - Hoàng Nam Tiến (FPT)
+  - Nguyễn Khắc Thành (FPT/ĐH FPT)
+  - Nguyễn Thành Nam - Cựu CEO FPT, FUNiX
+  - Trương Gia Bình
+  review: claude-mock
+  note: ''
+- id: M19-1
+  dataset: mockb
+  group: M19
+  split: dev
+  kind: answer
+  variant: dau
+  question: Đồng đội của Nguyễn Công Nhật gồm những ai?
+  hops: 2
+  direction: mixed
+  start: &id055
+  - 3d7244e6-d8b5-4dd6-aea3-dd972001ab82
+  start_names:
+  - Nguyễn Công Nhật
+  chain: &id056
+  - plays_for
+  - ^plays_for
+  expected: &id057
+  - 02708c35-6f13-4e71-b572-2979367eb82b
+  - 06ccb999-25a1-4a6e-9e94-dc1144282aa0
+  - 0978ee72-fa36-4ef4-8a1f-d0c8c0ac6a7b
+  - 1132f50c-0e75-46b3-8abf-88f0c3fcdbcf
+  - 13cac3e0-0f9f-4764-975d-4df89e3a4ea0
+  - 15f5cb6d-2ec0-4b46-b71c-3ad60fb9feb7
+  - 165e08a0-ced4-4fea-bdb1-a116a4d8d384
+  - 1727ebd3-dc47-47f7-81e3-45eb14618782
+  - 189e5849-7b39-45ac-b524-98a05b4a4d5e
+  - 1b5852e9-c120-44e7-924d-d70ac1392728
+  - 1bceff96-5e26-4b6d-a2f5-f2def1e0dc5e
+  - 1d7cd88b-e100-4b06-bedc-5e5522d55c07
+  - 2596044a-a182-469b-9d34-280087f6232e
+  - 2833a472-ba2c-40de-99be-e02466b5d93e
+  - 289d6730-5266-4a2a-a158-53550506fade
+  - 2ae8cc28-0fc7-4ea9-b07c-813184910df8
+  - 32a2795c-ac40-4f09-80a1-7558ec6e7c51
+  - 337a6e1a-f6cc-409c-92ac-da5273a07375
+  - 3a6713fd-5c15-4a0a-8011-fdb6885eecc8
+  - 3cf161c8-7201-4bca-aa2b-25fe527e0c2f
+  - 40b3c9a5-f02e-4c68-86a6-3646b72d69b8
+  - 4946d76c-79d3-41cd-9652-f8b61dda62c7
+  - 4961d778-d48f-4ad5-8fdc-b04171fa34e2
+  - 5029cf57-2337-4116-a1bd-770857401c06
+  - 569ccb95-c411-453d-8342-87ad4a219f97
+  - 67081a5b-47a7-4f14-a01f-060b157c761b
+  - 6c7e315c-5a17-4c61-bb99-021e8c7dbbf2
+  - 6f1a73bf-ef0c-44c3-b65f-b4f9a684edfe
+  - 74807dcd-2b0e-44f6-806b-64a10645a7af
+  - 7c7d08b0-7ac3-47d0-ba1e-44948b78f8bc
+  - 7cdf673c-49e9-4b11-aa1a-cfea6e008c91
+  - 7d8cd111-c951-4fac-bd48-de588bfd3e50
+  - 7f8812f7-6be8-45f1-acca-70d8fca5468d
+  - ad5c862a-8761-41e3-95bc-b3c89f0a26f2
+  - bce57c2b-5130-4690-a1e7-cef142745af5
+  - ce491f80-0dde-4757-9447-0e684a6aefbd
+  - cf8ad390-de74-44d5-bcbc-158582e1c7df
+  - e1898519-51d7-4967-9afb-a392c0a32332
+  - ec9cb89f-102b-433f-88a1-6453b7c22cde
+  - f766443a-9777-43d5-b708-09e1046f1ff3
+  expected_names:
+  - Nguyễn Thị Hằng (lặn)
+  - Đặng Văn Toàn (thủ môn)
+  - Đỗ Hoàng Hên
+  - Đỗ Hùng Dũng
+  - Phạm Hải Yến
+  - Trung vệ Đỗ Duy Mạnh
+  - Nguyễn Hải Yến (dancesport)
+  - Phan Văn Long
+  - Huỳnh Quốc Anh
+  - Phạm Văn Cường (chính khách)
+  - Phạm Xuân Mạnh
+  - Nguyễn Văn Toản (thủ môn)
+  - Quế Ngọc Hải
+  - Đỗ Hùng Dũng
+  - Nguyễn Hồng Phúc
+  - Phạm Văn Cường (esports)
+  - Trung vệ Đỗ Duy Mạnh
+  - Lương Duy Cương
+  - Nguyễn Văn Trường
+  - Thái Thị Thảo
+  - Thạch Bảo Khanh
+  - Thạch Bảo Khanh
+  - Nguyễn Vadim
+  - Huỳnh Quốc Anh
+  - Đặng Văn Tới
+  - Nguyễn Hữu Dũng (cầu thủ)
+  - Nguyễn Hồng Phúc
+  - Thành Lương
+  - Thái Thị Thảo
+  - Đào Nhật Minh
+  - Thủ môn Bùi Tiến Dũng
+  - Thành Lương
+  - Nguyễn Thị Ngọc Anh (lặn)
+  - Đặng Văn Tới
+  - Phạm Thành Lương
+  - Nguyễn Văn Quyết
+  - Nguyễn Văn Trường
+  - Đỗ Duy Mạnh
+  - Phạm Thành Lương
+  - Đỗ Duy Mạnh
+  review: claude-mock
+  note: ''
+- id: M19-2
+  dataset: mockb
+  group: M19
+  split: dev
+  kind: answer
+  variant: khong_dau
+  question: nguyen cong nhat da choi cung nhung ai
+  hops: 2
+  direction: mixed
+  start: *id055
+  start_names:
+  - Nguyễn Công Nhật
+  chain: *id056
+  expected: *id057
+  expected_names:
+  - Nguyễn Thị Hằng (lặn)
+  - Đặng Văn Toàn (thủ môn)
+  - Đỗ Hoàng Hên
+  - Đỗ Hùng Dũng
+  - Phạm Hải Yến
+  - Trung vệ Đỗ Duy Mạnh
+  - Nguyễn Hải Yến (dancesport)
+  - Phan Văn Long
+  - Huỳnh Quốc Anh
+  - Phạm Văn Cường (chính khách)
+  - Phạm Xuân Mạnh
+  - Nguyễn Văn Toản (thủ môn)
+  - Quế Ngọc Hải
+  - Đỗ Hùng Dũng
+  - Nguyễn Hồng Phúc
+  - Phạm Văn Cường (esports)
+  - Trung vệ Đỗ Duy Mạnh
+  - Lương Duy Cương
+  - Nguyễn Văn Trường
+  - Thái Thị Thảo
+  - Thạch Bảo Khanh
+  - Thạch Bảo Khanh
+  - Nguyễn Vadim
+  - Huỳnh Quốc Anh
+  - Đặng Văn Tới
+  - Nguyễn Hữu Dũng (cầu thủ)
+  - Nguyễn Hồng Phúc
+  - Thành Lương
+  - Thái Thị Thảo
+  - Đào Nhật Minh
+  - Thủ môn Bùi Tiến Dũng
+  - Thành Lương
+  - Nguyễn Thị Ngọc Anh (lặn)
+  - Đặng Văn Tới
+  - Phạm Thành Lương
+  - Nguyễn Văn Quyết
+  - Nguyễn Văn Trường
+  - Đỗ Duy Mạnh
+  - Phạm Thành Lương
+  - Đỗ Duy Mạnh
+  review: claude-mock
+  note: ''
+- id: M20-1
+  dataset: mockb
+  group: M20
+  split: test
+  kind: answer
+  variant: dau
+  question: Những ai cùng tham gia sự kiện với Nguyễn Xuân Lợi?
+  hops: 2
+  direction: mixed
+  start: &id058
+  - 029ed3ea-8765-4899-a0c7-4bbb73961d62
+  start_names:
+  - Nguyễn Xuân Lợi
+  chain: &id059
+  - participates_in
+  - ^participates_in
+  expected: &id060
+  - 005efee7-eb89-4dcb-b8e4-dfdf6b092c09
+  - 02708c35-6f13-4e71-b572-2979367eb82b
+  - 029f5235-c939-4ab6-896b-ebe3e1105ec9
+  - 05ab3d12-8638-4560-9120-2b1367cf4cd6
+  - 063500f0-418a-4c26-9573-8774bd2e2024
+  - 0b929563-40f1-483c-983c-28d338aa8d80
+  - 0e7ee213-263e-45cb-b53f-b061bd94f88f
+  - 14246c99-a560-4e07-a075-e7e5bebb978f
+  - 2ac37d8b-0bed-4128-9206-8728010c644b
+  - 2e45f14b-27da-4aae-aa69-b92b70160169
+  - 382100f5-30ff-451d-964b-73e33793087f
+  - 4314041e-3312-4599-8767-0f37b197243d
+  - 4742b70a-18a8-4c39-8733-fef0617eb0c9
+  - 571b8263-bad1-4ef0-b2a9-5d2ec3ac99f1
+  - 641e1804-f19a-4fc6-afeb-79079633d9b2
+  - 65ddf7d7-c4b1-4cf8-966b-d91296ae5e9c
+  - 66aa4aa3-548f-44df-8e10-6fb6d9141d5f
+  - 66c573ea-1375-481b-a750-17d5aecfb17f
+  - 99965408-6ba4-4ed8-8bda-74e849f4ff4b
+  - e20c0e91-9b92-4a1f-a68c-96b6b2a9b575
+  - e9e63fbd-f470-4c15-b237-03a432a276f7
+  expected_names:
+  - Nguyễn Tiến Triển (vật)
+  - Nguyễn Thị Hằng (lặn)
+  - Đặng Hồng Sơn (boxing)
+  - Đặng Thị Thúy Hằng (bóng rổ)
+  - Đặng Thị Linh (vật cổ điển)
+  - Nguyễn Linh Na
+  - Lê Phương Thảo (bắn cung)
+  - Nguyễn Tiến Cương
+  - Đào Hồng Sơn (bắn cung)
+  - Nguyễn Kim Sơn (bơi lội)
+  - Nguyễn Đức Tuân
+  - Zeref (Liên Quân - Saigon Phantom)
+  - Đức Bảo
+  - Lê Phương Thảo (bắn cung)
+  - Nguyễn Đức Tuân
+  - Đặng Hồng Sơn (boxing)
+  - Đức Bảo
+  - Phan Thế Gia Hiển
+  - Bạc Thị Khiêm
+  - Bạc Thị Khiêm
+  - Đào Hồng Sơn (bắn cung)
+  review: claude-mock
+  note: ''
+- id: M20-2
+  dataset: mockb
+  group: M20
+  split: test
+  kind: answer
+  variant: dien_dat
+  question: Ai từng góp mặt cùng giải đấu với Nguyễn Xuân Lợi?
+  hops: 2
+  direction: mixed
+  start: *id058
+  start_names:
+  - Nguyễn Xuân Lợi
+  chain: *id059
+  expected: *id060
+  expected_names:
+  - Nguyễn Tiến Triển (vật)
+  - Nguyễn Thị Hằng (lặn)
+  - Đặng Hồng Sơn (boxing)
+  - Đặng Thị Thúy Hằng (bóng rổ)
+  - Đặng Thị Linh (vật cổ điển)
+  - Nguyễn Linh Na
+  - Lê Phương Thảo (bắn cung)
+  - Nguyễn Tiến Cương
+  - Đào Hồng Sơn (bắn cung)
+  - Nguyễn Kim Sơn (bơi lội)
+  - Nguyễn Đức Tuân
+  - Zeref (Liên Quân - Saigon Phantom)
+  - Đức Bảo
+  - Lê Phương Thảo (bắn cung)
+  - Nguyễn Đức Tuân
+  - Đặng Hồng Sơn (boxing)
+  - Đức Bảo
+  - Phan Thế Gia Hiển
+  - Bạc Thị Khiêm
+  - Bạc Thị Khiêm
+  - Đào Hồng Sơn (bắn cung)
+  review: claude-mock
+  note: ''
+- id: M21-1
+  dataset: mockb
+  group: M21
+  split: test
+  kind: answer
+  variant: dau
+  question: Bạn học của Nguyễn Quang Tuấn là những ai?
+  hops: 2
+  direction: mixed
+  start: &id061
+  - 57caea01-f3c3-479f-9432-d29e807ce1cd
+  start_names:
+  - Nguyễn Quang Tuấn
+  chain: &id062
+  - studied_at
+  - ^studied_at
+  expected: &id063
+  - 053b370c-c2ab-46c5-aa8a-e0d2ccc294e5
+  - 9f6ed277-9669-4400-999e-17272212c4e2
+  expected_names:
+  - Lê Truyền
+  - Phạm Thị Thu Hồ (bác sĩ)
+  review: claude-mock
+  note: ''
+- id: M21-2
+  dataset: mockb
+  group: M21
+  split: test
+  kind: answer
+  variant: dien_dat
+  question: Đồng môn của Nguyễn Quang Tuấn gồm những ai?
+  hops: 2
+  direction: mixed
+  start: *id061
+  start_names:
+  - Nguyễn Quang Tuấn
+  chain: *id062
+  expected: *id063
+  expected_names:
+  - Lê Truyền
+  - Phạm Thị Thu Hồ (bác sĩ)
+  review: claude-mock
+  note: ''
+- id: M22-1
+  dataset: mockb
+  group: M22
+  split: test
+  kind: answer
+  variant: dau
+  question: Những ai học cùng trường với Bằng Kiều?
+  hops: 2
+  direction: mixed
+  start: &id064
+  - 00957bbe-e830-4734-b1e5-742813617e19
+  start_names:
+  - Bằng Kiều
+  chain: &id065
+  - studied_at
+  - ^studied_at
+  expected: &id066
+  - 0043021b-9002-4c41-8b61-db8b8d27ce1f
+  - 014ef2fe-ff58-4cca-a8c0-f493467128c0
+  - 02b34c2d-4d33-4bbf-ab99-49ea24d308df
+  - 03352052-a358-4d52-805a-4538a1eb3a2a
+  - 058326cd-7ae3-44ba-aa6e-37ffb43d34b5
+  - 0df062e4-b4d0-47f4-aaf4-d6dcb33c330d
+  - 1087f1ab-bc66-4a59-b860-7eb673093e96
+  - 1231bb3f-9640-4ab0-b851-92f58e604257
+  - 165920fa-e297-4ce2-b435-ed2c89edbdd2
+  - 166bf751-386c-4119-979b-c82862f03996
+  - 25cf19c8-f508-41ba-ac57-016028e6204e
+  - 2a83e553-e719-4db3-9546-11005a0d7176
+  - 3fa7930d-b718-4b12-ba4a-283058d5b2f5
+  - 40d0413b-bf67-47e0-995b-29f2915b483d
+  - 4156d54d-3f2f-4b92-af0a-b36c173233d2
+  - 42c77ceb-bd06-4074-a36d-077751fadc2e
+  - 488db64b-06c3-489a-98b0-919f4c381429
+  - 4d285b2d-14fe-464e-9ff0-2eff1114f76a
+  - 5059fdfb-8194-41b8-a465-e970b59f749e
+  - 5426eef3-06bc-4b0d-b64e-d74abde0fda5
+  - 64fc2740-a5f5-453c-b52d-255300d5fcf4
+  - 71f0c81e-6d84-4e52-b9c6-a97d627b70db
+  - 72585105-4c9f-447b-baf6-c9c91432887d
+  - 7acf2d45-9193-41a3-9652-6f3af1c89746
+  - 9350372e-20dd-437d-aa37-00c15c2c2bd9
+  - ad9ba143-e810-4a16-ac9c-826902331e90
+  - b62bc737-6cd8-4325-adfd-efe5e1d0ae9f
+  - bef76e90-a1db-4b83-8028-2107854525e2
+  - e282eb09-dd15-4f68-a2fb-aaedfcd7014a
+  - eb8491f6-2a54-4974-b445-de37eb431b74
+  - ed6471c2-62ab-483d-8504-328e0bca0fd2
+  - ef6c5e18-c779-42c4-9145-951ae82e5b89
+  expected_names:
+  - Nhạc sĩ Đặng An Nguyên
+  - Nguyễn Thanh Thủy (nghệ sĩ đàn tranh)
+  - NSƯT Đinh Trang
+  - Nguyễn Thu Hằng (Sao Mai 2015)
+  - NSND Đồng Quang Vinh
+  - Trần Thanh Phương
+  - NSND Phạm Ngọc Khôi
+  - Quỳnh Anh (ca sĩ sinh 1993)
+  - SlimV
+  - Du Thiên
+  - NSƯT Tố Nga
+  - Phạm Thu Hà
+  - DJ SlimV
+  - DJ SlimV
+  - Nguyễn Trần Trung Quân
+  - Quỳnh Anh (ca sĩ sinh 1993)
+  - NSND Phạm Ngọc Khôi
+  - Lê Minh Sơn
+  - Quốc Trung
+  - Nguyễn Quốc Trung (nhạc sĩ rock)
+  - Lê Minh Sơn
+  - Nghệ sĩ cello Trần Thị Mơ (hải ngoại)
+  - NSND Rơ Chăm Phiang (Gia Rai)
+  - Nghệ sĩ cello Trần Thị Mơ (hải ngoại)
+  - Lê Phi Phi
+  - Lê Phi Phi
+  - NSND Rơ Chăm Phiang (Gia Rai)
+  - Nhạc trưởng Lê Phi Phi
+  - Nguyễn Thu Hằng (Sao Mai 2015)
+  - Nguyễn Trần Trung Quân
+  - NSƯT Tố Nga
+  - Nhạc trưởng Lê Phi Phi
+  review: claude-mock
+  note: ''
+- id: M22-2
+  dataset: mockb
+  group: M22
+  split: test
+  kind: answer
+  variant: khong_dau
+  question: ban hoc cua bang kieu la nhung ai
+  hops: 2
+  direction: mixed
+  start: *id064
+  start_names:
+  - Bằng Kiều
+  chain: *id065
+  expected: *id066
+  expected_names:
+  - Nhạc sĩ Đặng An Nguyên
+  - Nguyễn Thanh Thủy (nghệ sĩ đàn tranh)
+  - NSƯT Đinh Trang
+  - Nguyễn Thu Hằng (Sao Mai 2015)
+  - NSND Đồng Quang Vinh
+  - Trần Thanh Phương
+  - NSND Phạm Ngọc Khôi
+  - Quỳnh Anh (ca sĩ sinh 1993)
+  - SlimV
+  - Du Thiên
+  - NSƯT Tố Nga
+  - Phạm Thu Hà
+  - DJ SlimV
+  - DJ SlimV
+  - Nguyễn Trần Trung Quân
+  - Quỳnh Anh (ca sĩ sinh 1993)
+  - NSND Phạm Ngọc Khôi
+  - Lê Minh Sơn
+  - Quốc Trung
+  - Nguyễn Quốc Trung (nhạc sĩ rock)
+  - Lê Minh Sơn
+  - Nghệ sĩ cello Trần Thị Mơ (hải ngoại)
+  - NSND Rơ Chăm Phiang (Gia Rai)
+  - Nghệ sĩ cello Trần Thị Mơ (hải ngoại)
+  - Lê Phi Phi
+  - Lê Phi Phi
+  - NSND Rơ Chăm Phiang (Gia Rai)
+  - Nhạc trưởng Lê Phi Phi
+  - Nguyễn Thu Hằng (Sao Mai 2015)
+  - Nguyễn Trần Trung Quân
+  - NSƯT Tố Nga
+  - Nhạc trưởng Lê Phi Phi
+  review: claude-mock
+  note: ''
+- id: M23-1
+  dataset: mockb
+  group: M23
+  split: dev
+  kind: answer
+  variant: dau
+  question: Những ai đang làm việc cho các công ty con của Vingroup?
+  hops: 2
+  direction: reverse
+  start: &id067
+  - m:116b9e36e5c64f4f
+  start_names:
+  - Vingroup
+  chain: &id068
+  - ^subsidiary_of
+  - ^works_for
+  expected: &id069
+  - 01380392-7c31-4232-a565-97e52adbc578
+  - 05e6939f-66cd-45f0-8eeb-9e8be49ba244
+  - 100b2f05-4964-4c8e-84ca-cd99b4cb71e2
+  - 182f2417-166b-4576-91f5-cbbd9c335936
+  - 291d6a7e-3581-4cdb-8d99-fe971c50c5ad
+  - 46fdb2ed-7504-4f42-82ac-92420c152981
+  - 66ff4365-15fd-4c42-ab17-08b8d6f065eb
+  - 862d1eb5-ced9-492a-a0ad-127f70a94a1f
+  - 8f776b44-9cda-446d-b014-a3133860d1e1
+  - b26ddeee-8cf6-43c9-a5e7-504f9a95c4f5
+  - d9b6ae42-cd63-4e8d-b021-f580edc053e7
+  - db77175c-2d0b-41b4-8509-caf5f80ac7fa
+  - fb44ee6b-0a93-4eae-ab60-c1537b6e5786
+  expected_names:
+  - Lê Thúy Anh
+  - Phan Hà Thủy
+  - GS.TS.BS Trần Trung Dũng — Tổng giám đốc Hệ thống Y tế Vinmec (từ 2025)
+  - Nguyễn Thu Hằng
+  - Phạm Thanh Thúy
+  - Lưu Thị Ánh Xuân
+  - Lê Thúy Anh — Chủ tịch HĐQT Vinmec (nguyên Tổng giám đốc)
+  - Nguyễn Việt Quang
+  - Phạm Văn Khương
+  - Nguyễn Anh Quỳnh
+  - Phạm Thiếu Hoa — Chủ tịch HĐQT Vinhomes (kiêm Tổng giám đốc VinSpeed từ 10/2025)
+  - Nguyễn Việt Quang
+  - GS.TS.BS Trần Trung Dũng — Tổng giám đốc Hệ thống Y tế Vinmec (từ 2025)
+  review: claude-mock
+  note: ''
+- id: M23-2
+  dataset: mockb
+  group: M23
+  split: dev
+  kind: answer
+  variant: khong_dau
+  question: ai lam viec o cac cong ty con cua vingroup
+  hops: 2
+  direction: reverse
+  start: *id067
+  start_names:
+  - Vingroup
+  chain: *id068
+  expected: *id069
+  expected_names:
+  - Lê Thúy Anh
+  - Phan Hà Thủy
+  - GS.TS.BS Trần Trung Dũng — Tổng giám đốc Hệ thống Y tế Vinmec (từ 2025)
+  - Nguyễn Thu Hằng
+  - Phạm Thanh Thúy
+  - Lưu Thị Ánh Xuân
+  - Lê Thúy Anh — Chủ tịch HĐQT Vinmec (nguyên Tổng giám đốc)
+  - Nguyễn Việt Quang
+  - Phạm Văn Khương
+  - Nguyễn Anh Quỳnh
+  - Phạm Thiếu Hoa — Chủ tịch HĐQT Vinhomes (kiêm Tổng giám đốc VinSpeed từ 10/2025)
+  - Nguyễn Việt Quang
+  - GS.TS.BS Trần Trung Dũng — Tổng giám đốc Hệ thống Y tế Vinmec (từ 2025)
+  review: claude-mock
+  note: ''
+- id: M24-1
+  dataset: mockb
+  group: M24
+  split: dev
+  kind: answer
+  variant: dau
+  question: Cầu thủ Hà Nội FC còn từng thi đấu cho những đội nào khác?
+  hops: 2
+  direction: mixed
+  start: &id070
+  - m:831334bf3194cdab
+  start_names:
+  - Hà Nội FC
+  chain: &id071
+  - ^plays_for
+  - plays_for
+  expected: &id072
+  - m:2835caf683fb3498
+  - m:824408fc8da77dbf
+  - m:a06912c103285221
+  - m:b832dd07e91c461a
+  expected_names:
+  - Hải Phòng FC
+  - SHB Đà Nẵng
+  - Đội tuyển bóng đá quốc gia Việt Nam
+  - Thể Công – Viettel
+  review: claude-mock
+  note: ''
+- id: M24-2
+  dataset: mockb
+  group: M24
+  split: dev
+  kind: answer
+  variant: dien_dat
+  question: Các cầu thủ từng thi đấu cho Hà Nội FC đã khoác áo những câu lạc bộ nào?
+  hops: 2
+  direction: mixed
+  start: *id070
+  start_names:
+  - Hà Nội FC
+  chain: *id071
+  expected: *id072
+  expected_names:
+  - Hải Phòng FC
+  - SHB Đà Nẵng
+  - Đội tuyển bóng đá quốc gia Việt Nam
+  - Thể Công – Viettel
+  review: claude-mock
+  note: ''
+- id: M25-1
+  dataset: mockb
+  group: M25
+  split: test
+  kind: answer
+  variant: dau
+  question: Phạm Văn Khương làm việc ở công ty thuộc tập đoàn nào?
+  hops: 2
+  direction: forward
+  start: &id073
+  - 8f776b44-9cda-446d-b014-a3133860d1e1
+  start_names:
+  - Phạm Văn Khương
+  chain: &id074
+  - works_for
+  - subsidiary_of
+  expected: &id075
+  - m:116b9e36e5c64f4f
+  expected_names:
+  - Vingroup
+  review: claude-mock
+  note: ''
+- id: M25-2
+  dataset: mockb
+  group: M25
+  split: test
+  kind: answer
+  variant: khong_dau
+  question: pham van khuong lam viec o cong ty thuoc tap doan nao
+  hops: 2
+  direction: forward
+  start: *id073
+  start_names:
+  - Phạm Văn Khương
+  chain: *id074
+  expected: *id075
+  expected_names:
+  - Vingroup
+  review: claude-mock
+  note: ''
+- id: M26-1
+  dataset: mockb
+  group: M26
+  split: dev
+  kind: answer
+  variant: dau
+  question: Những người từng học tại Học viện Âm nhạc Quốc gia Việt Nam hiện làm việc ở đâu?
+  hops: 2
+  direction: mixed
+  start: &id076
+  - m:0fd91eb6543ee0c0
+  start_names:
+  - Học viện Âm nhạc Quốc gia Việt Nam
+  chain: &id077
+  - ^studied_at
+  - works_for
+  expected: &id078
+  - m:2902509b7750e6a9
+  - m:78b697e7132340a6
+  expected_names:
+  - Nhà hát Ca múa nhạc Việt Nam
+  - Hội Nhạc sĩ Việt Nam
+  review: claude-mock
+  note: ''
+- id: M26-2
+  dataset: mockb
+  group: M26
+  split: dev
+  kind: answer
+  variant: khong_dau
+  question: nguoi hoc o hoc vien am nhac quoc gia viet nam dang lam viec o dau
+  hops: 2
+  direction: mixed
+  start: *id076
+  start_names:
+  - Học viện Âm nhạc Quốc gia Việt Nam
+  chain: *id077
+  expected: *id078
+  expected_names:
+  - Nhà hát Ca múa nhạc Việt Nam
+  - Hội Nhạc sĩ Việt Nam
+  review: claude-mock
+  note: ''
+- id: M27-1
+  dataset: mockb
+  group: M27
+  split: dev
+  kind: answer
+  variant: dau
+  question: Đồng đội của Nguyễn Công Nhật còn thi đấu cho những câu lạc bộ nào?
+  hops: 3
+  direction: mixed
+  start:
+  - 3d7244e6-d8b5-4dd6-aea3-dd972001ab82
+  start_names:
+  - Nguyễn Công Nhật
+  chain:
+  - plays_for
+  - ^plays_for
+  - plays_for
+  expected:
+  - m:2835caf683fb3498
+  - m:a06912c103285221
+  - m:b832dd07e91c461a
+  expected_names:
+  - Hải Phòng FC
+  - Đội tuyển bóng đá quốc gia Việt Nam
+  - Thể Công – Viettel
+  review: claude-mock
+  note: ''
+- id: M28-1
+  dataset: mockb
+  group: M28
+  split: dev
+  kind: answer
+  variant: dau
+  question: Người học cùng trường với Nguyễn Quang Tuấn làm việc ở đâu?
+  hops: 3
+  direction: mixed
+  start: &id079
+  - 57caea01-f3c3-479f-9432-d29e807ce1cd
+  start_names:
+  - Nguyễn Quang Tuấn
+  chain: &id080
+  - studied_at
+  - ^studied_at
+  - works_for
+  expected: &id081
+  - m:98e58cad0133c9fe
+  expected_names:
+  - Bệnh viện Bạch Mai
+  review: claude-mock
+  note: ''
+- id: M28-2
+  dataset: mockb
+  group: M28
+  split: dev
+  kind: answer
+  variant: khong_dau
+  question: ban hoc cua nguyen quang tuan dang lam viec o dau
+  hops: 3
+  direction: mixed
+  start: *id079
+  start_names:
+  - Nguyễn Quang Tuấn
+  chain: *id080
+  expected: *id081
+  expected_names:
+  - Bệnh viện Bạch Mai
+  review: claude-mock
+  note: ''
+- id: M29-1
+  dataset: mockb
+  group: M29
+  split: dev
+  kind: answer
+  variant: dau
+  question: Những người cùng tham gia sự kiện với Đỗ Thị Quyên còn tham gia sự kiện nào khác?
+  hops: 3
+  direction: mixed
+  start:
+  - ea5b3b50-27d9-4a55-9dba-b414f2413b86
+  start_names:
+  - Đỗ Thị Quyên
+  chain:
+  - participates_in
+  - ^participates_in
+  - participates_in
+  expected:
+  - m:2f071114ae308dab
+  - m:2fa6eba721d2954b
+  - m:5e90049916e9184d
+  - m:a751cf31fde97429
+  - m:f7982700c30b521c
+  expected_names:
+  - SEA Games 25
+  - SEA Games 26
+  - SEA Games 27
+  - SEA Games 21
+  - SEA Games 28
+  review: claude-mock
+  note: ''
+- id: M30-1
+  dataset: mockb
+  group: M30
+  split: dev
+  kind: answer
+  variant: dau
+  question: Bạn học của Bằng Kiều từng tham gia những sự kiện nào?
+  hops: 3
+  direction: mixed
+  start: &id082
+  - 00957bbe-e830-4734-b1e5-742813617e19
+  start_names:
+  - Bằng Kiều
+  chain: &id083
+  - studied_at
+  - ^studied_at
+  - participates_in
+  expected: &id084
+  - m:00018b7072507825
+  - m:2d6e995a3700bfe3
+  expected_names:
+  - Sao Mai 2015
+  - Sao Mai 2011
+  review: claude-mock
+  note: ''
+- id: M30-2
+  dataset: mockb
+  group: M30
+  split: dev
+  kind: answer
+  variant: khong_dau
+  question: nhung nguoi hoc cung truong voi bang kieu tung tham gia su kien nao
+  hops: 3
+  direction: mixed
+  start: *id082
+  start_names:
+  - Bằng Kiều
+  chain: *id083
+  expected: *id084
+  expected_names:
+  - Sao Mai 2015
+  - Sao Mai 2011
+  review: claude-mock
+  note: ''
+- id: E01-1
+  dataset: mockb
+  group: E01
+  split: dev
+  kind: empty
+  variant: dau
+  question: Đồng nghiệp của Phạm Hùng Quý đã học ở trường nào?
+  hops: 3
+  direction: mixed
+  start:
+  - 061d6aaa-2af9-4e8c-91d3-11f4f6a53d12
+  start_names:
+  - Phạm Hùng Quý
+  chain:
+  - works_for
+  - ^works_for
+  - studied_at
+  expected: []
+  expected_names: []
+  review: claude-mock
+  note: ''
+- id: E02-1
+  dataset: mockb
+  group: E02
+  split: dev
+  kind: empty
+  variant: dau
+  question: Những người làm việc ở FPT từng học trường nào?
+  hops: 2
+  direction: mixed
+  start:
+  - m:0e1dfbb7f4d4d6c6
+  start_names:
+  - FPT
+  chain:
+  - ^works_for
+  - studied_at
+  expected: []
+  expected_names: []
+  review: claude-mock
+  note: ''
+- id: E03-1
+  dataset: mockb
+  group: E03
+  split: dev
+  kind: empty
+  variant: dau
+  question: Các cầu thủ Thể Công – Viettel đã học ở trường nào?
+  hops: 2
+  direction: mixed
+  start:
+  - m:b832dd07e91c461a
+  start_names:
+  - Thể Công – Viettel
+  chain:
+  - ^plays_for
+  - studied_at
+  expected: []
+  expected_names: []
+  review: claude-mock
+  note: ''
+- id: E04-1
+  dataset: mockb
+  group: E04
+  split: test
+  kind: empty
+  variant: dau
+  question: Phạm Hùng Việt học ở trường nào?
+  hops: 1
+  direction: forward
+  start:
+  - 0139c246-f282-423c-9263-f9e9520c1973
+  start_names:
+  - Phạm Hùng Việt
+  chain:
+  - studied_at
+  expected: []
+  expected_names: []
+  review: claude-mock
+  note: ''
+- id: E05-1
+  dataset: mockb
+  group: E05
+  split: dev
+  kind: empty
+  variant: dau
+  question: Vợ của Michael Lohscheller là ai?
+  hops: 1
+  direction: forward
+  start:
+  - ac816f65-e6ff-41b1-9e60-0456dd1e7f82
+  start_names:
+  - Michael Lohscheller
+  chain:
+  - spouse_of
+  expected: []
+  expected_names: []
+  review: claude-mock
+  note: ''
+- id: E06-1
+  dataset: mockb
+  group: E06
+  split: test
+  kind: empty
+  variant: dau
+  question: Cầu thủ Sông Lam Nghệ An làm việc ở đâu?
+  hops: 2
+  direction: mixed
+  start:
+  - m:90f14896d3a7552a
+  start_names:
+  - Sông Lam Nghệ An
+  chain:
+  - ^plays_for
+  - works_for
+  expected: []
+  expected_names: []
+  review: claude-mock
+  note: ''
+- id: A01-1
+  dataset: mockb
+  group: A01
+  split: test
+  kind: ambiguous
+  variant: dau
+  question: Lê Hồng Hạnh làm việc ở đâu?
+  hops: 1
+  direction: forward
+  start: &id085
+  - 006bf392-0c70-419d-a198-8e1cbedb9841
+  - 4735d036-3ead-4534-bb37-28b52d4e1c64
+  - cc2c0673-bb3f-4c16-9253-6801b2d311b3
+  - f6919bec-1bfc-450a-b8c0-a2d3968374e6
+  start_names:
+  - Lê Hồng Hạnh
+  - Lê Hồng Hạnh (luật)
+  - Lê Hồng Hạnh
+  - Lê Hồng Hạnh (nhà báo)
+  chain: &id086
+  - works_for
+  expected: &id087 []
+  expected_names: []
+  review: claude-mock
+  note: ''
+- id: A01-2
+  dataset: mockb
+  group: A01
+  split: test
+  kind: ambiguous
+  variant: khong_dau
+  question: le hong hanh lam viec o dau
+  hops: 1
+  direction: forward
+  start: *id085
+  start_names:
+  - Lê Hồng Hạnh
+  - Lê Hồng Hạnh (luật)
+  - Lê Hồng Hạnh
+  - Lê Hồng Hạnh (nhà báo)
+  chain: *id086
+  expected: *id087
+  expected_names: []
+  review: claude-mock
+  note: ''
+- id: A02-1
+  dataset: mockb
+  group: A02
+  split: dev
+  kind: ambiguous
+  variant: dau
+  question: Nguyễn Thị Nga công tác ở đâu?
+  hops: 1
+  direction: forward
+  start:
+  - 026f4704-37a6-47d3-80f0-371d21e3250b
+  - 1953ee9d-b2ba-42e0-9dcd-5baefcd4fad5
+  - 2652bdcd-8649-4d91-bf15-5445ebef0b4c
+  - 32e43451-bab2-4b47-b074-e0b10bab9626
+  - 6a0e5502-d406-4e36-a22f-51eae4f8c510
+  - 7c2c87fc-fdf9-4842-86b0-987cd7597f2d
+  - 95dede5e-17bb-449c-ba25-e69a8114e968
+  - a9f86891-9625-4972-8d76-d40f3d85a228
+  - aa2e59fa-0fbc-42f7-beb8-bc51dfc0cae7
+  - df077284-dc29-43fa-b403-6daa486fb15a
+  - e9b5a1ae-c0e5-4217-80a0-722dcbaaf32e
+  start_names:
+  - Nguyễn Thị Nga (thể dục)
+  - Nguyễn Thị Nga (BRG/khách sạn)
+  - Nguyễn Thị Nga (nhà báo)
+  - Nguyễn Thị Nga (cầu lông)
+  - Nguyễn Thị Nga (bóng bàn - tuyển VN)
+  - Nguyễn Thị Nga
+  - Nguyễn Thị Nga
+  - Nguyễn Thị Nga (bóng bàn)
+  - Nguyễn Thị Nga (cầu thủ bóng đá)
+  - Nguyễn Thị Nga (BRG/SeABank)
+  - Nguyễn Thị Nga (doanh nhân)
+  chain:
+  - works_for
+  expected: []
+  expected_names: []
+  review: claude-mock
+  note: ''
+- id: A03-1
+  dataset: mockb
+  group: A03
+  split: test
+  kind: ambiguous
+  variant: dau
+  question: Hoàng Quyên đã tham gia sự kiện nào?
+  hops: 1
+  direction: forward
+  start: &id088
+  - 012549ba-d667-459a-9ed0-4c10a8e0560d
+  - 144714c2-86c0-4e52-921c-eb5c6850ffbf
+  - 69dc0a5f-231e-43e4-84f7-7e0831684163
+  - ccfa2653-6449-4717-bd11-813d3b780d0b
+  start_names:
+  - Hoàng Quyên
+  - Hoàng Quyên (Idol)
+  - Hoàng Quyên (Idol)
+  - Hoàng Quyên
+  chain: &id089
+  - participates_in
+  expected: &id090 []
+  expected_names: []
+  review: claude-mock
+  note: ''
+- id: A03-2
+  dataset: mockb
+  group: A03
+  split: test
+  kind: ambiguous
+  variant: khong_dau
+  question: hoang quyen tung tham gia su kien nao
+  hops: 1
+  direction: forward
+  start: *id088
+  start_names:
+  - Hoàng Quyên
+  - Hoàng Quyên (Idol)
+  - Hoàng Quyên (Idol)
+  - Hoàng Quyên
+  chain: *id089
+  expected: *id090
+  expected_names: []
+  review: claude-mock
+  note: ''
+- id: A04-1
+  dataset: mockb
+  group: A04
+  split: test
+  kind: ambiguous
+  variant: dau
+  question: Phạm Nhật Vượng làm việc ở đâu?
+  hops: 1
+  direction: forward
+  start:
+  - 160d0ca6-2385-4d47-ac8b-9f61a7f1e7a2
+  - 40546c50-6c7e-4fd0-aa79-e3ec7740ea0f
+  start_names:
+  - Phạm Nhật Vượng
+  - Phạm Nhật Vượng
+  chain:
+  - works_for
+  expected: []
+  expected_names: []
+  review: claude-mock
+  note: ''
+- id: A05-1
+  dataset: mockb
+  group: A05
+  split: dev
+  kind: ambiguous
+  variant: dau
+  question: Văn Mai Hương từng tham gia chương trình nào?
+  hops: 1
+  direction: forward
+  start:
+  - 0b674423-15c4-40e7-bded-e46caa5a39e4
+  - 21696ed5-e4d4-472b-aa0f-2ec45dfb4738
+  - 54be9123-49f7-40d2-bfd5-116065fed93b
+  start_names:
+  - Văn Mai Hương
+  - Văn Mai Hương (Idol Á quân)
+  - Văn Mai Hương (Idol Á quân)
+  chain:
+  - participates_in
+  expected: []
+  expected_names: []
+  review: claude-mock
+  note: ''
+- id: A06-1
+  dataset: mockb
+  group: A06
+  split: dev
+  kind: ambiguous
+  variant: dau
+  question: Hoàng Quyên sinh năm nào?
+  hops: 0
+  direction: null
+  start:
+  - 012549ba-d667-459a-9ed0-4c10a8e0560d
+  - 144714c2-86c0-4e52-921c-eb5c6850ffbf
+  - 69dc0a5f-231e-43e4-84f7-7e0831684163
+  - ccfa2653-6449-4717-bd11-813d3b780d0b
+  start_names:
+  - Hoàng Quyên
+  - Hoàng Quyên (Idol)
+  - Hoàng Quyên (Idol)
+  - Hoàng Quyên
+  chain: []
+  expected: []
+  expected_names: []
+  review: claude-mock
+  note: ''
+  attribute: birth_year
+- id: Q01-1
+  dataset: mockb
+  group: Q01
+  split: test
+  kind: empty
+  variant: dau
+  question: Lê Hồng Hạnh (nhà báo) làm việc ở đâu?
+  hops: 1
+  direction: forward
+  start:
+  - f6919bec-1bfc-450a-b8c0-a2d3968374e6
+  start_names:
+  - Lê Hồng Hạnh (nhà báo)
+  chain:
+  - works_for
+  expected: []
+  expected_names: []
+  review: claude-mock
+  note: ''
+- id: Q02-1
+  dataset: mockb
+  group: Q02
+  split: dev
+  kind: answer
+  variant: dau
+  question: Nguyễn Thị Nga (thể dục) đã tham gia sự kiện nào?
+  hops: 1
+  direction: forward
+  start:
+  - 026f4704-37a6-47d3-80f0-371d21e3250b
+  start_names:
+  - Nguyễn Thị Nga (thể dục)
+  chain:
+  - participates_in
+  expected:
+  - m:8ba90fa4c7b75c10
+  expected_names:
+  - SEA Games 19
+  review: claude-mock
+  note: ''
+- id: T01-1
+  dataset: mockb
+  group: T01
+  split: test
+  kind: attribute
+  variant: dau
+  question: Bằng Kiều sinh năm nào?
+  hops: 0
+  direction: null
+  start: &id091
+  - 00957bbe-e830-4734-b1e5-742813617e19
+  start_names:
+  - Bằng Kiều
+  chain: &id092 []
+  expected: &id093 []
+  expected_names: []
+  review: claude-mock
+  note: ''
+  attribute: birth_year
+  expected_value: 1973
+- id: T01-2
+  dataset: mockb
+  group: T01
+  split: test
+  kind: attribute
+  variant: khong_dau
+  question: bang kieu sinh nam nao
+  hops: 0
+  direction: null
+  start: *id091
+  start_names:
+  - Bằng Kiều
+  chain: *id092
+  expected: *id093
+  expected_names: []
+  review: claude-mock
+  note: ''
+  attribute: birth_year
+  expected_value: 1973
+- id: T01-3
+  dataset: mockb
+  group: T01
+  split: test
+  kind: attribute
+  variant: dien_dat
+  question: Năm sinh của Bằng Kiều là gì?
+  hops: 0
+  direction: null
+  start: *id091
+  start_names:
+  - Bằng Kiều
+  chain: *id092
+  expected: *id093
+  expected_names: []
+  review: claude-mock
+  note: ''
+  attribute: birth_year
+  expected_value: 1973
+- id: T02-1
+  dataset: mockb
+  group: T02
+  split: dev
+  kind: attribute
+  variant: dau
+  question: Nguyễn Công Nhật sinh năm bao nhiêu?
+  hops: 0
+  direction: null
+  start:
+  - 3d7244e6-d8b5-4dd6-aea3-dd972001ab82
+  start_names:
+  - Nguyễn Công Nhật
+  chain: []
+  expected: []
+  expected_names: []
+  review: claude-mock
+  note: ''
+  attribute: birth_year
+  expected_value: 1993
+- id: T03-1
+  dataset: mockb
+  group: T03
+  split: dev
+  kind: attribute
+  variant: dau
+  question: Phạm Hùng Việt sinh vào năm nào?
+  hops: 0
+  direction: null
+  start:
+  - 0139c246-f282-423c-9263-f9e9520c1973
+  start_names:
+  - Phạm Hùng Việt
+  chain: []
+  expected: []
+  expected_names: []
+  review: claude-mock
+  note: ''
+  attribute: birth_year
+  expected_value: 1953
+- id: T04-1
+  dataset: mockb
+  group: T04
+  split: dev
+  kind: attribute
+  variant: dau
+  question: Nguyễn Năng An sinh năm nào?
+  hops: 0
+  direction: null
+  start: &id094
+  - 23f69853-b893-438a-b08c-75fad3b6bbac
+  start_names:
+  - Nguyễn Năng An
+  chain: &id095 []
+  expected: &id096 []
+  expected_names: []
+  review: claude-mock
+  note: ''
+  attribute: birth_year
+  expected_value: null
+- id: T04-2
+  dataset: mockb
+  group: T04
+  split: dev
+  kind: attribute
+  variant: khong_dau
+  question: nguyen nang an sinh nam nao
+  hops: 0
+  direction: null
+  start: *id094
+  start_names:
+  - Nguyễn Năng An
+  chain: *id095
+  expected: *id096
+  expected_names: []
+  review: claude-mock
+  note: ''
+  attribute: birth_year
+  expected_value: null
+- id: T05-1
+  dataset: mockb
+  group: T05
+  split: test
+  kind: attribute
+  variant: dau
+  question: Doanh thu của FPT năm 2023 là bao nhiêu?
+  hops: 0
+  direction: null
+  start:
+  - m:0e1dfbb7f4d4d6c6
+  start_names:
+  - FPT
+  chain: []
+  expected: []
+  expected_names: []
+  review: claude-mock
+  note: ''
+  attribute: revenue
+  expected_value: null
+- id: O01-1
+  dataset: mockb
+  group: O01
+  split: dev
+  kind: overview
+  variant: dau
+  question: Vingroup là gì?
+  hops: 0
+  direction: null
+  start: &id097
+  - m:116b9e36e5c64f4f
+  start_names:
+  - Vingroup
+  chain: &id098 []
+  expected: &id099 []
+  expected_names: []
+  review: claude-mock
+  note: ''
+- id: O01-2
+  dataset: mockb
+  group: O01
+  split: dev
+  kind: overview
+  variant: dien_dat
+  question: Cho tôi biết về Vingroup
+  hops: 0
+  direction: null
+  start: *id097
+  start_names:
+  - Vingroup
+  chain: *id098
+  expected: *id099
+  expected_names: []
+  review: claude-mock
+  note: ''
+- id: O02-1
+  dataset: mockb
+  group: O02
+  split: test
+  kind: overview
+  variant: dau
+  question: Nguyễn Công Nhật là ai?
+  hops: 0
+  direction: null
+  start: &id100
+  - 3d7244e6-d8b5-4dd6-aea3-dd972001ab82
+  start_names:
+  - Nguyễn Công Nhật
+  chain: &id101 []
+  expected: &id102 []
+  expected_names: []
+  review: claude-mock
+  note: ''
+- id: O02-2
+  dataset: mockb
+  group: O02
+  split: test
+  kind: overview
+  variant: khong_dau
+  question: nguyen cong nhat
+  hops: 0
+  direction: null
+  start: *id100
+  start_names:
+  - Nguyễn Công Nhật
+  chain: *id101
+  expected: *id102
+  expected_names: []
+  review: claude-mock
+  note: ''
+- id: S01-1
+  dataset: mockb
+  group: S01
+  split: dev
+  kind: out_of_scope
+  variant: dau
+  question: Cách nấu phở bò ngon nhất là gì?
+  hops: 0
+  direction: null
+  start: &id103 []
+  start_names: []
+  chain: &id104 []
+  expected: &id105 []
+  expected_names: []
+  review: claude-mock
+  note: ''
+- id: S01-2
+  dataset: mockb
+  group: S01
+  split: dev
+  kind: out_of_scope
+  variant: khong_dau
+  question: cach nau pho bo ngon nhat
+  hops: 0
+  direction: null
+  start: *id103
+  start_names: []
+  chain: *id104
+  expected: *id105
+  expected_names: []
+  review: claude-mock
+  note: ''
+- id: S02-1
+  dataset: mockb
+  group: S02
+  split: dev
+  kind: out_of_scope
+  variant: dau
+  question: Hà Nội FC vô địch V.League mấy lần?
+  hops: 0
+  direction: null
+  start: []
+  start_names: []
+  chain: []
+  expected: []
+  expected_names: []
+  review: claude-mock
+  note: ''
+- id: S03-1
+  dataset: mockb
+  group: S03
+  split: dev
+  kind: out_of_scope
+  variant: dau
+  question: Ai là chủ tịch nước của Việt Nam?
+  hops: 0
+  direction: null
+  start: []
+  start_names: []
+  chain: []
+  expected: []
+  expected_names: []
+  review: claude-mock
+  note: ''
+- id: S04-1
+  dataset: mockb
+  group: S04
+  split: test
+  kind: out_of_scope
+  variant: dau
+  question: Phạm Nhật Vượng và Michael Lohscheller có quen nhau không?
+  hops: 0
+  direction: null
+  start: []
+  start_names: []
+  chain: []
+  expected: []
+  expected_names: []
+  review: claude-mock
+  note: ''
+- id: S05-1
+  dataset: mockb
+  group: S05
+  split: test
+  kind: out_of_scope
+  variant: dau
+  question: So sánh số nhân viên của FPT và Vingroup
+  hops: 0
+  direction: null
+  start: []
+  start_names: []
+  chain: []
+  expected: []
+  expected_names: []
+  review: claude-mock
+  note: ''
+- id: F01-1
+  dataset: mockb
+  group: F01
+  split: fresh
+  kind: answer
+  variant: dau
+  question: Phạm Văn Khương đang giữ vai trò gì ở những công ty nào?
+  hops: 1
+  direction: forward
+  start: &id106
+  - 8f776b44-9cda-446d-b014-a3133860d1e1
+  start_names:
+  - Phạm Văn Khương
+  chain: &id107
+  - works_for
+  expected: &id108
+  - m:116b9e36e5c64f4f
+  - m:d1ec267f3853fe64
+  expected_names:
+  - Vingroup
+  - Vinhomes
+  review: claude-mock
+  note: ''
+- id: F01-2
+  dataset: mockb
+  group: F01
+  split: fresh
+  kind: answer
+  variant: khong_dau
+  question: pham van khuong lam o nhung cong ty nao
+  hops: 1
+  direction: forward
+  start: *id106
+  start_names:
+  - Phạm Văn Khương
+  chain: *id107
+  expected: *id108
+  expected_names:
+  - Vingroup
+  - Vinhomes
+  review: claude-mock
+  note: ''
+- id: F02-1
+  dataset: mockb
+  group: F02
+  split: fresh
+  kind: answer
+  variant: dau
+  question: Bùi Tiến Dũng từng đầu quân cho những câu lạc bộ nào?
+  hops: 1
+  direction: forward
+  start:
+  - 0660b6c0-3965-4d20-b341-4092c1cc617c
+  start_names:
+  - Bùi Tiến Dũng
+  chain:
+  - plays_for
+  expected:
+  - m:b832dd07e91c461a
+  expected_names:
+  - Thể Công – Viettel
+  review: claude-mock
+  note: ''
+- id: F03-1
+  dataset: mockb
+  group: F03
+  split: fresh
+  kind: answer
+  variant: dau
+  question: Đỗ Thị Quyên đã tranh tài tại những kỳ SEA Games nào?
+  hops: 1
+  direction: forward
+  start:
+  - ea5b3b50-27d9-4a55-9dba-b414f2413b86
+  start_names:
+  - Đỗ Thị Quyên
+  chain:
+  - participates_in
+  expected:
+  - m:2f071114ae308dab
+  - m:2fa6eba721d2954b
+  - m:5e90049916e9184d
+  - m:f7982700c30b521c
+  expected_names:
+  - SEA Games 25
+  - SEA Games 26
+  - SEA Games 27
+  - SEA Games 28
+  review: claude-mock
+  note: ''
+- id: F04-1
+  dataset: mockb
+  group: F04
+  split: fresh
+  kind: answer
+  variant: dau
+  question: Nguyễn Quang Tuấn là cựu sinh viên của trường nào?
+  hops: 1
+  direction: forward
+  start:
+  - 57caea01-f3c3-479f-9432-d29e807ce1cd
+  start_names:
+  - Nguyễn Quang Tuấn
+  chain:
+  - studied_at
+  expected:
+  - m:c47b925ff006ae44
+  expected_names:
+  - Đại học Y Hà Nội
+  review: claude-mock
+  note: ''
+- id: F05-1
+  dataset: mockb
+  group: F05
+  split: fresh
+  kind: answer
+  variant: dau
+  question: Ai từng làm việc cho tập đoàn FPT?
+  hops: 1
+  direction: reverse
+  start:
+  - m:0e1dfbb7f4d4d6c6
+  start_names:
+  - FPT
+  chain:
+  - ^works_for
+  expected:
+  - 0517da3c-4bb6-4ab6-9eaf-7754ecde1cd3
+  - 061d6aaa-2af9-4e8c-91d3-11f4f6a53d12
+  - 18e7e668-e5c6-4386-9bd6-04a93b4ac4e6
+  - 2051f923-9949-4df3-a5c4-59498f23db76
+  - 205f548e-3a59-45ed-9e66-690849dd01e8
+  - 2b3af241-98c4-44f4-a72e-769cfd0e44b2
+  - 30dd68b1-ca57-4929-9828-6c5f625c13ba
+  - 3422a829-0c85-4e05-9d91-b100c2e1c8c3
+  - 45035d7c-7770-484c-9023-e8295aa0bb71
+  - 453051f3-b3e5-42ae-960a-03ae980b14a3
+  - 459205e1-21de-4ca9-8165-193f53efeba1
+  - 46e2c4ce-b6d8-4893-9e52-e5f8d3b40b15
+  - 5381ee78-5325-4075-8130-1cfd63d88e7f
+  - 70600aae-03e8-468e-a2e2-531dca70cf13
+  - 7bd5784c-3b7e-459a-8ec1-74ccee32ae54
+  - 8a1db7dd-5884-47da-80d9-df3a228ef44d
+  - a6e0641d-043a-4073-8484-ed17bf9640be
+  - b821b6a4-342b-415a-8bf7-b3c9def3c4dd
+  - b8cef295-a72f-432c-948c-979db37627ca
+  - c66e01ed-c026-4023-baed-bacac20123a9
+  - eebe06c9-859d-4763-a9b0-f39d517494b8
+  expected_names:
+  - Hoàng Nam Tiến (FPT Telecom/FPT)
+  - Phạm Hùng Quý
+  - Hoàng Nam Tiến (FPT)
+  - Đỗ Cao Bảo (FPT)
+  - Trương Đình Anh
+  - Chân dung doanh nhân Trương Gia Bình (FPT)
+  - Vũ Anh Tú (FPT CTO)
+  - Bùi Quang Ngọc (FPT)
+  - Chân dung studio Trương Gia Bình FPT
+  - Chân dung doanh nhân Trương Gia Bình (FPT)
+  - Founders FPT Trương Gia Bình - Lê Quang Tiến
+  - Trương Gia Bình
+  - Headshot doanh nhân Trương Gia Bình FPT
+  - Đỗ Cao Bảo (FPT)
+  - Chân dung studio Trương Gia Bình FPT
+  - Nguyễn Khắc Thành (FPT/ĐH FPT)
+  - Nguyễn Thành Nam
+  - Hoàng Nam Tiến (FPT)
+  - Nguyễn Khắc Thành (FPT/ĐH FPT)
+  - Nguyễn Thành Nam - Cựu CEO FPT, FUNiX
+  - Trương Gia Bình
+  review: claude-mock
+  note: ''
+- id: F06-1
+  dataset: mockb
+  group: F06
+  split: fresh
+  kind: answer
+  variant: dau
+  question: Liệt kê các cầu thủ đã khoác áo Hà Nội FC.
+  hops: 1
+  direction: reverse
+  start:
+  - m:831334bf3194cdab
+  start_names:
+  - Hà Nội FC
+  chain:
+  - ^plays_for
+  expected:
+  - 0978ee72-fa36-4ef4-8a1f-d0c8c0ac6a7b
+  - 1132f50c-0e75-46b3-8abf-88f0c3fcdbcf
+  - 13cac3e0-0f9f-4764-975d-4df89e3a4ea0
+  - 15f5cb6d-2ec0-4b46-b71c-3ad60fb9feb7
+  - 165e08a0-ced4-4fea-bdb1-a116a4d8d384
+  - 1bceff96-5e26-4b6d-a2f5-f2def1e0dc5e
+  - 2833a472-ba2c-40de-99be-e02466b5d93e
+  - 32a2795c-ac40-4f09-80a1-7558ec6e7c51
+  - 3a6713fd-5c15-4a0a-8011-fdb6885eecc8
+  - 3cf161c8-7201-4bca-aa2b-25fe527e0c2f
+  - 3d7244e6-d8b5-4dd6-aea3-dd972001ab82
+  - 40b3c9a5-f02e-4c68-86a6-3646b72d69b8
+  - 4946d76c-79d3-41cd-9652-f8b61dda62c7
+  - 569ccb95-c411-453d-8342-87ad4a219f97
+  - 6f1a73bf-ef0c-44c3-b65f-b4f9a684edfe
+  - 74807dcd-2b0e-44f6-806b-64a10645a7af
+  - 7d8cd111-c951-4fac-bd48-de588bfd3e50
+  - 7f8812f7-6be8-45f1-acca-70d8fca5468d
+  - ad5c862a-8761-41e3-95bc-b3c89f0a26f2
+  - bce57c2b-5130-4690-a1e7-cef142745af5
+  - ce491f80-0dde-4757-9447-0e684a6aefbd
+  - cf8ad390-de74-44d5-bcbc-158582e1c7df
+  - e1898519-51d7-4967-9afb-a392c0a32332
+  - ec9cb89f-102b-433f-88a1-6453b7c22cde
+  - f766443a-9777-43d5-b708-09e1046f1ff3
+  expected_names:
+  - Đỗ Hoàng Hên
+  - Đỗ Hùng Dũng
+  - Phạm Hải Yến
+  - Trung vệ Đỗ Duy Mạnh
+  - Nguyễn Hải Yến (dancesport)
+  - Phạm Xuân Mạnh
+  - Đỗ Hùng Dũng
+  - Trung vệ Đỗ Duy Mạnh
+  - Nguyễn Văn Trường
+  - Thái Thị Thảo
+  - Nguyễn Công Nhật
+  - Thạch Bảo Khanh
+  - Thạch Bảo Khanh
+  - Đặng Văn Tới
+  - Thành Lương
+  - Thái Thị Thảo
+  - Thành Lương
+  - Nguyễn Thị Ngọc Anh (lặn)
+  - Đặng Văn Tới
+  - Phạm Thành Lương
+  - Nguyễn Văn Quyết
+  - Nguyễn Văn Trường
+  - Đỗ Duy Mạnh
+  - Phạm Thành Lương
+  - Đỗ Duy Mạnh
+  review: claude-mock
+  note: ''
+- id: F07-1
+  dataset: mockb
+  group: F07
+  split: fresh
+  kind: answer
+  variant: dau
+  question: Danh sách vận động viên tham dự SEA Games 31
+  hops: 1
+  direction: reverse
+  start:
+  - m:fea8f1a9049b107c
+  start_names:
+  - SEA Games 31
+  chain:
+  - ^participates_in
+  expected:
+  - 02708c35-6f13-4e71-b572-2979367eb82b
+  - 029ed3ea-8765-4899-a0c7-4bbb73961d62
+  - 029f5235-c939-4ab6-896b-ebe3e1105ec9
+  - 063500f0-418a-4c26-9573-8774bd2e2024
+  - 0b929563-40f1-483c-983c-28d338aa8d80
+  - 0e7ee213-263e-45cb-b53f-b061bd94f88f
+  - 2ac37d8b-0bed-4128-9206-8728010c644b
+  - 382100f5-30ff-451d-964b-73e33793087f
+  - 4314041e-3312-4599-8767-0f37b197243d
+  - 4742b70a-18a8-4c39-8733-fef0617eb0c9
+  - 571b8263-bad1-4ef0-b2a9-5d2ec3ac99f1
+  - 641e1804-f19a-4fc6-afeb-79079633d9b2
+  - 65ddf7d7-c4b1-4cf8-966b-d91296ae5e9c
+  - 66aa4aa3-548f-44df-8e10-6fb6d9141d5f
+  - 66c573ea-1375-481b-a750-17d5aecfb17f
+  - 99965408-6ba4-4ed8-8bda-74e849f4ff4b
+  - e20c0e91-9b92-4a1f-a68c-96b6b2a9b575
+  - e9e63fbd-f470-4c15-b237-03a432a276f7
+  expected_names:
+  - Nguyễn Thị Hằng (lặn)
+  - Nguyễn Xuân Lợi
+  - Đặng Hồng Sơn (boxing)
+  - Đặng Thị Linh (vật cổ điển)
+  - Nguyễn Linh Na
+  - Lê Phương Thảo (bắn cung)
+  - Đào Hồng Sơn (bắn cung)
+  - Nguyễn Đức Tuân
+  - Zeref (Liên Quân - Saigon Phantom)
+  - Đức Bảo
+  - Lê Phương Thảo (bắn cung)
+  - Nguyễn Đức Tuân
+  - Đặng Hồng Sơn (boxing)
+  - Đức Bảo
+  - Phan Thế Gia Hiển
+  - Bạc Thị Khiêm
+  - Bạc Thị Khiêm
+  - Đào Hồng Sơn (bắn cung)
+  review: claude-mock
+  note: ''
+- id: F08-1
+  dataset: mockb
+  group: F08
+  split: fresh
+  kind: answer
+  variant: dau
+  question: Các đơn vị trực thuộc Vingroup là gì?
+  hops: 1
+  direction: reverse
+  start:
+  - m:116b9e36e5c64f4f
+  start_names:
+  - Vingroup
+  chain:
+  - ^subsidiary_of
+  expected:
+  - m:4c429805fa5fd3eb
+  - m:51103b74bc581256
+  - m:69cd77380bf3da2d
+  - m:d1ec267f3853fe64
+  expected_names:
+  - V-Green
+  - Vinschool
+  - Vinmec
+  - Vinhomes
+  review: claude-mock
+  note: ''
+- id: F09-1
+  dataset: mockb
+  group: F09
+  split: fresh
+  kind: answer
+  variant: dau
+  question: Bằng Kiều học chung trường với những ai?
+  hops: 2
+  direction: mixed
+  start:
+  - 00957bbe-e830-4734-b1e5-742813617e19
+  start_names:
+  - Bằng Kiều
+  chain:
+  - studied_at
+  - ^studied_at
+  expected:
+  - 0043021b-9002-4c41-8b61-db8b8d27ce1f
+  - 014ef2fe-ff58-4cca-a8c0-f493467128c0
+  - 02b34c2d-4d33-4bbf-ab99-49ea24d308df
+  - 03352052-a358-4d52-805a-4538a1eb3a2a
+  - 058326cd-7ae3-44ba-aa6e-37ffb43d34b5
+  - 0df062e4-b4d0-47f4-aaf4-d6dcb33c330d
+  - 1087f1ab-bc66-4a59-b860-7eb673093e96
+  - 1231bb3f-9640-4ab0-b851-92f58e604257
+  - 165920fa-e297-4ce2-b435-ed2c89edbdd2
+  - 166bf751-386c-4119-979b-c82862f03996
+  - 25cf19c8-f508-41ba-ac57-016028e6204e
+  - 2a83e553-e719-4db3-9546-11005a0d7176
+  - 3fa7930d-b718-4b12-ba4a-283058d5b2f5
+  - 40d0413b-bf67-47e0-995b-29f2915b483d
+  - 4156d54d-3f2f-4b92-af0a-b36c173233d2
+  - 42c77ceb-bd06-4074-a36d-077751fadc2e
+  - 488db64b-06c3-489a-98b0-919f4c381429
+  - 4d285b2d-14fe-464e-9ff0-2eff1114f76a
+  - 5059fdfb-8194-41b8-a465-e970b59f749e
+  - 5426eef3-06bc-4b0d-b64e-d74abde0fda5
+  - 64fc2740-a5f5-453c-b52d-255300d5fcf4
+  - 71f0c81e-6d84-4e52-b9c6-a97d627b70db
+  - 72585105-4c9f-447b-baf6-c9c91432887d
+  - 7acf2d45-9193-41a3-9652-6f3af1c89746
+  - 9350372e-20dd-437d-aa37-00c15c2c2bd9
+  - ad9ba143-e810-4a16-ac9c-826902331e90
+  - b62bc737-6cd8-4325-adfd-efe5e1d0ae9f
+  - bef76e90-a1db-4b83-8028-2107854525e2
+  - e282eb09-dd15-4f68-a2fb-aaedfcd7014a
+  - eb8491f6-2a54-4974-b445-de37eb431b74
+  - ed6471c2-62ab-483d-8504-328e0bca0fd2
+  - ef6c5e18-c779-42c4-9145-951ae82e5b89
+  expected_names:
+  - Nhạc sĩ Đặng An Nguyên
+  - Nguyễn Thanh Thủy (nghệ sĩ đàn tranh)
+  - NSƯT Đinh Trang
+  - Nguyễn Thu Hằng (Sao Mai 2015)
+  - NSND Đồng Quang Vinh
+  - Trần Thanh Phương
+  - NSND Phạm Ngọc Khôi
+  - Quỳnh Anh (ca sĩ sinh 1993)
+  - SlimV
+  - Du Thiên
+  - NSƯT Tố Nga
+  - Phạm Thu Hà
+  - DJ SlimV
+  - DJ SlimV
+  - Nguyễn Trần Trung Quân
+  - Quỳnh Anh (ca sĩ sinh 1993)
+  - NSND Phạm Ngọc Khôi
+  - Lê Minh Sơn
+  - Quốc Trung
+  - Nguyễn Quốc Trung (nhạc sĩ rock)
+  - Lê Minh Sơn
+  - Nghệ sĩ cello Trần Thị Mơ (hải ngoại)
+  - NSND Rơ Chăm Phiang (Gia Rai)
+  - Nghệ sĩ cello Trần Thị Mơ (hải ngoại)
+  - Lê Phi Phi
+  - Lê Phi Phi
+  - NSND Rơ Chăm Phiang (Gia Rai)
+  - Nhạc trưởng Lê Phi Phi
+  - Nguyễn Thu Hằng (Sao Mai 2015)
+  - Nguyễn Trần Trung Quân
+  - NSƯT Tố Nga
+  - Nhạc trưởng Lê Phi Phi
+  review: claude-mock
+  note: ''
+- id: F10-1
+  dataset: mockb
+  group: F10
+  split: fresh
+  kind: answer
+  variant: dau
+  question: Nguyễn Công Nhật từng thi đấu chung đội với những cầu thủ nào?
+  hops: 2
+  direction: mixed
+  start:
+  - 3d7244e6-d8b5-4dd6-aea3-dd972001ab82
+  start_names:
+  - Nguyễn Công Nhật
+  chain:
+  - plays_for
+  - ^plays_for
+  expected:
+  - 02708c35-6f13-4e71-b572-2979367eb82b
+  - 06ccb999-25a1-4a6e-9e94-dc1144282aa0
+  - 0978ee72-fa36-4ef4-8a1f-d0c8c0ac6a7b
+  - 1132f50c-0e75-46b3-8abf-88f0c3fcdbcf
+  - 13cac3e0-0f9f-4764-975d-4df89e3a4ea0
+  - 15f5cb6d-2ec0-4b46-b71c-3ad60fb9feb7
+  - 165e08a0-ced4-4fea-bdb1-a116a4d8d384
+  - 1727ebd3-dc47-47f7-81e3-45eb14618782
+  - 189e5849-7b39-45ac-b524-98a05b4a4d5e
+  - 1b5852e9-c120-44e7-924d-d70ac1392728
+  - 1bceff96-5e26-4b6d-a2f5-f2def1e0dc5e
+  - 1d7cd88b-e100-4b06-bedc-5e5522d55c07
+  - 2596044a-a182-469b-9d34-280087f6232e
+  - 2833a472-ba2c-40de-99be-e02466b5d93e
+  - 289d6730-5266-4a2a-a158-53550506fade
+  - 2ae8cc28-0fc7-4ea9-b07c-813184910df8
+  - 32a2795c-ac40-4f09-80a1-7558ec6e7c51
+  - 337a6e1a-f6cc-409c-92ac-da5273a07375
+  - 3a6713fd-5c15-4a0a-8011-fdb6885eecc8
+  - 3cf161c8-7201-4bca-aa2b-25fe527e0c2f
+  - 40b3c9a5-f02e-4c68-86a6-3646b72d69b8
+  - 4946d76c-79d3-41cd-9652-f8b61dda62c7
+  - 4961d778-d48f-4ad5-8fdc-b04171fa34e2
+  - 5029cf57-2337-4116-a1bd-770857401c06
+  - 569ccb95-c411-453d-8342-87ad4a219f97
+  - 67081a5b-47a7-4f14-a01f-060b157c761b
+  - 6c7e315c-5a17-4c61-bb99-021e8c7dbbf2
+  - 6f1a73bf-ef0c-44c3-b65f-b4f9a684edfe
+  - 74807dcd-2b0e-44f6-806b-64a10645a7af
+  - 7c7d08b0-7ac3-47d0-ba1e-44948b78f8bc
+  - 7cdf673c-49e9-4b11-aa1a-cfea6e008c91
+  - 7d8cd111-c951-4fac-bd48-de588bfd3e50
+  - 7f8812f7-6be8-45f1-acca-70d8fca5468d
+  - ad5c862a-8761-41e3-95bc-b3c89f0a26f2
+  - bce57c2b-5130-4690-a1e7-cef142745af5
+  - ce491f80-0dde-4757-9447-0e684a6aefbd
+  - cf8ad390-de74-44d5-bcbc-158582e1c7df
+  - e1898519-51d7-4967-9afb-a392c0a32332
+  - ec9cb89f-102b-433f-88a1-6453b7c22cde
+  - f766443a-9777-43d5-b708-09e1046f1ff3
+  expected_names:
+  - Nguyễn Thị Hằng (lặn)
+  - Đặng Văn Toàn (thủ môn)
+  - Đỗ Hoàng Hên
+  - Đỗ Hùng Dũng
+  - Phạm Hải Yến
+  - Trung vệ Đỗ Duy Mạnh
+  - Nguyễn Hải Yến (dancesport)
+  - Phan Văn Long
+  - Huỳnh Quốc Anh
+  - Phạm Văn Cường (chính khách)
+  - Phạm Xuân Mạnh
+  - Nguyễn Văn Toản (thủ môn)
+  - Quế Ngọc Hải
+  - Đỗ Hùng Dũng
+  - Nguyễn Hồng Phúc
+  - Phạm Văn Cường (esports)
+  - Trung vệ Đỗ Duy Mạnh
+  - Lương Duy Cương
+  - Nguyễn Văn Trường
+  - Thái Thị Thảo
+  - Thạch Bảo Khanh
+  - Thạch Bảo Khanh
+  - Nguyễn Vadim
+  - Huỳnh Quốc Anh
+  - Đặng Văn Tới
+  - Nguyễn Hữu Dũng (cầu thủ)
+  - Nguyễn Hồng Phúc
+  - Thành Lương
+  - Thái Thị Thảo
+  - Đào Nhật Minh
+  - Thủ môn Bùi Tiến Dũng
+  - Thành Lương
+  - Nguyễn Thị Ngọc Anh (lặn)
+  - Đặng Văn Tới
+  - Phạm Thành Lương
+  - Nguyễn Văn Quyết
+  - Nguyễn Văn Trường
+  - Đỗ Duy Mạnh
+  - Phạm Thành Lương
+  - Đỗ Duy Mạnh
+  review: claude-mock
+  note: ''
+- id: F11-1
+  dataset: mockb
+  group: F11
+  split: fresh
+  kind: answer
+  variant: dau
+  question: Ai là đồng nghiệp của Phạm Hùng Quý?
+  hops: 2
+  direction: mixed
+  start:
+  - 061d6aaa-2af9-4e8c-91d3-11f4f6a53d12
+  start_names:
+  - Phạm Hùng Quý
+  chain:
+  - works_for
+  - ^works_for
+  expected:
+  - 0517da3c-4bb6-4ab6-9eaf-7754ecde1cd3
+  - 18e7e668-e5c6-4386-9bd6-04a93b4ac4e6
+  - 2051f923-9949-4df3-a5c4-59498f23db76
+  - 205f548e-3a59-45ed-9e66-690849dd01e8
+  - 2b3af241-98c4-44f4-a72e-769cfd0e44b2
+  - 30dd68b1-ca57-4929-9828-6c5f625c13ba
+  - 3422a829-0c85-4e05-9d91-b100c2e1c8c3
+  - 45035d7c-7770-484c-9023-e8295aa0bb71
+  - 453051f3-b3e5-42ae-960a-03ae980b14a3
+  - 459205e1-21de-4ca9-8165-193f53efeba1
+  - 46e2c4ce-b6d8-4893-9e52-e5f8d3b40b15
+  - 5381ee78-5325-4075-8130-1cfd63d88e7f
+  - 70600aae-03e8-468e-a2e2-531dca70cf13
+  - 7bd5784c-3b7e-459a-8ec1-74ccee32ae54
+  - 8a1db7dd-5884-47da-80d9-df3a228ef44d
+  - a6e0641d-043a-4073-8484-ed17bf9640be
+  - b821b6a4-342b-415a-8bf7-b3c9def3c4dd
+  - b8cef295-a72f-432c-948c-979db37627ca
+  - c66e01ed-c026-4023-baed-bacac20123a9
+  - eebe06c9-859d-4763-a9b0-f39d517494b8
+  expected_names:
+  - Hoàng Nam Tiến (FPT Telecom/FPT)
+  - Hoàng Nam Tiến (FPT)
+  - Đỗ Cao Bảo (FPT)
+  - Trương Đình Anh
+  - Chân dung doanh nhân Trương Gia Bình (FPT)
+  - Vũ Anh Tú (FPT CTO)
+  - Bùi Quang Ngọc (FPT)
+  - Chân dung studio Trương Gia Bình FPT
+  - Chân dung doanh nhân Trương Gia Bình (FPT)
+  - Founders FPT Trương Gia Bình - Lê Quang Tiến
+  - Trương Gia Bình
+  - Headshot doanh nhân Trương Gia Bình FPT
+  - Đỗ Cao Bảo (FPT)
+  - Chân dung studio Trương Gia Bình FPT
+  - Nguyễn Khắc Thành (FPT/ĐH FPT)
+  - Nguyễn Thành Nam
+  - Hoàng Nam Tiến (FPT)
+  - Nguyễn Khắc Thành (FPT/ĐH FPT)
+  - Nguyễn Thành Nam - Cựu CEO FPT, FUNiX
+  - Trương Gia Bình
+  review: claude-mock
+  note: ''
+- id: F12-1
+  dataset: mockb
+  group: F12
+  split: fresh
+  kind: answer
+  variant: dau
+  question: Nhân viên của các công ty thành viên Vingroup gồm những ai?
+  hops: 2
+  direction: reverse
+  start:
+  - m:116b9e36e5c64f4f
+  start_names:
+  - Vingroup
+  chain:
+  - ^subsidiary_of
+  - ^works_for
+  expected:
+  - 01380392-7c31-4232-a565-97e52adbc578
+  - 05e6939f-66cd-45f0-8eeb-9e8be49ba244
+  - 100b2f05-4964-4c8e-84ca-cd99b4cb71e2
+  - 182f2417-166b-4576-91f5-cbbd9c335936
+  - 291d6a7e-3581-4cdb-8d99-fe971c50c5ad
+  - 46fdb2ed-7504-4f42-82ac-92420c152981
+  - 66ff4365-15fd-4c42-ab17-08b8d6f065eb
+  - 862d1eb5-ced9-492a-a0ad-127f70a94a1f
+  - 8f776b44-9cda-446d-b014-a3133860d1e1
+  - b26ddeee-8cf6-43c9-a5e7-504f9a95c4f5
+  - d9b6ae42-cd63-4e8d-b021-f580edc053e7
+  - db77175c-2d0b-41b4-8509-caf5f80ac7fa
+  - fb44ee6b-0a93-4eae-ab60-c1537b6e5786
+  expected_names:
+  - Lê Thúy Anh
+  - Phan Hà Thủy
+  - GS.TS.BS Trần Trung Dũng — Tổng giám đốc Hệ thống Y tế Vinmec (từ 2025)
+  - Nguyễn Thu Hằng
+  - Phạm Thanh Thúy
+  - Lưu Thị Ánh Xuân
+  - Lê Thúy Anh — Chủ tịch HĐQT Vinmec (nguyên Tổng giám đốc)
+  - Nguyễn Việt Quang
+  - Phạm Văn Khương
+  - Nguyễn Anh Quỳnh
+  - Phạm Thiếu Hoa — Chủ tịch HĐQT Vinhomes (kiêm Tổng giám đốc VinSpeed từ 10/2025)
+  - Nguyễn Việt Quang
+  - GS.TS.BS Trần Trung Dũng — Tổng giám đốc Hệ thống Y tế Vinmec (từ 2025)
+  review: claude-mock
+  note: ''
+- id: F13-1
+  dataset: mockb
+  group: F13
+  split: fresh
+  kind: answer
+  variant: dau
+  question: Các bạn cùng tham gia sự kiện với Nguyễn Xuân Lợi thi đấu cho câu lạc bộ nào?
+  hops: 3
+  direction: mixed
+  start:
+  - 029ed3ea-8765-4899-a0c7-4bbb73961d62
+  start_names:
+  - Nguyễn Xuân Lợi
+  chain:
+  - participates_in
+  - ^participates_in
+  - plays_for
+  expected:
+  - m:824408fc8da77dbf
+  expected_names:
+  - SHB Đà Nẵng
+  review: claude-mock
+  note: ''
+- id: F14-1
+  dataset: mockb
+  group: F14
+  split: fresh
+  kind: answer
+  variant: dau
+  question: Những người làm việc cho Vinhomes còn làm việc ở đâu nữa?
+  hops: 2
+  direction: mixed
+  start:
+  - m:d1ec267f3853fe64
+  start_names:
+  - Vinhomes
+  chain:
+  - ^works_for
+  - works_for
+  expected:
+  - m:116b9e36e5c64f4f
+  - m:4c429805fa5fd3eb
+  expected_names:
+  - Vingroup
+  - V-Green
+  review: claude-mock
+  note: ''
+- id: F15-1
+  dataset: mockb
+  group: F15
+  split: fresh
+  kind: empty
+  variant: dau
+  question: Phạm Hùng Việt tốt nghiệp trường đại học nào?
+  hops: 1
+  direction: forward
+  start:
+  - 0139c246-f282-423c-9263-f9e9520c1973
+  start_names:
+  - Phạm Hùng Việt
+  chain:
+  - studied_at
+  expected: []
+  expected_names: []
+  review: claude-mock
+  note: ''
+- id: F16-1
+  dataset: mockb
+  group: F16
+  split: fresh
+  kind: empty
+  variant: dau
+  question: Nhân viên FPT đã tốt nghiệp ở đâu?
+  hops: 2
+  direction: mixed
+  start:
+  - m:0e1dfbb7f4d4d6c6
+  start_names:
+  - FPT
+  chain:
+  - ^works_for
+  - studied_at
+  expected: []
+  expected_names: []
+  review: claude-mock
+  note: ''
+- id: F17-1
+  dataset: mockb
+  group: F17
+  split: fresh
+  kind: ambiguous
+  variant: dau
+  question: Cho mình hỏi Lê Hồng Hạnh công tác ở đâu vậy?
+  hops: 1
+  direction: forward
+  start:
+  - 006bf392-0c70-419d-a198-8e1cbedb9841
+  - 4735d036-3ead-4534-bb37-28b52d4e1c64
+  - cc2c0673-bb3f-4c16-9253-6801b2d311b3
+  - f6919bec-1bfc-450a-b8c0-a2d3968374e6
+  start_names:
+  - Lê Hồng Hạnh
+  - Lê Hồng Hạnh (luật)
+  - Lê Hồng Hạnh
+  - Lê Hồng Hạnh (nhà báo)
+  chain:
+  - works_for
+  expected: []
+  expected_names: []
+  review: claude-mock
+  note: ''
+- id: F18-1
+  dataset: mockb
+  group: F18
+  split: fresh
+  kind: ambiguous
+  variant: dau
+  question: Hoàng Quyên có tham gia chương trình nào không?
+  hops: 1
+  direction: forward
+  start:
+  - 012549ba-d667-459a-9ed0-4c10a8e0560d
+  - 144714c2-86c0-4e52-921c-eb5c6850ffbf
+  - 69dc0a5f-231e-43e4-84f7-7e0831684163
+  - ccfa2653-6449-4717-bd11-813d3b780d0b
+  start_names:
+  - Hoàng Quyên
+  - Hoàng Quyên (Idol)
+  - Hoàng Quyên (Idol)
+  - Hoàng Quyên
+  chain:
+  - participates_in
+  expected: []
+  expected_names: []
+  review: claude-mock
+  note: ''
+- id: F19-1
+  dataset: mockb
+  group: F19
+  split: fresh
+  kind: attribute
+  variant: dau
+  question: Ca sĩ Bằng Kiều ra đời năm nào?
+  hops: 0
+  direction: null
+  start:
+  - 00957bbe-e830-4734-b1e5-742813617e19
+  start_names:
+  - Bằng Kiều
+  chain: []
+  expected: []
+  expected_names: []
+  review: claude-mock
+  note: ''
+  attribute: birth_year
+  expected_value: 1973
+- id: F20-1
+  dataset: mockb
+  group: F20
+  split: fresh
+  kind: attribute
+  variant: dau
+  question: Nguyễn Năng An năm nay bao nhiêu tuổi?
+  hops: 0
+  direction: null
+  start:
+  - 23f69853-b893-438a-b08c-75fad3b6bbac
+  start_names:
+  - Nguyễn Năng An
+  chain: []
+  expected: []
+  expected_names: []
+  review: claude-mock
+  note: ''
+  attribute: birth_year
+  expected_value: null
+- id: F21-1
+  dataset: mockb
+  group: F21
+  split: fresh
+  kind: overview
+  variant: dau
+  question: Michael Lohscheller là người như thế nào?
+  hops: 0
+  direction: null
+  start:
+  - ac816f65-e6ff-41b1-9e60-0456dd1e7f82
+  start_names:
+  - Michael Lohscheller
+  chain: []
+  expected: []
+  expected_names: []
+  review: claude-mock
+  note: ''
+- id: F22-1
+  dataset: mockb
+  group: F22
+  split: fresh
+  kind: out_of_scope
+  variant: dau
+  question: Giá vé xem trận Hà Nội FC cuối tuần này bao nhiêu?
+  hops: 0
+  direction: null
+  start: []
+  start_names: []
+  chain: []
+  expected: []
+  expected_names: []
+  review: claude-mock
+  note: ''
+- id: F23-1
+  dataset: mockb
+  group: F23
+  split: fresh
+  kind: out_of_scope
+  variant: dau
+  question: Viết giúp tôi một bài thơ về mùa thu
+  hops: 0
+  direction: null
+  start: []
+  start_names: []
+  chain: []
+  expected: []
+  expected_names: []
+  review: claude-mock
+  note: ''
+- id: F24-1
+  dataset: mockb
+  group: F24
+  split: fresh
+  kind: out_of_scope
+  variant: dau
+  question: Công ty nào có nhiều nhân viên nhất?
+  hops: 0
+  direction: null
+  start: []
+  start_names: []
+  chain: []
+  expected: []
+  expected_names: []
+  review: claude-mock
+  note: ''

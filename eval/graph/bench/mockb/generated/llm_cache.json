@@ -1,0 +1,2828 @@
+{
+ "001ae3871f43c914538e5ee998632da8c547f957": {
+  "same": true
+ },
+ "00234f1dd1ebff0725eaa4e6b007d01131a20ad0": {
+  "same": false
+ },
+ "0047d545241acd7dd2075c1155de8149623b8e58": {
+  "same": false
+ },
+ "014f00e2d4896b19f984ed4fd7d1e1503be1aba5": {
+  "same": false
+ },
+ "0155c5881bef2aeea6e2dbcd25076202a86eaf6a": {
+  "same": true
+ },
+ "01af391614e8e66e48027e0f7613e7a3faa65536": {
+  "same": false
+ },
+ "01c678adeaab565d741393d96413e4493dd5e5fa": {
+  "same": true
+ },
+ "01ed79f2b083a78229c0c37ea82270d57df5e9a6": {
+  "sensible": [
+   true,
+   true
+  ]
+ },
+ "021194dcd454f8eae1c6652a1c766a08099bbd04": {
+  "same": false
+ },
+ "029a1613a4974e00dc1ddef2f9254dd4f0d2c236": {
+  "same": false
+ },
+ "02da5332ce703f7292a9787a44108d6b0a52bb0d": {
+  "same": false
+ },
+ "038473ba49ff68db6aa5fdf27f1bc550b8358083": {
+  "same": false
+ },
+ "0396cad36a83866e0422c6a455dfc39291923f98": {
+  "sensible": [
+   true,
+   true
+  ]
+ },
+ "0417cfb40dc87479ea90db506be93f0fedd6bfaa": {
+  "same": false
+ },
+ "051845f4c9f41b89177d44bdca52a20e8c1f0d06": {
+  "same": true
+ },
+ "054ceab6eb7a884a292c4530fe175f94861891cb": {
+  "same": false
+ },
+ "0606fa255db788c0054a8735ffeceb6aa7211416": {
+  "same": true
+ },
+ "060d52d09c33be2bb62f00ab53802ad8c0583ee7": {
+  "sensible": [
+   true,
+   true
+  ]
+ },
+ "06420c994b2f92cbd28eef1962933867dd1660e1": {
+  "same": true
+ },
+ "06d37340097e4e90e24193ea279dc30a90d52bb8": {
+  "same": false
+ },
+ "06df795fb42a6cb496f1816bb98fffb2ddb6ce43": {
+  "same": true
+ },
+ "0777035233a3a44eed7609dbc9ce8e3751f88c94": {
+  "same": false
+ },
+ "07a2f0a9495c9ad49f946792dfebd99016b2233b": {
+  "same": false
+ },
+ "07d0c7b4f2372df8f8d75fff01d8686b4792817a": {
+  "sensible": [
+   true,
+   true
+  ]
+ },
+ "080598a80e24e4dab95a4a472c48bbc997cb09de": {
+  "sensible": [
+   true,
+   true
+  ]
+ },
+ "08b78101d31146fe6337c123a06ed12a4c227d06": {
+  "sensible": [
+   true,
+   true
+  ]
+ },
+ "09f9f6d834009def8bc99710c5dd8d2cd26cf0ca": {
+  "sensible": [
+   true,
+   true
+  ]
+ },
+ "0a02efca156a37c590c7ddf1790a11c7ef90db6a": {
+  "same": false
+ },
+ "0b210f70df0191a1de2ff9177fa803f694a5b5e4": {
+  "same": false
+ },
+ "0b30b6462abbd3774c82049ffe5c439ecf247da4": {
+  "sensible": [
+   true,
+   true
+  ]
+ },
+ "0b41068e33e4ee665a79620258278e8f6ebe8e31": {
+  "same": false
+ },
+ "0bbe3c7ffbf44ea96bfcc6a577a57ef7b9d7b08d": {
+  "same": false
+ },
+ "0c06d90a388ad818d4f57479817efc92f60a6f50": {
+  "same": true
+ },
+ "0d097235d9da7edb75e4c4d17a92eae065f92535": {
+  "same": false
+ },
+ "0d1732f9780438814181470a74b63bc251cdd981": {
+  "same": true
+ },
+ "0d4bca986bc2fee4048fb8755ea359105b5e128b": {
+  "same": false
+ },
+ "0ddf7b383eb2bbcbddaca5681beeefaa03cdf517": {
+  "sensible": [
+   true,
+   true
+  ]
+ },
+ "0f9128fc5fbeb2810db4f385606f653a2d1782a1": {
+  "same": true
+ },
+ "0fdbdfe39604a335356e96b72be76b493326af76": {
+  "same": true
+ },
+ "101f783fdca099c571bb90fcbdfa076f5d923bdc": {
+  "same": true
+ },
+ "107aea0e46e7c0408be77b1ebb43ffe42e59c12d": {
+  "same": false
+ },
+ "1090ef90ef4ff4f7e531daef8dacae5e93c5e4f8": {
+  "same": true
+ },
+ "113ea0e86d7ed12efa84d6850634e9abe03a567c": {
+  "same": false
+ },
+ "11775a04b6e016b865c56332ffd37cf5cacaab57": {
+  "same": false
+ },
+ "11819433855cca53e6976c4efe6f746c323f8121": {
+  "same": true
+ },
+ "11f245171cb6836f474958b9848b7b939bbfab23": {
+  "same": true
+ },
+ "1247e611872152261327cdb25a37050d7330bbd0": {
+  "sensible": [
+   true,
+   true
+  ]
+ },
+ "1249afe45c57e896baa8d08b7607a47e7c98c60d": {
+  "same": false
+ },
+ "127f470b8065172313100f54861dc715fe1c650f": {
+  "same": false
+ },
+ "1285055566a19522949b1e1f3a3892bf961e01d5": {
+  "same": true
+ },
+ "12a9dd8e1fc83bfc89583d12b9a729b49efa90ae": {
+  "same": true
+ },
+ "135fffb2731892f8b5451307f1a3cf1d42e54d65": {
+  "same": false
+ },
+ "143bcf3d58c3efbf0e65e5df56b4517b3ba6f811": {
+  "same": false
+ },
+ "14fa08550e2d426c4d08a1e20c60a0a6a86666d2": {
+  "same": false
+ },
+ "154075431baa3831a86d764dffc72ebe4df3bc96": {
+  "same": false
+ },
+ "15dfcc5cb81a160778698e9483221e5deecc6de0": {
+  "same": true
+ },
+ "15ebecdf13fc63fe7fe9ef1b6d0b299ffa0ccc6a": {
+  "same": false
+ },
+ "1627473fce2490494bb9840d5b3e15afbe5977fc": {
+  "afters": [
+   "thi đấu cho",
+   "cạnh tranh với",
+   "đại diện cho",
+   "tham gia vào",
+   "góp mặt trong"
+  ],
+  "nouns": [
+   "đội thi đấu",
+   "câu lạc bộ",
+   "tổ chức thể thao",
+   "nhóm thể thao",
+   "liên đoàn thể thao"
+  ]
+ },
+ "163e21f054920a2e0493692844b9a58c3af28ec6": {
+  "same": false
+ },
+ "1643a2f9590187f486b0e7f3037c6f6c7aaf5878": {
+  "same": false
+ },
+ "16e7bfd1a27a5a2e10fb7a861fdb7007adeb22db": {
+  "same": true
+ },
+ "173eb170f78ff4cc75284ac564f3732068f381c4": {
+  "same": false
+ },
+ "1775cfefc314f804839cee155a9aaba427339f60": {
+  "sensible": [
+   true,
+   true
+  ]
+ },
+ "17abf1d140d0677b99b53a052b937fd778adb5ea": {
+  "sensible": [
+   true,
+   true
+  ]
+ },
+ "17ee50bb71e9efed182d005360b35a7b6f8be4bc": {
+  "same": false
+ },
+ "1832a0300db1b3017a29b204731dc0cf43a73ba9": {
+  "sensible": [
+   true,
+   true
+  ]
+ },
+ "187616faff967e1e031c4bbf0e96f1eea3f0a380": {
+  "same": false
+ },
+ "1907a9e39cafe6e5989f53d8ebc70be90db9556a": {
+  "same": true
+ },
+ "193da29352f8e93b228a252396176a8c0da05c7b": {
+  "afters": [
+   "tham gia",
+   "đi thi",
+   "tham dự",
+   "cạnh tranh",
+   "đăng ký",
+   "tranh tài",
+   "thể hiện",
+   "góp mặt"
+  ],
+  "nouns": [
+   "sự kiện",
+   "giải đấu",
+   "cuộc thi",
+   "chương trình",
+   "hoạt động",
+   "sự kiện thể thao",
+   "lễ hội",
+   "cuộc tranh tài"
+  ]
+ },
+ "195e9b6d894b69213df8e26f70621b91b40f09e5": {
+  "same": true
+ },
+ "19bab909b3b69b11a029e8256a56bfee2255d586": {
+  "same": false
+ },
+ "19bf7f94d50f20e575e0567dd53552c8c95afaa8": {
+  "same": false
+ },
+ "19dcb773b4f9fa7534e448c64391ecd9d8c86c18": {
+  "same": false
+ },
+ "1a029bb437a0cd34b415c5ae52122c1bac470a22": {
+  "same": false
+ },
+ "1a215635d7a1179abb13d5c27b354e13b6c4867b": {
+  "same": true
+ },
+ "1a78aebbb88c4b2b156e8e001dd910655d49231a": {
+  "same": false
+ },
+ "1af21165e5d184a13885591b0af8256a06b4289a": {
+  "sensible": [
+   true,
+   true
+  ]
+ },
+ "1b4cccfa2d11a4963e406c540e37a21a6559e5e6": {
+  "same": false
+ },
+ "1b9b410ef9d91f6feb3c50cd6f59d88c06b65a8d": {
+  "same": true
+ },
+ "1c090263b9889455d721fb2a4eb368fea5333c6f": {
+  "same": false
+ },
+ "1c626760c212b9b322d7a22c22b38aeccc8d324f": {
+  "same": false
+ },
+ "1d026e6f9e8314d49b7cae499fca37fcf1b86b3b": {
+  "same": false
+ },
+ "1d2364a066ad24d30addd2f682bacf68ce3b8eb6": {
+  "same": false
+ },
+ "1d78eb129c1990b21f42100d5e099c5ebcfdaac4": {
+  "sensible": [
+   true,
+   true
+  ]
+ },
+ "1da53328e772f49add01321ed438c26a8fe49aba": {
+  "same": true
+ },
+ "1dd6d9432ca67b9ce347be7b943ed18b7d2e8a38": {
+  "same": false
+ },
+ "1e68f5e90de7f5395437234f97fd4fae9a64bd27": {
+  "same": false
+ },
+ "1ee7d7e1146e0d6240fad50c1b4ecdbde1282d33": {
+  "same": false
+ },
+ "20590912d13e37d137d44bce41e694ad33b6f9ff": {
+  "same": true
+ },
+ "208883c957b010663dff1a49da21a310f75bf476": {
+  "same": true
+ },
+ "20972b4fe141877447ea07218d24ef95e8798080": {
+  "same": false
+ },
+ "2101fb709ea05379cd321937f4f086c814ddf679": {
+  "same": false
+ },
+ "21188f9aa5375a2f911655ef152580e517f983d7": {
+  "same": false
+ },
+ "21a2e443ac39bb315b06bafc1f5da631ca5d8061": {
+  "same": false
+ },
+ "223a2a93b725dd13b564f4cd704a19398ce56716": {
+  "same": false
+ },
+ "2267b017c955d3116582c50d27027e6779c45741": {
+  "same": false
+ },
+ "22764170d7c196a179960476428acfeab9badee8": {
+  "sensible": [
+   true,
+   true
+  ]
+ },
+ "229709f931f7c9e03c32f6a2c2a755c481cbaf75": {
+  "same": true
+ },
+ "22b136e3d86e2cae3c95d00b5bb9534e2e04fc68": {
+  "same": true
+ },
+ "22fe31e622fdfdafc0b79bfc914676248f0416ca": {
+  "same": false
+ },
+ "23756557c50e9af4c7bddad228bbe5f3f93dd0c6": {
+  "same": false
+ },
+ "23df31d0cf9fb49b91ad8842403cae5b106b0ade": {
+  "same": false
+ },
+ "23e7c6d3510dfffdbe2ed11045651b5fb1a8b916": {
+  "sensible": [
+   false,
+   true
+  ]
+ },
+ "23e9c31104803cf85b0cc2d32a2569d8f7f3a61b": {
+  "same": false
+ },
+ "23f6428badf2b3f339acfbb0692a785a98f828e6": {
+  "same": true
+ },
+ "24c9b11638da06079034c4ffcbf85ce1b62d2525": {
+  "same": false
+ },
+ "24d13a1912983ef4a885211671690a3d048e0730": {
+  "same": true
+ },
+ "25061728c388c0b9e97050310fcb6fded311efc0": {
+  "sensible": [
+   true,
+   true
+  ]
+ },
+ "25073a9cb63b496e695abd9cc2ad25e3cf8a288b": {
+  "same": false
+ },
+ "250dde8c56fa4543eedc3429fefdf7270a26b08a": {
+  "same": false
+ },
+ "25bd35038f08ada433ae8b9d4c24c737135ac51c": {
+  "same": false
+ },
+ "25d99f4aaee975e29b127e3efa65d785e968e27a": {
+  "sensible": [
+   true,
+   true
+  ]
+ },
+ "261d1a09adbe56c8402e3d8b1098855a5b3a7aae": {
+  "sensible": [
+   true,
+   true
+  ]
+ },
+ "269f2c0abe609848b2f5573155f3ca025ab2719e": {
+  "same": false
+ },
+ "273f13ac6582f738545d58ad1b613ab169bcfd4d": {
+  "same": false
+ },
+ "276ed93d6a4ffc8360b62073251585c304391b8e": {
+  "sensible": [
+   true,
+   true
+  ]
+ },
+ "27a08e7f29a33a1f2b977456c6116fb82269e14a": {
+  "same": false
+ },
+ "27d3b620ca5a682b99c8ab17ec016812036f7838": {
+  "sensible": [
+   true,
+   true
+  ]
+ },
+ "280604efa3fda0da6a0350327684c4ab9f2d08a6": {
+  "same": true
+ },
+ "286fab4824f92395e5b99ccc90f389932a1e138e": {
+  "same": false
+ },
+ "29eea9eeb1ef838457221ce97c344e709fe1fb9a": {
+  "sensible": [
+   true,
+   true
+  ]
+ },
+ "29f9dad3837ab3e6b500e7d89621438e9e386910": {
+  "same": false
+ },
+ "2a32bb49e636997b90216fe26e991c09bedea06a": {
+  "same": false
+ },
+ "2a6c05d53ea8e4609c53ed97426d69d3c15340e6": {
+  "same": true
+ },
+ "2a7382375bbbacc40f11744cbd81fffc47f689b6": {
+  "same": false
+ },
+ "2a9428137d343fbb8d43f76dac3d54e2f35267fc": {
+  "sensible": [
+   true,
+   true
+  ]
+ },
+ "2a977ad7b0d408f6aa0ff3f02bfa2ba1cf5dda6e": {
+  "same": false
+ },
+ "2b9246184786a266240d271e0fee0c0e20f67e34": {
+  "sensible": [
+   true,
+   true
+  ]
+ },
+ "2bcf21d8aa54010f2bf562d7a6bcdd49b7913038": {
+  "same": false
+ },
+ "2c39bee2b162a603f17a4232e17aaaa4d827e839": {
+  "same": false
+ },
+ "2d0c20c6de2f907c49d347f062c18211d97451fa": {
+  "same": false
+ },
+ "2d0d37924053a1e4b79bbcabb7660adfa4d5946e": {
+  "same": false
+ },
+ "2da3cbe61a899a4929ae953164c429d3dc1c5699": {
+  "same": true
+ },
+ "2e826a949e7014f98d4b5ecd90581fb9c73afbae": {
+  "same": true
+ },
+ "2f0547d1b4d76e9c021ee708f700285225f1305b": {
+  "same": false
+ },
+ "2f3c0e755b5a9689a3ca97183f13284d41e2a447": {
+  "same": true
+ },
+ "2f6a7c5b93272fb5ad0d918a2cda3519789ba9f0": {
+  "sensible": [
+   true,
+   true
+  ]
+ },
+ "2f8cb252527797521361bf3320a1c5894b410f79": {
+  "same": true
+ },
+ "2fb567919cb56b206e26a88c18932ec0a4782d19": {
+  "afters": [
+   "học tại",
+   "theo học",
+   "đăng ký học",
+   "tham gia học",
+   "học tập tại"
+  ],
+  "nouns": [
+   "trường học",
+   "nơi học",
+   "cơ sở giáo dục",
+   "trường đào tạo",
+   "địa điểm học"
+  ]
+ },
+ "2fb739c0e1b897a0ad3a8252327829fe696235b1": {
+  "sensible": [
+   true,
+   true
+  ]
+ },
+ "2fc99ff1f0ee4fd8fcb8a2b71342fb2b1735676c": {
+  "same": true
+ },
+ "2ff6c71fb9f99c68f61d62a7bb435c7b5f62bb70": {
+  "same": false
+ },
+ "2ffd47ea3375ae9d7e68d5a30e486575be7eae05": {
+  "same": false
+ },
+ "304ba4a6d2e674e186147ac1d52a33116f952e9d": {
+  "same": false
+ },
+ "30af0adc06e2a6c1109c5edf6e1ddc8a17d09de7": {
+  "sensible": [
+   true,
+   true
+  ]
+ },
+ "30cdc05baf9def4945faf84588f8e730de196958": {
+  "sensible": [
+   true,
+   true
+  ]
+ },
+ "30da1c6e0a909699e60db642e9f0c862605dd774": {
+  "same": false
+ },
+ "3168c01a2687e3487f6ded43eec94b660d808f13": {
+  "same": false
+ },
+ "31a7181c1f28901d39e371a48ffe685366b1ee79": {
+  "same": true
+ },
+ "31f03d8f58db410edacb6ea42b2c8d26ff7971fa": {
+  "same": false
+ },
+ "3288054b2c10a0f1573dd26c08164662d29e3a5e": {
+  "same": false
+ },
+ "32a1b2d8c79f2721e39eb13bf18ed201e23eec1a": {
+  "same": true
+ },
+ "32e9a5e4ea290f274ea85d462b7334586ad61091": {
+  "same": false
+ },
+ "334def71ec9caac74941d7b46a77e0eb989b6703": {
+  "same": true
+ },
+ "340e6730ce0914e16166470053ee506ff8880da2": {
+  "sensible": [
+   true,
+   true
+  ]
+ },
+ "341e841e6ac4f97cb6e48395cce099de38322413": {
+  "same": true
+ },
+ "34c1bad4159a24b4c38cb54e62b1304e070d46aa": {
+  "same": false
+ },
+ "34da1de76daccc473198ecc35a3d9cc42463b966": {
+  "same": false
+ },
+ "35c70dcf49fc74e521101715636dc83102abf3a4": {
+  "sensible": [
+   true,
+   true
+  ]
+ },
+ "3638498c75a6a22142a4c78a9e5eb8dbd39ca944": {
+  "same": false
+ },
+ "3733544967ee318f201478c7515f6f57f66c9c32": {
+  "same": false
+ },
+ "376d2a0e4eddeddc171f298b34a4111d9b1ef82a": {
+  "sensible": [
+   true,
+   true
+  ]
+ },
+ "37a40fe774d7c974d4d8239c07790c0d0518f16a": {
+  "same": false
+ },
+ "389e75b11b595c15609252d836085ef35a94c7e4": {
+  "sensible": [
+   true,
+   true
+  ]
+ },
+ "38b35a52754993736db2e9aac106071d49afbc6f": {
+  "same": true
+ },
+ "38e825d679aa96f51455a8dd79d6e8da2e22bc9d": {
+  "same": true
+ },
+ "390287edbcc99ad9f2b37350f2c63bd3018a4a3a": {
+  "same": true
+ },
+ "39371db2afb2d9da957601138081c67e6badb60a": {
+  "same": true
+ },
+ "394d8379d6dec50d748e2bed3c232ab3f6235b31": {
+  "same": true
+ },
+ "397e495ba13f484ebef93055e8d494dc121b4642": {
+  "same": false
+ },
+ "3ac2ffb4cd695cf24dc7fb45bbe2e572331abf30": {
+  "same": false
+ },
+ "3ae2c6be387ab74412786e6d4c7a5e5cb586f59e": {
+  "same": false
+ },
+ "3bc576f67d883eb490e34d30235154fa90b8b7f3": {
+  "afters": [
+   "thuộc về",
+   "thuộc hệ thống",
+   "là thành viên của",
+   "thuộc quyền",
+   "được quản lý bởi",
+   "được điều hành bởi",
+   "là một phần của",
+   "được sở hữu bởi"
+  ],
+  "nouns": [
+   "tổ chức giáo dục",
+   "đơn vị quản lý",
+   "công ty mẹ",
+   "nhà đầu tư",
+   "đơn vị sở hữu",
+   "công ty liên kết",
+   "tổ chức hỗ trợ",
+   "công ty quản lý"
+  ]
+ },
+ "3c138417b69b123b8cd25943e384b6d54dc9fb13": {
+  "sensible": [
+   true,
+   true
+  ]
+ },
+ "3c752594c7447e0ff3f41a477bc65b130a64e521": {
+  "same": false
+ },
+ "3cf5d763380732495eeb70f4ad4aebf86155a974": {
+  "afters": [
+   "học tại",
+   "theo học",
+   "đăng ký học",
+   "tham gia học",
+   "học tập tại",
+   "được đào tạo tại",
+   "tiếp nhận giáo dục tại",
+   "học ở"
+  ],
+  "nouns": [
+   "nơi học tập",
+   "trường học",
+   "cơ sở giáo dục",
+   "địa điểm học",
+   "trường đào tạo",
+   "trung tâm học tập",
+   "nơi đào tạo",
+   "trường phổ thông"
+  ]
+ },
+ "3d41b0b64c2251ade25e293351bf9a94f895b445": {
+  "same": false
+ },
+ "3d47fcf0c594c69e6ad34da012243579b8af4d31": {
+  "same": false
+ },
+ "3de6ea8cceabbccdfaed4dc08f94bcd4d196ecaf": {
+  "same": false
+ },
+ "3e57313b2fefdca9783899c2e0a6b4871bf0bf8d": {
+  "same": false
+ },
+ "3e843e4000c398aa1f3d66beb31162889abb9cbd": {
+  "same": true
+ },
+ "3f932438bc49809cd17424146fd1ac0bfad5fb23": {
+  "same": false
+ },
+ "401ad89af0ce4e820933b1b9025cb1397bba7b97": {
+  "same": false
+ },
+ "402fb1234caafcf82db4cadb99a2e8f247fda5e0": {
+  "same": false
+ },
+ "408a0244a3757d8fa5aa2af77f8844936931a0e3": {
+  "same": false
+ },
+ "4121df0652e3e1f4eb81a4a74a3c7620a8a32ca9": {
+  "same": true
+ },
+ "41545c8cba21a0613b459127cf6e123ed99f08ce": {
+  "same": true
+ },
+ "41cd3ff57cee0d80532280ba736f968eff562b1b": {
+  "same": false
+ },
+ "41e6dce77e4a142d3168333bfa485de7218e6a6c": {
+  "same": true
+ },
+ "427e4f9e683a49da5640808b07701a29b7bbcac1": {
+  "same": false
+ },
+ "4283c85f3db23bfdc58d8a604f18790ea0a8e713": {
+  "same": false
+ },
+ "42a0629c581d80da5ef22afd353e15a1b64ce3e4": {
+  "same": true
+ },
+ "42c9615daf4b3030a43ddd772286f49551e2fd2e": {
+  "same": false
+ },
+ "42cfacfb2935867b79201f591a8814cdc2df2307": {
+  "same": true
+ },
+ "42d5103bd9fc779af7fcc589e990996019c8d710": {
+  "same": false
+ },
+ "42dcdcd467dced498b8c795b76ab15910423aba5": {
+  "same": false
+ },
+ "4308594be16fe63f4fb4eb3e945fa4fa20ad066d": {
+  "same": false
+ },
+ "438e309de84020bc2d25f619859d9a489748a30b": {
+  "afters": [
+   "làm việc tại",
+   "giữ chức vụ tại",
+   "công tác tại",
+   "phục vụ tại",
+   "đảm nhiệm tại"
+  ],
+  "nouns": [
+   "nơi làm việc",
+   "công ty",
+   "tổ chức",
+   "đơn vị",
+   "công ty mẹ"
+  ]
+ },
+ "4409042ccdb7916166f4d28abb8fbb02ab8dfa58": {
+  "same": true
+ },
+ "4428c2b9630a854d7e2ca8f028b334032d6541f9": {
+  "same": false
+ },
+ "4445a46b45f0ced6f976a67d552c4b6bacc09a11": {
+  "same": true
+ },
+ "4500a614bf57299bb0bf334a9ce329788325fe1e": {
+  "same": true
+ },
+ "45114f8a78dfe3f976914b8cc3d6baba93cb1d37": {
+  "sensible": [
+   true,
+   true
+  ]
+ },
+ "4562b4fcced3ebbdfacb02b8502c98e43e93e405": {
+  "same": false
+ },
+ "457bf99dc9dbd50785fce4a5fc4f14ed2878786d": {
+  "same": false
+ },
+ "45c9b1eb0b077d105b6ae388e035bdfac3c557c2": {
+  "same": true
+ },
+ "4660fa65dec6b88940dea115251b956639c251b9": {
+  "same": true
+ },
+ "466297b592c1a3786ad89e29b15171137d953b0d": {
+  "same": false
+ },
+ "4693f01ba9c427c3a9bfa57d818d3389dcc25926": {
+  "same": true
+ },
+ "46a965e9e7f2c46e98735c5efa504947d4557924": {
+  "same": false
+ },
+ "46b5f3a1e64f485e80f3343571fe335d26126b5d": {
+  "same": false
+ },
+ "46e5d9cb8a7f5cfc6c2dbed77cdb7c5550c64f70": {
+  "same": true
+ },
+ "46e7218f70a22ad813adcff899e9fa7162220daf": {
+  "same": false
+ },
+ "47421f7a4a36852b811215880b92816cebe27bd6": {
+  "same": true
+ },
+ "476dff75751dce302f16d48d54dd12c0dc15bc5f": {
+  "same": false
+ },
+ "47b0f33a31df2c7e64f7dd92ee08ff78d3c7cf78": {
+  "same": false
+ },
+ "47bea4749b061f4f67c57fbb1a488a27902e7205": {
+  "same": false
+ },
+ "48476c46f8f827d115429861bd805b1b3d4231a2": {
+  "same": true
+ },
+ "486d9ea5bd852ccc7c7f1ae3350ae708c2ed18fc": {
+  "same": false
+ },
+ "48735797dfffbb18db4a9d49b49137e31a6e912b": {
+  "same": false
+ },
+ "48cf03a1935b3ec6d9c0a64ace81b8d6a7a370e1": {
+  "same": false
+ },
+ "4937d83f7a062dac5212fb4cdb2dc47da35a4dc6": {
+  "same": false
+ },
+ "49646cb9c542f2c578f980f08d2f909cae61945c": {
+  "same": true
+ },
+ "4986d700240d7529e36e589077b61aa719475e8d": {
+  "same": false
+ },
+ "4a6cdb977b6337c215381ad2ae0b75cbb60ec2b5": {
+  "same": false
+ },
+ "4abd7f35f9b58c705184c69f258ff4777a382578": {
+  "same": false
+ },
+ "4ae2f4fea480c6570b3da5ff080495c78f8874e8": {
+  "same": true
+ },
+ "4af7a8351addcc49451bc1384d57e50044e4e061": {
+  "same": true
+ },
+ "4b8e056f806a99d72fb6b35521bd61ee2b751398": {
+  "same": true
+ },
+ "4bfc913a514afffd4681bbb05ded1a2bc8026b4b": {
+  "same": false
+ },
+ "4cdb2cd1d45fcd24fce3ce4c50916b8208ba3a99": {
+  "same": false
+ },
+ "4d3c5d52718d3c818a53ed9d48f47f14bb74af2c": {
+  "same": false
+ },
+ "4d8c639fe6f2b4dd9cf71bc0c715d33a9e9fd6dd": {
+  "same": true
+ },
+ "4daec76a692da676dcf8e0fa0a671f9f5e314948": {
+  "same": false
+ },
+ "4db3a08a905a2fc5299b5eef2ee696107031f39d": {
+  "same": false
+ },
+ "4e2b48b987e0c9aec3a2b5b299c91f19b12e761b": {
+  "same": false
+ },
+ "4eea5446bad2523eb4b2d625d0d0ba932a4f5ba7": {
+  "same": false
+ },
+ "4f278e1409475b943243061511a1f16624e0116e": {
+  "sensible": [
+   true,
+   true
+  ]
+ },
+ "4f4693e5033c2839d7551508c64c309b1062c98a": {
+  "same": false
+ },
+ "4f4a15535588c242c4cbd9405185800c265c22e8": {
+  "same": false
+ },
+ "4fbeda829a6405c72ef78030bb604eb5a756782a": {
+  "sensible": [
+   true,
+   true
+  ]
+ },
+ "4fd441c5f59594012844121f529dfc7768545831": {
+  "same": true
+ },
+ "4fecbb446cebb28b115465e51116fd9b78f4491d": {
+  "same": false
+ },
+ "508ea6c3b8a1af7c4b6e89ac3df66468208d4306": {
+  "sensible": [
+   true,
+   true
+  ]
+ },
+ "51610c4725a0b585b8cf7bf382f0279eaa3e999f": {
+  "same": false
+ },
+ "51830b9469293d2c69f5dc6101514ba0cd11ce24": {
+  "afters": [
+   "thi đấu cho",
+   "cạnh tranh với",
+   "đại diện cho",
+   "tham gia vào",
+   "góp mặt trong",
+   "đầu quân cho",
+   "hợp tác với",
+   "được tuyển vào"
+  ],
+  "nouns": [
+   "đội thi đấu",
+   "câu lạc bộ thể thao",
+   "đơn vị thi đấu",
+   "tổ chức thể thao",
+   "nhóm thi đấu",
+   "đội tuyển",
+   "câu lạc bộ chuyên nghiệp",
+   "đội bóng"
+  ]
+ },
+ "5259c7466543bfa18a51dec66c98ff188607fe3a": {
+  "same": true
+ },
+ "52a14e72beb5047cffc93bc9923c553685c33e2b": {
+  "same": false
+ },
+ "52e11947540ccb2239aa27527ae99e8bbc6bcc21": {
+  "same": false
+ },
+ "53045158bca800ef45bbd7e6a8b9c64a8b13047f": {
+  "same": false
+ },
+ "533df9665dd7b716e3b6cef7464bf43f139d74db": {
+  "same": false
+ },
+ "53ec1fa3c99978f0467a113b6ea865328d0c0082": {
+  "same": false
+ },
+ "544592cce3cacc9c9c7d9f2d337427212e99a9c6": {
+  "same": false
+ },
+ "546dd8a17fe948f9cbcd728f228b143cac58c12b": {
+  "same": false
+ },
+ "5513d63c662983f7079c91c3e92d87932e18a98a": {
+  "same": false
+ },
+ "558013e4718f193d08ab1b134e366ee6aa08e2cf": {
+  "same": true
+ },
+ "55879998c93af1e446ab7267c74e7545545ad5dc": {
+  "same": true
+ },
+ "55978bea84a91b328e4f16fd3a75e002f9549972": {
+  "sensible": [
+   true,
+   true
+  ]
+ },
+ "55aa60246e07047c8c0cdfae5f8dec6e173a6a07": {
+  "same": true
+ },
+ "55f230a131e64099e26b402bf16b37fc3ea69cd8": {
+  "same": false
+ },
+ "55f4b7b8607b1089f41ecffa63ac6829f264f03f": {
+  "sensible": [
+   true,
+   true
+  ]
+ },
+ "563a147933dcd3110909b6609b3cf0f24c1dcc35": {
+  "same": false
+ },
+ "5641794872ec64a8c5e27f34471d2a3bfaccaa72": {
+  "same": true
+ },
+ "56f588843b3af0f4f1d7b3d15a320104b891bb9b": {
+  "sensible": [
+   true,
+   true
+  ]
+ },
+ "576c4b8fed11b3ee1e02e16974230cd3f98888ec": {
+  "same": false
+ },
+ "580f030f3ade1e97f2458999d463d6d875c1629a": {
+  "same": false
+ },
+ "5811e709c15bfb52662ae96a4feec75ea50dc45e": {
+  "same": false
+ },
+ "582f43585e59e120d54960e88bbc4c27fe77a326": {
+  "same": false
+ },
+ "59138f4f830b1df608bb26cb2c2fefcab4caf580": {
+  "sensible": [
+   true,
+   true
+  ]
+ },
+ "5931047813edf2fb67967c06145b5b30bb0dbafa": {
+  "sensible": [
+   true,
+   true
+  ]
+ },
+ "599d545727d7c5b7d050578f3f6b5161d54fa5d3": {
+  "same": true
+ },
+ "5a603ec7ce559449603f0c349ff92685a78740b0": {
+  "same": false
+ },
+ "5abff7119bbc57bcd3420dc13ab11e5ca055c2f4": {
+  "same": false
+ },
+ "5b38aaa7803092b5b9e3edf2b2d00b167c5aad40": {
+  "same": false
+ },
+ "5bb74abdbe8307d2baa02e937218628fb1adc2fc": {
+  "same": false
+ },
+ "5c4ad7fa3aa947080d9a47b8ac03507eeebb253e": {
+  "same": true
+ },
+ "5c8a2a539563f8b4b78db9d682d5fce078567143": {
+  "same": false
+ },
+ "5cd64e34fae42b7e33d19a94d9c25ff3ac4ce3cd": {
+  "same": false
+ },
+ "5ce1ba70c4f286bce59472efd15a0cc0b51e4b0f": {
+  "sensible": [
+   true,
+   true
+  ]
+ },
+ "5cec0e100583a9db4671782e30f6cc79bbbe83b8": {
+  "same": true
+ },
+ "5cf47cf56d1c4432344b6277728d2ff8ef2694e3": {
+  "same": false
+ },
+ "5cf49e0e5d41d699004f4a0dfffc69bc3496bdca": {
+  "same": false
+ },
+ "5d02a67a13c479e6fd74877f9008ba7c02302b31": {
+  "same": false
+ },
+ "5d22038d1dff65d8b50186b77dc416b30b2d7c0a": {
+  "same": false
+ },
+ "5e7cf3a227ad3e8b56b874fcd4bf651f76c1710a": {
+  "same": false
+ },
+ "5eb14196af6d2d044589341b99dc258be990b5f0": {
+  "same": false
+ },
+ "5ee0680f027e725b274041d7a6f0fa3ea4005568": {
+  "same": false
+ },
+ "5ee21e1f600741d6985513870a0fa92e69523018": {
+  "same": false
+ },
+ "5f6923168f7c056322db6d08d04e8ecbfcbefcb1": {
+  "same": true
+ },
+ "5ff96eb640df5d0a1188aa9d6fde2f9763626a61": {
+  "same": false
+ },
+ "6050e66d53e74345c661a7b2747cff2b8a1342ab": {
+  "same": true
+ },
+ "6052db578a4378342e6fbaf106d558f04eceb0b2": {
+  "same": false
+ },
+ "6141ff6e4c51606d81c63b83d44ee5c49b310d56": {
+  "afters": [
+   "thuộc về",
+   "làm việc dưới",
+   "được sở hữu bởi",
+   "được quản lý bởi",
+   "hợp tác với"
+  ],
+  "nouns": [
+   "công ty mẹ",
+   "tập đoàn",
+   "đơn vị chủ quản",
+   "công ty lớn",
+   "nhà đầu tư"
+  ]
+ },
+ "61b20e7d2aa4a8a86b467539c57ca187105340ca": {
+  "same": false
+ },
+ "63089186316328f6c475df2ccb69b1fa75a55190": {
+  "same": false
+ },
+ "6353f613cc9937c945eb81f6226f4eb74992be0d": {
+  "same": false
+ },
+ "6356cf97043118bcb4edbe6610813419380154be": {
+  "same": false
+ },
+ "639c5dae76cfb759512c4cc2cba2af453412f3ca": {
+  "same": true
+ },
+ "63f15afed3c15a8bfb66b4f3aa90393087fda5ad": {
+  "same": false
+ },
+ "643b272cd8444550f58f9d0e06603a565d054bb6": {
+  "same": true
+ },
+ "64687c76f6e167c9451625fc07fb5d5965b4ee80": {
+  "same": false
+ },
+ "6493a26aa93eb2aa0638760c84804014dd0cde3e": {
+  "same": true
+ },
+ "649af26215cdd8d131e0418e8b065ea3acd4e5d5": {
+  "same": false
+ },
+ "64fb6fcafbd24a1eea8bba039bfadfba1e693632": {
+  "sensible": [
+   true,
+   true
+  ]
+ },
+ "650115cd61504f6e7ef1e793e532a5f4d366a3fe": {
+  "same": true
+ },
+ "65b0656d4f98089e99c43f44aa031a18c1ba3dfc": {
+  "same": false
+ },
+ "65f3bb6ac93b239712c49001c957d22b18f62622": {
+  "afters": [
+   "thuộc về",
+   "là thành viên của",
+   "thuộc hệ thống",
+   "thuộc nhóm",
+   "làm việc với"
+  ],
+  "nouns": [
+   "tổ chức giáo dục",
+   "công ty mẹ",
+   "đơn vị quản lý",
+   "đối tác chiến lược",
+   "hệ thống giáo dục"
+  ]
+ },
+ "65f94fa55dfb95cb268bc126f53c6ce8c0ed2883": {
+  "same": false
+ },
+ "66347aaa519af5a3c3de54106e22e7b02895bf69": {
+  "same": false
+ },
+ "665dde1e792aca031ddd424744cce67f6bb1fe43": {
+  "same": false
+ },
+ "667b201ddeb035d7c17d25a7034ef81f3f5b9094": {
+  "same": false
+ },
+ "66af3ec1f9ed459092e6dbe346bfd0310ab8aafb": {
+  "same": false
+ },
+ "671a0cc5be674014c0f8e28ef4e6158b4c3670cd": {
+  "same": true
+ },
+ "6843100cca94d4cd3b41641ed0c65203feb1e556": {
+  "same": true
+ },
+ "685c38b9eb367d64e5acc42925da6e787d4e8a17": {
+  "same": false
+ },
+ "68ab522cf1d6cf6baa8cbf77465ab96404d14a4f": {
+  "sensible": [
+   true,
+   true
+  ]
+ },
+ "699390f765d87920228a1e77bc783de70410f04c": {
+  "same": false
+ },
+ "6a0c246f6abe920b8bae02345a805e2111109616": {
+  "same": false
+ },
+ "6a6155eab26aa8a1f12bb1754a9818d06c08d17a": {
+  "same": true
+ },
+ "6ab524a333a0a5b5c55e3740bdc6f53f73da6a82": {
+  "same": true
+ },
+ "6ba2904cadf849507e498f571c18b409b59f0242": {
+  "same": true
+ },
+ "6c078d55a9c7f1bd891ba613b2d2ffade55ca5a1": {
+  "same": true
+ },
+ "6c671a912bf40ea046cd032d111aabc6f65b71fb": {
+  "same": false
+ },
+ "6c8e72b183f973415798b91eee16a7471ecda7c5": {
+  "same": true
+ },
+ "6cf466ed56e083c9a7bdce6766ede5bcf10bce96": {
+  "same": false
+ },
+ "6d4892f6826746a135cf58857cc03f52b610517d": {
+  "same": true
+ },
+ "6e8f61f6819310f999c267fbdb16fe8045bd9ccd": {
+  "same": true
+ },
+ "6eb4a10768dc30478f957d8dae32e39e9bfe94b0": {
+  "same": true
+ },
+ "6f43b15aacdd53c876bb306460a7fdd4a549367b": {
+  "same": false
+ },
+ "6f677b1f9d8648264593638c1bef1ce17979f545": {
+  "sensible": [
+   true,
+   true
+  ]
+ },
+ "702608644eca54292df5b828a91eb102fed3630f": {
+  "same": false
+ },
+ "70ed7e881ecdf9ade7548f5517386788798f64b3": {
+  "same": false
+ },
+ "710f3afa949785de4ec167ff8347621d16abe2b0": {
+  "same": true
+ },
+ "71e03ae48432a8b4f0b2160a50d44373247a1c11": {
+  "same": false
+ },
+ "722d49e820c6eea7eb450f71f918a7e981817670": {
+  "same": false
+ },
+ "72638ba26600f0ab7d966e65ea9d44d5890c3de1": {
+  "sensible": [
+   true,
+   true
+  ]
+ },
+ "72b89b3579ba56125fefe6837020518637349ba1": {
+  "same": false
+ },
+ "72e9fd2e67e33a43789d4f32e8af615bba2e6eca": {
+  "same": false
+ },
+ "72ee8e511b1ede68d3627aa290384e6f2ac860ee": {
+  "same": false
+ },
+ "731631d0f6440981be725b25b5db7458e2320246": {
+  "same": false
+ },
+ "731669a5b79a5d096ed64aecb4d874135cac3532": {
+  "same": false
+ },
+ "744a850623bb642da8a6f5b29cc4610d5ddbf828": {
+  "same": false
+ },
+ "74db58d2dddf901ef1806ad45c3816351522f06c": {
+  "same": false
+ },
+ "75cb872f737d8edfb97a7002bf061b2518be65dc": {
+  "same": true
+ },
+ "75cf073ecf423e1011b99a80d18829f7faf6f198": {
+  "same": false
+ },
+ "75da326437d490beb39ebd91cb286c2b1934358d": {
+  "sensible": [
+   true,
+   true
+  ]
+ },
+ "7667748edaddd511be0f7edce1359ae03da40e50": {
+  "same": false
+ },
+ "77439fb69098e0f80b8cff172af55abf2ae4fdf0": {
+  "same": false
+ },
+ "7758ec3f1554537f25e4d55eaa60cd5eda039043": {
+  "sensible": [
+   true,
+   true
+  ]
+ },
+ "77da9c8a9573f7d2c59ebf69c8a04019cd013575": {
+  "same": true
+ },
+ "7831b9bc7844fdda55299c992d85d2f7296229d9": {
+  "same": false
+ },
+ "7850a545283127246ea439aa50abc229b8aa2334": {
+  "same": false
+ },
+ "7892bc8025a5ca20b1a4e6d842b9295926c7cde2": {
+  "same": false
+ },
+ "789d1b9a382ffe46eb339347c390af8460348f47": {
+  "same": false
+ },
+ "78e8a9ba57a9f81fb80c205e2726c75200fd07e8": {
+  "same": false
+ },
+ "7a0124214793b7eca348062bb5e9e5b6b4622daa": {
+  "sensible": [
+   true,
+   true
+  ]
+ },
+ "7a438e3e67af4fec567fddb1331cd583dd4a8fc7": {
+  "same": false
+ },
+ "7b2bfb29a6512b9a0f4befd51a75b700056f3152": {
+  "same": false
+ },
+ "7b8d8238ea5851322fd2a2b93d22df9e7260fc85": {
+  "same": false
+ },
+ "7b9733c72bb2c4ac13da3496dab11ba792b4ba9f": {
+  "same": true
+ },
+ "7bcb97e6d53886892de9d493ae1d364ccfeebaa2": {
+  "same": false
+ },
+ "7beb72a279fada50ae3a84f69c9c18cdabe238c7": {
+  "same": false
+ },
+ "7bfab22f30759cb1494c06b187103e71faec6598": {
+  "sensible": [
+   true,
+   true
+  ]
+ },
+ "7c67c3a6d00fdec16411eedaa7aa4e39a8f9eec1": {
+  "same": false
+ },
+ "7c68dfc338ed7dcb4e92a95eb4dc9706bd27ba56": {
+  "same": false
+ },
+ "7c85eae28ea2ddec33c3abcc26dcc06fd9bced04": {
+  "same": true
+ },
+ "7c8f925c69b08d9e766ca135ba7bdf6beadba382": {
+  "same": false
+ },
+ "7c9b4041353cf4e63fff33c022c56a1d2cdd4b66": {
+  "same": true
+ },
+ "7cb5959ffecec6da6e315a16d478cdbcd46c1ed2": {
+  "same": false
+ },
+ "7ce945f4295d54ba3d1af3471dbaefe1966f9205": {
+  "sensible": [
+   true,
+   true
+  ]
+ },
+ "7d130d133c4dba6c543258c6c304b3016da8f669": {
+  "same": true
+ },
+ "7d76af42fd7f4eda57538ab533e4daaa583994e4": {
+  "same": true
+ },
+ "7dc068694274669f03a7168021d80ec06016e948": {
+  "same": true
+ },
+ "7df945d59c0a57a555c7202df3ed7103bd7411af": {
+  "same": false
+ },
+ "7e6933d2d1fdda275cde57a38ebc026ced61a53d": {
+  "same": true
+ },
+ "7e7874f080493328e63c5d0429f2ca0b69dd4419": {
+  "sensible": [
+   true,
+   true
+  ]
+ },
+ "7e7db8715a22f1a60ca4f5a521c998038b27853f": {
+  "same": false
+ },
+ "7eb53e8e44e89b4ceb38c12bde2a38216ef9b760": {
+  "same": false
+ },
+ "7f4d14cd87d8a4f395eee2600b7f8ae02c67f4f6": {
+  "same": false
+ },
+ "7f9887231fc1ab2dac34afcaec174d07bcfb1d9c": {
+  "same": false
+ },
+ "7fc050dfe0d716421bd3ff653094107a3438b789": {
+  "same": true
+ },
+ "807b229126f38a45000e473098f147c15253f21f": {
+  "same": false
+ },
+ "80aa3c3e320da037d70e92912adce4352ba23b97": {
+  "same": false
+ },
+ "80b7a5ebf5d51603face1587e35083211d205b12": {
+  "same": true
+ },
+ "80e31c7e83bc66e03380775cdfe1b950ef19362b": {
+  "sensible": [
+   true,
+   true
+  ]
+ },
+ "8103783914dc1a857222cf451ee8f59ed0e622a3": {
+  "same": false
+ },
+ "81240323223001392ac1412dc449b1fdcfe32a10": {
+  "sensible": [
+   true,
+   true
+  ]
+ },
+ "814d0871a8c5d2af564df6545140d95999d9ce0a": {
+  "same": false
+ },
+ "8185c6fee2c6835ec833dbb2bd9c603e13e4f0a2": {
+  "same": false
+ },
+ "819aa187be0a9ee0c593548f4bbff21aa2aab12e": {
+  "same": true
+ },
+ "828cb3fcf5fd55209b0877bc483be400b8a21893": {
+  "same": true
+ },
+ "837b7c499118cdc5018a124cf2e8d24d20ae7e57": {
+  "same": false
+ },
+ "839f585e4156d6ad701aa8c2264e0d7db1780f59": {
+  "sensible": [
+   true,
+   true
+  ]
+ },
+ "83d0f8cb472dc246d24d1fd31bb58a8e62735de7": {
+  "same": false
+ },
+ "84a65e9e57663d67a4b74e8a6aa4293dc3f73c44": {
+  "sensible": [
+   true,
+   true
+  ]
+ },
+ "850064b870021d197757ce918f40875491dacfec": {
+  "same": false
+ },
+ "859cfade2d6fa81c1e9ae339d62546ac1c2e3a28": {
+  "same": true
+ },
+ "85afd0273f06badc06c7b021a18418c103253180": {
+  "same": false
+ },
+ "85d8660234d93a22df88a01aaf0928459f69cba2": {
+  "same": false
+ },
+ "85f7de4146203847b20f12f2999e634ed73cd1bf": {
+  "same": false
+ },
+ "86c7a3e90c943f1dda7ad8a481cd3300369a5f4d": {
+  "same": true
+ },
+ "86d26998e34fbc10c9397f1f0f23dab2802a9757": {
+  "same": true
+ },
+ "86f2fe1bf12022545d949401a69412f35c8b0ccf": {
+  "same": false
+ },
+ "875187fccabc39e77d4514bacfa464b1c479c8bd": {
+  "same": false
+ },
+ "87ac5d070d563bdd105e47a42825d36051687448": {
+  "same": true
+ },
+ "87ccd83497b3d52371e62cb2d5cf84ae6602f880": {
+  "same": true
+ },
+ "87e325a220e212e3e955996a78c4780396212050": {
+  "same": false
+ },
+ "8913b0e7122c739ebe11cfb20f84691cd36f1c4f": {
+  "same": true
+ },
+ "894e27c116a39503f729b503b3ba3a83f843f5a9": {
+  "same": false
+ },
+ "89797fe884c0f9303adec43d8144660cb3c0f923": {
+  "same": false
+ },
+ "89ef30b8f85787731f163561950b257b186e0da5": {
+  "afters": [
+   "làm việc tại",
+   "giữ chức vụ tại",
+   "cộng tác với",
+   "thuộc về",
+   "đảm nhiệm tại",
+   "làm việc cho",
+   "phục vụ tại",
+   "hợp tác với"
+  ],
+  "nouns": [
+   "nơi làm việc",
+   "cơ quan chủ quản",
+   "đơn vị công tác",
+   "nơi công tác",
+   "tổ chức làm việc",
+   "công ty chủ quản",
+   "đội ngũ làm việc",
+   "công ty đối tác"
+  ]
+ },
+ "8a109ea5ca8221a8faa09411e5a957b734b9baa8": {
+  "same": false
+ },
+ "8a15716fcb6e0318a96ed8b00031476fefbae739": {
+  "same": false
+ },
+ "8a79634bc9b778052ce192436bf2de102ace09bb": {
+  "same": false
+ },
+ "8a89b1aee24bb49bc5d2e07c21681b7e0468f0b7": {
+  "same": false
+ },
+ "8ab370f9263b575dcc68208b0df4057c24c43c6c": {
+  "same": true
+ },
+ "8b5b40c7436591e83e30643a28d500f7320a4c7f": {
+  "same": false
+ },
+ "8b73b2fefcd2d128f28e3fa671b5a69d8ba97d66": {
+  "same": false
+ },
+ "8bc30e59b11b1d5fd0241f962952dba5e952401f": {
+  "sensible": [
+   true,
+   true
+  ]
+ },
+ "8c16b6aec5ec1b92270589f618e9093518f85c94": {
+  "same": false
+ },
+ "8c26e20f936abd22734f0cc75566927b81352879": {
+  "same": true
+ },
+ "8c7d904c45792127816e7d55ad4a9f3bb2595969": {
+  "same": false
+ },
+ "8cd0a76e87daca32d824ab8fab8d3a6372817853": {
+  "same": false
+ },
+ "8cec1bd486499e939b62869e4f0ed5c802bca216": {
+  "same": false
+ },
+ "8dffefbe5b9b67bcb4793bcef8ed19c2878dc479": {
+  "same": true
+ },
+ "8e58a77d70c63c07e4d93858bb98b3f24fa37fd9": {
+  "same": false
+ },
+ "8e6b60fd883a23bd30eb0166f8b2fff73307805a": {
+  "same": false
+ },
+ "8e804a8e7d87f1a21a569df0e3a4bc31b6b0b03f": {
+  "same": true
+ },
+ "8ebd23c55bf836f34e9e0394e096804997f48633": {
+  "sensible": [
+   true,
+   true
+  ]
+ },
+ "8f081d67070882f592caa73b812ec3ffada40b40": {
+  "sensible": [
+   true,
+   true
+  ]
+ },
+ "8f63f9e3a33b7643f445829aef0c9bc527b0f33b": {
+  "same": true
+ },
+ "8f82e865dd567edf52f53212c49fc6d553f27740": {
+  "same": false
+ },
+ "8fd8f1c6a0d6068fe6e3660cd53b0baea3fdd020": {
+  "same": false
+ },
+ "8ff339422b563a2c27950a801ad63f37b15c3a6b": {
+  "same": true
+ },
+ "90ab69bcbedc078905d383573c6936dfc96ceeb4": {
+  "same": false
+ },
+ "90cf529e98be5f264303cbedd54205fa030db2b4": {
+  "same": false
+ },
+ "90e7d386b07a8fb0626af3f2f6fba3e707923db4": {
+  "same": true
+ },
+ "915fd0cb96b4cbdd9a6363fcda04f5fdce51e96f": {
+  "same": false
+ },
+ "91ada831323067cb3edf8d2725708167da8a7b01": {
+  "same": false
+ },
+ "920d662496e43731b9d9fc41e9f86d1ccdadeac6": {
+  "same": false
+ },
+ "921cea8c356865427425a11865d4a028be770aa3": {
+  "same": true
+ },
+ "93165a037b9e4762df36858c2a1b06678815bfa8": {
+  "same": true
+ },
+ "932fdb336f11fc45a07b7b3c1eca70d6d098b4e9": {
+  "sensible": [
+   true,
+   true
+  ]
+ },
+ "933ad17b654d641ec76958a39058be6a548437a9": {
+  "same": true
+ },
+ "93df7f8e7ab19b8e473e0d2f90e11d2de0b2cbac": {
+  "sensible": [
+   true,
+   true
+  ]
+ },
+ "9425edcb7d06b6bfa2a2e0be145c46ea6e194097": {
+  "same": false
+ },
+ "94578fbfbe43486b4bb71727d6146fe800cccf35": {
+  "same": false
+ },
+ "94ba203c2872b3f875f6041f2c832212aa65e266": {
+  "same": false
+ },
+ "95c7e8e27ab3f0d2f9018d374e5b82ae80ce657c": {
+  "same": true
+ },
+ "965e2b1349172a2a4e09b81f44b3e326651106b8": {
+  "same": false
+ },
+ "978f160e8283942921fa63a581aaac0f0914ee2d": {
+  "same": false
+ },
+ "9792df5b1df512655719e033ea3d56a39eb9cc0c": {
+  "same": true
+ },
+ "97be17e85bb2d2b837149a3a9305af525122a8d6": {
+  "same": false
+ },
+ "97f2ed3c497194306d84482ca56d657f69891e4f": {
+  "same": false
+ },
+ "9894f4ae427d15f0362ea6b62176dd6a4072c6d0": {
+  "same": false
+ },
+ "98efc9a431dd63693cb792c29d832c9b97098913": {
+  "same": false
+ },
+ "995a8818a906ed5092331541da02d2802e37c719": {
+  "sensible": [
+   true,
+   true
+  ]
+ },
+ "9962a045578a9cba4a82ca2afd197fac2b8b1db2": {
+  "same": false
+ },
+ "9a5e4bb8aa754bfa01d63190ac74fd14e97b986e": {
+  "sensible": [
+   true,
+   true
+  ]
+ },
+ "9ac8bcdba3c3aff8f278c2c02f577ab82b23f78c": {
+  "same": false
+ },
+ "9ae07438bb3f64029681704b76e6ba36d10758a2": {
+  "same": false
+ },
+ "9b0b67b80ddf268df4890fbc1e4f7aa383de8b15": {
+  "same": false
+ },
+ "9b38f20aebef2a82cb0dffb51de640d4ad9439f8": {
+  "sensible": [
+   true,
+   true
+  ]
+ },
+ "9b50433b33fe408bbdcf9948f9c51f70ac292963": {
+  "sensible": [
+   true,
+   true
+  ]
+ },
+ "9b5488fda34bda5e9fcead8cfd31043055db9d32": {
+  "same": false
+ },
+ "9b6b1afd06d900ca77f497ff386fcfc9a47aa6fd": {
+  "same": false
+ },
+ "9c1010bd6482d14e22d3a74ddec785e7ad4f2b42": {
+  "same": false
+ },
+ "9c111066d87263949770142a821a2eb57ae5891f": {
+  "same": true
+ },
+ "9c3ddac51d1fb610da18e848a92b97fa9faedb5a": {
+  "same": false
+ },
+ "9cc2936e9472e3e3e8980450ea7e6e12f1322080": {
+  "same": true
+ },
+ "9d560eed1141e55f4dc10c6a9ec82c2e04e76448": {
+  "same": false
+ },
+ "9da1c96cfee0e1a92bb8acae9d0e45eb7f177376": {
+  "same": false
+ },
+ "9dfa20141cefae3cb1b81199fd5d9411d364ae21": {
+  "same": false
+ },
+ "9ec41931ae20c64d5126a2d0c91957dbfdc9f931": {
+  "same": true
+ },
+ "9f1a03dac3660872e54f73fd427e3835c951ef49": {
+  "sensible": [
+   true,
+   true
+  ]
+ },
+ "a017462b91b84b0dd1daadd8c73267689e89888e": {
+  "same": true
+ },
+ "a0184ad3f7bacede05ad75797422852328073ffc": {
+  "same": false
+ },
+ "a0a728a345d0dc1d2bdd0d49cc09e1fbacb3ce87": {
+  "same": false
+ },
+ "a0b40ea22871abf52a2214e18d272296db1d9441": {
+  "sensible": [
+   true,
+   true
+  ]
+ },
+ "a26939257f8ebf65888a437bdf51a54fb19d6745": {
+  "same": false
+ },
+ "a28df5983ccd3e4f4f88599207d04311cf590237": {
+  "same": false
+ },
+ "a29dec92e2ca815bb1f8021af32781a99646643f": {
+  "same": true
+ },
+ "a30f659e0fdc2295908878c96a61ffc4ef06879f": {
+  "same": true
+ },
+ "a3119e5faf083252ce0a260ccbddfdf106207251": {
+  "sensible": [
+   true,
+   true
+  ]
+ },
+ "a39556bac23d1f7011335acabe1e0225adcd1c26": {
+  "same": false
+ },
+ "a3d7b76104395780b48990efef7962215ea62bb4": {
+  "same": false
+ },
+ "a44d77a1c7e1b3122e9e76d97391fbb6c4b5a461": {
+  "same": false
+ },
+ "a45dd6004b1c26cd4c468731f356607fcc4e9f87": {
+  "same": false
+ },
+ "a47def74437476d1250abb67c4b3342800cb9872": {
+  "same": false
+ },
+ "a4b014716e725f60e7cba20fb3d360ff71a8bc25": {
+  "same": false
+ },
+ "a4b5aea51ca2d3bcaaa570e5b9e3df58aae6f46b": {
+  "same": false
+ },
+ "a4c8a2872cb5f5994e311b30bcd839b4233e1e64": {
+  "same": true
+ },
+ "a4dbb7f8a5f66cb564c7c746c73098695ba0d616": {
+  "same": false
+ },
+ "a4fb6797042d686d936ef49ced3929760152da6f": {
+  "same": false
+ },
+ "a52e6b09543fd5a94a4d99f08f140a97c8b9476e": {
+  "same": true
+ },
+ "a584d2946a2c86e999c44f15c4036e29564a6324": {
+  "sensible": [
+   true,
+   true
+  ]
+ },
+ "a5cb2a9051668352d50f38c028faaa39c65daae7": {
+  "same": false
+ },
+ "a65a4f3d89c8028a89929254086c9060f62ec257": {
+  "same": false
+ },
+ "a6a1c27dabaa03157efa2bad81d71e8839c6b4fc": {
+  "same": false
+ },
+ "a70a3c65f2b5b7c5528e58b48c42ab522351f28c": {
+  "same": true
+ },
+ "a7290be0a4490927727c586d034866515a0be3e7": {
+  "same": false
+ },
+ "a8c239c809e4a8975c3b7d8140d013d5fc4599cc": {
+  "same": false
+ },
+ "a8f58ea7174fc9705e575d7f0158ee92061b9779": {
+  "same": false
+ },
+ "a9a3c5cf4d8d54a0e12692d2faeaf309c23adeee": {
+  "same": false
+ },
+ "a9eb794a17072ce10e3317cbef50977c1221eab9": {
+  "same": false
+ },
+ "a9f84f8c02b501840c7faa7c117e29f6da0b2ea8": {
+  "sensible": [
+   true,
+   true
+  ]
+ },
+ "aaa527dc8ddd8aed9e0fcf23aacbe479bf1e223f": {
+  "same": false
+ },
+ "aabd7a8c589ff8f10e78ab1375852f99253364da": {
+  "same": false
+ },
+ "ab28b45fe342ef1d81145884d735c2a355619d1f": {
+  "same": false
+ },
+ "ab38bb1f81c187842e466412bcc9425f43391601": {
+  "same": true
+ },
+ "ab8d7cdb645743354bc908d5c7e43517ad70eb0c": {
+  "same": false
+ },
+ "ab924617b55dd4058077aad13ab929c1257d2330": {
+  "same": true
+ },
+ "ac64e14886c5f9aa5893e9523a50b09dd92d9784": {
+  "same": false
+ },
+ "acc4dd92cfe8819b301a9c4b6f9853c54e1c9941": {
+  "same": false
+ },
+ "accefbd0038dcd6da323f1182ef4da26b935d774": {
+  "same": false
+ },
+ "ad632172b7f956dc42bd82c4190796a4a57715ea": {
+  "sensible": [
+   true,
+   true
+  ]
+ },
+ "ad872e4c9d298f7f0632aefa5f26212d9bccfc62": {
+  "same": false
+ },
+ "adb4e5bbdd878add861c9337540f52fc9fda4838": {
+  "sensible": [
+   true,
+   true
+  ]
+ },
+ "ae0c8c6709fa995ed6aa38095da0d43714055a7c": {
+  "same": true
+ },
+ "ae765a6616e451ea31d3f7596763693f0b46fdd9": {
+  "same": true
+ },
+ "aeaa41b3a4b16d06ba08494a347372417ae78411": {
+  "same": false
+ },
+ "aeb00ae68a78955b1915bbb3a33fa3964a4eb98e": {
+  "same": false
+ },
+ "aec02fe4ab2f745853ea7ded2366a8ed7ad47c10": {
+  "same": true
+ },
+ "aec2d195726d8047f0ec0e2122ec404195c2d08c": {
+  "same": false
+ },
+ "aeee77834c37f37fa9cd0d1d5f02a4f39c3c6547": {
+  "same": false
+ },
+ "af8ce8cb69b7ff40e4e4ee629d7173590acbba05": {
+  "same": true
+ },
+ "afdf9cf4b58602fac04de7e0f79920a39cb94fbd": {
+  "same": false
+ },
+ "b0309ed904322d8af393d69571f9e2390e7fbfdc": {
+  "same": true
+ },
+ "b035fdb8f96deb12f4de3d1d81ce84e8c65d731f": {
+  "sensible": [
+   true,
+   true
+  ]
+ },
+ "b08c34a5583ef71988624e4b78b76f77438e17d2": {
+  "same": false
+ },
+ "b14dd5928e3e1ae2c2d4357bb40884d7fa24d6fa": {
+  "same": true
+ },
+ "b1daa95a34c8f3a20871849f5bdb86ee3e2223cd": {
+  "same": true
+ },
+ "b379dc94009fe773caae2dc876682bc22291963d": {
+  "same": false
+ },
+ "b3836c5069fe1629cf6e4540f17afaa46bbc31ac": {
+  "sensible": [
+   true,
+   true
+  ]
+ },
+ "b50772f70779fdf63ef5761b4557b25219f50e6d": {
+  "same": false
+ },
+ "b5826ce8dd41606b26538889160c60adb05dc1be": {
+  "same": false
+ },
+ "b593b0945e046b777d1a53dd92799fd5e0793ff2": {
+  "same": false
+ },
+ "b5eea8ffbae0ce9151e9210a8752629ce761d53c": {
+  "same": false
+ },
+ "b612128c240c5a2f7cc4af1f9bc67a6b2921fe7c": {
+  "same": false
+ },
+ "b63fb63eb057c029e9913c3a8988b22c5c5a6b1e": {
+  "sensible": [
+   true,
+   true
+  ]
+ },
+ "b6563ac826b966661ce71ba07bf47c6b0483bfcb": {
+  "same": false
+ },
+ "b6df3957bfa30830f4f93319f66a2c3fd587ac86": {
+  "same": false
+ },
+ "b72f25e1dbff487c210f8ec40bc8453c85212838": {
+  "same": false
+ },
+ "b77217996ad6f418ba36393ea2d79401bb93a0cd": {
+  "same": false
+ },
+ "b7d6681ef5f374dee1f266db1d253e0c6049d3b9": {
+  "same": false
+ },
+ "b8479ef9d84fabaf0da9db303cddba13af773ccd": {
+  "same": false
+ },
+ "b893a00c40098b35d0bb6f72d3df167fce25e7b8": {
+  "same": false
+ },
+ "b89c0c8b8a3f52baeeff00500ad05bde0645d2a3": {
+  "sensible": [
+   true,
+   true
+  ]
+ },
+ "b8acf5a17bf4f576d8a681a2b8a390fd75c177f9": {
+  "same": false
+ },
+ "b8ff9292e8bf5bad7320522ac75b3a38cbd54057": {
+  "same": false
+ },
+ "b9346886fdad18caed413a92295d209c0bf461f0": {
+  "same": false
+ },
+ "b9372504ffa692b943b22eec0a26e8a04629d79e": {
+  "same": false
+ },
+ "b9fff089c10b7a51985764c046f32f3dd83ee679": {
+  "same": false
+ },
+ "ba31bd6b03d77a58abb86cd7f44a7b697add66f6": {
+  "same": false
+ },
+ "ba4b895cc51913b7701ec461bf803204e6972be5": {
+  "same": false
+ },
+ "bb76a7a4d497e656ea1d704cac01721a5f8dbaf5": {
+  "same": true
+ },
+ "bb96a9eae607da5795165ad496ecf42de8b5168f": {
+  "same": false
+ },
+ "bcaea05d2966e0aec5d6634d39c2a0bfc50ea6ba": {
+  "same": false
+ },
+ "bcaed6275df23a59b0d8120012ceaf524dad2224": {
+  "same": false
+ },
+ "bcb9acb21913d6e33114b360daf745f4c3ce7314": {
+  "same": false
+ },
+ "bcc805fc8219c49de4093070e537e3ccc9b1cbc7": {
+  "same": false
+ },
+ "bd5846962dee54b149b7a23a62f7991c73657c88": {
+  "same": false
+ },
+ "bd7405b93dc14ac2ffcb4dfe7368b666658443f5": {
+  "same": true
+ },
+ "bea3a28cc92d5561f447f0cd2a31c1e7ce3cad5e": {
+  "same": true
+ },
+ "bf1d2ffd972fa9a786c0c572c7a686afd4caaa68": {
+  "same": false
+ },
+ "bf2d70f5413b4e66544fcd7acbf6cfb8ac6eeeee": {
+  "same": false
+ },
+ "bf3371c065f18d5096a28dfe8950aedd6938e42a": {
+  "same": false
+ },
+ "bf8b76af5e1040d08c81a397b79995bca244a2ae": {
+  "same": true
+ },
+ "bff20394c485d023f155faacfa1859c01620b70d": {
+  "same": true
+ },
+ "bffe8ed03b956064c4f1fb732186c2d02494da3b": {
+  "same": false
+ },
+ "c1258eb6ac9bd7ad9cd01052293610a972fc44a1": {
+  "afters": [
+   "thuộc về",
+   "là thành viên",
+   "làm việc với",
+   "hợp tác cùng",
+   "đối tác của",
+   "phụ thuộc vào",
+   "được quản lý bởi",
+   "được sở hữu bởi"
+  ],
+  "nouns": [
+   "công ty mẹ",
+   "tổ chức chủ quản",
+   "đơn vị sở hữu",
+   "công ty chủ",
+   "công ty điều hành",
+   "công ty chính",
+   "tổ chức liên kết",
+   "công ty dẫn dắt"
+  ]
+ },
+ "c20cf62ab66ac5af7aaa605f8c964849b38e4897": {
+  "same": false
+ },
+ "c231365202f7059f9b065a4e11e17c4fe385bf19": {
+  "same": false
+ },
+ "c256cdd39df86cd472e92dc68e571799e578f222": {
+  "sensible": [
+   true,
+   true
+  ]
+ },
+ "c2757d7310aa2791f38d1fb5413c5f088a6f00ea": {
+  "same": false
+ },
+ "c281b5cf8e2f9e8b5a9832f6f64c6d2d341d8d4c": {
+  "same": false
+ },
+ "c2b9600cabe492ab1d3beae5b168b743e1cf04db": {
+  "same": false
+ },
+ "c30af1f4b55572815af73a1b450dd33fa1404f13": {
+  "sensible": [
+   true,
+   true
+  ]
+ },
+ "c31b9ff9bf69403e3a7afffc24000ef3806aad20": {
+  "same": false
+ },
+ "c3970f146dbf3ae2da26b6829ecf6603b2f25921": {
+  "same": true
+ },
+ "c3ce0a3a71b128d72f1d5e241da73f5d66d1ce6f": {
+  "same": true
+ },
+ "c3e0b764c03c0f81672ec842fe2069fb8c8dac9d": {
+  "same": false
+ },
+ "c4985296b5aa4c8b2c301d528db9806f56514f60": {
+  "same": false
+ },
+ "c5f391633d8af4a0b5e784a0094bf128996d9e0d": {
+  "same": false
+ },
+ "c7704c5247a8f9159bc68236508fb211387e01c1": {
+  "same": false
+ },
+ "c7742c35cb58c9d12b68615cf39bbaab848187b4": {
+  "sensible": [
+   true,
+   true
+  ]
+ },
+ "c782e5ee3705b9b1437ae0f38bae4af27d23c14a": {
+  "same": false
+ },
+ "c7aaad23db9b350f0fad0f5586cf879462c109ea": {
+  "same": true
+ },
+ "c823e85bc493f0c6160d05a45e96e5f13391029b": {
+  "same": false
+ },
+ "c8b9d045b4ea3d2e21e8495cda7920ff2f3c8f1b": {
+  "same": false
+ },
+ "c8ff8e7b70e4620799e27e6b61575c9e66f01d85": {
+  "same": false
+ },
+ "c90b60432954eebe3bf5ee80352647718746f05e": {
+  "sensible": [
+   true,
+   true
+  ]
+ },
+ "c9296f949bbdc0540ad0760d12066516fe699d74": {
+  "same": false
+ },
+ "c961cbe0c17e871f9b8ad3fef4fca06970a99b9d": {
+  "same": false
+ },
+ "c9ab88996f55723dd2965aac5ef2a1579e334127": {
+  "sensible": [
+   true,
+   true
+  ]
+ },
+ "ca44903dc8fa141af24f14d89dcc832ab5499f49": {
+  "same": false
+ },
+ "ca6a0bb5d3ce9c016b708eb4d8c4e669222d8e51": {
+  "same": false
+ },
+ "ca91c333c9a174210b836bca4b992e3cdbdd9c5f": {
+  "same": false
+ },
+ "cab1ae9fd06d725d0d523ac95c8a57bf5202087b": {
+  "sensible": [
+   true,
+   true
+  ]
+ },
+ "cbed0905f86a60594d24fbd9b856f844dfa06436": {
+  "same": false
+ },
+ "cc28cbc15459c24cfd76e4a366be3ab55c91430a": {
+  "same": false
+ },
+ "cc2e40ebd722ec4ba2186db5d9eefe24f635b509": {
+  "same": false
+ },
+ "ccfc8ffb9468860e225b872f40934abfd10ba6a7": {
+  "same": false
+ },
+ "cd42ba9adef1eabfd79bd170fe140630b8c4d75b": {
+  "same": false
+ },
+ "cd6f2155e34793375313bbbad6a51f816ae85144": {
+  "sensible": [
+   true,
+   true
+  ]
+ },
+ "cdcb66a55041844e4934e2c11f2fd563b5b0c99d": {
+  "sensible": [
+   true,
+   true
+  ]
+ },
+ "ce46067a0732b605333f559646fe56cc559712a2": {
+  "same": false
+ },
+ "ce76f5ddbbee2e82e2744793792e8789a2a43b05": {
+  "same": true
+ },
+ "ce8ea3aa508698a7cad0f3374a058172451b92d3": {
+  "sensible": [
+   true,
+   true
+  ]
+ },
+ "cf3970ceabfbfd08da57cde4db3dc1983ea7caf9": {
+  "same": false
+ },
+ "d04d00b5d8306eff05ff0dd1fdd085a59b936258": {
+  "same": false
+ },
+ "d04eecf9a809d9c55d21b1bd0b061f5ca78c2649": {
+  "same": false
+ },
+ "d0e2b095ff928b2f3fce1fcef6f91c9ba42b7993": {
+  "same": false
+ },
+ "d16a57039cebaaedf26cddae0a113c10eae91acb": {
+  "same": false
+ },
+ "d1b9df4047ebeab16d88e747925cf92dfe01ba46": {
+  "same": false
+ },
+ "d25c80e0d81eff3e460896c0b151ea952197565a": {
+  "same": false
+ },
+ "d2b95ca166700272ea88b1d12115c861e72a4ec6": {
+  "same": false
+ },
+ "d2e16bc46fec323220caa7eaad98c4bed53d1f4a": {
+  "same": false
+ },
+ "d351de6bf6b1773371ae8fdf39d7a517ec916068": {
+  "same": false
+ },
+ "d365243d674ed828b15c51725d749d3b34fed597": {
+  "same": false
+ },
+ "d36f46be2823e559439e6875fc0fc2fec7004c01": {
+  "same": false
+ },
+ "d3d1067edd76d6ed4d45315bb3d8b21a5a98d2ac": {
+  "same": false
+ },
+ "d447a73919a958d7ac94f8acaebecf4685a2a99d": {
+  "same": false
+ },
+ "d45b820aa00b6d3047066c49abd6ba6be78fa080": {
+  "sensible": [
+   true,
+   true
+  ]
+ },
+ "d46d70c3f866e782fd0956d41def9ab6fee5da86": {
+  "same": false
+ },
+ "d55ea691da17fd2e30339163c6036e0685c20a5b": {
+  "same": false
+ },
+ "d5937aef43a790c1bd703e72df1261084e6aec60": {
+  "sensible": [
+   true,
+   true
+  ]
+ },
+ "d59bf096270feb4ed4124a1121716e94a31dd926": {
+  "same": false
+ },
+ "d5daf453e40d6134968b311f8af961ed651c0b17": {
+  "same": true
+ },
+ "d60dccb82d61a571385d7162f57f3a17b68e5f31": {
+  "same": false
+ },
+ "d6754a1a3fcc9ee3ecc87ef0700776ddaeca512c": {
+  "same": false
+ },
+ "d6a673bee131280d704949321e4621049fcbf1eb": {
+  "same": true
+ },
+ "d6ce784885e4e88bc2156c25b222ae1d28e4ce4b": {
+  "same": false
+ },
+ "d7d6e797ea4e04096efb9783d629cfca7964cc8d": {
+  "sensible": [
+   true,
+   true
+  ]
+ },
+ "d7e37ccafab208235695164937b3cbf1edcc6e75": {
+  "same": true
+ },
+ "d82005c5c5b6c5655253d386914745bf47cd5b68": {
+  "same": false
+ },
+ "d8ad7308aa617a10ae67be8f3bc69120e130dbbe": {
+  "same": false
+ },
+ "d9104008e285a188463cdc349aa8a7ebd427627b": {
+  "same": false
+ },
+ "d9430ae91e6b885e42662137da66ace02dd7e8d7": {
+  "same": false
+ },
+ "d96373a2b30833b7ecd6d67910bb50bcd7293ec0": {
+  "same": false
+ },
+ "d97fd2dc42175dfd8f99ce1a4738a38a38c92890": {
+  "sensible": [
+   true,
+   true
+  ]
+ },
+ "d9b12cd1b649a79588e05aae49409146729a8bd9": {
+  "same": false
+ },
+ "da84b4fdbbb0a88fe08d440a87ccc409d3db123d": {
+  "sensible": [
+   true,
+   true
+  ]
+ },
+ "dabaddd2d5873461fbacd1e155b839b3215bc18b": {
+  "same": true
+ },
+ "db2c5ad564b71ec925f9b2185082e158802b31a0": {
+  "sensible": [
+   true,
+   true
+  ]
+ },
+ "db6e8d95cfeb92010b560185f6c16b1156efcd61": {
+  "same": true
+ },
+ "db86fabdc4aaef1fc715fb80c6140ee3388dec23": {
+  "same": true
+ },
+ "dba1bceb47193429aecc1470244c959b323313e1": {
+  "same": false
+ },
+ "dba80e573c3aec12f8eee531e8eb6bfc0556f7e2": {
+  "same": true
+ },
+ "dbc44dcb2169710eb20678baf452d1052b072284": {
+  "same": false
+ },
+ "dbe4402631e99f298265c95f7dd87feb687a1faf": {
+  "sensible": [
+   true,
+   true
+  ]
+ },
+ "dc07a0e24069c1832e2b86e32ea1c73d9a731f7e": {
+  "same": false
+ },
+ "dc4f8ce4410f8bf528e7c717a3f786654c102ad8": {
+  "same": false
+ },
+ "dc6563a5bbebc005bc8f47c531a1ae5cf4f14b01": {
+  "same": false
+ },
+ "dd3c65cdf1d15f83a2113eb5aa99b2cda8c716ac": {
+  "same": true
+ },
+ "dd94d61f6162d8bbca01378131c48b74af08f895": {
+  "same": true
+ },
+ "dd954b9d5e6b4ec64c412a7ef8a13ae4fb7cb857": {
+  "sensible": [
+   true,
+   true
+  ]
+ },
+ "ddd12794a4d0f484a0cc8f22f7e08958a0d528d0": {
+  "same": false
+ },
+ "de342867d7885c022800eca6ea2db44902c70c6c": {
+  "same": false
+ },
+ "de6a7d5208608d0e6536c40b286eb9daaa91661c": {
+  "same": false
+ },
+ "df2aee4397114cead5964ba2c890655780452fc1": {
+  "same": true
+ },
+ "dfa529d8548491dd9d89dd38d6d78aa34eeabc77": {
+  "afters": [
+   "tham gia",
+   "tham dự",
+   "đi thi",
+   "cạnh tranh",
+   "đăng ký"
+  ],
+  "nouns": [
+   "sự kiện",
+   "giải đấu",
+   "chương trình",
+   "hoạt động",
+   "cuộc thi"
+  ]
+ },
+ "dfd5619c71f9b5efa8997cb30984337f7794125d": {
+  "same": false
+ },
+ "dffe272cdd09f016d1c7821e2524420f701a8c9d": {
+  "same": true
+ },
+ "e01123a289208636d43122cb848ccf03850c0fdd": {
+  "same": false
+ },
+ "e011cc69ae49dba577328ee775e352598a11c544": {
+  "same": false
+ },
+ "e01e8566a17a76c1783bbce7e46979fd55512474": {
+  "same": false
+ },
+ "e01ff4d2fe94a1e884b045a0ad147547c1abfd2e": {
+  "same": false
+ },
+ "e08b62dfa8956a35cb8de63f8a45f72160e679d0": {
+  "same": false
+ },
+ "e096b85949ef5cf4d74b418e299dfd95211bd06a": {
+  "same": false
+ },
+ "e10629db893828cc68a5a2a0d26a8ea35e7ab35a": {
+  "same": false
+ },
+ "e122bee4572e963ecaf22aae1afcfda7bfce06fe": {
+  "same": false
+ },
+ "e15fcc85b6839845aefe1af8a4b209094fc4c2f1": {
+  "sensible": [
+   true,
+   true
+  ]
+ },
+ "e17fe3f9842db3f092eedb2376fd70c76fcbed6c": {
+  "same": false
+ },
+ "e19e78d95ea1d321cfbf20d296c374c63688d00d": {
+  "same": false
+ },
+ "e1c10a037d0428cb0cd6da68b3dd31aa7a6f205b": {
+  "same": true
+ },
+ "e237e84ce255bd256c2509cb66a932311f1b22c6": {
+  "sensible": [
+   true,
+   true
+  ]
+ },
+ "e23d6c69510ce5bccc549cabd8872c1cc78b88c3": {
+  "same": false
+ },
+ "e23e16ead587dcb7016dc7bd7192380775572b5d": {
+  "sensible": [
+   true,
+   true
+  ]
+ },
+ "e28b7fae7956b07a34e44189a2d65edd08a6b655": {
+  "same": false
+ },
+ "e29155e5aebc7bb49abb644ad99490ff7fdae347": {
+  "same": false
+ },
+ "e32c1bd17cce61fec1f0f98b75fa4647bb089943": {
+  "same": false
+ },
+ "e3995bc2b7ff0bbf1d34a7e0662f75b8a22c72f1": {
+  "same": false
+ },
+ "e49c3d4c368ef43bb80c0ed00c2ed2d0d896fa05": {
+  "same": false
+ },
+ "e4a6b0f6a0dc7e04ae2a1334d22817fef409cf5b": {
+  "sensible": [
+   true,
+   true
+  ]
+ },
+ "e54e9c97eace3c5c378877185eb3d8e2e61c8d88": {
+  "same": false
+ },
+ "e5b890613c776a2398a21af440ce60eb05f78c4d": {
+  "same": true
+ },
+ "e5ccfdf57af3c3f51e25814f070af1f0adce91c4": {
+  "same": false
+ },
+ "e64fbffceca04560b24b2c02eba796fa0f072c44": {
+  "same": true
+ },
+ "e731843e5e08a61d8ea4c08501c41abb38a0466c": {
+  "sensible": [
+   true,
+   true
+  ]
+ },
+ "e7f4058edb68db6a78221e08dd293ab787d30ab1": {
+  "same": false
+ },
+ "e8138d0e921f34ef0c7bcb162395384ade4cf9a9": {
+  "sensible": [
+   true,
+   true
+  ]
+ },
+ "e83945fd2f53041ab6e5e8d7d408df5ff5496725": {
+  "same": false
+ },
+ "e8d399489a7df87177cc04ccd3a10f00d9375838": {
+  "same": false
+ },
+ "e8dad8e9c8bd2d591881b1bd7e5c5c249be814e9": {
+  "same": false
+ },
+ "e93f36a154dd35907ad70f558a2e776958515373": {
+  "same": true
+ },
+ "e99534886be6abe33904715c22f945e5e215c9dc": {
+  "same": false
+ },
+ "e9b51fbc7db6a1fb16589446b26eec59593ad188": {
+  "same": false
+ },
+ "ea0d2b7f470f7e116207bb2cbdfb689459292a1c": {
+  "same": false
+ },
+ "ea3ed58888fedc39b09c85364efa27b0cddbb1c5": {
+  "same": true
+ },
+ "ea84f197915810fb775e6b0da669ac2fb30d17e9": {
+  "same": false
+ },
+ "ea8dc3e3800f77578adc66703da44f76ccab2425": {
+  "same": false
+ },
+ "ea9f3ddf9ac696921fdfcf4a35a7c58440de099a": {
+  "same": true
+ },
+ "eaa4266acb393df35056e04190f19d8cf2a9c8a4": {
+  "same": false
+ },
+ "eabda00b155bd936e470b389446ef4dd35f7ac5b": {
+  "same": true
+ },
+ "eac20a60381f693c28d67f991797764346f74343": {
+  "same": false
+ },
+ "eadbb8d9ed5c03d70d1b8760036f28541acca792": {
+  "same": false
+ },
+ "eb3dca5cc17a77d2368036356cf5fbbe356e2174": {
+  "same": true
+ },
+ "eb42d8077e138ffd67c481cb6d6b1071d4024f8e": {
+  "same": true
+ },
+ "eb5f853e96ba74eff6dc07cb715b0aa07268f4f2": {
+  "same": false
+ },
+ "eb7df08efddd5a32253fd118841d66663d685d9d": {
+  "sensible": [
+   true,
+   true
+  ]
+ },
+ "ebd86074ec53452365412914cdcd7aa6aaf3c9d6": {
+  "same": false
+ },
+ "ebe0956bc506e34cd001eb76aada7629fe7e8417": {
+  "same": false
+ },
+ "ec1cafe10b0cd30c6de189117e48946847216fd9": {
+  "same": true
+ },
+ "ec43ded0caa9a7b9b12f758cfe936e5cc6ce0d90": {
+  "same": true
+ },
+ "ec5de77b20d936fd987873d571e5d973370da306": {
+  "same": false
+ },
+ "ec7416b8da54cdd7befaa048d5886d30019b42b1": {
+  "same": false
+ },
+ "ed2ea5bd4ad765943f44b1ff3e81f8da8d6f989a": {
+  "same": false
+ },
+ "ee017b3a227e7663e96d816be24995722d3dbbc0": {
+  "same": true
+ },
+ "ee0e9c3efa1a76a09cfaac3d0fd5ee32de0bd986": {
+  "same": false
+ },
+ "ee2e7afc2a2feac1b91a3995313f5e5b9f1ac728": {
+  "same": true
+ },
+ "ef083ad8a736c67aad60d6584bdf3258cf74f4d6": {
+  "same": false
+ },
+ "ef6a8e680bf3e2368b5c08b11415226f5ac86f5f": {
+  "same": false
+ },
+ "f04bbce29b770b38b8310a6df3517d6cece5ab82": {
+  "same": false
+ },
+ "f07ec1a3894dee92d5da65966926ca0c4747f19c": {
+  "same": false
+ },
+ "f0a8e3a96717889a189fdf4593677862bed7d280": {
+  "same": false
+ },
+ "f0b64bf2559d5f19d47ff150855c5af07f4a5ea8": {
+  "same": true
+ },
+ "f0c1128303a7ddda64212a8fac0ad0cec480adc0": {
+  "same": false
+ },
+ "f0da4c373aff635cde5d46205c24f32434dffd1a": {
+  "same": false
+ },
+ "f131edb11db354c9421d78c5681abaecbff3506f": {
+  "same": false
+ },
+ "f196eb4dec0b49a963f1b3d731bc28fd2decff2b": {
+  "same": false
+ },
+ "f2a6c6bf6dfdc834748f01071a005884b7a7df48": {
+  "same": false
+ },
+ "f2c2df6fb8a819a7b165302d361e973a9a138f4b": {
+  "same": false
+ },
+ "f2c811990a2abd6b3c541447ddfbc3deb31bd185": {
+  "same": true
+ },
+ "f2e59e79a2ddd9e9ba0471c4d29937d5c40eb6be": {
+  "same": false
+ },
+ "f333dced17b3e34a1408fb84964ddbb8f3184d32": {
+  "same": true
+ },
+ "f36584387106825590ba74f76b95a965055b4689": {
+  "same": false
+ },
+ "f42729c12f2d7c3cff51e8df6985aaa559a6e03d": {
+  "same": true
+ },
+ "f48837feb471913e70cc5966b26008b718dcf353": {
+  "sensible": [
+   true,
+   true
+  ]
+ },
+ "f5577a050d89f1edba276a40b9d69de2cd0ebf62": {
+  "sensible": [
+   true,
+   true
+  ]
+ },
+ "f57b2530ba4f47feed4277d4ca52544f360ff1bf": {
+  "same": true
+ },
+ "f57ccd949f905bf1a3497f418df8f7a169cb368e": {
+  "same": false
+ },
+ "f5b9e44903cbf2cded0e970af6999dd26876eb25": {
+  "sensible": [
+   true,
+   true
+  ]
+ },
+ "f5db69f0c5134b0612875695ac2ad323e7974743": {
+  "same": false
+ },
+ "f6d2bbfc0a927789e0d2f32a7b1e9c3bc6601f26": {
+  "same": true
+ },
+ "f81744afab8262b1fba405a3ec7c5dad51046296": {
+  "same": false
+ },
+ "f826fa721c7720333ea881308a4f38c5ae42d7cf": {
+  "same": false
+ },
+ "f8bc2685ced67ed8fc54211462c0efdd5542d7b1": {
+  "sensible": [
+   true,
+   true
+  ]
+ },
+ "f8d25695c3c21b69cf71c0fda30232f8d7af9747": {
+  "same": false
+ },
+ "f90da5bd1e59b827f1b9f421932b2414cf259fe9": {
+  "same": false
+ },
+ "f96d397a0351ce7ac362349e7da79dea214d8f0b": {
+  "same": true
+ },
+ "fa8cd67820e907f9d77b60ddcbc62e480af6520b": {
+  "same": false
+ },
+ "fb45dfe013819d97937da03f74d17acf22512d1d": {
+  "same": false
+ },
+ "fbfb2869e35ddcd9e8371ba1b97e7572a6dc4418": {
+  "same": false
+ },
+ "fcb42e001b83585c9ce3f46e020f0264053047c1": {
+  "same": false
+ },
+ "fe78d0d08cca5a2502f7a28f0500d673ec5c323e": {
+  "sensible": [
+   true,
+   true
+  ]
+ },
+ "fe804cd2fc11d4b1df27d4c02057a4c4292160e9": {
+  "same": true
+ },
+ "fe8be20730be37d53857812fe06aa3de98968357": {
+  "same": false
+ },
+ "fe95419d89fae6885fad80c5fd74ab0e6e3d2d00": {
+  "same": true
+ },
+ "fef9223ff34720d569b113264dec06c94b76ff95": {
+  "same": false
+ },
+ "fef932f9a388267492a4cf3b9ef6cc27a831068b": {
+  "same": false
+ },
+ "fefc1e7328fe06035ded84ef38f8a133f004675e": {
+  "sensible": [
+   true,
+   true
+  ]
+ },
+ "ff0d4b6d4b530c4e14b70b16031e9cfb244a836e": {
+  "same": false
+ },
+ "ff240c1eddbffe78aac8882288dc61ed6f8eb176": {
+  "same": false
+ },
+ "ff2525a4e06a0f67281c4b1bda2cede9a4ccfb6a": {
+  "same": true
+ },
+ "ff62f3253e708b95e3f67919e7e0178f63d39db2": {
+  "sensible": [
+   true,
+   true
+  ]
+ },
+ "ff780369187af5838d856d88f1675090d8ee7527": {
+  "same": false
+ },
+ "ff7da7c9c0322fa0c56cbf783fedfa3e09a031f1": {
+  "same": false
+ },
+ "ff9600bea8cd2034da41651ad721cc361c1f99c9": {
+  "same": true
+ }
+}

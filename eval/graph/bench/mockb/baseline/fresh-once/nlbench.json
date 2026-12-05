@@ -1,0 +1,4112 @@
+{
+  "meta": {
+    "dataset": "eval/graph/mockb",
+    "split": "fresh",
+    "commit": "07a5d70",
+    "llm_model": "gpt-4o-mini"
+  },
+  "modes": {
+    "rules": {
+      "summary": {
+        "mode": "rules",
+        "n": 25,
+        "passed": 17,
+        "rate": 0.68,
+        "by_split": {
+          "fresh": {
+            "n": 25,
+            "passed": 17,
+            "rate": 0.68
+          }
+        },
+        "by_kind": {
+          "ambiguous": {
+            "n": 2,
+            "passed": 2,
+            "rate": 1.0
+          },
+          "answer": {
+            "n": 15,
+            "passed": 10,
+            "rate": 0.667
+          },
+          "attribute": {
+            "n": 2,
+            "passed": 1,
+            "rate": 0.5
+          },
+          "empty": {
+            "n": 2,
+            "passed": 1,
+            "rate": 0.5
+          },
+          "out_of_scope": {
+            "n": 3,
+            "passed": 3,
+            "rate": 1.0
+          },
+          "overview": {
+            "n": 1,
+            "passed": 0,
+            "rate": 0.0
+          }
+        },
+        "by_hops": {
+          "1": {
+            "n": 10,
+            "passed": 5,
+            "rate": 0.5
+          },
+          "2": {
+            "n": 6,
+            "passed": 5,
+            "rate": 0.833
+          },
+          "3": {
+            "n": 1,
+            "passed": 1,
+            "rate": 1.0
+          }
+        },
+        "by_variant": {
+          "dau": {
+            "n": 24,
+            "passed": 16,
+            "rate": 0.667
+          },
+          "khong_dau": {
+            "n": 1,
+            "passed": 1,
+            "rate": 1.0
+          }
+        },
+        "by_direction": {
+          "forward": {
+            "n": 8,
+            "passed": 3,
+            "rate": 0.375
+          },
+          "mixed": {
+            "n": 6,
+            "passed": 5,
+            "rate": 0.833
+          },
+          "reverse": {
+            "n": 5,
+            "passed": 5,
+            "rate": 1.0
+          }
+        },
+        "labels": {
+          "no_plan": 6,
+          "wrong_node": 0,
+          "wrong_chain": 2,
+          "attribute": 0,
+          "ambiguity": 0,
+          "scope": 0,
+          "extra_results": 0,
+          "missing_results": 0
+        },
+        "primary": {
+          "no_plan": 6,
+          "wrong_node": 0,
+          "wrong_chain": 2,
+          "attribute": 0,
+          "ambiguity": 0,
+          "scope": 0,
+          "extra_results": 0,
+          "missing_results": 0
+        },
+        "groups": {
+          "n": 24,
+          "all_pass": 16,
+          "inconsistent": [
+            "F01"
+          ]
+        },
+        "llm_asked": 0,
+        "latency_ms": {
+          "total": {
+            "n": 25,
+            "p50": 9.68,
+            "p95": 44.94,
+            "mean": 12.96,
+            "max": 53.25
+          },
+          "llm": null
+        }
+      },
+      "results": [
+        {
+          "id": "F01-1",
+          "group": "F01",
+          "split": "fresh",
+          "kind": "answer",
+          "variant": "dau",
+          "hops": 1,
+          "direction": "forward",
+          "question": "Phạm Văn Khương đang giữ vai trò gì ở những công ty nào?",
+          "status": "error",
+          "parser": null,
+          "chain": null,
+          "entity": null,
+          "start": null,
+          "got": [],
+          "want": [
+            "Vingroup",
+            "Vinhomes"
+          ],
+          "parse_errors": [],
+          "error": "không nhận ra câu hỏi cần quan hệ nào hay thuộc tính nào của thực thể",
+          "total_ms": 11.04,
+          "llm_ms": 0.0,
+          "llm_cached": false,
+          "llm_used": false,
+          "passed": false,
+          "labels": [
+            "no_plan"
+          ],
+          "primary": "no_plan",
+          "detail": {
+            "no_plan": {
+              "error": "không nhận ra câu hỏi cần quan hệ nào hay thuộc tính nào của thực thể"
+            }
+          }
+        },
+        {
+          "id": "F01-2",
+          "group": "F01",
+          "split": "fresh",
+          "kind": "answer",
+          "variant": "khong_dau",
+          "hops": 1,
+          "direction": "forward",
+          "question": "pham van khuong lam o nhung cong ty nao",
+          "status": "answered",
+          "parser": "rules",
+          "chain": [
+            "works_for"
+          ],
+          "entity": "pham van khuong",
+          "start": "8f776b44-9cda-446d-b014-a3133860d1e1",
+          "got": [
+            "Vingroup",
+            "Vinhomes"
+          ],
+          "want": [
+            "Vingroup",
+            "Vinhomes"
+          ],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 9.68,
+          "llm_ms": 0.0,
+          "llm_cached": false,
+          "llm_used": false,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {
+            "diff": {
+              "extra": [],
+              "missing": []
+            }
+          }
+        },
+        {
+          "id": "F02-1",
+          "group": "F02",
+          "split": "fresh",
+          "kind": "answer",
+          "variant": "dau",
+          "hops": 1,
+          "direction": "forward",
+          "question": "Bùi Tiến Dũng từng đầu quân cho những câu lạc bộ nào?",
+          "status": "error",
+          "parser": null,
+          "chain": null,
+          "entity": null,
+          "start": null,
+          "got": [],
+          "want": [
+            "Thể Công – Viettel"
+          ],
+          "parse_errors": [],
+          "error": "không nhận ra câu hỏi cần quan hệ nào hay thuộc tính nào của thực thể",
+          "total_ms": 5.92,
+          "llm_ms": 0.0,
+          "llm_cached": false,
+          "llm_used": false,
+          "passed": false,
+          "labels": [
+            "no_plan"
+          ],
+          "primary": "no_plan",
+          "detail": {
+            "no_plan": {
+              "error": "không nhận ra câu hỏi cần quan hệ nào hay thuộc tính nào của thực thể"
+            }
+          }
+        },
+        {
+          "id": "F03-1",
+          "group": "F03",
+          "split": "fresh",
+          "kind": "answer",
+          "variant": "dau",
+          "hops": 1,
+          "direction": "forward",
+          "question": "Đỗ Thị Quyên đã tranh tài tại những kỳ SEA Games nào?",
+          "status": "error",
+          "parser": null,
+          "chain": null,
+          "entity": null,
+          "start": null,
+          "got": [],
+          "want": [
+            "SEA Games 25",
+            "SEA Games 26",
+            "SEA Games 27",
+            "SEA Games 28"
+          ],
+          "parse_errors": [],
+          "error": "không nhận ra câu hỏi cần quan hệ nào hay thuộc tính nào của thực thể",
+          "total_ms": 5.38,
+          "llm_ms": 0.0,
+          "llm_cached": false,
+          "llm_used": false,
+          "passed": false,
+          "labels": [
+            "no_plan"
+          ],
+          "primary": "no_plan",
+          "detail": {
+            "no_plan": {
+              "error": "không nhận ra câu hỏi cần quan hệ nào hay thuộc tính nào của thực thể"
+            }
+          }
+        },
+        {
+          "id": "F04-1",
+          "group": "F04",
+          "split": "fresh",
+          "kind": "answer",
+          "variant": "dau",
+          "hops": 1,
+          "direction": "forward",
+          "question": "Nguyễn Quang Tuấn là cựu sinh viên của trường nào?",
+          "status": "error",
+          "parser": null,
+          "chain": null,
+          "entity": null,
+          "start": null,
+          "got": [],
+          "want": [
+            "Đại học Y Hà Nội"
+          ],
+          "parse_errors": [],
+          "error": "cụm từ quan hệ trong câu không ghép được thành chuỗi hợp lệ: bước đầu ^studied_at cần node loại School, nhưng thực thể là Person",
+          "total_ms": 4.83,
+          "llm_ms": 0.0,
+          "llm_cached": false,
+          "llm_used": false,
+          "passed": false,
+          "labels": [
+            "no_plan"
+          ],
+          "primary": "no_plan",
+          "detail": {
+            "no_plan": {
+              "error": "cụm từ quan hệ trong câu không ghép được thành chuỗi hợp lệ: bước đầu ^studied_at cần node loại School, nhưng thực thể là Person"
+            }
+          }
+        },
+        {
+          "id": "F05-1",
+          "group": "F05",
+          "split": "fresh",
+          "kind": "answer",
+          "variant": "dau",
+          "hops": 1,
+          "direction": "reverse",
+          "question": "Ai từng làm việc cho tập đoàn FPT?",
+          "status": "answered",
+          "parser": "rules",
+          "chain": [
+            "^works_for"
+          ],
+          "entity": "FPT",
+          "start": "m:0e1dfbb7f4d4d6c6",
+          "got": [
+            "Bùi Quang Ngọc (FPT)",
+            "Chân dung doanh nhân Trương Gia Bình (FPT)",
+            "Chân dung doanh nhân Trương Gia Bình (FPT)",
+            "Chân dung studio Trương Gia Bình FPT",
+            "Chân dung studio Trương Gia Bình FPT",
+            "Founders FPT Trương Gia Bình - Lê Quang Tiến",
+            "Headshot doanh nhân Trương Gia Bình FPT",
+            "Hoàng Nam Tiến (FPT Telecom/FPT)",
+            "Hoàng Nam Tiến (FPT)",
+            "Hoàng Nam Tiến (FPT)",
+            "Nguyễn Khắc Thành (FPT/ĐH FPT)",
+            "Nguyễn Khắc Thành (FPT/ĐH FPT)",
+            "Nguyễn Thành Nam",
+            "Nguyễn Thành Nam - Cựu CEO FPT, FUNiX",
+            "Phạm Hùng Quý",
+            "Trương Gia Bình",
+            "Trương Gia Bình",
+            "Trương Đình Anh",
+            "Vũ Anh Tú (FPT CTO)",
+            "Đỗ Cao Bảo (FPT)",
+            "Đỗ Cao Bảo (FPT)"
+          ],
+          "want": [
+            "Hoàng Nam Tiến (FPT Telecom/FPT)",
+            "Phạm Hùng Quý",
+            "Hoàng Nam Tiến (FPT)",
+            "Đỗ Cao Bảo (FPT)",
+            "Trương Đình Anh",
+            "Chân dung doanh nhân Trương Gia Bình (FPT)",
+            "Vũ Anh Tú (FPT CTO)",
+            "Bùi Quang Ngọc (FPT)",
+            "Chân dung studio Trương Gia Bình FPT",
+            "Chân dung doanh nhân Trương Gia Bình (FPT)",
+            "Founders FPT Trương Gia Bình - Lê Quang Tiến",
+            "Trương Gia Bình",
+            "Headshot doanh nhân Trương Gia Bình FPT",
+            "Đỗ Cao Bảo (FPT)",
+            "Chân dung studio Trương Gia Bình FPT",
+            "Nguyễn Khắc Thành (FPT/ĐH FPT)",
+            "Nguyễn Thành Nam",
+            "Hoàng Nam Tiến (FPT)",
+            "Nguyễn Khắc Thành (FPT/ĐH FPT)",
+            "Nguyễn Thành Nam - Cựu CEO FPT, FUNiX",
+            "Trương Gia Bình"
+          ],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 12.13,
+          "llm_ms": 0.0,
+          "llm_cached": false,
+          "llm_used": false,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {
+            "diff": {
+              "extra": [],
+              "missing": []
+            }
+          }
+        },
+        {
+          "id": "F06-1",
+          "group": "F06",
+          "split": "fresh",
+          "kind": "answer",
+          "variant": "dau",
+          "hops": 1,
+          "direction": "reverse",
+          "question": "Liệt kê các cầu thủ đã khoác áo Hà Nội FC.",
+          "status": "answered",
+          "parser": "rules",
+          "chain": [
+            "^plays_for"
+          ],
+          "entity": "Hà Nội FC",
+          "start": "m:831334bf3194cdab",
+          "got": [
+            "Nguyễn Công Nhật",
+            "Nguyễn Hải Yến (dancesport)",
+            "Nguyễn Thị Ngọc Anh (lặn)",
+            "Nguyễn Văn Quyết",
+            "Nguyễn Văn Trường",
+            "Nguyễn Văn Trường",
+            "Phạm Hải Yến",
+            "Phạm Thành Lương",
+            "Phạm Thành Lương",
+            "Phạm Xuân Mạnh",
+            "Thành Lương",
+            "Thành Lương",
+            "Thái Thị Thảo",
+            "Thái Thị Thảo",
+            "Thạch Bảo Khanh",
+            "Thạch Bảo Khanh",
+            "Trung vệ Đỗ Duy Mạnh",
+            "Trung vệ Đỗ Duy Mạnh",
+            "Đặng Văn Tới",
+            "Đặng Văn Tới",
+            "Đỗ Duy Mạnh",
+            "Đỗ Duy Mạnh",
+            "Đỗ Hoàng Hên",
+            "Đỗ Hùng Dũng",
+            "Đỗ Hùng Dũng"
+          ],
+          "want": [
+            "Đỗ Hoàng Hên",
+            "Đỗ Hùng Dũng",
+            "Phạm Hải Yến",
+            "Trung vệ Đỗ Duy Mạnh",
+            "Nguyễn Hải Yến (dancesport)",
+            "Phạm Xuân Mạnh",
+            "Đỗ Hùng Dũng",
+            "Trung vệ Đỗ Duy Mạnh",
+            "Nguyễn Văn Trường",
+            "Thái Thị Thảo",
+            "Nguyễn Công Nhật",
+            "Thạch Bảo Khanh",
+            "Thạch Bảo Khanh",
+            "Đặng Văn Tới",
+            "Thành Lương",
+            "Thái Thị Thảo",
+            "Thành Lương",
+            "Nguyễn Thị Ngọc Anh (lặn)",
+            "Đặng Văn Tới",
+            "Phạm Thành Lương",
+            "Nguyễn Văn Quyết",
+            "Nguyễn Văn Trường",
+            "Đỗ Duy Mạnh",
+            "Phạm Thành Lương",
+            "Đỗ Duy Mạnh"
+          ],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 13.67,
+          "llm_ms": 0.0,
+          "llm_cached": false,
+          "llm_used": false,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {
+            "diff": {
+              "extra": [],
+              "missing": []
+            }
+          }
+        },
+        {
+          "id": "F07-1",
+          "group": "F07",
+          "split": "fresh",
+          "kind": "answer",
+          "variant": "dau",
+          "hops": 1,
+          "direction": "reverse",
+          "question": "Danh sách vận động viên tham dự SEA Games 31",
+          "status": "answered",
+          "parser": "rules",
+          "chain": [
+            "^participates_in"
+          ],
+          "entity": "SEA Games 31",
+          "start": "m:fea8f1a9049b107c",
+          "got": [
+            "Bạc Thị Khiêm",
+            "Bạc Thị Khiêm",
+            "Lê Phương Thảo (bắn cung)",
+            "Lê Phương Thảo (bắn cung)",
+            "Nguyễn Linh Na",
+            "Nguyễn Thị Hằng (lặn)",
+            "Nguyễn Xuân Lợi",
+            "Nguyễn Đức Tuân",
+            "Nguyễn Đức Tuân",
+            "Phan Thế Gia Hiển",
+            "Zeref (Liên Quân - Saigon Phantom)",
+            "Đào Hồng Sơn (bắn cung)",
+            "Đào Hồng Sơn (bắn cung)",
+            "Đặng Hồng Sơn (boxing)",
+            "Đặng Hồng Sơn (boxing)",
+            "Đặng Thị Linh (vật cổ điển)",
+            "Đức Bảo",
+            "Đức Bảo"
+          ],
+          "want": [
+            "Nguyễn Thị Hằng (lặn)",
+            "Nguyễn Xuân Lợi",
+            "Đặng Hồng Sơn (boxing)",
+            "Đặng Thị Linh (vật cổ điển)",
+            "Nguyễn Linh Na",
+            "Lê Phương Thảo (bắn cung)",
+            "Đào Hồng Sơn (bắn cung)",
+            "Nguyễn Đức Tuân",
+            "Zeref (Liên Quân - Saigon Phantom)",
+            "Đức Bảo",
+            "Lê Phương Thảo (bắn cung)",
+            "Nguyễn Đức Tuân",
+            "Đặng Hồng Sơn (boxing)",
+            "Đức Bảo",
+            "Phan Thế Gia Hiển",
+            "Bạc Thị Khiêm",
+            "Bạc Thị Khiêm",
+            "Đào Hồng Sơn (bắn cung)"
+          ],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 12.53,
+          "llm_ms": 0.0,
+          "llm_cached": false,
+          "llm_used": false,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {
+            "diff": {
+              "extra": [],
+              "missing": []
+            }
+          }
+        },
+        {
+          "id": "F08-1",
+          "group": "F08",
+          "split": "fresh",
+          "kind": "answer",
+          "variant": "dau",
+          "hops": 1,
+          "direction": "reverse",
+          "question": "Các đơn vị trực thuộc Vingroup là gì?",
+          "status": "answered",
+          "parser": "rules",
+          "chain": [
+            "^subsidiary_of"
+          ],
+          "entity": "Vingroup",
+          "start": "m:116b9e36e5c64f4f",
+          "got": [
+            "V-Green",
+            "Vinhomes",
+            "Vinmec",
+            "Vinschool"
+          ],
+          "want": [
+            "V-Green",
+            "Vinschool",
+            "Vinmec",
+            "Vinhomes"
+          ],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 11.32,
+          "llm_ms": 0.0,
+          "llm_cached": false,
+          "llm_used": false,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {
+            "diff": {
+              "extra": [],
+              "missing": []
+            }
+          }
+        },
+        {
+          "id": "F09-1",
+          "group": "F09",
+          "split": "fresh",
+          "kind": "answer",
+          "variant": "dau",
+          "hops": 2,
+          "direction": "mixed",
+          "question": "Bằng Kiều học chung trường với những ai?",
+          "status": "answered",
+          "parser": "rules",
+          "chain": [
+            "studied_at"
+          ],
+          "entity": "Bằng Kiều",
+          "start": "00957bbe-e830-4734-b1e5-742813617e19",
+          "got": [
+            "Học viện Âm nhạc Quốc gia Việt Nam"
+          ],
+          "want": [
+            "Nhạc sĩ Đặng An Nguyên",
+            "Nguyễn Thanh Thủy (nghệ sĩ đàn tranh)",
+            "NSƯT Đinh Trang",
+            "Nguyễn Thu Hằng (Sao Mai 2015)",
+            "NSND Đồng Quang Vinh",
+            "Trần Thanh Phương",
+            "NSND Phạm Ngọc Khôi",
+            "Quỳnh Anh (ca sĩ sinh 1993)",
+            "SlimV",
+            "Du Thiên",
+            "NSƯT Tố Nga",
+            "Phạm Thu Hà",
+            "DJ SlimV",
+            "DJ SlimV",
+            "Nguyễn Trần Trung Quân",
+            "Quỳnh Anh (ca sĩ sinh 1993)",
+            "NSND Phạm Ngọc Khôi",
+            "Lê Minh Sơn",
+            "Quốc Trung",
+            "Nguyễn Quốc Trung (nhạc sĩ rock)",
+            "Lê Minh Sơn",
+            "Nghệ sĩ cello Trần Thị Mơ (hải ngoại)",
+            "NSND Rơ Chăm Phiang (Gia Rai)",
+            "Nghệ sĩ cello Trần Thị Mơ (hải ngoại)",
+            "Lê Phi Phi",
+            "Lê Phi Phi",
+            "NSND Rơ Chăm Phiang (Gia Rai)",
+            "Nhạc trưởng Lê Phi Phi",
+            "Nguyễn Thu Hằng (Sao Mai 2015)",
+            "Nguyễn Trần Trung Quân",
+            "NSƯT Tố Nga",
+            "Nhạc trưởng Lê Phi Phi"
+          ],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 9.08,
+          "llm_ms": 0.0,
+          "llm_cached": false,
+          "llm_used": false,
+          "passed": false,
+          "labels": [
+            "wrong_chain"
+          ],
+          "primary": "wrong_chain",
+          "detail": {
+            "wrong_chain": {
+              "got": [
+                "studied_at"
+              ],
+              "want": [
+                "studied_at",
+                "^studied_at"
+              ]
+            },
+            "diff": {
+              "extra": [
+                "Học viện Âm nhạc Quốc gia Việt Nam"
+              ],
+              "missing": [
+                "Nhạc sĩ Đặng An Nguyên",
+                "Nguyễn Thanh Thủy (nghệ sĩ đàn tranh)",
+                "NSƯT Đinh Trang",
+                "Nguyễn Thu Hằng (Sao Mai 2015)",
+                "NSND Đồng Quang Vinh",
+                "Trần Thanh Phương",
+                "NSND Phạm Ngọc Khôi",
+                "Quỳnh Anh (ca sĩ sinh 1993)",
+                "SlimV",
+                "Du Thiên",
+                "NSƯT Tố Nga",
+                "Phạm Thu Hà",
+                "DJ SlimV",
+                "DJ SlimV",
+                "Nguyễn Trần Trung Quân",
+                "Quỳnh Anh (ca sĩ sinh 1993)",
+                "NSND Phạm Ngọc Khôi",
+                "Lê Minh Sơn",
+                "Quốc Trung",
+                "Nguyễn Quốc Trung (nhạc sĩ rock)",
+                "Lê Minh Sơn",
+                "Nghệ sĩ cello Trần Thị Mơ (hải ngoại)",
+                "NSND Rơ Chăm Phiang (Gia Rai)",
+                "Nghệ sĩ cello Trần Thị Mơ (hải ngoại)",
+                "Lê Phi Phi",
+                "Lê Phi Phi",
+                "NSND Rơ Chăm Phiang (Gia Rai)",
+                "Nhạc trưởng Lê Phi Phi",
+                "Nguyễn Thu Hằng (Sao Mai 2015)",
+                "Nguyễn Trần Trung Quân",
+                "NSƯT Tố Nga",
+                "Nhạc trưởng Lê Phi Phi"
+              ]
+            }
+          }
+        },
+        {
+          "id": "F10-1",
+          "group": "F10",
+          "split": "fresh",
+          "kind": "answer",
+          "variant": "dau",
+          "hops": 2,
+          "direction": "mixed",
+          "question": "Nguyễn Công Nhật từng thi đấu chung đội với những cầu thủ nào?",
+          "status": "answered",
+          "parser": "rules",
+          "chain": [
+            "plays_for",
+            "^plays_for"
+          ],
+          "entity": "Nguyễn Công Nhật",
+          "start": "3d7244e6-d8b5-4dd6-aea3-dd972001ab82",
+          "got": [
+            "Huỳnh Quốc Anh",
+            "Huỳnh Quốc Anh",
+            "Lương Duy Cương",
+            "Nguyễn Hải Yến (dancesport)",
+            "Nguyễn Hồng Phúc",
+            "Nguyễn Hồng Phúc",
+            "Nguyễn Hữu Dũng (cầu thủ)",
+            "Nguyễn Thị Hằng (lặn)",
+            "Nguyễn Thị Ngọc Anh (lặn)",
+            "Nguyễn Vadim",
+            "Nguyễn Văn Quyết",
+            "Nguyễn Văn Toản (thủ môn)",
+            "Nguyễn Văn Trường",
+            "Nguyễn Văn Trường",
+            "Phan Văn Long",
+            "Phạm Hải Yến",
+            "Phạm Thành Lương",
+            "Phạm Thành Lương",
+            "Phạm Văn Cường (chính khách)",
+            "Phạm Văn Cường (esports)",
+            "Phạm Xuân Mạnh",
+            "Quế Ngọc Hải",
+            "Thành Lương",
+            "Thành Lương",
+            "Thái Thị Thảo",
+            "Thái Thị Thảo",
+            "Thạch Bảo Khanh",
+            "Thạch Bảo Khanh",
+            "Thủ môn Bùi Tiến Dũng",
+            "Trung vệ Đỗ Duy Mạnh",
+            "Trung vệ Đỗ Duy Mạnh",
+            "Đào Nhật Minh",
+            "Đặng Văn Toàn (thủ môn)",
+            "Đặng Văn Tới",
+            "Đặng Văn Tới",
+            "Đỗ Duy Mạnh",
+            "Đỗ Duy Mạnh",
+            "Đỗ Hoàng Hên",
+            "Đỗ Hùng Dũng",
+            "Đỗ Hùng Dũng"
+          ],
+          "want": [
+            "Nguyễn Thị Hằng (lặn)",
+            "Đặng Văn Toàn (thủ môn)",
+            "Đỗ Hoàng Hên",
+            "Đỗ Hùng Dũng",
+            "Phạm Hải Yến",
+            "Trung vệ Đỗ Duy Mạnh",
+            "Nguyễn Hải Yến (dancesport)",
+            "Phan Văn Long",
+            "Huỳnh Quốc Anh",
+            "Phạm Văn Cường (chính khách)",
+            "Phạm Xuân Mạnh",
+            "Nguyễn Văn Toản (thủ môn)",
+            "Quế Ngọc Hải",
+            "Đỗ Hùng Dũng",
+            "Nguyễn Hồng Phúc",
+            "Phạm Văn Cường (esports)",
+            "Trung vệ Đỗ Duy Mạnh",
+            "Lương Duy Cương",
+            "Nguyễn Văn Trường",
+            "Thái Thị Thảo",
+            "Thạch Bảo Khanh",
+            "Thạch Bảo Khanh",
+            "Nguyễn Vadim",
+            "Huỳnh Quốc Anh",
+            "Đặng Văn Tới",
+            "Nguyễn Hữu Dũng (cầu thủ)",
+            "Nguyễn Hồng Phúc",
+            "Thành Lương",
+            "Thái Thị Thảo",
+            "Đào Nhật Minh",
+            "Thủ môn Bùi Tiến Dũng",
+            "Thành Lương",
+            "Nguyễn Thị Ngọc Anh (lặn)",
+            "Đặng Văn Tới",
+            "Phạm Thành Lương",
+            "Nguyễn Văn Quyết",
+            "Nguyễn Văn Trường",
+            "Đỗ Duy Mạnh",
+            "Phạm Thành Lương",
+            "Đỗ Duy Mạnh"
+          ],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 19.18,
+          "llm_ms": 0.0,
+          "llm_cached": false,
+          "llm_used": false,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {
+            "diff": {
+              "extra": [],
+              "missing": []
+            }
+          }
+        },
+        {
+          "id": "F11-1",
+          "group": "F11",
+          "split": "fresh",
+          "kind": "answer",
+          "variant": "dau",
+          "hops": 2,
+          "direction": "mixed",
+          "question": "Ai là đồng nghiệp của Phạm Hùng Quý?",
+          "status": "answered",
+          "parser": "rules",
+          "chain": [
+            "works_for",
+            "^works_for"
+          ],
+          "entity": "Phạm Hùng Quý",
+          "start": "061d6aaa-2af9-4e8c-91d3-11f4f6a53d12",
+          "got": [
+            "Bùi Quang Ngọc (FPT)",
+            "Chân dung doanh nhân Trương Gia Bình (FPT)",
+            "Chân dung doanh nhân Trương Gia Bình (FPT)",
+            "Chân dung studio Trương Gia Bình FPT",
+            "Chân dung studio Trương Gia Bình FPT",
+            "Founders FPT Trương Gia Bình - Lê Quang Tiến",
+            "Headshot doanh nhân Trương Gia Bình FPT",
+            "Hoàng Nam Tiến (FPT Telecom/FPT)",
+            "Hoàng Nam Tiến (FPT)",
+            "Hoàng Nam Tiến (FPT)",
+            "Nguyễn Khắc Thành (FPT/ĐH FPT)",
+            "Nguyễn Khắc Thành (FPT/ĐH FPT)",
+            "Nguyễn Thành Nam",
+            "Nguyễn Thành Nam - Cựu CEO FPT, FUNiX",
+            "Trương Gia Bình",
+            "Trương Gia Bình",
+            "Trương Đình Anh",
+            "Vũ Anh Tú (FPT CTO)",
+            "Đỗ Cao Bảo (FPT)",
+            "Đỗ Cao Bảo (FPT)"
+          ],
+          "want": [
+            "Hoàng Nam Tiến (FPT Telecom/FPT)",
+            "Hoàng Nam Tiến (FPT)",
+            "Đỗ Cao Bảo (FPT)",
+            "Trương Đình Anh",
+            "Chân dung doanh nhân Trương Gia Bình (FPT)",
+            "Vũ Anh Tú (FPT CTO)",
+            "Bùi Quang Ngọc (FPT)",
+            "Chân dung studio Trương Gia Bình FPT",
+            "Chân dung doanh nhân Trương Gia Bình (FPT)",
+            "Founders FPT Trương Gia Bình - Lê Quang Tiến",
+            "Trương Gia Bình",
+            "Headshot doanh nhân Trương Gia Bình FPT",
+            "Đỗ Cao Bảo (FPT)",
+            "Chân dung studio Trương Gia Bình FPT",
+            "Nguyễn Khắc Thành (FPT/ĐH FPT)",
+            "Nguyễn Thành Nam",
+            "Hoàng Nam Tiến (FPT)",
+            "Nguyễn Khắc Thành (FPT/ĐH FPT)",
+            "Nguyễn Thành Nam - Cựu CEO FPT, FUNiX",
+            "Trương Gia Bình"
+          ],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 18.14,
+          "llm_ms": 0.0,
+          "llm_cached": false,
+          "llm_used": false,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {
+            "diff": {
+              "extra": [],
+              "missing": []
+            }
+          }
+        },
+        {
+          "id": "F12-1",
+          "group": "F12",
+          "split": "fresh",
+          "kind": "answer",
+          "variant": "dau",
+          "hops": 2,
+          "direction": "reverse",
+          "question": "Nhân viên của các công ty thành viên Vingroup gồm những ai?",
+          "status": "answered",
+          "parser": "rules",
+          "chain": [
+            "^subsidiary_of",
+            "^works_for"
+          ],
+          "entity": "Vingroup",
+          "start": "m:116b9e36e5c64f4f",
+          "got": [
+            "GS.TS.BS Trần Trung Dũng — Tổng giám đốc Hệ thống Y tế Vinmec (từ 2025)",
+            "GS.TS.BS Trần Trung Dũng — Tổng giám đốc Hệ thống Y tế Vinmec (từ 2025)",
+            "Lê Thúy Anh",
+            "Lê Thúy Anh — Chủ tịch HĐQT Vinmec (nguyên Tổng giám đốc)",
+            "Lưu Thị Ánh Xuân",
+            "Nguyễn Anh Quỳnh",
+            "Nguyễn Thu Hằng",
+            "Nguyễn Việt Quang",
+            "Nguyễn Việt Quang",
+            "Phan Hà Thủy",
+            "Phạm Thanh Thúy",
+            "Phạm Thiếu Hoa — Chủ tịch HĐQT Vinhomes (kiêm Tổng giám đốc VinSpeed từ 10/2025)",
+            "Phạm Văn Khương"
+          ],
+          "want": [
+            "Lê Thúy Anh",
+            "Phan Hà Thủy",
+            "GS.TS.BS Trần Trung Dũng — Tổng giám đốc Hệ thống Y tế Vinmec (từ 2025)",
+            "Nguyễn Thu Hằng",
+            "Phạm Thanh Thúy",
+            "Lưu Thị Ánh Xuân",
+            "Lê Thúy Anh — Chủ tịch HĐQT Vinmec (nguyên Tổng giám đốc)",
+            "Nguyễn Việt Quang",
+            "Phạm Văn Khương",
+            "Nguyễn Anh Quỳnh",
+            "Phạm Thiếu Hoa — Chủ tịch HĐQT Vinhomes (kiêm Tổng giám đốc VinSpeed từ 10/2025)",
+            "Nguyễn Việt Quang",
+            "GS.TS.BS Trần Trung Dũng — Tổng giám đốc Hệ thống Y tế Vinmec (từ 2025)"
+          ],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 14.31,
+          "llm_ms": 0.0,
+          "llm_cached": false,
+          "llm_used": false,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {
+            "diff": {
+              "extra": [],
+              "missing": []
+            }
+          }
+        },
+        {
+          "id": "F13-1",
+          "group": "F13",
+          "split": "fresh",
+          "kind": "answer",
+          "variant": "dau",
+          "hops": 3,
+          "direction": "mixed",
+          "question": "Các bạn cùng tham gia sự kiện với Nguyễn Xuân Lợi thi đấu cho câu lạc bộ nào?",
+          "status": "answered",
+          "parser": "rules",
+          "chain": [
+            "participates_in",
+            "^participates_in",
+            "plays_for"
+          ],
+          "entity": "Nguyễn Xuân Lợi",
+          "start": "029ed3ea-8765-4899-a0c7-4bbb73961d62",
+          "got": [
+            "SHB Đà Nẵng"
+          ],
+          "want": [
+            "SHB Đà Nẵng"
+          ],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 53.25,
+          "llm_ms": 0.0,
+          "llm_cached": false,
+          "llm_used": false,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {
+            "diff": {
+              "extra": [],
+              "missing": []
+            }
+          }
+        },
+        {
+          "id": "F14-1",
+          "group": "F14",
+          "split": "fresh",
+          "kind": "answer",
+          "variant": "dau",
+          "hops": 2,
+          "direction": "mixed",
+          "question": "Những người làm việc cho Vinhomes còn làm việc ở đâu nữa?",
+          "status": "answered",
+          "parser": "rules",
+          "chain": [
+            "^works_for",
+            "works_for"
+          ],
+          "entity": "Vinhomes",
+          "start": "m:d1ec267f3853fe64",
+          "got": [
+            "V-Green",
+            "Vingroup"
+          ],
+          "want": [
+            "Vingroup",
+            "V-Green"
+          ],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 44.94,
+          "llm_ms": 0.0,
+          "llm_cached": false,
+          "llm_used": false,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {
+            "diff": {
+              "extra": [],
+              "missing": []
+            }
+          }
+        },
+        {
+          "id": "F15-1",
+          "group": "F15",
+          "split": "fresh",
+          "kind": "empty",
+          "variant": "dau",
+          "hops": 1,
+          "direction": "forward",
+          "question": "Phạm Hùng Việt tốt nghiệp trường đại học nào?",
+          "status": "answered",
+          "parser": "rules",
+          "chain": [
+            "studied_at",
+            "^studied_at"
+          ],
+          "entity": "Phạm Hùng Việt",
+          "start": "0139c246-f282-423c-9263-f9e9520c1973",
+          "got": [],
+          "want": [],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 11.77,
+          "llm_ms": 0.0,
+          "llm_cached": false,
+          "llm_used": false,
+          "passed": false,
+          "labels": [
+            "wrong_chain"
+          ],
+          "primary": "wrong_chain",
+          "detail": {
+            "wrong_chain": {
+              "got": [
+                "studied_at",
+                "^studied_at"
+              ],
+              "want": [
+                "studied_at"
+              ]
+            },
+            "diff": {
+              "extra": [],
+              "missing": []
+            }
+          }
+        },
+        {
+          "id": "F16-1",
+          "group": "F16",
+          "split": "fresh",
+          "kind": "empty",
+          "variant": "dau",
+          "hops": 2,
+          "direction": "mixed",
+          "question": "Nhân viên FPT đã tốt nghiệp ở đâu?",
+          "status": "answered",
+          "parser": "rules",
+          "chain": [
+            "^works_for",
+            "studied_at"
+          ],
+          "entity": "FPT",
+          "start": "m:0e1dfbb7f4d4d6c6",
+          "got": [],
+          "want": [],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 13.24,
+          "llm_ms": 0.0,
+          "llm_cached": false,
+          "llm_used": false,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {
+            "diff": {
+              "extra": [],
+              "missing": []
+            }
+          }
+        },
+        {
+          "id": "F17-1",
+          "group": "F17",
+          "split": "fresh",
+          "kind": "ambiguous",
+          "variant": "dau",
+          "hops": 1,
+          "direction": "forward",
+          "question": "Cho mình hỏi Lê Hồng Hạnh công tác ở đâu vậy?",
+          "status": "choose",
+          "parser": "rules",
+          "chain": [
+            "works_for"
+          ],
+          "entity": "Lê Hồng Hạnh",
+          "start": null,
+          "got": [],
+          "want": [],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 7.58,
+          "llm_ms": 0.0,
+          "llm_cached": false,
+          "llm_used": false,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {}
+        },
+        {
+          "id": "F18-1",
+          "group": "F18",
+          "split": "fresh",
+          "kind": "ambiguous",
+          "variant": "dau",
+          "hops": 1,
+          "direction": "forward",
+          "question": "Hoàng Quyên có tham gia chương trình nào không?",
+          "status": "choose",
+          "parser": "rules",
+          "chain": [
+            "participates_in"
+          ],
+          "entity": "Hoàng Quyên",
+          "start": null,
+          "got": [],
+          "want": [],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 9.36,
+          "llm_ms": 0.0,
+          "llm_cached": false,
+          "llm_used": false,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {}
+        },
+        {
+          "id": "F19-1",
+          "group": "F19",
+          "split": "fresh",
+          "kind": "attribute",
+          "variant": "dau",
+          "hops": 0,
+          "direction": null,
+          "question": "Ca sĩ Bằng Kiều ra đời năm nào?",
+          "status": "error",
+          "parser": null,
+          "chain": null,
+          "entity": null,
+          "start": null,
+          "got": [],
+          "want": [],
+          "parse_errors": [],
+          "error": "không nhận ra câu hỏi cần quan hệ nào hay thuộc tính nào của thực thể",
+          "total_ms": 5.24,
+          "llm_ms": 0.0,
+          "llm_cached": false,
+          "llm_used": false,
+          "passed": false,
+          "labels": [
+            "no_plan"
+          ],
+          "primary": "no_plan",
+          "detail": {
+            "no_plan": {
+              "error": "không nhận ra câu hỏi cần quan hệ nào hay thuộc tính nào của thực thể"
+            }
+          }
+        },
+        {
+          "id": "F20-1",
+          "group": "F20",
+          "split": "fresh",
+          "kind": "attribute",
+          "variant": "dau",
+          "hops": 0,
+          "direction": null,
+          "question": "Nguyễn Năng An năm nay bao nhiêu tuổi?",
+          "status": "no_info",
+          "parser": "rules",
+          "chain": [],
+          "entity": "Nguyễn Năng An",
+          "start": "23f69853-b893-438a-b08c-75fad3b6bbac",
+          "got": [],
+          "want": [],
+          "parse_errors": [],
+          "error": "graph không có thông tin ngày hoặc năm sinh của \"Nguyễn Năng An\"",
+          "total_ms": 8.63,
+          "llm_ms": 0.0,
+          "llm_cached": false,
+          "llm_used": false,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {}
+        },
+        {
+          "id": "F21-1",
+          "group": "F21",
+          "split": "fresh",
+          "kind": "overview",
+          "variant": "dau",
+          "hops": 0,
+          "direction": null,
+          "question": "Michael Lohscheller là người như thế nào?",
+          "status": "error",
+          "parser": null,
+          "chain": null,
+          "entity": null,
+          "start": null,
+          "got": [],
+          "want": [],
+          "parse_errors": [],
+          "error": "không nhận ra câu hỏi cần quan hệ nào hay thuộc tính nào của thực thể",
+          "total_ms": 5.0,
+          "llm_ms": 0.0,
+          "llm_cached": false,
+          "llm_used": false,
+          "passed": false,
+          "labels": [
+            "no_plan"
+          ],
+          "primary": "no_plan",
+          "detail": {
+            "no_plan": {
+              "error": "không nhận ra câu hỏi cần quan hệ nào hay thuộc tính nào của thực thể"
+            }
+          }
+        },
+        {
+          "id": "F22-1",
+          "group": "F22",
+          "split": "fresh",
+          "kind": "out_of_scope",
+          "variant": "dau",
+          "hops": 0,
+          "direction": null,
+          "question": "Giá vé xem trận Hà Nội FC cuối tuần này bao nhiêu?",
+          "status": "error",
+          "parser": null,
+          "chain": null,
+          "entity": null,
+          "start": null,
+          "got": [],
+          "want": [],
+          "parse_errors": [],
+          "error": "không nhận ra câu hỏi cần quan hệ nào hay thuộc tính nào của thực thể",
+          "total_ms": 7.04,
+          "llm_ms": 0.0,
+          "llm_cached": false,
+          "llm_used": false,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {}
+        },
+        {
+          "id": "F23-1",
+          "group": "F23",
+          "split": "fresh",
+          "kind": "out_of_scope",
+          "variant": "dau",
+          "hops": 0,
+          "direction": null,
+          "question": "Viết giúp tôi một bài thơ về mùa thu",
+          "status": "error",
+          "parser": null,
+          "chain": null,
+          "entity": null,
+          "start": null,
+          "got": [],
+          "want": [],
+          "parse_errors": [],
+          "error": "không tìm thấy thực thể nào của graph trong câu hỏi",
+          "total_ms": 7.04,
+          "llm_ms": 0.0,
+          "llm_cached": false,
+          "llm_used": false,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {}
+        },
+        {
+          "id": "F24-1",
+          "group": "F24",
+          "split": "fresh",
+          "kind": "out_of_scope",
+          "variant": "dau",
+          "hops": 0,
+          "direction": null,
+          "question": "Công ty nào có nhiều nhân viên nhất?",
+          "status": "error",
+          "parser": null,
+          "chain": null,
+          "entity": null,
+          "start": null,
+          "got": [],
+          "want": [],
+          "parse_errors": [],
+          "error": "không tìm thấy thực thể nào của graph trong câu hỏi",
+          "total_ms": 3.74,
+          "llm_ms": 0.0,
+          "llm_cached": false,
+          "llm_used": false,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {}
+        }
+      ]
+    },
+    "llm": {
+      "summary": {
+        "mode": "llm",
+        "n": 25,
+        "passed": 22,
+        "rate": 0.88,
+        "by_split": {
+          "fresh": {
+            "n": 25,
+            "passed": 22,
+            "rate": 0.88
+          }
+        },
+        "by_kind": {
+          "ambiguous": {
+            "n": 2,
+            "passed": 2,
+            "rate": 1.0
+          },
+          "answer": {
+            "n": 15,
+            "passed": 12,
+            "rate": 0.8
+          },
+          "attribute": {
+            "n": 2,
+            "passed": 2,
+            "rate": 1.0
+          },
+          "empty": {
+            "n": 2,
+            "passed": 2,
+            "rate": 1.0
+          },
+          "out_of_scope": {
+            "n": 3,
+            "passed": 3,
+            "rate": 1.0
+          },
+          "overview": {
+            "n": 1,
+            "passed": 1,
+            "rate": 1.0
+          }
+        },
+        "by_hops": {
+          "1": {
+            "n": 10,
+            "passed": 9,
+            "rate": 0.9
+          },
+          "2": {
+            "n": 6,
+            "passed": 5,
+            "rate": 0.833
+          },
+          "3": {
+            "n": 1,
+            "passed": 0,
+            "rate": 0.0
+          }
+        },
+        "by_variant": {
+          "dau": {
+            "n": 24,
+            "passed": 21,
+            "rate": 0.875
+          },
+          "khong_dau": {
+            "n": 1,
+            "passed": 1,
+            "rate": 1.0
+          }
+        },
+        "by_direction": {
+          "forward": {
+            "n": 8,
+            "passed": 8,
+            "rate": 1.0
+          },
+          "mixed": {
+            "n": 6,
+            "passed": 4,
+            "rate": 0.667
+          },
+          "reverse": {
+            "n": 5,
+            "passed": 4,
+            "rate": 0.8
+          }
+        },
+        "labels": {
+          "no_plan": 2,
+          "wrong_node": 0,
+          "wrong_chain": 1,
+          "attribute": 0,
+          "ambiguity": 0,
+          "scope": 0,
+          "extra_results": 0,
+          "missing_results": 0
+        },
+        "primary": {
+          "no_plan": 2,
+          "wrong_node": 0,
+          "wrong_chain": 1,
+          "attribute": 0,
+          "ambiguity": 0,
+          "scope": 0,
+          "extra_results": 0,
+          "missing_results": 0
+        },
+        "groups": {
+          "n": 24,
+          "all_pass": 21,
+          "inconsistent": []
+        },
+        "llm_asked": 25,
+        "latency_ms": {
+          "total": {
+            "n": 25,
+            "p50": 1470.76,
+            "p95": 3478.51,
+            "mean": 1768.93,
+            "max": 3610.33
+          },
+          "llm": {
+            "n": 25,
+            "p50": 1459.09,
+            "p95": 3468.26,
+            "mean": 1760.34,
+            "max": 3595.26
+          }
+        }
+      },
+      "results": [
+        {
+          "id": "F01-1",
+          "group": "F01",
+          "split": "fresh",
+          "kind": "answer",
+          "variant": "dau",
+          "hops": 1,
+          "direction": "forward",
+          "question": "Phạm Văn Khương đang giữ vai trò gì ở những công ty nào?",
+          "status": "answered",
+          "parser": "llm",
+          "chain": [
+            "works_for"
+          ],
+          "entity": "Phạm Văn Khương",
+          "start": "8f776b44-9cda-446d-b014-a3133860d1e1",
+          "got": [
+            "Vingroup",
+            "Vinhomes"
+          ],
+          "want": [
+            "Vingroup",
+            "Vinhomes"
+          ],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 1490.21,
+          "llm_ms": 1482.46,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {
+            "diff": {
+              "extra": [],
+              "missing": []
+            }
+          }
+        },
+        {
+          "id": "F01-2",
+          "group": "F01",
+          "split": "fresh",
+          "kind": "answer",
+          "variant": "khong_dau",
+          "hops": 1,
+          "direction": "forward",
+          "question": "pham van khuong lam o nhung cong ty nao",
+          "status": "answered",
+          "parser": "llm",
+          "chain": [
+            "works_for"
+          ],
+          "entity": "pham van khuong",
+          "start": "8f776b44-9cda-446d-b014-a3133860d1e1",
+          "got": [
+            "Vingroup",
+            "Vinhomes"
+          ],
+          "want": [
+            "Vingroup",
+            "Vinhomes"
+          ],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 1657.23,
+          "llm_ms": 1647.82,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {
+            "diff": {
+              "extra": [],
+              "missing": []
+            }
+          }
+        },
+        {
+          "id": "F02-1",
+          "group": "F02",
+          "split": "fresh",
+          "kind": "answer",
+          "variant": "dau",
+          "hops": 1,
+          "direction": "forward",
+          "question": "Bùi Tiến Dũng từng đầu quân cho những câu lạc bộ nào?",
+          "status": "answered",
+          "parser": "llm",
+          "chain": [
+            "plays_for"
+          ],
+          "entity": "Bùi Tiến Dũng",
+          "start": "0660b6c0-3965-4d20-b341-4092c1cc617c",
+          "got": [
+            "Thể Công – Viettel"
+          ],
+          "want": [
+            "Thể Công – Viettel"
+          ],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 3478.51,
+          "llm_ms": 3468.26,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {
+            "diff": {
+              "extra": [],
+              "missing": []
+            }
+          }
+        },
+        {
+          "id": "F03-1",
+          "group": "F03",
+          "split": "fresh",
+          "kind": "answer",
+          "variant": "dau",
+          "hops": 1,
+          "direction": "forward",
+          "question": "Đỗ Thị Quyên đã tranh tài tại những kỳ SEA Games nào?",
+          "status": "answered",
+          "parser": "llm",
+          "chain": [
+            "participates_in"
+          ],
+          "entity": "Đỗ Thị Quyên",
+          "start": "ea5b3b50-27d9-4a55-9dba-b414f2413b86",
+          "got": [
+            "SEA Games 25",
+            "SEA Games 26",
+            "SEA Games 27",
+            "SEA Games 28"
+          ],
+          "want": [
+            "SEA Games 25",
+            "SEA Games 26",
+            "SEA Games 27",
+            "SEA Games 28"
+          ],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 1607.76,
+          "llm_ms": 1601.04,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {
+            "diff": {
+              "extra": [],
+              "missing": []
+            }
+          }
+        },
+        {
+          "id": "F04-1",
+          "group": "F04",
+          "split": "fresh",
+          "kind": "answer",
+          "variant": "dau",
+          "hops": 1,
+          "direction": "forward",
+          "question": "Nguyễn Quang Tuấn là cựu sinh viên của trường nào?",
+          "status": "answered",
+          "parser": "llm",
+          "chain": [
+            "studied_at"
+          ],
+          "entity": "Nguyễn Quang Tuấn",
+          "start": "57caea01-f3c3-479f-9432-d29e807ce1cd",
+          "got": [
+            "Đại học Y Hà Nội"
+          ],
+          "want": [
+            "Đại học Y Hà Nội"
+          ],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 1575.29,
+          "llm_ms": 1569.81,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {
+            "diff": {
+              "extra": [],
+              "missing": []
+            }
+          }
+        },
+        {
+          "id": "F05-1",
+          "group": "F05",
+          "split": "fresh",
+          "kind": "answer",
+          "variant": "dau",
+          "hops": 1,
+          "direction": "reverse",
+          "question": "Ai từng làm việc cho tập đoàn FPT?",
+          "status": "error",
+          "parser": null,
+          "chain": null,
+          "entity": null,
+          "start": null,
+          "got": [],
+          "want": [
+            "Hoàng Nam Tiến (FPT Telecom/FPT)",
+            "Phạm Hùng Quý",
+            "Hoàng Nam Tiến (FPT)",
+            "Đỗ Cao Bảo (FPT)",
+            "Trương Đình Anh",
+            "Chân dung doanh nhân Trương Gia Bình (FPT)",
+            "Vũ Anh Tú (FPT CTO)",
+            "Bùi Quang Ngọc (FPT)",
+            "Chân dung studio Trương Gia Bình FPT",
+            "Chân dung doanh nhân Trương Gia Bình (FPT)",
+            "Founders FPT Trương Gia Bình - Lê Quang Tiến",
+            "Trương Gia Bình",
+            "Headshot doanh nhân Trương Gia Bình FPT",
+            "Đỗ Cao Bảo (FPT)",
+            "Chân dung studio Trương Gia Bình FPT",
+            "Nguyễn Khắc Thành (FPT/ĐH FPT)",
+            "Nguyễn Thành Nam",
+            "Hoàng Nam Tiến (FPT)",
+            "Nguyễn Khắc Thành (FPT/ĐH FPT)",
+            "Nguyễn Thành Nam - Cựu CEO FPT, FUNiX",
+            "Trương Gia Bình"
+          ],
+          "parse_errors": [],
+          "error": "LLM trả kế hoạch không hợp lệ: không có node nào tên \"tập đoàn FPT\"; chép đúng tên riêng như trong câu hỏi",
+          "total_ms": 2841.54,
+          "llm_ms": 2820.13,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": false,
+          "labels": [
+            "no_plan"
+          ],
+          "primary": "no_plan",
+          "detail": {
+            "no_plan": {
+              "error": "LLM trả kế hoạch không hợp lệ: không có node nào tên \"tập đoàn FPT\"; chép đúng tên riêng như trong câu hỏi"
+            }
+          }
+        },
+        {
+          "id": "F06-1",
+          "group": "F06",
+          "split": "fresh",
+          "kind": "answer",
+          "variant": "dau",
+          "hops": 1,
+          "direction": "reverse",
+          "question": "Liệt kê các cầu thủ đã khoác áo Hà Nội FC.",
+          "status": "answered",
+          "parser": "llm",
+          "chain": [
+            "^plays_for"
+          ],
+          "entity": "Hà Nội FC",
+          "start": "m:831334bf3194cdab",
+          "got": [
+            "Nguyễn Công Nhật",
+            "Nguyễn Hải Yến (dancesport)",
+            "Nguyễn Thị Ngọc Anh (lặn)",
+            "Nguyễn Văn Quyết",
+            "Nguyễn Văn Trường",
+            "Nguyễn Văn Trường",
+            "Phạm Hải Yến",
+            "Phạm Thành Lương",
+            "Phạm Thành Lương",
+            "Phạm Xuân Mạnh",
+            "Thành Lương",
+            "Thành Lương",
+            "Thái Thị Thảo",
+            "Thái Thị Thảo",
+            "Thạch Bảo Khanh",
+            "Thạch Bảo Khanh",
+            "Trung vệ Đỗ Duy Mạnh",
+            "Trung vệ Đỗ Duy Mạnh",
+            "Đặng Văn Tới",
+            "Đặng Văn Tới",
+            "Đỗ Duy Mạnh",
+            "Đỗ Duy Mạnh",
+            "Đỗ Hoàng Hên",
+            "Đỗ Hùng Dũng",
+            "Đỗ Hùng Dũng"
+          ],
+          "want": [
+            "Đỗ Hoàng Hên",
+            "Đỗ Hùng Dũng",
+            "Phạm Hải Yến",
+            "Trung vệ Đỗ Duy Mạnh",
+            "Nguyễn Hải Yến (dancesport)",
+            "Phạm Xuân Mạnh",
+            "Đỗ Hùng Dũng",
+            "Trung vệ Đỗ Duy Mạnh",
+            "Nguyễn Văn Trường",
+            "Thái Thị Thảo",
+            "Nguyễn Công Nhật",
+            "Thạch Bảo Khanh",
+            "Thạch Bảo Khanh",
+            "Đặng Văn Tới",
+            "Thành Lương",
+            "Thái Thị Thảo",
+            "Thành Lương",
+            "Nguyễn Thị Ngọc Anh (lặn)",
+            "Đặng Văn Tới",
+            "Phạm Thành Lương",
+            "Nguyễn Văn Quyết",
+            "Nguyễn Văn Trường",
+            "Đỗ Duy Mạnh",
+            "Phạm Thành Lương",
+            "Đỗ Duy Mạnh"
+          ],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 1500.59,
+          "llm_ms": 1459.09,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {
+            "diff": {
+              "extra": [],
+              "missing": []
+            }
+          }
+        },
+        {
+          "id": "F07-1",
+          "group": "F07",
+          "split": "fresh",
+          "kind": "answer",
+          "variant": "dau",
+          "hops": 1,
+          "direction": "reverse",
+          "question": "Danh sách vận động viên tham dự SEA Games 31",
+          "status": "answered",
+          "parser": "llm",
+          "chain": [
+            "^participates_in"
+          ],
+          "entity": "SEA Games 31",
+          "start": "m:fea8f1a9049b107c",
+          "got": [
+            "Bạc Thị Khiêm",
+            "Bạc Thị Khiêm",
+            "Lê Phương Thảo (bắn cung)",
+            "Lê Phương Thảo (bắn cung)",
+            "Nguyễn Linh Na",
+            "Nguyễn Thị Hằng (lặn)",
+            "Nguyễn Xuân Lợi",
+            "Nguyễn Đức Tuân",
+            "Nguyễn Đức Tuân",
+            "Phan Thế Gia Hiển",
+            "Zeref (Liên Quân - Saigon Phantom)",
+            "Đào Hồng Sơn (bắn cung)",
+            "Đào Hồng Sơn (bắn cung)",
+            "Đặng Hồng Sơn (boxing)",
+            "Đặng Hồng Sơn (boxing)",
+            "Đặng Thị Linh (vật cổ điển)",
+            "Đức Bảo",
+            "Đức Bảo"
+          ],
+          "want": [
+            "Nguyễn Thị Hằng (lặn)",
+            "Nguyễn Xuân Lợi",
+            "Đặng Hồng Sơn (boxing)",
+            "Đặng Thị Linh (vật cổ điển)",
+            "Nguyễn Linh Na",
+            "Lê Phương Thảo (bắn cung)",
+            "Đào Hồng Sơn (bắn cung)",
+            "Nguyễn Đức Tuân",
+            "Zeref (Liên Quân - Saigon Phantom)",
+            "Đức Bảo",
+            "Lê Phương Thảo (bắn cung)",
+            "Nguyễn Đức Tuân",
+            "Đặng Hồng Sơn (boxing)",
+            "Đức Bảo",
+            "Phan Thế Gia Hiển",
+            "Bạc Thị Khiêm",
+            "Bạc Thị Khiêm",
+            "Đào Hồng Sơn (bắn cung)"
+          ],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 1464.27,
+          "llm_ms": 1454.99,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {
+            "diff": {
+              "extra": [],
+              "missing": []
+            }
+          }
+        },
+        {
+          "id": "F08-1",
+          "group": "F08",
+          "split": "fresh",
+          "kind": "answer",
+          "variant": "dau",
+          "hops": 1,
+          "direction": "reverse",
+          "question": "Các đơn vị trực thuộc Vingroup là gì?",
+          "status": "answered",
+          "parser": "llm",
+          "chain": [
+            "^subsidiary_of"
+          ],
+          "entity": "Vingroup",
+          "start": "m:116b9e36e5c64f4f",
+          "got": [
+            "V-Green",
+            "Vinhomes",
+            "Vinmec",
+            "Vinschool"
+          ],
+          "want": [
+            "V-Green",
+            "Vinschool",
+            "Vinmec",
+            "Vinhomes"
+          ],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 1422.99,
+          "llm_ms": 1415.14,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {
+            "diff": {
+              "extra": [],
+              "missing": []
+            }
+          }
+        },
+        {
+          "id": "F09-1",
+          "group": "F09",
+          "split": "fresh",
+          "kind": "answer",
+          "variant": "dau",
+          "hops": 2,
+          "direction": "mixed",
+          "question": "Bằng Kiều học chung trường với những ai?",
+          "status": "answered",
+          "parser": "llm",
+          "chain": [
+            "studied_at",
+            "^studied_at"
+          ],
+          "entity": "Bằng Kiều",
+          "start": "00957bbe-e830-4734-b1e5-742813617e19",
+          "got": [
+            "DJ SlimV",
+            "DJ SlimV",
+            "Du Thiên",
+            "Lê Minh Sơn",
+            "Lê Minh Sơn",
+            "Lê Phi Phi",
+            "Lê Phi Phi",
+            "NSND Phạm Ngọc Khôi",
+            "NSND Phạm Ngọc Khôi",
+            "NSND Rơ Chăm Phiang (Gia Rai)",
+            "NSND Rơ Chăm Phiang (Gia Rai)",
+            "NSND Đồng Quang Vinh",
+            "NSƯT Tố Nga",
+            "NSƯT Tố Nga",
+            "NSƯT Đinh Trang",
+            "Nghệ sĩ cello Trần Thị Mơ (hải ngoại)",
+            "Nghệ sĩ cello Trần Thị Mơ (hải ngoại)",
+            "Nguyễn Quốc Trung (nhạc sĩ rock)",
+            "Nguyễn Thanh Thủy (nghệ sĩ đàn tranh)",
+            "Nguyễn Thu Hằng (Sao Mai 2015)",
+            "Nguyễn Thu Hằng (Sao Mai 2015)",
+            "Nguyễn Trần Trung Quân",
+            "Nguyễn Trần Trung Quân",
+            "Nhạc sĩ Đặng An Nguyên",
+            "Nhạc trưởng Lê Phi Phi",
+            "Nhạc trưởng Lê Phi Phi",
+            "Phạm Thu Hà",
+            "Quốc Trung",
+            "Quỳnh Anh (ca sĩ sinh 1993)",
+            "Quỳnh Anh (ca sĩ sinh 1993)",
+            "SlimV",
+            "Trần Thanh Phương"
+          ],
+          "want": [
+            "Nhạc sĩ Đặng An Nguyên",
+            "Nguyễn Thanh Thủy (nghệ sĩ đàn tranh)",
+            "NSƯT Đinh Trang",
+            "Nguyễn Thu Hằng (Sao Mai 2015)",
+            "NSND Đồng Quang Vinh",
+            "Trần Thanh Phương",
+            "NSND Phạm Ngọc Khôi",
+            "Quỳnh Anh (ca sĩ sinh 1993)",
+            "SlimV",
+            "Du Thiên",
+            "NSƯT Tố Nga",
+            "Phạm Thu Hà",
+            "DJ SlimV",
+            "DJ SlimV",
+            "Nguyễn Trần Trung Quân",
+            "Quỳnh Anh (ca sĩ sinh 1993)",
+            "NSND Phạm Ngọc Khôi",
+            "Lê Minh Sơn",
+            "Quốc Trung",
+            "Nguyễn Quốc Trung (nhạc sĩ rock)",
+            "Lê Minh Sơn",
+            "Nghệ sĩ cello Trần Thị Mơ (hải ngoại)",
+            "NSND Rơ Chăm Phiang (Gia Rai)",
+            "Nghệ sĩ cello Trần Thị Mơ (hải ngoại)",
+            "Lê Phi Phi",
+            "Lê Phi Phi",
+            "NSND Rơ Chăm Phiang (Gia Rai)",
+            "Nhạc trưởng Lê Phi Phi",
+            "Nguyễn Thu Hằng (Sao Mai 2015)",
+            "Nguyễn Trần Trung Quân",
+            "NSƯT Tố Nga",
+            "Nhạc trưởng Lê Phi Phi"
+          ],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 1405.46,
+          "llm_ms": 1395.65,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {
+            "diff": {
+              "extra": [],
+              "missing": []
+            }
+          }
+        },
+        {
+          "id": "F10-1",
+          "group": "F10",
+          "split": "fresh",
+          "kind": "answer",
+          "variant": "dau",
+          "hops": 2,
+          "direction": "mixed",
+          "question": "Nguyễn Công Nhật từng thi đấu chung đội với những cầu thủ nào?",
+          "status": "answered",
+          "parser": "llm",
+          "chain": [
+            "plays_for",
+            "^plays_for"
+          ],
+          "entity": "Nguyễn Công Nhật",
+          "start": "3d7244e6-d8b5-4dd6-aea3-dd972001ab82",
+          "got": [
+            "Huỳnh Quốc Anh",
+            "Huỳnh Quốc Anh",
+            "Lương Duy Cương",
+            "Nguyễn Hải Yến (dancesport)",
+            "Nguyễn Hồng Phúc",
+            "Nguyễn Hồng Phúc",
+            "Nguyễn Hữu Dũng (cầu thủ)",
+            "Nguyễn Thị Hằng (lặn)",
+            "Nguyễn Thị Ngọc Anh (lặn)",
+            "Nguyễn Vadim",
+            "Nguyễn Văn Quyết",
+            "Nguyễn Văn Toản (thủ môn)",
+            "Nguyễn Văn Trường",
+            "Nguyễn Văn Trường",
+            "Phan Văn Long",
+            "Phạm Hải Yến",
+            "Phạm Thành Lương",
+            "Phạm Thành Lương",
+            "Phạm Văn Cường (chính khách)",
+            "Phạm Văn Cường (esports)",
+            "Phạm Xuân Mạnh",
+            "Quế Ngọc Hải",
+            "Thành Lương",
+            "Thành Lương",
+            "Thái Thị Thảo",
+            "Thái Thị Thảo",
+            "Thạch Bảo Khanh",
+            "Thạch Bảo Khanh",
+            "Thủ môn Bùi Tiến Dũng",
+            "Trung vệ Đỗ Duy Mạnh",
+            "Trung vệ Đỗ Duy Mạnh",
+            "Đào Nhật Minh",
+            "Đặng Văn Toàn (thủ môn)",
+            "Đặng Văn Tới",
+            "Đặng Văn Tới",
+            "Đỗ Duy Mạnh",
+            "Đỗ Duy Mạnh",
+            "Đỗ Hoàng Hên",
+            "Đỗ Hùng Dũng",
+            "Đỗ Hùng Dũng"
+          ],
+          "want": [
+            "Nguyễn Thị Hằng (lặn)",
+            "Đặng Văn Toàn (thủ môn)",
+            "Đỗ Hoàng Hên",
+            "Đỗ Hùng Dũng",
+            "Phạm Hải Yến",
+            "Trung vệ Đỗ Duy Mạnh",
+            "Nguyễn Hải Yến (dancesport)",
+            "Phan Văn Long",
+            "Huỳnh Quốc Anh",
+            "Phạm Văn Cường (chính khách)",
+            "Phạm Xuân Mạnh",
+            "Nguyễn Văn Toản (thủ môn)",
+            "Quế Ngọc Hải",
+            "Đỗ Hùng Dũng",
+            "Nguyễn Hồng Phúc",
+            "Phạm Văn Cường (esports)",
+            "Trung vệ Đỗ Duy Mạnh",
+            "Lương Duy Cương",
+            "Nguyễn Văn Trường",
+            "Thái Thị Thảo",
+            "Thạch Bảo Khanh",
+            "Thạch Bảo Khanh",
+            "Nguyễn Vadim",
+            "Huỳnh Quốc Anh",
+            "Đặng Văn Tới",
+            "Nguyễn Hữu Dũng (cầu thủ)",
+            "Nguyễn Hồng Phúc",
+            "Thành Lương",
+            "Thái Thị Thảo",
+            "Đào Nhật Minh",
+            "Thủ môn Bùi Tiến Dũng",
+            "Thành Lương",
+            "Nguyễn Thị Ngọc Anh (lặn)",
+            "Đặng Văn Tới",
+            "Phạm Thành Lương",
+            "Nguyễn Văn Quyết",
+            "Nguyễn Văn Trường",
+            "Đỗ Duy Mạnh",
+            "Phạm Thành Lương",
+            "Đỗ Duy Mạnh"
+          ],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 1910.03,
+          "llm_ms": 1894.91,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {
+            "diff": {
+              "extra": [],
+              "missing": []
+            }
+          }
+        },
+        {
+          "id": "F11-1",
+          "group": "F11",
+          "split": "fresh",
+          "kind": "answer",
+          "variant": "dau",
+          "hops": 2,
+          "direction": "mixed",
+          "question": "Ai là đồng nghiệp của Phạm Hùng Quý?",
+          "status": "answered",
+          "parser": "llm",
+          "chain": [
+            "works_for",
+            "^works_for"
+          ],
+          "entity": "Phạm Hùng Quý",
+          "start": "061d6aaa-2af9-4e8c-91d3-11f4f6a53d12",
+          "got": [
+            "Bùi Quang Ngọc (FPT)",
+            "Chân dung doanh nhân Trương Gia Bình (FPT)",
+            "Chân dung doanh nhân Trương Gia Bình (FPT)",
+            "Chân dung studio Trương Gia Bình FPT",
+            "Chân dung studio Trương Gia Bình FPT",
+            "Founders FPT Trương Gia Bình - Lê Quang Tiến",
+            "Headshot doanh nhân Trương Gia Bình FPT",
+            "Hoàng Nam Tiến (FPT Telecom/FPT)",
+            "Hoàng Nam Tiến (FPT)",
+            "Hoàng Nam Tiến (FPT)",
+            "Nguyễn Khắc Thành (FPT/ĐH FPT)",
+            "Nguyễn Khắc Thành (FPT/ĐH FPT)",
+            "Nguyễn Thành Nam",
+            "Nguyễn Thành Nam - Cựu CEO FPT, FUNiX",
+            "Trương Gia Bình",
+            "Trương Gia Bình",
+            "Trương Đình Anh",
+            "Vũ Anh Tú (FPT CTO)",
+            "Đỗ Cao Bảo (FPT)",
+            "Đỗ Cao Bảo (FPT)"
+          ],
+          "want": [
+            "Hoàng Nam Tiến (FPT Telecom/FPT)",
+            "Hoàng Nam Tiến (FPT)",
+            "Đỗ Cao Bảo (FPT)",
+            "Trương Đình Anh",
+            "Chân dung doanh nhân Trương Gia Bình (FPT)",
+            "Vũ Anh Tú (FPT CTO)",
+            "Bùi Quang Ngọc (FPT)",
+            "Chân dung studio Trương Gia Bình FPT",
+            "Chân dung doanh nhân Trương Gia Bình (FPT)",
+            "Founders FPT Trương Gia Bình - Lê Quang Tiến",
+            "Trương Gia Bình",
+            "Headshot doanh nhân Trương Gia Bình FPT",
+            "Đỗ Cao Bảo (FPT)",
+            "Chân dung studio Trương Gia Bình FPT",
+            "Nguyễn Khắc Thành (FPT/ĐH FPT)",
+            "Nguyễn Thành Nam",
+            "Hoàng Nam Tiến (FPT)",
+            "Nguyễn Khắc Thành (FPT/ĐH FPT)",
+            "Nguyễn Thành Nam - Cựu CEO FPT, FUNiX",
+            "Trương Gia Bình"
+          ],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 3610.33,
+          "llm_ms": 3595.26,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {
+            "diff": {
+              "extra": [],
+              "missing": []
+            }
+          }
+        },
+        {
+          "id": "F12-1",
+          "group": "F12",
+          "split": "fresh",
+          "kind": "answer",
+          "variant": "dau",
+          "hops": 2,
+          "direction": "reverse",
+          "question": "Nhân viên của các công ty thành viên Vingroup gồm những ai?",
+          "status": "answered",
+          "parser": "llm",
+          "chain": [
+            "^subsidiary_of",
+            "^works_for"
+          ],
+          "entity": "Vingroup",
+          "start": "m:116b9e36e5c64f4f",
+          "got": [
+            "GS.TS.BS Trần Trung Dũng — Tổng giám đốc Hệ thống Y tế Vinmec (từ 2025)",
+            "GS.TS.BS Trần Trung Dũng — Tổng giám đốc Hệ thống Y tế Vinmec (từ 2025)",
+            "Lê Thúy Anh",
+            "Lê Thúy Anh — Chủ tịch HĐQT Vinmec (nguyên Tổng giám đốc)",
+            "Lưu Thị Ánh Xuân",
+            "Nguyễn Anh Quỳnh",
+            "Nguyễn Thu Hằng",
+            "Nguyễn Việt Quang",
+            "Nguyễn Việt Quang",
+            "Phan Hà Thủy",
+            "Phạm Thanh Thúy",
+            "Phạm Thiếu Hoa — Chủ tịch HĐQT Vinhomes (kiêm Tổng giám đốc VinSpeed từ 10/2025)",
+            "Phạm Văn Khương"
+          ],
+          "want": [
+            "Lê Thúy Anh",
+            "Phan Hà Thủy",
+            "GS.TS.BS Trần Trung Dũng — Tổng giám đốc Hệ thống Y tế Vinmec (từ 2025)",
+            "Nguyễn Thu Hằng",
+            "Phạm Thanh Thúy",
+            "Lưu Thị Ánh Xuân",
+            "Lê Thúy Anh — Chủ tịch HĐQT Vinmec (nguyên Tổng giám đốc)",
+            "Nguyễn Việt Quang",
+            "Phạm Văn Khương",
+            "Nguyễn Anh Quỳnh",
+            "Phạm Thiếu Hoa — Chủ tịch HĐQT Vinhomes (kiêm Tổng giám đốc VinSpeed từ 10/2025)",
+            "Nguyễn Việt Quang",
+            "GS.TS.BS Trần Trung Dũng — Tổng giám đốc Hệ thống Y tế Vinmec (từ 2025)"
+          ],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 1470.76,
+          "llm_ms": 1460.68,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {
+            "diff": {
+              "extra": [],
+              "missing": []
+            }
+          }
+        },
+        {
+          "id": "F13-1",
+          "group": "F13",
+          "split": "fresh",
+          "kind": "answer",
+          "variant": "dau",
+          "hops": 3,
+          "direction": "mixed",
+          "question": "Các bạn cùng tham gia sự kiện với Nguyễn Xuân Lợi thi đấu cho câu lạc bộ nào?",
+          "status": "error",
+          "parser": null,
+          "chain": null,
+          "entity": null,
+          "start": null,
+          "got": [],
+          "want": [
+            "SHB Đà Nẵng"
+          ],
+          "parse_errors": [],
+          "error": "LLM trả kế hoạch không hợp lệ: chuỗi sai kiểu: trước bước 2 (^works_for) không còn loại node nào hợp lệ",
+          "total_ms": 3433.28,
+          "llm_ms": 3429.36,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": false,
+          "labels": [
+            "no_plan"
+          ],
+          "primary": "no_plan",
+          "detail": {
+            "no_plan": {
+              "error": "LLM trả kế hoạch không hợp lệ: chuỗi sai kiểu: trước bước 2 (^works_for) không còn loại node nào hợp lệ"
+            }
+          }
+        },
+        {
+          "id": "F14-1",
+          "group": "F14",
+          "split": "fresh",
+          "kind": "answer",
+          "variant": "dau",
+          "hops": 2,
+          "direction": "mixed",
+          "question": "Những người làm việc cho Vinhomes còn làm việc ở đâu nữa?",
+          "status": "answered",
+          "parser": "llm",
+          "chain": [
+            "^works_for"
+          ],
+          "entity": "Vinhomes",
+          "start": "m:d1ec267f3853fe64",
+          "got": [
+            "Lưu Thị Ánh Xuân",
+            "Nguyễn Thu Hằng",
+            "Phạm Thanh Thúy",
+            "Phạm Thiếu Hoa — Chủ tịch HĐQT Vinhomes (kiêm Tổng giám đốc VinSpeed từ 10/2025)",
+            "Phạm Văn Khương"
+          ],
+          "want": [
+            "Vingroup",
+            "V-Green"
+          ],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 1737.06,
+          "llm_ms": 1731.21,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": false,
+          "labels": [
+            "wrong_chain"
+          ],
+          "primary": "wrong_chain",
+          "detail": {
+            "wrong_chain": {
+              "got": [
+                "^works_for"
+              ],
+              "want": [
+                "^works_for",
+                "works_for"
+              ]
+            },
+            "diff": {
+              "extra": [
+                "Nguyễn Thu Hằng",
+                "Phạm Thanh Thúy",
+                "Lưu Thị Ánh Xuân",
+                "Phạm Văn Khương",
+                "Phạm Thiếu Hoa — Chủ tịch HĐQT Vinhomes (kiêm Tổng giám đốc VinSpeed từ 10/2025)"
+              ],
+              "missing": [
+                "Vingroup",
+                "V-Green"
+              ]
+            }
+          }
+        },
+        {
+          "id": "F15-1",
+          "group": "F15",
+          "split": "fresh",
+          "kind": "empty",
+          "variant": "dau",
+          "hops": 1,
+          "direction": "forward",
+          "question": "Phạm Hùng Việt tốt nghiệp trường đại học nào?",
+          "status": "answered",
+          "parser": "llm",
+          "chain": [
+            "studied_at"
+          ],
+          "entity": "Phạm Hùng Việt",
+          "start": "0139c246-f282-423c-9263-f9e9520c1973",
+          "got": [],
+          "want": [],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 1373.24,
+          "llm_ms": 1366.72,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {
+            "diff": {
+              "extra": [],
+              "missing": []
+            }
+          }
+        },
+        {
+          "id": "F16-1",
+          "group": "F16",
+          "split": "fresh",
+          "kind": "empty",
+          "variant": "dau",
+          "hops": 2,
+          "direction": "mixed",
+          "question": "Nhân viên FPT đã tốt nghiệp ở đâu?",
+          "status": "answered",
+          "parser": "llm",
+          "chain": [
+            "^works_for",
+            "studied_at"
+          ],
+          "entity": "FPT",
+          "start": "m:0e1dfbb7f4d4d6c6",
+          "got": [],
+          "want": [],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 1424.01,
+          "llm_ms": 1419.7,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {
+            "diff": {
+              "extra": [],
+              "missing": []
+            }
+          }
+        },
+        {
+          "id": "F17-1",
+          "group": "F17",
+          "split": "fresh",
+          "kind": "ambiguous",
+          "variant": "dau",
+          "hops": 1,
+          "direction": "forward",
+          "question": "Cho mình hỏi Lê Hồng Hạnh công tác ở đâu vậy?",
+          "status": "choose",
+          "parser": "llm",
+          "chain": [
+            "works_for"
+          ],
+          "entity": "Lê Hồng Hạnh",
+          "start": null,
+          "got": [],
+          "want": [],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 1762.33,
+          "llm_ms": 1759.11,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {}
+        },
+        {
+          "id": "F18-1",
+          "group": "F18",
+          "split": "fresh",
+          "kind": "ambiguous",
+          "variant": "dau",
+          "hops": 1,
+          "direction": "forward",
+          "question": "Hoàng Quyên có tham gia chương trình nào không?",
+          "status": "choose",
+          "parser": "llm",
+          "chain": [
+            "participates_in"
+          ],
+          "entity": "Hoàng Quyên",
+          "start": null,
+          "got": [],
+          "want": [],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 1434.6,
+          "llm_ms": 1430.43,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {}
+        },
+        {
+          "id": "F19-1",
+          "group": "F19",
+          "split": "fresh",
+          "kind": "attribute",
+          "variant": "dau",
+          "hops": 0,
+          "direction": null,
+          "question": "Ca sĩ Bằng Kiều ra đời năm nào?",
+          "status": "answered",
+          "parser": "llm",
+          "chain": [],
+          "entity": "Bằng Kiều",
+          "start": "00957bbe-e830-4734-b1e5-742813617e19",
+          "got": [],
+          "want": [],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 1372.76,
+          "llm_ms": 1367.9,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {}
+        },
+        {
+          "id": "F20-1",
+          "group": "F20",
+          "split": "fresh",
+          "kind": "attribute",
+          "variant": "dau",
+          "hops": 0,
+          "direction": null,
+          "question": "Nguyễn Năng An năm nay bao nhiêu tuổi?",
+          "status": "no_info",
+          "parser": "llm",
+          "chain": [],
+          "entity": "Nguyễn Năng An",
+          "start": "23f69853-b893-438a-b08c-75fad3b6bbac",
+          "got": [],
+          "want": [],
+          "parse_errors": [],
+          "error": "graph không có thông tin age của \"Nguyễn Năng An\"",
+          "total_ms": 1377.9,
+          "llm_ms": 1372.98,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {}
+        },
+        {
+          "id": "F21-1",
+          "group": "F21",
+          "split": "fresh",
+          "kind": "overview",
+          "variant": "dau",
+          "hops": 0,
+          "direction": null,
+          "question": "Michael Lohscheller là người như thế nào?",
+          "status": "answered",
+          "parser": "llm",
+          "chain": [],
+          "entity": "Michael Lohscheller",
+          "start": "ac816f65-e6ff-41b1-9e60-0456dd1e7f82",
+          "got": [
+            "VinFast",
+            "Vingroup"
+          ],
+          "want": [],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 1302.52,
+          "llm_ms": 1295.46,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {}
+        },
+        {
+          "id": "F22-1",
+          "group": "F22",
+          "split": "fresh",
+          "kind": "out_of_scope",
+          "variant": "dau",
+          "hops": 0,
+          "direction": null,
+          "question": "Giá vé xem trận Hà Nội FC cuối tuần này bao nhiêu?",
+          "status": "error",
+          "parser": null,
+          "chain": null,
+          "entity": null,
+          "start": null,
+          "got": [],
+          "want": [],
+          "parse_errors": [],
+          "error": "không liên quan tới graph",
+          "total_ms": 1268.64,
+          "llm_ms": 1268.55,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {}
+        },
+        {
+          "id": "F23-1",
+          "group": "F23",
+          "split": "fresh",
+          "kind": "out_of_scope",
+          "variant": "dau",
+          "hops": 0,
+          "direction": null,
+          "question": "Viết giúp tôi một bài thơ về mùa thu",
+          "status": "error",
+          "parser": null,
+          "chain": null,
+          "entity": null,
+          "start": null,
+          "got": [],
+          "want": [],
+          "parse_errors": [],
+          "error": "không liên quan tới graph",
+          "total_ms": 1171.05,
+          "llm_ms": 1170.96,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {}
+        },
+        {
+          "id": "F24-1",
+          "group": "F24",
+          "split": "fresh",
+          "kind": "out_of_scope",
+          "variant": "dau",
+          "hops": 0,
+          "direction": null,
+          "question": "Công ty nào có nhiều nhân viên nhất?",
+          "status": "error",
+          "parser": null,
+          "chain": null,
+          "entity": null,
+          "start": null,
+          "got": [],
+          "want": [],
+          "parse_errors": [],
+          "error": "không liên quan tới graph",
+          "total_ms": 1130.89,
+          "llm_ms": 1130.8,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {}
+        }
+      ]
+    },
+    "auto": {
+      "summary": {
+        "mode": "auto",
+        "n": 25,
+        "passed": 23,
+        "rate": 0.92,
+        "by_split": {
+          "fresh": {
+            "n": 25,
+            "passed": 23,
+            "rate": 0.92
+          }
+        },
+        "by_kind": {
+          "ambiguous": {
+            "n": 2,
+            "passed": 2,
+            "rate": 1.0
+          },
+          "answer": {
+            "n": 15,
+            "passed": 14,
+            "rate": 0.933
+          },
+          "attribute": {
+            "n": 2,
+            "passed": 2,
+            "rate": 1.0
+          },
+          "empty": {
+            "n": 2,
+            "passed": 1,
+            "rate": 0.5
+          },
+          "out_of_scope": {
+            "n": 3,
+            "passed": 3,
+            "rate": 1.0
+          },
+          "overview": {
+            "n": 1,
+            "passed": 1,
+            "rate": 1.0
+          }
+        },
+        "by_hops": {
+          "1": {
+            "n": 10,
+            "passed": 9,
+            "rate": 0.9
+          },
+          "2": {
+            "n": 6,
+            "passed": 5,
+            "rate": 0.833
+          },
+          "3": {
+            "n": 1,
+            "passed": 1,
+            "rate": 1.0
+          }
+        },
+        "by_variant": {
+          "dau": {
+            "n": 24,
+            "passed": 22,
+            "rate": 0.917
+          },
+          "khong_dau": {
+            "n": 1,
+            "passed": 1,
+            "rate": 1.0
+          }
+        },
+        "by_direction": {
+          "forward": {
+            "n": 8,
+            "passed": 7,
+            "rate": 0.875
+          },
+          "mixed": {
+            "n": 6,
+            "passed": 5,
+            "rate": 0.833
+          },
+          "reverse": {
+            "n": 5,
+            "passed": 5,
+            "rate": 1.0
+          }
+        },
+        "labels": {
+          "no_plan": 0,
+          "wrong_node": 0,
+          "wrong_chain": 2,
+          "attribute": 0,
+          "ambiguity": 0,
+          "scope": 0,
+          "extra_results": 0,
+          "missing_results": 0
+        },
+        "primary": {
+          "no_plan": 0,
+          "wrong_node": 0,
+          "wrong_chain": 2,
+          "attribute": 0,
+          "ambiguity": 0,
+          "scope": 0,
+          "extra_results": 0,
+          "missing_results": 0
+        },
+        "groups": {
+          "n": 24,
+          "all_pass": 22,
+          "inconsistent": []
+        },
+        "llm_asked": 9,
+        "latency_ms": {
+          "total": {
+            "n": 16,
+            "p50": 9.99,
+            "p95": 19.08,
+            "mean": 10.5,
+            "max": 19.08
+          },
+          "llm": null
+        }
+      },
+      "results": [
+        {
+          "id": "F01-1",
+          "group": "F01",
+          "split": "fresh",
+          "kind": "answer",
+          "variant": "dau",
+          "hops": 1,
+          "direction": "forward",
+          "question": "Phạm Văn Khương đang giữ vai trò gì ở những công ty nào?",
+          "status": "answered",
+          "parser": "llm",
+          "chain": [
+            "works_for"
+          ],
+          "entity": "Phạm Văn Khương",
+          "start": "8f776b44-9cda-446d-b014-a3133860d1e1",
+          "got": [
+            "Vingroup",
+            "Vinhomes"
+          ],
+          "want": [
+            "Vingroup",
+            "Vinhomes"
+          ],
+          "parse_errors": [
+            "luật: không nhận ra câu hỏi cần quan hệ nào hay thuộc tính nào của thực thể"
+          ],
+          "error": null,
+          "total_ms": 15.93,
+          "llm_ms": 0.04,
+          "llm_cached": true,
+          "llm_used": true,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {
+            "diff": {
+              "extra": [],
+              "missing": []
+            }
+          }
+        },
+        {
+          "id": "F01-2",
+          "group": "F01",
+          "split": "fresh",
+          "kind": "answer",
+          "variant": "khong_dau",
+          "hops": 1,
+          "direction": "forward",
+          "question": "pham van khuong lam o nhung cong ty nao",
+          "status": "answered",
+          "parser": "rules",
+          "chain": [
+            "works_for"
+          ],
+          "entity": "pham van khuong",
+          "start": "8f776b44-9cda-446d-b014-a3133860d1e1",
+          "got": [
+            "Vingroup",
+            "Vinhomes"
+          ],
+          "want": [
+            "Vingroup",
+            "Vinhomes"
+          ],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 11.6,
+          "llm_ms": 0.0,
+          "llm_cached": false,
+          "llm_used": false,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {
+            "diff": {
+              "extra": [],
+              "missing": []
+            }
+          }
+        },
+        {
+          "id": "F02-1",
+          "group": "F02",
+          "split": "fresh",
+          "kind": "answer",
+          "variant": "dau",
+          "hops": 1,
+          "direction": "forward",
+          "question": "Bùi Tiến Dũng từng đầu quân cho những câu lạc bộ nào?",
+          "status": "answered",
+          "parser": "llm",
+          "chain": [
+            "plays_for"
+          ],
+          "entity": "Bùi Tiến Dũng",
+          "start": "0660b6c0-3965-4d20-b341-4092c1cc617c",
+          "got": [
+            "Thể Công – Viettel"
+          ],
+          "want": [
+            "Thể Công – Viettel"
+          ],
+          "parse_errors": [
+            "luật: không nhận ra câu hỏi cần quan hệ nào hay thuộc tính nào của thực thể"
+          ],
+          "error": null,
+          "total_ms": 12.87,
+          "llm_ms": 0.05,
+          "llm_cached": true,
+          "llm_used": true,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {
+            "diff": {
+              "extra": [],
+              "missing": []
+            }
+          }
+        },
+        {
+          "id": "F03-1",
+          "group": "F03",
+          "split": "fresh",
+          "kind": "answer",
+          "variant": "dau",
+          "hops": 1,
+          "direction": "forward",
+          "question": "Đỗ Thị Quyên đã tranh tài tại những kỳ SEA Games nào?",
+          "status": "answered",
+          "parser": "llm",
+          "chain": [
+            "participates_in"
+          ],
+          "entity": "Đỗ Thị Quyên",
+          "start": "ea5b3b50-27d9-4a55-9dba-b414f2413b86",
+          "got": [
+            "SEA Games 25",
+            "SEA Games 26",
+            "SEA Games 27",
+            "SEA Games 28"
+          ],
+          "want": [
+            "SEA Games 25",
+            "SEA Games 26",
+            "SEA Games 27",
+            "SEA Games 28"
+          ],
+          "parse_errors": [
+            "luật: không nhận ra câu hỏi cần quan hệ nào hay thuộc tính nào của thực thể"
+          ],
+          "error": null,
+          "total_ms": 11.39,
+          "llm_ms": 0.03,
+          "llm_cached": true,
+          "llm_used": true,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {
+            "diff": {
+              "extra": [],
+              "missing": []
+            }
+          }
+        },
+        {
+          "id": "F04-1",
+          "group": "F04",
+          "split": "fresh",
+          "kind": "answer",
+          "variant": "dau",
+          "hops": 1,
+          "direction": "forward",
+          "question": "Nguyễn Quang Tuấn là cựu sinh viên của trường nào?",
+          "status": "answered",
+          "parser": "llm",
+          "chain": [
+            "studied_at"
+          ],
+          "entity": "Nguyễn Quang Tuấn",
+          "start": "57caea01-f3c3-479f-9432-d29e807ce1cd",
+          "got": [
+            "Đại học Y Hà Nội"
+          ],
+          "want": [
+            "Đại học Y Hà Nội"
+          ],
+          "parse_errors": [
+            "luật: cụm từ quan hệ trong câu không ghép được thành chuỗi hợp lệ: bước đầu ^studied_at cần node loại School, nhưng thực thể là Person"
+          ],
+          "error": null,
+          "total_ms": 7.51,
+          "llm_ms": 0.02,
+          "llm_cached": true,
+          "llm_used": true,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {
+            "diff": {
+              "extra": [],
+              "missing": []
+            }
+          }
+        },
+        {
+          "id": "F05-1",
+          "group": "F05",
+          "split": "fresh",
+          "kind": "answer",
+          "variant": "dau",
+          "hops": 1,
+          "direction": "reverse",
+          "question": "Ai từng làm việc cho tập đoàn FPT?",
+          "status": "answered",
+          "parser": "rules",
+          "chain": [
+            "^works_for"
+          ],
+          "entity": "FPT",
+          "start": "m:0e1dfbb7f4d4d6c6",
+          "got": [
+            "Bùi Quang Ngọc (FPT)",
+            "Chân dung doanh nhân Trương Gia Bình (FPT)",
+            "Chân dung doanh nhân Trương Gia Bình (FPT)",
+            "Chân dung studio Trương Gia Bình FPT",
+            "Chân dung studio Trương Gia Bình FPT",
+            "Founders FPT Trương Gia Bình - Lê Quang Tiến",
+            "Headshot doanh nhân Trương Gia Bình FPT",
+            "Hoàng Nam Tiến (FPT Telecom/FPT)",
+            "Hoàng Nam Tiến (FPT)",
+            "Hoàng Nam Tiến (FPT)",
+            "Nguyễn Khắc Thành (FPT/ĐH FPT)",
+            "Nguyễn Khắc Thành (FPT/ĐH FPT)",
+            "Nguyễn Thành Nam",
+            "Nguyễn Thành Nam - Cựu CEO FPT, FUNiX",
+            "Phạm Hùng Quý",
+            "Trương Gia Bình",
+            "Trương Gia Bình",
+            "Trương Đình Anh",
+            "Vũ Anh Tú (FPT CTO)",
+            "Đỗ Cao Bảo (FPT)",
+            "Đỗ Cao Bảo (FPT)"
+          ],
+          "want": [
+            "Hoàng Nam Tiến (FPT Telecom/FPT)",
+            "Phạm Hùng Quý",
+            "Hoàng Nam Tiến (FPT)",
+            "Đỗ Cao Bảo (FPT)",
+            "Trương Đình Anh",
+            "Chân dung doanh nhân Trương Gia Bình (FPT)",
+            "Vũ Anh Tú (FPT CTO)",
+            "Bùi Quang Ngọc (FPT)",
+            "Chân dung studio Trương Gia Bình FPT",
+            "Chân dung doanh nhân Trương Gia Bình (FPT)",
+            "Founders FPT Trương Gia Bình - Lê Quang Tiến",
+            "Trương Gia Bình",
+            "Headshot doanh nhân Trương Gia Bình FPT",
+            "Đỗ Cao Bảo (FPT)",
+            "Chân dung studio Trương Gia Bình FPT",
+            "Nguyễn Khắc Thành (FPT/ĐH FPT)",
+            "Nguyễn Thành Nam",
+            "Hoàng Nam Tiến (FPT)",
+            "Nguyễn Khắc Thành (FPT/ĐH FPT)",
+            "Nguyễn Thành Nam - Cựu CEO FPT, FUNiX",
+            "Trương Gia Bình"
+          ],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 12.16,
+          "llm_ms": 0.0,
+          "llm_cached": false,
+          "llm_used": false,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {
+            "diff": {
+              "extra": [],
+              "missing": []
+            }
+          }
+        },
+        {
+          "id": "F06-1",
+          "group": "F06",
+          "split": "fresh",
+          "kind": "answer",
+          "variant": "dau",
+          "hops": 1,
+          "direction": "reverse",
+          "question": "Liệt kê các cầu thủ đã khoác áo Hà Nội FC.",
+          "status": "answered",
+          "parser": "rules",
+          "chain": [
+            "^plays_for"
+          ],
+          "entity": "Hà Nội FC",
+          "start": "m:831334bf3194cdab",
+          "got": [
+            "Nguyễn Công Nhật",
+            "Nguyễn Hải Yến (dancesport)",
+            "Nguyễn Thị Ngọc Anh (lặn)",
+            "Nguyễn Văn Quyết",
+            "Nguyễn Văn Trường",
+            "Nguyễn Văn Trường",
+            "Phạm Hải Yến",
+            "Phạm Thành Lương",
+            "Phạm Thành Lương",
+            "Phạm Xuân Mạnh",
+            "Thành Lương",
+            "Thành Lương",
+            "Thái Thị Thảo",
+            "Thái Thị Thảo",
+            "Thạch Bảo Khanh",
+            "Thạch Bảo Khanh",
+            "Trung vệ Đỗ Duy Mạnh",
+            "Trung vệ Đỗ Duy Mạnh",
+            "Đặng Văn Tới",
+            "Đặng Văn Tới",
+            "Đỗ Duy Mạnh",
+            "Đỗ Duy Mạnh",
+            "Đỗ Hoàng Hên",
+            "Đỗ Hùng Dũng",
+            "Đỗ Hùng Dũng"
+          ],
+          "want": [
+            "Đỗ Hoàng Hên",
+            "Đỗ Hùng Dũng",
+            "Phạm Hải Yến",
+            "Trung vệ Đỗ Duy Mạnh",
+            "Nguyễn Hải Yến (dancesport)",
+            "Phạm Xuân Mạnh",
+            "Đỗ Hùng Dũng",
+            "Trung vệ Đỗ Duy Mạnh",
+            "Nguyễn Văn Trường",
+            "Thái Thị Thảo",
+            "Nguyễn Công Nhật",
+            "Thạch Bảo Khanh",
+            "Thạch Bảo Khanh",
+            "Đặng Văn Tới",
+            "Thành Lương",
+            "Thái Thị Thảo",
+            "Thành Lương",
+            "Nguyễn Thị Ngọc Anh (lặn)",
+            "Đặng Văn Tới",
+            "Phạm Thành Lương",
+            "Nguyễn Văn Quyết",
+            "Nguyễn Văn Trường",
+            "Đỗ Duy Mạnh",
+            "Phạm Thành Lương",
+            "Đỗ Duy Mạnh"
+          ],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 11.12,
+          "llm_ms": 0.0,
+          "llm_cached": false,
+          "llm_used": false,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {
+            "diff": {
+              "extra": [],
+              "missing": []
+            }
+          }
+        },
+        {
+          "id": "F07-1",
+          "group": "F07",
+          "split": "fresh",
+          "kind": "answer",
+          "variant": "dau",
+          "hops": 1,
+          "direction": "reverse",
+          "question": "Danh sách vận động viên tham dự SEA Games 31",
+          "status": "answered",
+          "parser": "rules",
+          "chain": [
+            "^participates_in"
+          ],
+          "entity": "SEA Games 31",
+          "start": "m:fea8f1a9049b107c",
+          "got": [
+            "Bạc Thị Khiêm",
+            "Bạc Thị Khiêm",
+            "Lê Phương Thảo (bắn cung)",
+            "Lê Phương Thảo (bắn cung)",
+            "Nguyễn Linh Na",
+            "Nguyễn Thị Hằng (lặn)",
+            "Nguyễn Xuân Lợi",
+            "Nguyễn Đức Tuân",
+            "Nguyễn Đức Tuân",
+            "Phan Thế Gia Hiển",
+            "Zeref (Liên Quân - Saigon Phantom)",
+            "Đào Hồng Sơn (bắn cung)",
+            "Đào Hồng Sơn (bắn cung)",
+            "Đặng Hồng Sơn (boxing)",
+            "Đặng Hồng Sơn (boxing)",
+            "Đặng Thị Linh (vật cổ điển)",
+            "Đức Bảo",
+            "Đức Bảo"
+          ],
+          "want": [
+            "Nguyễn Thị Hằng (lặn)",
+            "Nguyễn Xuân Lợi",
+            "Đặng Hồng Sơn (boxing)",
+            "Đặng Thị Linh (vật cổ điển)",
+            "Nguyễn Linh Na",
+            "Lê Phương Thảo (bắn cung)",
+            "Đào Hồng Sơn (bắn cung)",
+            "Nguyễn Đức Tuân",
+            "Zeref (Liên Quân - Saigon Phantom)",
+            "Đức Bảo",
+            "Lê Phương Thảo (bắn cung)",
+            "Nguyễn Đức Tuân",
+            "Đặng Hồng Sơn (boxing)",
+            "Đức Bảo",
+            "Phan Thế Gia Hiển",
+            "Bạc Thị Khiêm",
+            "Bạc Thị Khiêm",
+            "Đào Hồng Sơn (bắn cung)"
+          ],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 9.99,
+          "llm_ms": 0.0,
+          "llm_cached": false,
+          "llm_used": false,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {
+            "diff": {
+              "extra": [],
+              "missing": []
+            }
+          }
+        },
+        {
+          "id": "F08-1",
+          "group": "F08",
+          "split": "fresh",
+          "kind": "answer",
+          "variant": "dau",
+          "hops": 1,
+          "direction": "reverse",
+          "question": "Các đơn vị trực thuộc Vingroup là gì?",
+          "status": "answered",
+          "parser": "rules",
+          "chain": [
+            "^subsidiary_of"
+          ],
+          "entity": "Vingroup",
+          "start": "m:116b9e36e5c64f4f",
+          "got": [
+            "V-Green",
+            "Vinhomes",
+            "Vinmec",
+            "Vinschool"
+          ],
+          "want": [
+            "V-Green",
+            "Vinschool",
+            "Vinmec",
+            "Vinhomes"
+          ],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 8.43,
+          "llm_ms": 0.0,
+          "llm_cached": false,
+          "llm_used": false,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {
+            "diff": {
+              "extra": [],
+              "missing": []
+            }
+          }
+        },
+        {
+          "id": "F09-1",
+          "group": "F09",
+          "split": "fresh",
+          "kind": "answer",
+          "variant": "dau",
+          "hops": 2,
+          "direction": "mixed",
+          "question": "Bằng Kiều học chung trường với những ai?",
+          "status": "answered",
+          "parser": "rules",
+          "chain": [
+            "studied_at"
+          ],
+          "entity": "Bằng Kiều",
+          "start": "00957bbe-e830-4734-b1e5-742813617e19",
+          "got": [
+            "Học viện Âm nhạc Quốc gia Việt Nam"
+          ],
+          "want": [
+            "Nhạc sĩ Đặng An Nguyên",
+            "Nguyễn Thanh Thủy (nghệ sĩ đàn tranh)",
+            "NSƯT Đinh Trang",
+            "Nguyễn Thu Hằng (Sao Mai 2015)",
+            "NSND Đồng Quang Vinh",
+            "Trần Thanh Phương",
+            "NSND Phạm Ngọc Khôi",
+            "Quỳnh Anh (ca sĩ sinh 1993)",
+            "SlimV",
+            "Du Thiên",
+            "NSƯT Tố Nga",
+            "Phạm Thu Hà",
+            "DJ SlimV",
+            "DJ SlimV",
+            "Nguyễn Trần Trung Quân",
+            "Quỳnh Anh (ca sĩ sinh 1993)",
+            "NSND Phạm Ngọc Khôi",
+            "Lê Minh Sơn",
+            "Quốc Trung",
+            "Nguyễn Quốc Trung (nhạc sĩ rock)",
+            "Lê Minh Sơn",
+            "Nghệ sĩ cello Trần Thị Mơ (hải ngoại)",
+            "NSND Rơ Chăm Phiang (Gia Rai)",
+            "Nghệ sĩ cello Trần Thị Mơ (hải ngoại)",
+            "Lê Phi Phi",
+            "Lê Phi Phi",
+            "NSND Rơ Chăm Phiang (Gia Rai)",
+            "Nhạc trưởng Lê Phi Phi",
+            "Nguyễn Thu Hằng (Sao Mai 2015)",
+            "Nguyễn Trần Trung Quân",
+            "NSƯT Tố Nga",
+            "Nhạc trưởng Lê Phi Phi"
+          ],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 9.53,
+          "llm_ms": 0.0,
+          "llm_cached": false,
+          "llm_used": false,
+          "passed": false,
+          "labels": [
+            "wrong_chain"
+          ],
+          "primary": "wrong_chain",
+          "detail": {
+            "wrong_chain": {
+              "got": [
+                "studied_at"
+              ],
+              "want": [
+                "studied_at",
+                "^studied_at"
+              ]
+            },
+            "diff": {
+              "extra": [
+                "Học viện Âm nhạc Quốc gia Việt Nam"
+              ],
+              "missing": [
+                "Nhạc sĩ Đặng An Nguyên",
+                "Nguyễn Thanh Thủy (nghệ sĩ đàn tranh)",
+                "NSƯT Đinh Trang",
+                "Nguyễn Thu Hằng (Sao Mai 2015)",
+                "NSND Đồng Quang Vinh",
+                "Trần Thanh Phương",
+                "NSND Phạm Ngọc Khôi",
+                "Quỳnh Anh (ca sĩ sinh 1993)",
+                "SlimV",
+                "Du Thiên",
+                "NSƯT Tố Nga",
+                "Phạm Thu Hà",
+                "DJ SlimV",
+                "DJ SlimV",
+                "Nguyễn Trần Trung Quân",
+                "Quỳnh Anh (ca sĩ sinh 1993)",
+                "NSND Phạm Ngọc Khôi",
+                "Lê Minh Sơn",
+                "Quốc Trung",
+                "Nguyễn Quốc Trung (nhạc sĩ rock)",
+                "Lê Minh Sơn",
+                "Nghệ sĩ cello Trần Thị Mơ (hải ngoại)",
+                "NSND Rơ Chăm Phiang (Gia Rai)",
+                "Nghệ sĩ cello Trần Thị Mơ (hải ngoại)",
+                "Lê Phi Phi",
+                "Lê Phi Phi",
+                "NSND Rơ Chăm Phiang (Gia Rai)",
+                "Nhạc trưởng Lê Phi Phi",
+                "Nguyễn Thu Hằng (Sao Mai 2015)",
+                "Nguyễn Trần Trung Quân",
+                "NSƯT Tố Nga",
+                "Nhạc trưởng Lê Phi Phi"
+              ]
+            }
+          }
+        },
+        {
+          "id": "F10-1",
+          "group": "F10",
+          "split": "fresh",
+          "kind": "answer",
+          "variant": "dau",
+          "hops": 2,
+          "direction": "mixed",
+          "question": "Nguyễn Công Nhật từng thi đấu chung đội với những cầu thủ nào?",
+          "status": "answered",
+          "parser": "rules",
+          "chain": [
+            "plays_for",
+            "^plays_for"
+          ],
+          "entity": "Nguyễn Công Nhật",
+          "start": "3d7244e6-d8b5-4dd6-aea3-dd972001ab82",
+          "got": [
+            "Huỳnh Quốc Anh",
+            "Huỳnh Quốc Anh",
+            "Lương Duy Cương",
+            "Nguyễn Hải Yến (dancesport)",
+            "Nguyễn Hồng Phúc",
+            "Nguyễn Hồng Phúc",
+            "Nguyễn Hữu Dũng (cầu thủ)",
+            "Nguyễn Thị Hằng (lặn)",
+            "Nguyễn Thị Ngọc Anh (lặn)",
+            "Nguyễn Vadim",
+            "Nguyễn Văn Quyết",
+            "Nguyễn Văn Toản (thủ môn)",
+            "Nguyễn Văn Trường",
+            "Nguyễn Văn Trường",
+            "Phan Văn Long",
+            "Phạm Hải Yến",
+            "Phạm Thành Lương",
+            "Phạm Thành Lương",
+            "Phạm Văn Cường (chính khách)",
+            "Phạm Văn Cường (esports)",
+            "Phạm Xuân Mạnh",
+            "Quế Ngọc Hải",
+            "Thành Lương",
+            "Thành Lương",
+            "Thái Thị Thảo",
+            "Thái Thị Thảo",
+            "Thạch Bảo Khanh",
+            "Thạch Bảo Khanh",
+            "Thủ môn Bùi Tiến Dũng",
+            "Trung vệ Đỗ Duy Mạnh",
+            "Trung vệ Đỗ Duy Mạnh",
+            "Đào Nhật Minh",
+            "Đặng Văn Toàn (thủ môn)",
+            "Đặng Văn Tới",
+            "Đặng Văn Tới",
+            "Đỗ Duy Mạnh",
+            "Đỗ Duy Mạnh",
+            "Đỗ Hoàng Hên",
+            "Đỗ Hùng Dũng",
+            "Đỗ Hùng Dũng"
+          ],
+          "want": [
+            "Nguyễn Thị Hằng (lặn)",
+            "Đặng Văn Toàn (thủ môn)",
+            "Đỗ Hoàng Hên",
+            "Đỗ Hùng Dũng",
+            "Phạm Hải Yến",
+            "Trung vệ Đỗ Duy Mạnh",
+            "Nguyễn Hải Yến (dancesport)",
+            "Phan Văn Long",
+            "Huỳnh Quốc Anh",
+            "Phạm Văn Cường (chính khách)",
+            "Phạm Xuân Mạnh",
+            "Nguyễn Văn Toản (thủ môn)",
+            "Quế Ngọc Hải",
+            "Đỗ Hùng Dũng",
+            "Nguyễn Hồng Phúc",
+            "Phạm Văn Cường (esports)",
+            "Trung vệ Đỗ Duy Mạnh",
+            "Lương Duy Cương",
+            "Nguyễn Văn Trường",
+            "Thái Thị Thảo",
+            "Thạch Bảo Khanh",
+            "Thạch Bảo Khanh",
+            "Nguyễn Vadim",
+            "Huỳnh Quốc Anh",
+            "Đặng Văn Tới",
+            "Nguyễn Hữu Dũng (cầu thủ)",
+            "Nguyễn Hồng Phúc",
+            "Thành Lương",
+            "Thái Thị Thảo",
+            "Đào Nhật Minh",
+            "Thủ môn Bùi Tiến Dũng",
+            "Thành Lương",
+            "Nguyễn Thị Ngọc Anh (lặn)",
+            "Đặng Văn Tới",
+            "Phạm Thành Lương",
+            "Nguyễn Văn Quyết",
+            "Nguyễn Văn Trường",
+            "Đỗ Duy Mạnh",
+            "Phạm Thành Lương",
+            "Đỗ Duy Mạnh"
+          ],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 19.08,
+          "llm_ms": 0.0,
+          "llm_cached": false,
+          "llm_used": false,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {
+            "diff": {
+              "extra": [],
+              "missing": []
+            }
+          }
+        },
+        {
+          "id": "F11-1",
+          "group": "F11",
+          "split": "fresh",
+          "kind": "answer",
+          "variant": "dau",
+          "hops": 2,
+          "direction": "mixed",
+          "question": "Ai là đồng nghiệp của Phạm Hùng Quý?",
+          "status": "answered",
+          "parser": "rules",
+          "chain": [
+            "works_for",
+            "^works_for"
+          ],
+          "entity": "Phạm Hùng Quý",
+          "start": "061d6aaa-2af9-4e8c-91d3-11f4f6a53d12",
+          "got": [
+            "Bùi Quang Ngọc (FPT)",
+            "Chân dung doanh nhân Trương Gia Bình (FPT)",
+            "Chân dung doanh nhân Trương Gia Bình (FPT)",
+            "Chân dung studio Trương Gia Bình FPT",
+            "Chân dung studio Trương Gia Bình FPT",
+            "Founders FPT Trương Gia Bình - Lê Quang Tiến",
+            "Headshot doanh nhân Trương Gia Bình FPT",
+            "Hoàng Nam Tiến (FPT Telecom/FPT)",
+            "Hoàng Nam Tiến (FPT)",
+            "Hoàng Nam Tiến (FPT)",
+            "Nguyễn Khắc Thành (FPT/ĐH FPT)",
+            "Nguyễn Khắc Thành (FPT/ĐH FPT)",
+            "Nguyễn Thành Nam",
+            "Nguyễn Thành Nam - Cựu CEO FPT, FUNiX",
+            "Trương Gia Bình",
+            "Trương Gia Bình",
+            "Trương Đình Anh",
+            "Vũ Anh Tú (FPT CTO)",
+            "Đỗ Cao Bảo (FPT)",
+            "Đỗ Cao Bảo (FPT)"
+          ],
+          "want": [
+            "Hoàng Nam Tiến (FPT Telecom/FPT)",
+            "Hoàng Nam Tiến (FPT)",
+            "Đỗ Cao Bảo (FPT)",
+            "Trương Đình Anh",
+            "Chân dung doanh nhân Trương Gia Bình (FPT)",
+            "Vũ Anh Tú (FPT CTO)",
+            "Bùi Quang Ngọc (FPT)",
+            "Chân dung studio Trương Gia Bình FPT",
+            "Chân dung doanh nhân Trương Gia Bình (FPT)",
+            "Founders FPT Trương Gia Bình - Lê Quang Tiến",
+            "Trương Gia Bình",
+            "Headshot doanh nhân Trương Gia Bình FPT",
+            "Đỗ Cao Bảo (FPT)",
+            "Chân dung studio Trương Gia Bình FPT",
+            "Nguyễn Khắc Thành (FPT/ĐH FPT)",
+            "Nguyễn Thành Nam",
+            "Hoàng Nam Tiến (FPT)",
+            "Nguyễn Khắc Thành (FPT/ĐH FPT)",
+            "Nguyễn Thành Nam - Cựu CEO FPT, FUNiX",
+            "Trương Gia Bình"
+          ],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 13.37,
+          "llm_ms": 0.0,
+          "llm_cached": false,
+          "llm_used": false,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {
+            "diff": {
+              "extra": [],
+              "missing": []
+            }
+          }
+        },
+        {
+          "id": "F12-1",
+          "group": "F12",
+          "split": "fresh",
+          "kind": "answer",
+          "variant": "dau",
+          "hops": 2,
+          "direction": "reverse",
+          "question": "Nhân viên của các công ty thành viên Vingroup gồm những ai?",
+          "status": "answered",
+          "parser": "rules",
+          "chain": [
+            "^subsidiary_of",
+            "^works_for"
+          ],
+          "entity": "Vingroup",
+          "start": "m:116b9e36e5c64f4f",
+          "got": [
+            "GS.TS.BS Trần Trung Dũng — Tổng giám đốc Hệ thống Y tế Vinmec (từ 2025)",
+            "GS.TS.BS Trần Trung Dũng — Tổng giám đốc Hệ thống Y tế Vinmec (từ 2025)",
+            "Lê Thúy Anh",
+            "Lê Thúy Anh — Chủ tịch HĐQT Vinmec (nguyên Tổng giám đốc)",
+            "Lưu Thị Ánh Xuân",
+            "Nguyễn Anh Quỳnh",
+            "Nguyễn Thu Hằng",
+            "Nguyễn Việt Quang",
+            "Nguyễn Việt Quang",
+            "Phan Hà Thủy",
+            "Phạm Thanh Thúy",
+            "Phạm Thiếu Hoa — Chủ tịch HĐQT Vinhomes (kiêm Tổng giám đốc VinSpeed từ 10/2025)",
+            "Phạm Văn Khương"
+          ],
+          "want": [
+            "Lê Thúy Anh",
+            "Phan Hà Thủy",
+            "GS.TS.BS Trần Trung Dũng — Tổng giám đốc Hệ thống Y tế Vinmec (từ 2025)",
+            "Nguyễn Thu Hằng",
+            "Phạm Thanh Thúy",
+            "Lưu Thị Ánh Xuân",
+            "Lê Thúy Anh — Chủ tịch HĐQT Vinmec (nguyên Tổng giám đốc)",
+            "Nguyễn Việt Quang",
+            "Phạm Văn Khương",
+            "Nguyễn Anh Quỳnh",
+            "Phạm Thiếu Hoa — Chủ tịch HĐQT Vinhomes (kiêm Tổng giám đốc VinSpeed từ 10/2025)",
+            "Nguyễn Việt Quang",
+            "GS.TS.BS Trần Trung Dũng — Tổng giám đốc Hệ thống Y tế Vinmec (từ 2025)"
+          ],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 11.4,
+          "llm_ms": 0.0,
+          "llm_cached": false,
+          "llm_used": false,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {
+            "diff": {
+              "extra": [],
+              "missing": []
+            }
+          }
+        },
+        {
+          "id": "F13-1",
+          "group": "F13",
+          "split": "fresh",
+          "kind": "answer",
+          "variant": "dau",
+          "hops": 3,
+          "direction": "mixed",
+          "question": "Các bạn cùng tham gia sự kiện với Nguyễn Xuân Lợi thi đấu cho câu lạc bộ nào?",
+          "status": "answered",
+          "parser": "rules",
+          "chain": [
+            "participates_in",
+            "^participates_in",
+            "plays_for"
+          ],
+          "entity": "Nguyễn Xuân Lợi",
+          "start": "029ed3ea-8765-4899-a0c7-4bbb73961d62",
+          "got": [
+            "SHB Đà Nẵng"
+          ],
+          "want": [
+            "SHB Đà Nẵng"
+          ],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 10.83,
+          "llm_ms": 0.0,
+          "llm_cached": false,
+          "llm_used": false,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {
+            "diff": {
+              "extra": [],
+              "missing": []
+            }
+          }
+        },
+        {
+          "id": "F14-1",
+          "group": "F14",
+          "split": "fresh",
+          "kind": "answer",
+          "variant": "dau",
+          "hops": 2,
+          "direction": "mixed",
+          "question": "Những người làm việc cho Vinhomes còn làm việc ở đâu nữa?",
+          "status": "answered",
+          "parser": "rules",
+          "chain": [
+            "^works_for",
+            "works_for"
+          ],
+          "entity": "Vinhomes",
+          "start": "m:d1ec267f3853fe64",
+          "got": [
+            "V-Green",
+            "Vingroup"
+          ],
+          "want": [
+            "Vingroup",
+            "V-Green"
+          ],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 11.44,
+          "llm_ms": 0.0,
+          "llm_cached": false,
+          "llm_used": false,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {
+            "diff": {
+              "extra": [],
+              "missing": []
+            }
+          }
+        },
+        {
+          "id": "F15-1",
+          "group": "F15",
+          "split": "fresh",
+          "kind": "empty",
+          "variant": "dau",
+          "hops": 1,
+          "direction": "forward",
+          "question": "Phạm Hùng Việt tốt nghiệp trường đại học nào?",
+          "status": "answered",
+          "parser": "rules",
+          "chain": [
+            "studied_at",
+            "^studied_at"
+          ],
+          "entity": "Phạm Hùng Việt",
+          "start": "0139c246-f282-423c-9263-f9e9520c1973",
+          "got": [],
+          "want": [],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 8.68,
+          "llm_ms": 0.0,
+          "llm_cached": false,
+          "llm_used": false,
+          "passed": false,
+          "labels": [
+            "wrong_chain"
+          ],
+          "primary": "wrong_chain",
+          "detail": {
+            "wrong_chain": {
+              "got": [
+                "studied_at",
+                "^studied_at"
+              ],
+              "want": [
+                "studied_at"
+              ]
+            },
+            "diff": {
+              "extra": [],
+              "missing": []
+            }
+          }
+        },
+        {
+          "id": "F16-1",
+          "group": "F16",
+          "split": "fresh",
+          "kind": "empty",
+          "variant": "dau",
+          "hops": 2,
+          "direction": "mixed",
+          "question": "Nhân viên FPT đã tốt nghiệp ở đâu?",
+          "status": "answered",
+          "parser": "rules",
+          "chain": [
+            "^works_for",
+            "studied_at"
+          ],
+          "entity": "FPT",
+          "start": "m:0e1dfbb7f4d4d6c6",
+          "got": [],
+          "want": [],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 8.64,
+          "llm_ms": 0.0,
+          "llm_cached": false,
+          "llm_used": false,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {
+            "diff": {
+              "extra": [],
+              "missing": []
+            }
+          }
+        },
+        {
+          "id": "F17-1",
+          "group": "F17",
+          "split": "fresh",
+          "kind": "ambiguous",
+          "variant": "dau",
+          "hops": 1,
+          "direction": "forward",
+          "question": "Cho mình hỏi Lê Hồng Hạnh công tác ở đâu vậy?",
+          "status": "choose",
+          "parser": "rules",
+          "chain": [
+            "works_for"
+          ],
+          "entity": "Lê Hồng Hạnh",
+          "start": null,
+          "got": [],
+          "want": [],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 7.26,
+          "llm_ms": 0.0,
+          "llm_cached": false,
+          "llm_used": false,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {}
+        },
+        {
+          "id": "F18-1",
+          "group": "F18",
+          "split": "fresh",
+          "kind": "ambiguous",
+          "variant": "dau",
+          "hops": 1,
+          "direction": "forward",
+          "question": "Hoàng Quyên có tham gia chương trình nào không?",
+          "status": "choose",
+          "parser": "rules",
+          "chain": [
+            "participates_in"
+          ],
+          "entity": "Hoàng Quyên",
+          "start": null,
+          "got": [],
+          "want": [],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 6.86,
+          "llm_ms": 0.0,
+          "llm_cached": false,
+          "llm_used": false,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {}
+        },
+        {
+          "id": "F19-1",
+          "group": "F19",
+          "split": "fresh",
+          "kind": "attribute",
+          "variant": "dau",
+          "hops": 0,
+          "direction": null,
+          "question": "Ca sĩ Bằng Kiều ra đời năm nào?",
+          "status": "answered",
+          "parser": "llm",
+          "chain": [],
+          "entity": "Bằng Kiều",
+          "start": "00957bbe-e830-4734-b1e5-742813617e19",
+          "got": [],
+          "want": [],
+          "parse_errors": [
+            "luật: không nhận ra câu hỏi cần quan hệ nào hay thuộc tính nào của thực thể"
+          ],
+          "error": null,
+          "total_ms": 9.88,
+          "llm_ms": 0.05,
+          "llm_cached": true,
+          "llm_used": true,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {}
+        },
+        {
+          "id": "F20-1",
+          "group": "F20",
+          "split": "fresh",
+          "kind": "attribute",
+          "variant": "dau",
+          "hops": 0,
+          "direction": null,
+          "question": "Nguyễn Năng An năm nay bao nhiêu tuổi?",
+          "status": "no_info",
+          "parser": "rules",
+          "chain": [],
+          "entity": "Nguyễn Năng An",
+          "start": "23f69853-b893-438a-b08c-75fad3b6bbac",
+          "got": [],
+          "want": [],
+          "parse_errors": [],
+          "error": "graph không có thông tin ngày hoặc năm sinh của \"Nguyễn Năng An\"",
+          "total_ms": 7.67,
+          "llm_ms": 0.0,
+          "llm_cached": false,
+          "llm_used": false,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {}
+        },
+        {
+          "id": "F21-1",
+          "group": "F21",
+          "split": "fresh",
+          "kind": "overview",
+          "variant": "dau",
+          "hops": 0,
+          "direction": null,
+          "question": "Michael Lohscheller là người như thế nào?",
+          "status": "answered",
+          "parser": "llm",
+          "chain": [],
+          "entity": "Michael Lohscheller",
+          "start": "ac816f65-e6ff-41b1-9e60-0456dd1e7f82",
+          "got": [
+            "VinFast",
+            "Vingroup"
+          ],
+          "want": [],
+          "parse_errors": [
+            "luật: không nhận ra câu hỏi cần quan hệ nào hay thuộc tính nào của thực thể"
+          ],
+          "error": null,
+          "total_ms": 11.98,
+          "llm_ms": 0.03,
+          "llm_cached": true,
+          "llm_used": true,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {}
+        },
+        {
+          "id": "F22-1",
+          "group": "F22",
+          "split": "fresh",
+          "kind": "out_of_scope",
+          "variant": "dau",
+          "hops": 0,
+          "direction": null,
+          "question": "Giá vé xem trận Hà Nội FC cuối tuần này bao nhiêu?",
+          "status": "error",
+          "parser": null,
+          "chain": null,
+          "entity": null,
+          "start": null,
+          "got": [],
+          "want": [],
+          "parse_errors": [],
+          "error": "không liên quan tới graph",
+          "total_ms": 7.61,
+          "llm_ms": 0.02,
+          "llm_cached": true,
+          "llm_used": true,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {}
+        },
+        {
+          "id": "F23-1",
+          "group": "F23",
+          "split": "fresh",
+          "kind": "out_of_scope",
+          "variant": "dau",
+          "hops": 0,
+          "direction": null,
+          "question": "Viết giúp tôi một bài thơ về mùa thu",
+          "status": "error",
+          "parser": null,
+          "chain": null,
+          "entity": null,
+          "start": null,
+          "got": [],
+          "want": [],
+          "parse_errors": [],
+          "error": "không liên quan tới graph",
+          "total_ms": 9.47,
+          "llm_ms": 0.04,
+          "llm_cached": true,
+          "llm_used": true,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {}
+        },
+        {
+          "id": "F24-1",
+          "group": "F24",
+          "split": "fresh",
+          "kind": "out_of_scope",
+          "variant": "dau",
+          "hops": 0,
+          "direction": null,
+          "question": "Công ty nào có nhiều nhân viên nhất?",
+          "status": "error",
+          "parser": null,
+          "chain": null,
+          "entity": null,
+          "start": null,
+          "got": [],
+          "want": [],
+          "parse_errors": [],
+          "error": "không liên quan tới graph",
+          "total_ms": 4.6,
+          "llm_ms": 0.02,
+          "llm_cached": true,
+          "llm_used": true,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {}
+        }
+      ]
+    }
+  },
+  "skipped": [],
+  "llm_calls": 29,
+  "questions": {
+    "n": 25,
+    "groups": 24,
+    "kinds": {
+      "answer": 15,
+      "empty": 2,
+      "ambiguous": 2,
+      "attribute": 2,
+      "overview": 1,
+      "out_of_scope": 3
+    },
+    "splits": {
+      "fresh": 25
+    }
+  }
+}

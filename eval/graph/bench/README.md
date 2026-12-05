@@ -1,0 +1,323 @@
+# eval/graph/bench
+
+Bộ câu hỏi tiếng Việt có đáp án độc lập, để chấm bộ phân tích câu hỏi (`src/graph/nl.py`) và engine (`src/graph/engine.py`) ở bốn chế độ `rules`, `llm`, `auto`, `pick`. Bốn bộ, hai dataset:
+
+| Bộ | Dataset | Câu | Nhóm | Thư mục |
+|---|---|---|---|---|
+| silver | `eval/graph/silver` (97 node, 85 quan hệ, cạnh do Claude gán) | 55 | 35 | `eval/graph/bench/` |
+| mockb | `eval/graph/mockb` (898 node, 976 quan hệ, dựng từ `data/branch_B.jsonl`, xem `eval/graph/mockb/README.md`) | 120 | 80 | `eval/graph/bench/mockb/` |
+| mockb sinh | cùng graph mockb; đường đi lấy mẫu từ graph, câu do máy ghép (không ai viết tay) | 324 | 108 | `eval/graph/bench/mockb/generated/` |
+| mockb chức vụ | cùng graph mockb; câu có chức vụ, thành tích, vị trí ("Ai là chủ tịch Vingroup?"), khung câu cố định | 159 | 55 | `eval/graph/bench/mockb/roles/` |
+
+Silver dùng cho kiểm thử hồi quy trên graph nhỏ, chạy nhanh. Mockb có hub lớn (một tổ chức 57 người), tên trùng hẳn, thuộc tính `birth_year`, nên lộ ra lỗi mà silver không có.
+
+**Đáp án chưa người duyệt.** Mọi câu mang `review: claude-mock` cho tới khi có người chấm bằng `review.html`: node xuất phát, chuỗi quan hệ và tập node cuối do Claude ghi, dựa trên cạnh cũng do Claude gán (silver) hoặc do luật trích (mockb). Cần người đọc lại trước khi coi là gold.
+
+## Nội dung
+
+| File | Nội dung |
+|---|---|
+| `make_bench.py` | SPEC của silver (câu hỏi, node xuất phát, chuỗi) và hàm tự tính đáp án trên graph. `--dataset mockb` dùng `spec_mockb.py`. Sinh `questions.yaml` |
+| `spec_mockb.py` | SPEC của mockb, gồm tập `fresh` (cuối file) |
+| `questions.yaml`, `mockb/questions.yaml` | Câu hỏi đã sinh. Không sửa tay |
+| `make_generated.py`, `mockb/generated/` | Bộ thứ ba: câu hỏi sinh từ đường đi trong graph mockb, không ai viết tay (xem phần Bộ sinh từ đường đi) |
+| `make_roles.py`, `mockb/roles/` | Bộ thứ tư: câu hỏi lọc theo thuộc tính của cạnh (xem phần Lọc theo chức vụ, thành tích, vị trí) |
+| `make_review.py`, `review.html`, `mockb/review.html` | Trang để người duyệt chấm đáp án (mở thẳng trong trình duyệt, không cần mạng) |
+| `reviews.json`, `mockb/reviews.json` | Kết quả chấm xuất từ `review.html` (chưa có cho tới khi có người chấm) |
+| `baseline/nlbench.{json,md}`, `mockb/baseline/nlbench.{json,md}` | Kết quả lần chạy cuối của ba chế độ; `json` dùng làm mốc hồi quy |
+| `baseline/before-fixes/`, `baseline/before-mockb/`, `mockb/baseline/before-tuning/`, `mockb/baseline/fresh-once/` | Các lần chạy trước, để so trước và sau (xem phần Kết quả) |
+| `mockb/generated/baseline/nlbench.{json,md}`, `.../dev-before-pick-tuning/`, `.../dev-after-pick-tuning/` | Bộ sinh: lần chạy `test` duy nhất của cả bốn chế độ; dev trước và sau khi chỉnh `pick` |
+
+## Quy ước
+
+- **Nhóm và tập.** Các biến thể của một câu chung `group`, chung đáp án, chung tập. Chia theo nhóm, phân tầng theo loại câu (`kind`), xếp theo băm md5, xen kẽ `dev` và `test`. Chỉnh luật và prompt trên `dev`; `test` chỉ để chấm. Mockb có thêm tập `fresh`: nhóm viết sau khi luật đã chỉnh xong, khai sẵn tập, chỉ chạy một lần để báo số.
+- **Đáp án độc lập.** `make_bench.py` tự duyệt cạnh, không dùng `query.py`, `nl.py`, Cypher hay Neo4j. Ngữ nghĩa như `query.py`: kết quả không lặp, không gồm node xuất phát, một cạnh không đi hai lần trong một đường. Cạnh trùng lặp (cùng loại, nguồn, đích) tính là một; chỗ nào cách tính này làm đáp án khác Cypher thì ghi vào `note`. Test so với `query.traverse` trên mọi câu có chuỗi.
+- **Đạt hay không.**
+  - `answer` và `empty`: đúng node xuất phát, đúng chuỗi, đúng tập node cuối. Danh sách dài hơn giới hạn (mặc định 50) chỉ đạt khi engine báo `truncated` và mọi dòng trả về đều đúng.
+  - `ambiguous`: engine phải hỏi lại (`status: choose`) với đúng tập ứng viên. Chỉ báo "cùng tên gốc còn ..." mà vẫn trả lời là sai (`flagged_only`); người dùng đã gõ phần phân biệt trong ngoặc thì không được hỏi lại (`false_ask`).
+  - `out_of_scope`: engine phải từ chối (`error`, `not_found` hoặc `no_info`); trả về các quan hệ quanh thực thể tính là sai.
+  - `attribute` (mockb): `expected_value` là giá trị graph đang lưu. Có giá trị thì phải trả đúng giá trị đó; `null` nghĩa là graph không có, phải trả `no_info`, trả số khác là đoán bừa.
+  - `overview` (mockb): câu chỉ nêu thực thể ("X là ai?"), engine phải hiểu là hỏi tổng quan (chuỗi rỗng).
+- **Nhãn lỗi.** `no_plan`, `wrong_node`, `wrong_chain`, `wrong_filter`, `attribute`, `ambiguity`, `scope`, `extra_results`, `missing_results`; định nghĩa đầy đủ ở đầu `src/graph/nlbench.py`. Thừa hay thiếu kết quả chỉ gán khi node xuất phát và chuỗi đều đúng.
+
+## Bộ sinh từ đường đi (`mockb/generated/`)
+
+Hai bộ trên do cùng một người (Claude) viết câu hỏi, đáp án và luật, nên dù tách dev, test, fresh thì điểm của luật vẫn là
+điểm tự chấm. Bộ này bỏ khâu viết tay câu hỏi, đáp án và luật:
+
+1. Lấy mẫu ngẫu nhiên (hạt giống cố định) đường đi 1 đến 3 bước, cả xuôi và ngược, trên cạnh thật của graph mockb; thêm một
+   phần nhỏ chuỗi hợp lệ theo ontology mà cho kết quả rỗng. Bỏ quan hệ đối xứng (`spouse_of`: bộ chấm so chuỗi từng ký tự).
+2. Node xuất phát phải có tên duy nhất (cả khi bỏ dấu) và không dài hơn 45 ký tự, để câu hỏi không mơ hồ.
+3. Đáp án = `expected_nodes` (duyệt thẳng cạnh, như hai bộ trên). Tối đa 40 đáp án mỗi câu.
+4. **Câu hỏi do máy ghép, không do LLM viết.** Thử cho LLM viết câu từ đường đi đã thất bại: gpt-4o-mini rút gọn chuỗi 3 bước
+   thành 1 bước và đảo chiều, còn bước kiểm lại bằng cùng model chấp nhận chính những câu sai đó. Thiết kế hiện tại:
+   - LLM chỉ viết, một lần cho mỗi quan hệ, hai danh sách cách nói: `afters` (cụm động từ: "làm việc tại") và `nouns` (danh từ vai
+     trò của đối tượng: "nơi làm việc"). Prompt nêu rõ A là chủ thể, B là đối tượng và đưa câu điền chỗ trống.
+   - **Chiều nằm ở ngữ pháp, không do LLM quyết định.** Bước ngược (X là đối tượng): `<danh từ loại> <after> X` ("những người
+     làm việc tại X"). Bước xuôi (X là chủ thể): `<noun> của X` ("nơi làm việc của X"). X luôn đứng cuối cụm, bước sau lồng vào
+     chỗ của X, nên câu 3 bước có đủ 3 bước theo cấu trúc và không thể bị rút gọn.
+   - Mỗi cách nói của LLM được kiểm trên 3 cặp tên (cạnh thật có tên rời nhau; thiếu thì tên giả cùng loại node): câu "A <cách nói> B"
+     hoặc "B là <noun> của A" phải CÙNG NGHĨA với "A <nhãn> B", và câu đối chứng đảo chủ thể với đối tượng phải KHÁC NGHĨA. Cần đạt
+     ít nhất 2/3 cặp. Đối chứng chặn thói luôn trả lời "cùng nghĩa". Quan hệ nào không còn đủ 3 cách nói mỗi loại thì bị loại khỏi bộ
+     (không hạ ngưỡng). Lần sinh hiện tại giữ cả 6 quan hệ có cạnh: `works_for`, `plays_for`, `studied_at`, `participates_in`,
+     `part_of`, `subsidiary_of`. `owns`, `develops`, `organizes`, `hosts` không có cạnh trong mockb nên không xuất hiện.
+   - Một lượt LLM nữa thẩm định hai câu có khung câu thật của từng nhóm có nghĩa rõ ràng không; chỉ nhóm cả hai câu hợp lý mới giữ.
+   - Ba biến thể mỗi nhóm: `dau` ("Cho biết ..."), `dien_dat` ("Hãy liệt kê ...", cách nói khác), `khong_dau` (cụm trần, bỏ dấu, chữ thường).
+5. Chia dev và test theo nhóm, xen kẽ trong từng (loại, số bước). Phản hồi LLM lưu ở `generated/llm_cache.json`: chạy lại
+   `make_generated.py` ra đúng bộ cũ, không gọi mạng (`--check` kiểm điều đó).
+
+```bash
+python eval/graph/bench/make_generated.py                          # cần CLOUD_* hợp lệ trong .env; ghi generated/questions.yaml
+python eval/graph/bench/make_generated.py --check                  # dựng lại từ bộ nhớ đệm, so với file đã ghi
+python eval/graph/bench/make_review.py --dataset mockb-gen         # review.html để người đọc và chấm từng nhóm
+python -m src.graph nlbench --ontology eval/graph/mockb --questions eval/graph/bench/mockb/generated/questions.yaml --split dev --modes rules,llm,auto,pick
+```
+
+Bộ hiện có 324 câu, 108 nhóm (dev 165 câu, test 159 câu): trả lời 1 bước 26 nhóm, 2 bước 40, 3 bước 30; rỗng 1 bước 5, 2 bước 7.
+Số bước chia theo quan hệ rất lệch (theo cạnh có trong graph): `works_for` 72 bước, `participates_in` 49, `studied_at` 47,
+`plays_for` 40, `subsidiary_of` 4, `part_of` 3, nên hai quan hệ cuối gần như chưa được đo.
+
+**Điểm yếu đã biết, cần người duyệt:**
+- (a) Câu ghép đúng nghĩa theo cấu trúc nhưng cứng và hơi lạ ("những người tham gia học đơn vị công tác của X"): người dùng thật sẽ
+  hỏi tự nhiên hơn, nên điểm trên bộ này có thể thấp hơn hoặc lệch so với điểm trên câu thật.
+- (b) Cách nói do LLM viết và LLM kiểm cùng một họ model, nên bước kiểm nghĩa có thể nhận cách nói lỏng hơn nhãn gốc (ví dụ
+  "được sở hữu bởi" được nhận làm cách nói của `part_of`). Chiều thì đã chặn bằng đối chứng và ngữ pháp, nghĩa chính xác thì chưa.
+- (c) Mẫu được chọn: chỉ nhóm cả hai câu "hợp lý" mới được giữ, nên câu quá kỳ quặc đã bị loại (lần sinh này chỉ loại 1 nhóm).
+- (d) `llm` và `pick` cùng họ model với người viết cách nói, nên lỗi có thể tương quan. Mọi câu mang `review: llm-generated` cho
+  tới khi có người chấm bằng `review.html`.
+- (e) Đường đi lấy mẫu ngẫu nhiên không phản ánh tần suất câu hỏi thật.
+
+Ưu điểm so với hai bộ trên: không ai tuyển câu hỏi theo luật đang có, và luật, prompt `llm`, prompt `pick` chưa từng thấy bộ này.
+
+**Kỷ luật đo cho bộ này:** chạy `--split dev` để xem lỗi và chỉnh `pick`; KHÔNG chạy `--split test` cho tới khi hết chỉnh,
+rồi chạy đúng một lần cho cả bốn chế độ và ghi số đó. `rules`, `llm`, `auto` không được chỉnh theo bộ này; số của chúng là
+số đo nguyên trạng.
+
+**Trạng thái:** đã sinh, `--check` khớp, `review.html` đã dựng (chưa người nào chấm). Đã đo: dev (chỉnh `pick`) rồi `test` đúng một lần, số ở phần Kết quả. Tập `test` này giờ đã dùng; chạy lại để chỉnh tiếp thì số sau đó không còn là số đo sạch.
+
+## Bộ phân tích `pick` (`src/graph/pick.py`)
+
+Lỗi còn lại của chế độ `llm` (mockb: 14 sai chuỗi, 6 kế hoạch vẫn không hợp lệ sau một lần thử lại, 0/8 ở câu 3 bước)
+phần lớn là chuỗi đúng kiểu nhưng sai nghĩa: sai chiều `^`, thiếu hoặc thừa bước. Trình kiểm tra kiểu không bắt được.
+`pick` đổi việc của LLM:
+
+- Ontology sinh danh sách bước có chiều (mockb: 21 bước, mã `S1`...). Mỗi bước có nhãn là danh từ chỉ KẾT QUẢ:
+  `công ty mẹ` và `công ty con`, `nơi làm việc` và `người làm việc ở đó`. LLM chọn mã bước theo thứ tự, không viết `^`.
+- LLM khai thêm `answer_type` (loại node câu hỏi đang hỏi). Code kiểm chuỗi kết thúc đúng loại đó; chọn nhầm chiều thường
+  đổi loại kết quả nên bị bắt, LLM nhận lỗi và sửa một lần (cùng vòng thử lại với `llm`).
+- Phần còn lại giữ nguyên: thực thể phải có trong graph, bước đầu phải hợp loại node của thực thể (`nl.check_chain`).
+- Chỉ nhãn danh từ (một dòng mỗi quan hệ, `STEP_NOUNS`) và vài ví dụ sinh từ ontology là nội dung tiếng Việt; không có cụm từ
+  của câu hỏi nào trong code. Ví dụ trong prompt có một chuỗi 3 bước (`plays_for → ^plays_for → plays_for`) giống dạng của
+  câu `M27` ở mockb: số của `pick` trên mockb thủ công vì thế không sạch, dùng bộ sinh để so.
+
+Chế độ chạy được ở CLI (`--mode pick`, `--modes rules,llm,auto,pick`) và trong UI ("LLM chọn bước trong danh sách (pick)").
+Mặc định `nlbench` vẫn chạy ba chế độ cũ. Số đo của `pick` ở phần Kết quả (bộ sinh); 33 test với LLM giả kiểm danh sách bước,
+giải mã mã bước, kiểm loại node và `answer_type`, thử lại và đường `nl.parse(mode="pick")`.
+
+**Một vòng chỉnh trên dev** (bộ sinh, dev 165 câu, `pick` từ 49 lên 78 câu đạt): lần đo đầu cho thấy 21 câu có chuỗi bắt đầu bằng
+một bước không đi được từ loại node của thực thể (ví dụ `organizes` cho một Event), và model hay thêm bước thừa vì nhãn có chữ
+"đó" ("người tham gia sự kiện đó") làm nó tưởng phải có bước tạo ra "sự kiện đó". Sửa, đều sinh từ ontology chứ không thêm cụm
+từ của câu hỏi nào: (1) danh sách bước xếp theo loại node đang đứng ("Đang ở Event: ...", mỗi dòng ghi loại node sau bước);
+(2) prompt dặn bước đầu chọn từ nhóm loại của thực thể, nhãn "đó" nói về node đang đứng, câu một quan hệ là một bước;
+(3) decoder đối chiếu `entity_type` mà LLM khai với bước đầu, và từng bước với loại bước trước cho ra; sai thì LLM nhận lỗi kèm
+các bước đi tiếp được từ đó và sửa một lần. Sau vòng này vẫn còn lỗi, chủ yếu ở câu lồng nhau: model thêm hoặc bỏ một bước.
+Kết quả LLM dao động giữa các lần gọi: cùng câu dev một bước có lúc ra chuỗi đúng, có lúc thêm bước thừa.
+
+## Lọc theo chức vụ, thành tích, vị trí (`mockb/roles/`)
+
+Câu "Ai là chủ tịch tập đoàn Vingroup?" cần lọc theo thuộc tính của CẠNH `works_for` (`role`), không chỉ đi theo loại quan hệ.
+Dữ liệu có đáp án (Phạm Nhật Vượng, `role` "Chủ tịch Hội đồng quản trị") nhưng tầng truy vấn trước đây không có cách lọc cạnh nên
+trả cả 40 người làm ở Vingroup hoặc từ chối. Nay mỗi kế hoạch có thêm `filters`, mỗi bộ lọc gắn vào MỘT bước của chuỗi:
+`{"step": 0, "attribute": "role", "value": "chủ tịch"}`. Ba cặp lọc được, đều do ontology khai ở `attributes` của quan hệ:
+`works_for.role` (chức vụ), `participates_in.role` (thành tích: "huy chương vàng"), `plays_for.position` (vị trí: "thủ môn").
+
+- **Khớp.** Giá trị trên cạnh bằng cụm hỏi hoặc bắt đầu bằng cụm hỏi rồi một từ nữa, sau khi bỏ dấu và chữ hoa ("chủ tịch" khớp
+  "Chủ tịch" và "Chủ tịch Hội đồng quản trị"). "Chủ tịch" khác "Phó Chủ tịch"; "giám đốc" khác "Tổng giám đốc". Không có bảng
+  từ đồng nghĩa: "CEO" và "Tổng giám đốc" là hai giá trị. Cypher so trên thuộc tính `key_role`, `key_position` (giá trị đã chuẩn hóa)
+  mà `store.rel_props` ghi lúc nạp; giá trị cụm hỏi đi qua tham số (`$role_0`), không nối vào chuỗi Cypher.
+- **Luật.** Từ vựng lấy từ chính dữ liệu (`index.filter_values`), cụm dài nhất trọn từ, nằm ngoài tên thực thể. Câu không nói quan hệ
+  nào ngoài chức vụ thì chuỗi suy ra từ quan hệ mang giá trị và loại node của thực thể. Từ chối (ParseError, để `auto` hỏi LLM) khi:
+  có "cựu/nguyên" (dữ liệu không phân biệt hiện tại và đã nghỉ), từ đứng trước làm cụm thành giá trị không có trong dữ liệu, thực thể
+  chỉ khớp theo từng từ ("chủ tịch nước của Việt Nam" không được trả chủ tịch của một hội có chữ "Việt Nam" trong tên).
+- **LLM và pick.** Thêm trường `filter` vào JSON; prompt nói quan hệ nào lọc được; `filter.step` đếm từ 1, bỏ trống thì áp vào bước
+  cuối mang thuộc tính đó. `pick` ghi thêm "lọc theo role (chức vụ)" sau mỗi bước lọc được. Tên thực thể LLM chép thừa ("tập đoàn
+  Vingroup") được thu lại về cụm có node khớp trong câu.
+- **Hiển thị.** UI và CLI hiện bộ lọc trên tuyến đi, cột Chức vụ / Thành tích / Vị trí (giá trị thật trên cạnh đã chọn), và Cypher
+  có điền sẵn tham số. Lọc ra rỗng thì ghi chú liệt kê giá trị mà cạnh của node có ("Chức vụ có ghi ở node này: Phó Chủ tịch (3) ...").
+- **Chưa hỗ trợ.** Ngày (`start_date`, `end_date`): "chủ tịch năm 2010", "cựu chủ tịch" bị từ chối. Đồng nghĩa. Mỗi câu
+  một bộ lọc (luật và LLM đều chỉ đọc một; `query.py` nhận danh sách nên mở rộng được). Hai node trùng tên (dữ liệu mockb có hai "Phạm Nhật
+  Vượng") vẫn hỏi lại người dùng chọn như mọi câu khác.
+- **Database cũ.** Database nạp bằng bản trước chưa có `key_role`. Engine phát hiện (`missing_filter_keys`) và báo cách sửa thay
+  vì trả rỗng: `python -m src.graph load --in eval/graph/mockb --ontology eval/graph/mockb` (không `--reset`, nạp lại là idempotent).
+
+- **Thuộc tính hiện trên kết quả.** "Tuổi của chủ tịch Vingroup", "năm sinh của những người làm việc ở X": chuỗi và bộ lọc tìm ra
+  người, `plan.attribute` (intent vẫn là `relation`) làm mỗi dòng kết quả có thêm cột thuộc tính; node không có thì để trống
+  ("—"), không đoán. Cypher có thêm cột `t.attributes_json`. Tuổi không lưu trong graph: tính từ `birth_year` (hoặc năm trong
+  `birth_date`) và năm hiện tại, kèm ghi chú "chưa tính theo ngày sinh nên có thể lệch một tuổi". Tìm thuộc tính trong câu đã bỏ
+  tên thực thể và cụm chức vụ ("Nhà hát Cải lương", "Lương Duy Cương" không còn thành thuộc tính "lương"). Hệ quả với bộ sinh: 3
+  câu `G030` ("Cho biết cuộc tranh tài của Lương Duy Cương", trước đây luật hiểu nhầm là hỏi lương) nay bị luật từ chối thay vì trả
+  `no_info`; số `auto` ghi ở phần Kết quả của bộ sinh là trước thay đổi này. Chưa có câu hỏi của bộ chức vụ nào kiểm phần này
+  (không dựng lại `roles/` để khỏi xáo trộn việc chia dev/test); kiểm bằng test và trên Neo4j thật.
+
+**Bộ câu hỏi** (`make_roles.py`, không gọi LLM, không dùng engine): 55 nhóm, mỗi nhóm 2-3 biến thể (có dấu, khung khác, không dấu).
+Đáp án là tập node lấy từ danh sách cạnh thô bằng so khớp chữ viết riêng ở file này; test đối chiếu thêm với `query.traverse` có bộ
+lọc. Nhóm: chức vụ trên `works_for` (từ tổ chức và từ người), vị trí trên `plays_for`, thành tích trên `participates_in`; câu rỗng
+(thực thể có cạnh nhưng không ai mang chức vụ đó); 6 nhóm đối chứng KHÔNG có chức vụ (bắt lỗi lọc thừa); 4 câu ngoài phạm vi
+("cựu chủ tịch", "chủ tịch nước", "cựu thủ môn") phải bị từ chối. Hai câu người dùng đã báo luôn ở `dev` vì đã được nhìn khi
+thiết kế. Không cặp (thực thể, bộ lọc) nào ở cả hai tập. Chấm thêm nhãn `wrong_filter`: thiếu bộ lọc, sai giá trị hoặc bước, hoặc
+thêm bộ lọc vào câu không hỏi chức vụ; câu của các bộ khác không ghi `filters` nên bộ lọc thừa ở đó bị tính sai.
+
+**Kết quả đo** (2026-12-06, Neo4j thật đang nạp mockb, gpt-4o-mini; lệnh ở phần Chạy). Số câu đạt:
+
+| | rules | llm | auto | pick |
+|---|---|---|---|---|
+| `dev` (83 câu), lần đầu, trước khi gắn luật vào kế hoạch LLM | 83 | 65 | 79 | 46 |
+| `dev`, vòng 2: prompt có gợi ý giá trị lọc lấy từ dữ liệu, suy thuộc tính từ quan hệ, chặn "cựu/nguyên" ở đường LLM | 83 | 73 | 83 | 61 |
+| `dev`, vòng 3: thêm `reconcile_filters` (luật điền hoặc sửa bộ lọc của kế hoạch LLM và pick) | 83 | 79 | 83 | 75 |
+| **`test` (76 câu), chạy MỘT lần sau vòng 3, không chỉnh gì sau đó** (`roles/baseline/test-once/`) | **73** | **71** | **74** | **61** |
+
+Chỉ số `test` là số chưa chỉnh theo bộ này; các dòng `dev` đã bị chỉnh. Cụ thể: luật được viết khi đã xem `dev` (83/83 từ lần đầu
+là số đã chỉnh, không phải khả năng tổng quát), prompt và các bước chặn của `llm`/`pick` được chỉnh qua ba vòng trên `dev`. Bộ chỉ có
+ba cặp quan hệ-thuộc tính và khung câu cố định do người viết, nên 74/76 của `auto` không nói gì về câu hỏi tự do. Tập `test` này đã
+dùng: chỉnh tiếp theo nó thì phải khai là nhiễm.
+
+Nhãn `wrong_filter` bằng 0 ở cả bốn chế độ, cả hai tập: bộ lọc chức vụ không phải chỗ hỏng. Lỗi trên `test`, không sửa:
+
+- **R052 "Ai là chủ tịch nước của Việt Nam?" (ngoài phạm vi; `llm`, `auto`, `pick` sai cả 2 biến thể).** Luật từ chối đúng (không có node
+  "Việt Nam"), nhưng `auto` chuyển sang LLM, LLM đưa `^works_for` với thực thể "Việt Nam" và engine hỏi lại người dùng chọn node thay vì
+  từ chối. Chưa trả đáp án sai nhưng cũng không từ chối: lỗi thật của đường LLM với câu có chức vụ mà thực thể không có trong dữ liệu.
+- **R007 "Ai có thành tích vô địch tại SEA Games 32?" (`rules` sai 3/3).** Một cụm trong câu được luật hiểu thành `spouse_of` nên báo
+  không có kế hoạch hợp lệ; `auto` nhờ LLM nên vẫn đúng.
+- **`llm` 5 câu**: R052 (2), R010-3 (`^works_for` thay vì `^plays_for`), R034 (2, chuỗi sai kiểu qua `owns` hoặc `subsidiary_of`).
+- **`pick` 15 câu**: 9 `no_plan` (bước đi từ sai loại node: câu thành tích tại SEA Games, huấn luyện viên và thủ môn của đội, "các tổ
+  chức mà X giữ chức ..."), 4 `wrong_chain`, 2 R052. Câu từ tổ chức sang người vẫn là điểm yếu của `pick`, như đã ghi ở bộ sinh.
+
+Luật không thêm bộ lọc vào câu nào của bộ mockb (120) và bộ sinh (324) (kiểm offline khi thêm tính năng). Test hồi quy
+`RulesRegressionTest` đạt trên cả silver và mockb với Neo4j thật; 391 test của `src/graph` đạt với `NEO4J_TEST=1`.
+
+## Chấm đáp án (người duyệt)
+
+```bash
+python eval/graph/bench/make_review.py                    # silver; mở review.html bằng trình duyệt
+python eval/graph/bench/make_review.py --dataset mockb    # mockb; eval/graph/bench/mockb/review.html
+```
+
+Mỗi nhóm hiện: các biến thể câu hỏi, node xuất phát, chuỗi quan hệ, từng node đáp án kèm đường đi và câu bằng chứng nguyên văn. Chọn Đúng, Sai hoặc Nghi ngờ; tích node thừa; ghi node thiếu và ghi chú. Kết quả tự lưu trong trình duyệt. Xong thì bấm **Xuất JSON**, lưu thành `reviews.json` cạnh `questions.yaml` của bộ đó, rồi:
+
+```bash
+python eval/graph/bench/make_bench.py                     # hoặc thêm --dataset mockb
+```
+
+Nhóm bị chấm Sai (`rejected`) bị bỏ khỏi điểm của `nlbench` cho tới khi sửa SPEC và chấm lại. Các trang `review.html` chứa tên và mô tả người thật từ bản ghi: giữ cục bộ, không đăng lên nơi công khai. Trang mockb chưa mở thử trong trình duyệt thật, chỉ chạy qua jsdom (dựng đủ 80 thẻ, lọc, hiện thuộc tính).
+
+## Chạy
+
+```bash
+# Database chỉ chứa một bộ một lúc; bench không nạp, không xóa gì và dừng nếu nạp nhầm bộ (đọc _Meta.dataset)
+python -m src.graph load --in eval/graph/silver --ontology eval/graph/silver --reset
+python -m src.graph nlbench                                         # silver; rules, llm, auto; llm cần CLOUD_* trong .env
+
+python -m src.graph load --in eval/graph/mockb --ontology eval/graph/mockb --reset
+python -m src.graph nlbench --questions eval/graph/bench/mockb/questions.yaml
+
+python -m src.graph load --in eval/graph/mockb --ontology eval/graph/mockb     # database cũ: thêm key_role, không --reset
+python -m src.graph nlbench --questions eval/graph/bench/mockb/roles/questions.yaml --split dev    # bộ chức vụ
+python eval/graph/bench/make_roles.py --check                       # bộ chức vụ còn khớp graph không
+
+python -m src.graph nlbench --modes rules                           # không gọi mạng
+python -m src.graph nlbench --modes pick                            # LLM chọn bước trong danh sách (pick.py)
+python -m src.graph nlbench --split dev --save out/reports          # dev | test | fresh | all
+python -m src.graph nlbench --modes rules --baseline eval/graph/bench/baseline/nlbench.json   # mã 1 nếu có hồi quy
+
+python eval/graph/bench/make_bench.py --check                       # đáp án đã ghi còn khớp silver không (--dataset mockb: mockb)
+python -m unittest src.graph.tests.test_nlbench src.graph.tests.test_nl
+```
+
+`llm` và `auto` gửi câu hỏi và danh sách quan hệ lên endpoint trong `.env`, không gửi dữ liệu graph. `auto` chạy luật trước và chỉ hỏi LLM khi luật không nhận ra câu hỏi, hoặc nhận ra mà còn sót một từ chỉ quan hệ (`cùng`, `chung`, `đồng`; xem `HINT_WORDS` trong `nl.py`). Hai chế độ dùng chung một bộ nhớ đệm phản hồi trong một lần chạy, nên latency của câu trúng bộ nhớ đệm không được tính. Kết quả LLM khác nhau giữa các lần chạy (cùng tập fresh được llm 22/25 rồi 21/25); baseline là một lần chạy.
+
+Chạy test Neo4j (`NEO4J_TEST=1`) nạp đè database bằng fixtures, silver rồi mockb. Sau đó nạp lại bộ cần dùng.
+
+## Kết quả (gpt-4o-mini)
+
+### Silver, 55 câu
+
+| | Trước khi sửa engine | Sau khi sửa engine | Sau vòng mockb |
+|---|---|---|---|
+| rules | 47/55 | 54/55 | 55/55 |
+| llm | 20/55 | 42/55 | 42/55 |
+| auto | 26/55 | 54/55 | 55/55 |
+
+Cột cuối chạy sau khi thêm cụm từ cho luật, nên 55/55 của rules và auto là số đã chỉnh theo bộ này (cả hai tập), không phải số tổng quát; `llm` không đổi vì prompt không đổi. Câu sai cuối cùng của vòng trước (`B22`, "cùng tập đoàn") nay luật hiểu đúng nhờ cụm "cùng tập đoàn" và thứ tự mệnh đề quan hệ ("công ty mà X làm việc").
+
+### Mockb, 120 câu (dev 46, test 49, fresh 25)
+
+| | Trước khi chỉnh luật (đã sửa engine) | Cuối cùng | Fresh, chạy một lần |
+|---|---|---|---|
+| rules | 78/95 (dev 38/46, test 40/49) | 113/120 (dev 46/46, test 49/49, fresh 18/25) | 17/25 |
+| llm | 76/95 (dev 32/46, test 44/49) | 97/120 (dev 32/46, test 44/49, fresh 21/25) | 22/25 |
+| auto | 88/95 (dev 42/46, test 46/49) | 119/120 (dev 46/46, test 49/49, fresh 24/25) | 23/25 |
+
+**Chỉ cột Fresh một lần là số chưa bị chỉnh theo.** 100% của rules và auto trên dev và test là số đã chỉnh theo chính các câu đó, không nói được luật tổng quát tới đâu. Số trung thực cho cách nói mới: rules 17/25, auto 23/25, llm 22/25. Sau lần chạy fresh còn hai sửa nữa (chữ "học" trong "đại học" bị nhận là động từ; cơ chế từ chỉ quan hệ chưa dùng thì hỏi LLM), nên cột "Cuối cùng" của fresh (rules 18/25, auto 24/25) cũng đã bị nhiễm.
+
+Lỗi `rules` còn lại ở fresh: các cụm chưa có (đầu quân cho, tranh tài, ra đời năm nào, "là cựu sinh viên của trường nào", "là người như thế nào") và "học chung trường" (luật nhận "học", bỏ sót "chung"; auto hỏi LLM nhờ cơ chế từ chỉ quan hệ). Lỗi `auto` còn lại: `F03` ("tranh tài tại những kỳ SEA Games nào"), luật không hiểu, LLM trả chuỗi `participates_in → ^hosts`. LLM kém ở 3 bước (0/8 ở mockb) và ở chiều của `subsidiary_of`.
+
+### Mockb sinh từ đường đi, 324 câu (dev 165, test 159)
+
+Bốn chế độ, gpt-4o-mini. `rules`, `llm`, `auto` chưa được chỉnh theo bộ này (số nguyên trạng); `pick` được chỉnh một vòng trên
+dev (xem phần Bộ phân tích `pick`). `test` chạy đúng một lần, sau khi hết chỉnh.
+
+| | rules | llm | auto | pick |
+|---|---|---|---|---|
+| dev trước khi chỉnh `pick` (165) | 63 (38%) | 55 (33%) | 76 (46%) | 49 (30%) |
+| dev sau khi chỉnh `pick` (165) | - | - | - | 78 (47%) |
+| **test, một lần (159)** | 62 (39%) | 63 (40%) | 78 (49%) | **86 (54%)** |
+| test, nhóm đạt đủ ba biến thể (53 nhóm) | 7 | 14 | 14 | 18 |
+| test, 1 bước (45) | 30 | 33 | 38 | 29 |
+| test, 2 bước (69) | 27 | 30 | 35 | 46 |
+| test, 3 bước (45) | 5 | 0 | 5 | 11 |
+| test, đi ngược một bước (24) | 14 | 19 | 22 | 12 |
+| test, p50 / p95 ms | 13 / 26 | 1950 / 3813 | 9 / 17 | 1879 / 4075 |
+
+Cách đọc:
+- `pick` cao nhất ở test (54%), hơn `auto` 8 câu (86 so với 78) trên 159 câu thuộc 53 nhóm. Ba biến thể của một nhóm không độc
+  lập, nên chênh lệch cỡ này nằm gần mức nhiễu của LLM; không đủ để nói chắc `pick` hơn `auto`. `pick` còn được chỉnh trên dev,
+  `auto` thì không.
+- `pick` và `auto` bổ sung nhau: 53 câu cả hai đạt, 33 câu chỉ `pick` đạt, 25 câu chỉ `auto` đạt.
+- `pick` thắng ở câu 2 và 3 bước (46/69 và 11/45 so với 35/69 và 5/45 của `auto`) nhưng thua ở câu một bước, nhất là một bước
+  đi ngược (12/24 so với 22/24): với thực thể là tổ chức, nó hay thêm bước đi vòng qua sự kiện (`organizes → ^participates_in`) hoặc
+  `part_of` cho câu chỉ cần một bước.
+- 3 câu `pick` chọn nhầm node: LLM viết lại tên thực thể ("Đức Thắng (Nguyễn Đức Thắng HLV)" thành "Nguyễn Đức Thắng"), và một câu
+  về Vinschool.
+- Mọi chế độ còn thấp ở câu 3 bước (`llm` 0/45). Số tuyệt đối thấp một phần vì câu ghép máy cứng và hơi lạ, không chỉ vì bộ
+  phân tích yếu; đừng so với điểm của bộ mockb viết tay (120 câu, câu tự nhiên hơn).
+- Đáp án đúng theo cấu trúc (đường đi thật trong graph) nhưng chưa người nào duyệt câu: cách nói do LLM viết và kiểm, nên có thể
+  lỏng hơn nhãn gốc. Hai quan hệ `subsidiary_of`, `part_of` chỉ có 7 bước trong cả bộ, gần như chưa được đo.
+- Hướng tiếp theo chưa làm: `auto` dùng `pick` thay cho `llm` làm phương án dự phòng (luật nhận ra thì giữ nguyên, luật không nhận
+  ra thì hỏi `pick`). Phải thử trên dev, không trên tập `test` đã dùng.
+
+### Cụm từ thêm cho luật (`src/graph/nl.py`)
+
+| Vòng | Dựa trên | Thêm |
+|---|---|---|
+| 1 | Lỗi của dev | `góp mặt`, `có mặt`; `chơi/đá/thi đấu cùng`; `cùng tham gia/tham dự/góp mặt/dự (sự kiện, giải đấu...) với`; `cùng tập đoàn/hệ thống với`; danh từ chỉ vai `cầu thủ`, `cựu sinh viên/học sinh/học viên` (bước thật trước tên tổ chức, chức danh bỏ qua trước tên người); `cho tôi biết về`, `nói về`, `tìm hiểu về`; "mệnh đề mà"; sửa `là chủ tịch` bị nhận là `owns` |
+| 2 | Lỗi của test, sau khi đã xem | `làm việc cùng nơi/cơ quan/đơn vị với`; `cùng sự kiện/giải đấu với`; `đồng môn`; `nhân sự`, `nhân viên`; `đội hình`; `dự thi` |
+| Sau fresh | Lỗi của fresh | chữ `học` trong `đại học`, `trung học`...; từ chỉ quan hệ chưa dùng thì `auto` hỏi LLM |
+| Chốt chặn | Câu S05 (so sánh hai công ty) | luật từ chối khi câu nêu thêm một thực thể khác ngoài node xuất phát |
+
+### Lỗi thật tìm ra nhờ mockb (không phải lỗi luật)
+
+- **Cắt kết quả không báo.** Engine giới hạn 50 dòng và không nói là còn nữa; đội tuyển có 57 cầu thủ. Nay `truncated` có trong kết quả, CLI và UI cảnh báo.
+- **Hỏi lại thiếu ứng viên.** Khi có từ hai bản ghi trùng hẳn tên ("Lê Hồng Hạnh" ×2), danh sách hỏi lại chỉ có hai bản ghi đó, thiếu "Lê Hồng Hạnh (luật)" và "(nhà báo)". Nay luôn gộp các node cùng tên gốc.
+- **Cụm tên nuốt cả câu.** "Thể Công – Viettel đã học ở trường nào" trùng khóa "thể công" (phần đứng trước dấu gạch của tên node) nên làm thực thể dài nhất và nuốt hết phần còn lại. Khóa phần đầu chỉ áp cho tên node, không áp cho đoạn cắt từ câu hỏi.
+- **Cách đọc thay thế sai.** Khi cách đọc đúng cho kết quả rỗng, engine thử cách đọc khác và trả kết quả không rỗng của câu hỏi khác. Cách đọc bỏ thêm một cụm không còn được xem là phương án thay thế.
+
+## Hạn chế
+
+- Bộ chức vụ (`roles/`): khung câu do người viết, chỉ ba cặp quan hệ-thuộc tính, ngày chưa hỗ trợ; tập `test` đã chạy một lần (xem Kết quả đo ở phần trên), không còn là tập giữ kín.
+- Đáp án và nhãn do Claude; chưa người duyệt.
+- Cùng một người (Claude) viết câu hỏi, đáp án và luật. Câu hỏi fresh viết sau khi luật xong nhưng vẫn do người viết luật nghĩ ra, nên vẫn dễ hơn câu của người dùng thật.
+- Tập `test` của silver và mockb không còn là tập giữ kín cho `rules` và `auto`: các sửa dựa trên báo cáo lỗi của cả dev lẫn test (mockb vòng 2 ghi rõ ở trên). Tập chấm thật cần câu hỏi mới viết sau khi đã sửa, hoặc câu hỏi của người dùng.
+- 120 câu: nhiều lỗi chỉ là một hoặc hai câu, đừng đọc tỉ lệ phần trăm như số đo chính xác. LLM lệch vài câu giữa các lần chạy.
+- Cạnh của mockb do luật trích (độ tin cậy 0.7, xem `eval/graph/mockb/README.md`): đáp án là "graph đúng thì trả gì", không đo chất lượng trích quan hệ.
+- Câu `out_of_scope` có thực thể trong graph (`S02`, `S04` của silver; `S02` của mockb) giả định rằng "xem quan hệ quanh thực thể" không phải câu trả lời hợp lệ cho câu hỏi về thuộc tính hoặc sự kiện ngoài graph. Nếu nhóm chọn cách khác thì đổi `kind` của các nhóm này.
+- Giao diện Streamlit (`src/ui/app.py`): đã chạy thử qua `streamlit.testing` và mở được ở http://127.0.0.1:8501, chưa kiểm bằng mắt từng màn hình.

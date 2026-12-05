@@ -1,0 +1,4 @@
+# [graph-query] Giao diện Streamlit.
+-r ../graph/requirements.txt
+streamlit>=1.40
+pyvis>=0.3.2
