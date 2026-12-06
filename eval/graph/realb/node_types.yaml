@@ -1,0 +1,9 @@
+# [graph-query] realb chỉ có người (nhóm entity chưa gán loại khác).
+- name: Person
+  origin: poc
+  domain: People & Lifestyle
+  meaning: ''
+  attributes: []
+  path_groups: []
+  record_count: 0
+  example_record_ids: []

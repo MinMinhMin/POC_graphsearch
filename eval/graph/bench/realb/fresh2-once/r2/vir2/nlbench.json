@@ -1,0 +1,6172 @@
+{
+  "meta": {
+    "dataset": "eval/graph/realb",
+    "split": "fresh",
+    "selector": "vir2",
+    "commit": "9e79a31",
+    "llm_model": "gpt-4o-mini"
+  },
+  "modes": {
+    "llm": {
+      "summary": {
+        "mode": "llm",
+        "n": 76,
+        "passed": 59,
+        "rate": 0.776,
+        "by_split": {
+          "fresh": {
+            "n": 76,
+            "passed": 59,
+            "rate": 0.776
+          }
+        },
+        "by_kind": {
+          "ambiguous": {
+            "n": 2,
+            "passed": 1,
+            "rate": 0.5
+          },
+          "answer": {
+            "n": 58,
+            "passed": 43,
+            "rate": 0.741
+          },
+          "attribute": {
+            "n": 4,
+            "passed": 4,
+            "rate": 1.0
+          },
+          "empty": {
+            "n": 6,
+            "passed": 6,
+            "rate": 1.0
+          },
+          "out_of_scope": {
+            "n": 4,
+            "passed": 4,
+            "rate": 1.0
+          },
+          "overview": {
+            "n": 2,
+            "passed": 1,
+            "rate": 0.5
+          }
+        },
+        "by_hops": {
+          "1": {
+            "n": 60,
+            "passed": 45,
+            "rate": 0.75
+          },
+          "2": {
+            "n": 4,
+            "passed": 4,
+            "rate": 1.0
+          }
+        },
+        "by_variant": {
+          "dau": {
+            "n": 38,
+            "passed": 32,
+            "rate": 0.842
+          },
+          "khong_dau": {
+            "n": 38,
+            "passed": 27,
+            "rate": 0.711
+          }
+        },
+        "by_direction": {
+          "forward": {
+            "n": 46,
+            "passed": 33,
+            "rate": 0.717
+          },
+          "mixed": {
+            "n": 4,
+            "passed": 4,
+            "rate": 1.0
+          },
+          "reverse": {
+            "n": 16,
+            "passed": 13,
+            "rate": 0.812
+          }
+        },
+        "labels": {
+          "no_plan": 0,
+          "wrong_node": 0,
+          "wrong_chain": 13,
+          "wrong_filter": 1,
+          "attribute": 0,
+          "ambiguity": 3,
+          "scope": 0,
+          "extra_results": 0,
+          "missing_results": 0
+        },
+        "primary": {
+          "no_plan": 0,
+          "wrong_node": 0,
+          "wrong_chain": 13,
+          "wrong_filter": 1,
+          "attribute": 0,
+          "ambiguity": 3,
+          "scope": 0,
+          "extra_results": 0,
+          "missing_results": 0
+        },
+        "groups": {
+          "n": 38,
+          "all_pass": 22,
+          "inconsistent": [
+            "F006",
+            "F007",
+            "F008",
+            "F009",
+            "F010",
+            "F014",
+            "F016",
+            "F017",
+            "F018",
+            "F019",
+            "F022",
+            "F024",
+            "F025",
+            "F033",
+            "F036"
+          ]
+        },
+        "llm_asked": 76,
+        "latency_ms": {
+          "total": {
+            "n": 76,
+            "p50": 1469.31,
+            "p95": 2304.13,
+            "mean": 1547.37,
+            "max": 2822.6
+          },
+          "llm": {
+            "n": 76,
+            "p50": 1448.09,
+            "p95": 2277.96,
+            "mean": 1525.51,
+            "max": 2803.08
+          }
+        }
+      },
+      "results": [
+        {
+          "id": "F001-1",
+          "group": "F001",
+          "split": "fresh",
+          "kind": "answer",
+          "variant": "dau",
+          "hops": 1,
+          "direction": "forward",
+          "question": "Đời con của Alan Thicke có những ai?",
+          "status": "answered",
+          "parser": "llm",
+          "chain": [
+            "parent_of"
+          ],
+          "entity": "Alan Thicke",
+          "start": "m:8515556ac456e8e4",
+          "got": [
+            "Carter Thicke"
+          ],
+          "want": [
+            "Carter Thicke"
+          ],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 1918.83,
+          "llm_ms": 1837.82,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {
+            "diff": {
+              "extra": [],
+              "missing": []
+            }
+          }
+        },
+        {
+          "id": "F001-2",
+          "group": "F001",
+          "split": "fresh",
+          "kind": "answer",
+          "variant": "khong_dau",
+          "hops": 1,
+          "direction": "forward",
+          "question": "doi con cua alan thicke co nhung ai",
+          "status": "answered",
+          "parser": "llm",
+          "chain": [
+            "parent_of"
+          ],
+          "entity": "alan thicke",
+          "start": "m:8515556ac456e8e4",
+          "got": [
+            "Carter Thicke"
+          ],
+          "want": [
+            "Carter Thicke"
+          ],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 1458.97,
+          "llm_ms": 1437.73,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {
+            "diff": {
+              "extra": [],
+              "missing": []
+            }
+          }
+        },
+        {
+          "id": "F002-1",
+          "group": "F002",
+          "split": "fresh",
+          "kind": "answer",
+          "variant": "dau",
+          "hops": 1,
+          "direction": "forward",
+          "question": "Người con trai của Tôn Thất Tùng tên gì?",
+          "status": "answered",
+          "parser": "llm",
+          "chain": [
+            "parent_of"
+          ],
+          "entity": "Tôn Thất Tùng",
+          "start": "2630554b-27f6-4f94-8a8e-a73aeeb56364",
+          "got": [
+            "Tôn Thất Bách"
+          ],
+          "want": [
+            "Tôn Thất Bách"
+          ],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 1516.99,
+          "llm_ms": 1482.68,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {
+            "diff": {
+              "extra": [],
+              "missing": []
+            }
+          }
+        },
+        {
+          "id": "F002-2",
+          "group": "F002",
+          "split": "fresh",
+          "kind": "answer",
+          "variant": "khong_dau",
+          "hops": 1,
+          "direction": "forward",
+          "question": "con trai ton that tung la ai",
+          "status": "answered",
+          "parser": "llm",
+          "chain": [
+            "parent_of"
+          ],
+          "entity": "ton that tung",
+          "start": "2630554b-27f6-4f94-8a8e-a73aeeb56364",
+          "got": [
+            "Tôn Thất Bách"
+          ],
+          "want": [
+            "Tôn Thất Bách"
+          ],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 1395.23,
+          "llm_ms": 1378.59,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {
+            "diff": {
+              "extra": [],
+              "missing": []
+            }
+          }
+        },
+        {
+          "id": "F003-1",
+          "group": "F003",
+          "split": "fresh",
+          "kind": "answer",
+          "variant": "dau",
+          "hops": 1,
+          "direction": "forward",
+          "question": "Ái nữ của Kiều Tiên là ai?",
+          "status": "answered",
+          "parser": "llm",
+          "chain": [
+            "parent_of"
+          ],
+          "entity": "Kiều Tiên",
+          "start": "m:318e4b2fe8c16d26",
+          "got": [
+            "Y Phụng"
+          ],
+          "want": [
+            "Y Phụng"
+          ],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 1523.29,
+          "llm_ms": 1507.02,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {
+            "diff": {
+              "extra": [],
+              "missing": []
+            }
+          }
+        },
+        {
+          "id": "F003-2",
+          "group": "F003",
+          "split": "fresh",
+          "kind": "answer",
+          "variant": "khong_dau",
+          "hops": 1,
+          "direction": "forward",
+          "question": "ai la con gai cua kieu tien",
+          "status": "answered",
+          "parser": "llm",
+          "chain": [
+            "parent_of"
+          ],
+          "entity": "kieu tien",
+          "start": "m:318e4b2fe8c16d26",
+          "got": [
+            "Y Phụng"
+          ],
+          "want": [
+            "Y Phụng"
+          ],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 1437.64,
+          "llm_ms": 1419.11,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {
+            "diff": {
+              "extra": [],
+              "missing": []
+            }
+          }
+        },
+        {
+          "id": "F004-1",
+          "group": "F004",
+          "split": "fresh",
+          "kind": "answer",
+          "variant": "dau",
+          "hops": 1,
+          "direction": "reverse",
+          "question": "Song thân của Trịnh Tùng là những ai?",
+          "status": "answered",
+          "parser": "llm",
+          "chain": [
+            "^parent_of"
+          ],
+          "entity": "Trịnh Tùng",
+          "start": "b77304b5-b6e9-4e2c-9ec9-f5229dd01ba1",
+          "got": [
+            "Trịnh Kiểm"
+          ],
+          "want": [
+            "Trịnh Kiểm"
+          ],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 1338.59,
+          "llm_ms": 1321.19,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {
+            "diff": {
+              "extra": [],
+              "missing": []
+            }
+          }
+        },
+        {
+          "id": "F004-2",
+          "group": "F004",
+          "split": "fresh",
+          "kind": "answer",
+          "variant": "khong_dau",
+          "hops": 1,
+          "direction": "reverse",
+          "question": "bac sinh thanh cua trinh tung la ai",
+          "status": "answered",
+          "parser": "llm",
+          "chain": [
+            "^parent_of"
+          ],
+          "entity": "trinh tung",
+          "start": "b77304b5-b6e9-4e2c-9ec9-f5229dd01ba1",
+          "got": [
+            "Trịnh Kiểm"
+          ],
+          "want": [
+            "Trịnh Kiểm"
+          ],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 2471.83,
+          "llm_ms": 2451.69,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {
+            "diff": {
+              "extra": [],
+              "missing": []
+            }
+          }
+        },
+        {
+          "id": "F005-1",
+          "group": "F005",
+          "split": "fresh",
+          "kind": "answer",
+          "variant": "dau",
+          "hops": 1,
+          "direction": "reverse",
+          "question": "Thân phụ của Cao Xuân Huy là ai?",
+          "status": "answered",
+          "parser": "llm",
+          "chain": [
+            "^parent_of"
+          ],
+          "entity": "Cao Xuân Huy",
+          "start": "21014a2b-6e80-40bc-b0ca-c780dd6f1daf",
+          "got": [
+            "Cao Xuân Tiếu"
+          ],
+          "want": [
+            "Cao Xuân Tiếu"
+          ],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 1626.64,
+          "llm_ms": 1608.74,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {
+            "diff": {
+              "extra": [],
+              "missing": []
+            }
+          }
+        },
+        {
+          "id": "F005-2",
+          "group": "F005",
+          "split": "fresh",
+          "kind": "answer",
+          "variant": "khong_dau",
+          "hops": 1,
+          "direction": "reverse",
+          "question": "bo cua cao xuan huy ten la gi",
+          "status": "answered",
+          "parser": "llm",
+          "chain": [
+            "^parent_of"
+          ],
+          "entity": "cao xuan huy",
+          "start": "21014a2b-6e80-40bc-b0ca-c780dd6f1daf",
+          "got": [
+            "Cao Xuân Tiếu"
+          ],
+          "want": [
+            "Cao Xuân Tiếu"
+          ],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 1588.92,
+          "llm_ms": 1568.99,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {
+            "diff": {
+              "extra": [],
+              "missing": []
+            }
+          }
+        },
+        {
+          "id": "F006-1",
+          "group": "F006",
+          "split": "fresh",
+          "kind": "answer",
+          "variant": "dau",
+          "hops": 1,
+          "direction": "reverse",
+          "question": "Thân mẫu của Phạm Thị Thái Thảo là ai?",
+          "status": "answered",
+          "parser": "llm",
+          "chain": [
+            "^parent_of"
+          ],
+          "entity": "Phạm Thị Thái Thảo",
+          "start": "c50136b4-3b95-4de2-bb70-4d6072e66f1d",
+          "got": [
+            "Thái Hằng"
+          ],
+          "want": [
+            "Thái Hằng"
+          ],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 1885.68,
+          "llm_ms": 1865.21,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {
+            "diff": {
+              "extra": [],
+              "missing": []
+            }
+          }
+        },
+        {
+          "id": "F006-2",
+          "group": "F006",
+          "split": "fresh",
+          "kind": "answer",
+          "variant": "khong_dau",
+          "hops": 1,
+          "direction": "reverse",
+          "question": "me ruot cua pham thi thai thao la ai",
+          "status": "answered",
+          "parser": "llm",
+          "chain": [
+            "sibling_of"
+          ],
+          "entity": "pham thi thai thao",
+          "start": "c50136b4-3b95-4de2-bb70-4d6072e66f1d",
+          "got": [
+            "Duy Cường",
+            "Duy Quang",
+            "Thái Hiền"
+          ],
+          "want": [
+            "Thái Hằng"
+          ],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 1611.1,
+          "llm_ms": 1592.41,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": false,
+          "labels": [
+            "wrong_chain"
+          ],
+          "primary": "wrong_chain",
+          "detail": {
+            "wrong_chain": {
+              "got": [
+                "sibling_of"
+              ],
+              "want": [
+                "^parent_of"
+              ]
+            },
+            "diff": {
+              "extra": [
+                "Duy Cường",
+                "Thái Hiền",
+                "Duy Quang"
+              ],
+              "missing": [
+                "Thái Hằng"
+              ]
+            }
+          }
+        },
+        {
+          "id": "F007-1",
+          "group": "F007",
+          "split": "fresh",
+          "kind": "answer",
+          "variant": "dau",
+          "hops": 1,
+          "direction": "forward",
+          "question": "Vũ Thảo kết duyên cùng ai?",
+          "status": "answered",
+          "parser": "llm",
+          "chain": [
+            "partner_of"
+          ],
+          "entity": "Vũ Thảo",
+          "start": "dcd4cd46-2e55-41ec-bf11-4f7e3f656228",
+          "got": [],
+          "want": [
+            "Nguyễn Minh Nguyệt"
+          ],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 1463.78,
+          "llm_ms": 1447.7,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": false,
+          "labels": [
+            "wrong_chain"
+          ],
+          "primary": "wrong_chain",
+          "detail": {
+            "wrong_chain": {
+              "got": [
+                "partner_of"
+              ],
+              "want": [
+                "spouse_of"
+              ]
+            },
+            "diff": {
+              "extra": [],
+              "missing": [
+                "Nguyễn Minh Nguyệt"
+              ]
+            }
+          }
+        },
+        {
+          "id": "F007-2",
+          "group": "F007",
+          "split": "fresh",
+          "kind": "answer",
+          "variant": "khong_dau",
+          "hops": 1,
+          "direction": "forward",
+          "question": "vu thao ket hon voi ai",
+          "status": "answered",
+          "parser": "llm",
+          "chain": [
+            "spouse_of"
+          ],
+          "entity": "vu thao",
+          "start": "dcd4cd46-2e55-41ec-bf11-4f7e3f656228",
+          "got": [
+            "Nguyễn Minh Nguyệt"
+          ],
+          "want": [
+            "Nguyễn Minh Nguyệt"
+          ],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 1432.52,
+          "llm_ms": 1413.49,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {
+            "diff": {
+              "extra": [],
+              "missing": []
+            }
+          }
+        },
+        {
+          "id": "F008-1",
+          "group": "F008",
+          "split": "fresh",
+          "kind": "answer",
+          "variant": "dau",
+          "hops": 1,
+          "direction": "forward",
+          "question": "Phu nhân của Lê Uyên Phương là ai?",
+          "status": "answered",
+          "parser": "llm",
+          "chain": [
+            "spouse_of"
+          ],
+          "entity": "Lê Uyên Phương",
+          "start": "aae39d74-9462-4138-b9b7-b9eee70189c9",
+          "got": [
+            "Lâm Phúc Anh"
+          ],
+          "want": [
+            "Lâm Phúc Anh"
+          ],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 1431.76,
+          "llm_ms": 1410.9,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {
+            "diff": {
+              "extra": [],
+              "missing": []
+            }
+          }
+        },
+        {
+          "id": "F008-2",
+          "group": "F008",
+          "split": "fresh",
+          "kind": "answer",
+          "variant": "khong_dau",
+          "hops": 1,
+          "direction": "forward",
+          "question": "ba xa cua le uyen phuong ten gi",
+          "status": "answered",
+          "parser": "llm",
+          "chain": [
+            "^parent_of",
+            "^parent_of"
+          ],
+          "entity": "le uyen phuong",
+          "start": "aae39d74-9462-4138-b9b7-b9eee70189c9",
+          "got": [],
+          "want": [
+            "Lâm Phúc Anh"
+          ],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 1736.08,
+          "llm_ms": 1717.89,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": false,
+          "labels": [
+            "wrong_chain"
+          ],
+          "primary": "wrong_chain",
+          "detail": {
+            "wrong_chain": {
+              "got": [
+                "^parent_of",
+                "^parent_of"
+              ],
+              "want": [
+                "spouse_of"
+              ]
+            },
+            "diff": {
+              "extra": [],
+              "missing": [
+                "Lâm Phúc Anh"
+              ]
+            }
+          }
+        },
+        {
+          "id": "F009-1",
+          "group": "F009",
+          "split": "fresh",
+          "kind": "answer",
+          "variant": "dau",
+          "hops": 1,
+          "direction": "forward",
+          "question": "Phu quân của Trịnh Thị Ngọc Luyện là ai?",
+          "status": "answered",
+          "parser": "llm",
+          "chain": [
+            "spouse_of"
+          ],
+          "entity": "Trịnh Thị Ngọc Luyện",
+          "start": "m:b4a4e6f8acf259f3",
+          "got": [
+            "Lê Thánh Tông"
+          ],
+          "want": [
+            "Lê Thánh Tông"
+          ],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 1746.13,
+          "llm_ms": 1727.31,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {
+            "diff": {
+              "extra": [],
+              "missing": []
+            }
+          }
+        },
+        {
+          "id": "F009-2",
+          "group": "F009",
+          "split": "fresh",
+          "kind": "answer",
+          "variant": "khong_dau",
+          "hops": 1,
+          "direction": "forward",
+          "question": "ong xa cua trinh thi ngoc luyen la ai",
+          "status": "answered",
+          "parser": "llm",
+          "chain": [
+            "^parent_of",
+            "^parent_of"
+          ],
+          "entity": "trinh thi ngoc luyen",
+          "start": "m:b4a4e6f8acf259f3",
+          "got": [],
+          "want": [
+            "Lê Thánh Tông"
+          ],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 2114.53,
+          "llm_ms": 2096.16,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": false,
+          "labels": [
+            "wrong_chain"
+          ],
+          "primary": "wrong_chain",
+          "detail": {
+            "wrong_chain": {
+              "got": [
+                "^parent_of",
+                "^parent_of"
+              ],
+              "want": [
+                "spouse_of"
+              ]
+            },
+            "diff": {
+              "extra": [],
+              "missing": [
+                "Lê Thánh Tông"
+              ]
+            }
+          }
+        },
+        {
+          "id": "F010-1",
+          "group": "F010",
+          "split": "fresh",
+          "kind": "answer",
+          "variant": "dau",
+          "hops": 1,
+          "direction": "forward",
+          "question": "Người tình của Hiếu Minh Đế là ai?",
+          "status": "answered",
+          "parser": "llm",
+          "chain": [
+            "partner_of"
+          ],
+          "entity": "Hiếu Minh Đế",
+          "start": "m:b2b777e36d8935ee",
+          "got": [
+            "Trịnh Nghiễm"
+          ],
+          "want": [
+            "Trịnh Nghiễm"
+          ],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 1329.03,
+          "llm_ms": 1255.4,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {
+            "diff": {
+              "extra": [],
+              "missing": []
+            }
+          }
+        },
+        {
+          "id": "F010-2",
+          "group": "F010",
+          "split": "fresh",
+          "kind": "answer",
+          "variant": "khong_dau",
+          "hops": 1,
+          "direction": "forward",
+          "question": "ban doi chua cuoi cua hieu minh de la ai",
+          "status": "answered",
+          "parser": "llm",
+          "chain": [
+            "partner_of"
+          ],
+          "entity": "hieu minh de",
+          "start": "m:b2b777e36d8935ee",
+          "got": [],
+          "want": [
+            "Trịnh Nghiễm"
+          ],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 1692.15,
+          "llm_ms": 1673.45,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": false,
+          "labels": [
+            "wrong_filter"
+          ],
+          "primary": "wrong_filter",
+          "detail": {
+            "wrong_filter": {
+              "got": [],
+              "want": [],
+              "got_node": [
+                {
+                  "step": 0,
+                  "attribute": "gender",
+                  "value": "nữ"
+                }
+              ],
+              "want_node": []
+            },
+            "diff": {
+              "extra": [],
+              "missing": [
+                "Trịnh Nghiễm"
+              ]
+            }
+          }
+        },
+        {
+          "id": "F011-1",
+          "group": "F011",
+          "split": "fresh",
+          "kind": "answer",
+          "variant": "dau",
+          "hops": 1,
+          "direction": "forward",
+          "question": "Những anh em trai ruột của Lê Văn Kỷ gồm ai?",
+          "status": "answered",
+          "parser": "llm",
+          "chain": [
+            "sibling_of"
+          ],
+          "entity": "Lê Văn Kỷ",
+          "start": "a4fd88a9-eb15-4020-9936-bac2daacde23",
+          "got": [
+            "Lê Văn Thiêm"
+          ],
+          "want": [
+            "Lê Văn Thiêm"
+          ],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 1822.57,
+          "llm_ms": 1799.31,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {
+            "diff": {
+              "extra": [],
+              "missing": []
+            }
+          }
+        },
+        {
+          "id": "F011-2",
+          "group": "F011",
+          "split": "fresh",
+          "kind": "answer",
+          "variant": "khong_dau",
+          "hops": 1,
+          "direction": "forward",
+          "question": "anh em trai cua le van ky la ai",
+          "status": "answered",
+          "parser": "llm",
+          "chain": [
+            "sibling_of"
+          ],
+          "entity": "le van ky",
+          "start": "a4fd88a9-eb15-4020-9936-bac2daacde23",
+          "got": [
+            "Lê Văn Thiêm"
+          ],
+          "want": [
+            "Lê Văn Thiêm"
+          ],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 1424.53,
+          "llm_ms": 1391.5,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {
+            "diff": {
+              "extra": [],
+              "missing": []
+            }
+          }
+        },
+        {
+          "id": "F012-1",
+          "group": "F012",
+          "split": "fresh",
+          "kind": "answer",
+          "variant": "dau",
+          "hops": 1,
+          "direction": "forward",
+          "question": "Chị em gái ruột của Lê Thị Ý Lan là ai?",
+          "status": "answered",
+          "parser": "llm",
+          "chain": [
+            "sibling_of"
+          ],
+          "entity": "Lê Thị Ý Lan",
+          "start": "m:fb7a2bcaa3fed3c0",
+          "got": [
+            "Hồ Quỳnh Hương"
+          ],
+          "want": [
+            "Hồ Quỳnh Hương"
+          ],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 1601.37,
+          "llm_ms": 1579.26,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {
+            "diff": {
+              "extra": [],
+              "missing": []
+            }
+          }
+        },
+        {
+          "id": "F012-2",
+          "group": "F012",
+          "split": "fresh",
+          "kind": "answer",
+          "variant": "khong_dau",
+          "hops": 1,
+          "direction": "forward",
+          "question": "em gai ruot cua le thi y lan la ai",
+          "status": "answered",
+          "parser": "llm",
+          "chain": [
+            "sibling_of"
+          ],
+          "entity": "le thi y lan",
+          "start": "m:fb7a2bcaa3fed3c0",
+          "got": [
+            "Hồ Quỳnh Hương"
+          ],
+          "want": [
+            "Hồ Quỳnh Hương"
+          ],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 1719.8,
+          "llm_ms": 1700.02,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {
+            "diff": {
+              "extra": [],
+              "missing": []
+            }
+          }
+        },
+        {
+          "id": "F013-1",
+          "group": "F013",
+          "split": "fresh",
+          "kind": "answer",
+          "variant": "dau",
+          "hops": 1,
+          "direction": "forward",
+          "question": "Ai có quan hệ họ hàng với Nam Phương Hoàng?",
+          "status": "answered",
+          "parser": "llm",
+          "chain": [
+            "relative_of"
+          ],
+          "entity": "Nam Phương Hoàng",
+          "start": "m:555bda961eced634",
+          "got": [
+            "Lê Phát Đạt"
+          ],
+          "want": [
+            "Lê Phát Đạt"
+          ],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 1449.2,
+          "llm_ms": 1429.13,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {
+            "diff": {
+              "extra": [],
+              "missing": []
+            }
+          }
+        },
+        {
+          "id": "F013-2",
+          "group": "F013",
+          "split": "fresh",
+          "kind": "answer",
+          "variant": "khong_dau",
+          "hops": 1,
+          "direction": "forward",
+          "question": "ai co quan he ho hang voi nam phuong hoang",
+          "status": "answered",
+          "parser": "llm",
+          "chain": [
+            "relative_of"
+          ],
+          "entity": "nam phuong hoang",
+          "start": "m:555bda961eced634",
+          "got": [
+            "Lê Phát Đạt"
+          ],
+          "want": [
+            "Lê Phát Đạt"
+          ],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 1487.71,
+          "llm_ms": 1455.74,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {
+            "diff": {
+              "extra": [],
+              "missing": []
+            }
+          }
+        },
+        {
+          "id": "F014-1",
+          "group": "F014",
+          "split": "fresh",
+          "kind": "answer",
+          "variant": "dau",
+          "hops": 1,
+          "direction": "forward",
+          "question": "Những ai nằm dưới sự chỉ huy của Trần Nghệ Tông?",
+          "status": "answered",
+          "parser": "llm",
+          "chain": [
+            "superior_of"
+          ],
+          "entity": "Trần Nghệ Tông",
+          "start": "0389726c-cb87-4077-bfaf-39046aacc852",
+          "got": [
+            "Băng Hồ",
+            "Hồ Quý Ly",
+            "Quý Ly"
+          ],
+          "want": [
+            "Băng Hồ",
+            "Hồ Quý Ly",
+            "Quý Ly"
+          ],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 1287.85,
+          "llm_ms": 1269.1,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {
+            "diff": {
+              "extra": [],
+              "missing": []
+            }
+          }
+        },
+        {
+          "id": "F014-2",
+          "group": "F014",
+          "split": "fresh",
+          "kind": "answer",
+          "variant": "khong_dau",
+          "hops": 1,
+          "direction": "forward",
+          "question": "thuoc ha cua tran nghe tong gom nhung ai",
+          "status": "answered",
+          "parser": "llm",
+          "chain": [
+            "^superior_of"
+          ],
+          "entity": "tran nghe tong",
+          "start": "0389726c-cb87-4077-bfaf-39046aacc852",
+          "got": [],
+          "want": [
+            "Băng Hồ",
+            "Hồ Quý Ly",
+            "Quý Ly"
+          ],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 1474.26,
+          "llm_ms": 1452.09,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": false,
+          "labels": [
+            "wrong_chain"
+          ],
+          "primary": "wrong_chain",
+          "detail": {
+            "wrong_chain": {
+              "got": [
+                "^superior_of"
+              ],
+              "want": [
+                "superior_of"
+              ]
+            },
+            "diff": {
+              "extra": [],
+              "missing": [
+                "Băng Hồ",
+                "Hồ Quý Ly",
+                "Quý Ly"
+              ]
+            }
+          }
+        },
+        {
+          "id": "F015-1",
+          "group": "F015",
+          "split": "fresh",
+          "kind": "answer",
+          "variant": "dau",
+          "hops": 1,
+          "direction": "reverse",
+          "question": "Tĩnh Hải quân phục vụ dưới trướng ai?",
+          "status": "answered",
+          "parser": "llm",
+          "chain": [
+            "^superior_of"
+          ],
+          "entity": "Tĩnh Hải quân",
+          "start": "m:e501c3bbbd5b7e56",
+          "got": [
+            "Cao Biền"
+          ],
+          "want": [
+            "Cao Biền"
+          ],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 1422.54,
+          "llm_ms": 1404.63,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {
+            "diff": {
+              "extra": [],
+              "missing": []
+            }
+          }
+        },
+        {
+          "id": "F015-2",
+          "group": "F015",
+          "split": "fresh",
+          "kind": "answer",
+          "variant": "khong_dau",
+          "hops": 1,
+          "direction": "reverse",
+          "question": "thu truong cua tinh hai quan la ai",
+          "status": "answered",
+          "parser": "llm",
+          "chain": [
+            "^superior_of"
+          ],
+          "entity": "tinh hai quan",
+          "start": "m:e501c3bbbd5b7e56",
+          "got": [
+            "Cao Biền"
+          ],
+          "want": [
+            "Cao Biền"
+          ],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 1350.36,
+          "llm_ms": 1331.2,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {
+            "diff": {
+              "extra": [],
+              "missing": []
+            }
+          }
+        },
+        {
+          "id": "F016-1",
+          "group": "F016",
+          "split": "fresh",
+          "kind": "answer",
+          "variant": "dau",
+          "hops": 1,
+          "direction": "forward",
+          "question": "Ai là người tiền nhiệm trước Huỳnh Năm?",
+          "status": "answered",
+          "parser": "llm",
+          "chain": [
+            "^successor_of"
+          ],
+          "entity": "Huỳnh Năm",
+          "start": "5510f578-d94c-4147-82db-2a4c59a710e7",
+          "got": [],
+          "want": [
+            "Nguyễn Bá Thanh"
+          ],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 1429.89,
+          "llm_ms": 1414.66,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": false,
+          "labels": [
+            "wrong_chain"
+          ],
+          "primary": "wrong_chain",
+          "detail": {
+            "wrong_chain": {
+              "got": [
+                "^successor_of"
+              ],
+              "want": [
+                "successor_of"
+              ]
+            },
+            "diff": {
+              "extra": [],
+              "missing": [
+                "Nguyễn Bá Thanh"
+              ]
+            }
+          }
+        },
+        {
+          "id": "F016-2",
+          "group": "F016",
+          "split": "fresh",
+          "kind": "answer",
+          "variant": "khong_dau",
+          "hops": 1,
+          "direction": "forward",
+          "question": "huynh nam noi nghiep ai",
+          "status": "answered",
+          "parser": "llm",
+          "chain": [
+            "successor_of"
+          ],
+          "entity": "huynh nam",
+          "start": "5510f578-d94c-4147-82db-2a4c59a710e7",
+          "got": [
+            "Nguyễn Bá Thanh"
+          ],
+          "want": [
+            "Nguyễn Bá Thanh"
+          ],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 1332.01,
+          "llm_ms": 1315.13,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {
+            "diff": {
+              "extra": [],
+              "missing": []
+            }
+          }
+        },
+        {
+          "id": "F017-1",
+          "group": "F017",
+          "split": "fresh",
+          "kind": "answer",
+          "variant": "dau",
+          "hops": 1,
+          "direction": "reverse",
+          "question": "Ai là người kế vị sau Vikrantavarman IV?",
+          "status": "answered",
+          "parser": "llm",
+          "chain": [
+            "successor_of"
+          ],
+          "entity": "Vikrantavarman IV",
+          "start": "7107bd25-3ada-4e8f-a418-26e30f7094a7",
+          "got": [],
+          "want": [
+            "Jaya Simhavarman II"
+          ],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 1293.43,
+          "llm_ms": 1277.79,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": false,
+          "labels": [
+            "wrong_chain"
+          ],
+          "primary": "wrong_chain",
+          "detail": {
+            "wrong_chain": {
+              "got": [
+                "successor_of"
+              ],
+              "want": [
+                "^successor_of"
+              ]
+            },
+            "diff": {
+              "extra": [],
+              "missing": [
+                "Jaya Simhavarman II"
+              ]
+            }
+          }
+        },
+        {
+          "id": "F017-2",
+          "group": "F017",
+          "split": "fresh",
+          "kind": "answer",
+          "variant": "khong_dau",
+          "hops": 1,
+          "direction": "reverse",
+          "question": "vikrantavarman iv duoc ai ke nhiem",
+          "status": "answered",
+          "parser": "llm",
+          "chain": [
+            "^successor_of"
+          ],
+          "entity": "vikrantavarman iv",
+          "start": "7107bd25-3ada-4e8f-a418-26e30f7094a7",
+          "got": [
+            "Jaya Simhavarman II"
+          ],
+          "want": [
+            "Jaya Simhavarman II"
+          ],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 1481.88,
+          "llm_ms": 1468.12,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {
+            "diff": {
+              "extra": [],
+              "missing": []
+            }
+          }
+        },
+        {
+          "id": "F018-1",
+          "group": "F018",
+          "split": "fresh",
+          "kind": "answer",
+          "variant": "dau",
+          "hops": 1,
+          "direction": "forward",
+          "question": "Những học trò từng được Trương Vĩnh Ký dìu dắt?",
+          "status": "answered",
+          "parser": "llm",
+          "chain": [
+            "mentor_of"
+          ],
+          "entity": "Trương Vĩnh Ký",
+          "start": "444d2cb3-b10c-4630-9c81-ed3532372501",
+          "got": [
+            "Mai Nham"
+          ],
+          "want": [
+            "Mai Nham"
+          ],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 1511.0,
+          "llm_ms": 1492.43,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {
+            "diff": {
+              "extra": [],
+              "missing": []
+            }
+          }
+        },
+        {
+          "id": "F018-2",
+          "group": "F018",
+          "split": "fresh",
+          "kind": "answer",
+          "variant": "khong_dau",
+          "hops": 1,
+          "direction": "forward",
+          "question": "mon sinh cua truong vinh ky la ai",
+          "status": "answered",
+          "parser": "llm",
+          "chain": [
+            "^mentor_of"
+          ],
+          "entity": "truong vinh ky",
+          "start": "444d2cb3-b10c-4630-9c81-ed3532372501",
+          "got": [],
+          "want": [
+            "Mai Nham"
+          ],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 1447.63,
+          "llm_ms": 1426.81,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": false,
+          "labels": [
+            "wrong_chain"
+          ],
+          "primary": "wrong_chain",
+          "detail": {
+            "wrong_chain": {
+              "got": [
+                "^mentor_of"
+              ],
+              "want": [
+                "mentor_of"
+              ]
+            },
+            "diff": {
+              "extra": [],
+              "missing": [
+                "Mai Nham"
+              ]
+            }
+          }
+        },
+        {
+          "id": "F019-1",
+          "group": "F019",
+          "split": "fresh",
+          "kind": "answer",
+          "variant": "dau",
+          "hops": 1,
+          "direction": "reverse",
+          "question": "Ai là người dẫn dắt, dạy dỗ Rafael Nadal?",
+          "status": "answered",
+          "parser": "llm",
+          "chain": [
+            "^mentor_of"
+          ],
+          "entity": "Rafael Nadal",
+          "start": "98d7d8b6-3cb1-4b92-b674-248141a0915e",
+          "got": [
+            "Toni Nadal"
+          ],
+          "want": [
+            "Toni Nadal"
+          ],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 1792.49,
+          "llm_ms": 1776.98,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {
+            "diff": {
+              "extra": [],
+              "missing": []
+            }
+          }
+        },
+        {
+          "id": "F019-2",
+          "group": "F019",
+          "split": "fresh",
+          "kind": "answer",
+          "variant": "khong_dau",
+          "hops": 1,
+          "direction": "reverse",
+          "question": "an su cua rafael nadal la ai",
+          "status": "answered",
+          "parser": "llm",
+          "chain": [
+            "sibling_of"
+          ],
+          "entity": "rafael nadal",
+          "start": "98d7d8b6-3cb1-4b92-b674-248141a0915e",
+          "got": [],
+          "want": [
+            "Toni Nadal"
+          ],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 1484.55,
+          "llm_ms": 1466.44,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": false,
+          "labels": [
+            "wrong_chain"
+          ],
+          "primary": "wrong_chain",
+          "detail": {
+            "wrong_chain": {
+              "got": [
+                "sibling_of"
+              ],
+              "want": [
+                "^mentor_of"
+              ]
+            },
+            "diff": {
+              "extra": [],
+              "missing": [
+                "Toni Nadal"
+              ]
+            }
+          }
+        },
+        {
+          "id": "F020-1",
+          "group": "F020",
+          "split": "fresh",
+          "kind": "answer",
+          "variant": "dau",
+          "hops": 1,
+          "direction": "forward",
+          "question": "Nhân vật nào từng do Mẫn Thu thủ vai?",
+          "status": "answered",
+          "parser": "llm",
+          "chain": [
+            "portrays"
+          ],
+          "entity": "Mẫn Thu",
+          "start": "038b3fbe-d6fd-4df7-a2ef-fc9d4766901b",
+          "got": [
+            "Đào Tam Xuân"
+          ],
+          "want": [
+            "Đào Tam Xuân"
+          ],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 1226.58,
+          "llm_ms": 1209.15,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {
+            "diff": {
+              "extra": [],
+              "missing": []
+            }
+          }
+        },
+        {
+          "id": "F020-2",
+          "group": "F020",
+          "split": "fresh",
+          "kind": "answer",
+          "variant": "khong_dau",
+          "hops": 1,
+          "direction": "forward",
+          "question": "man thu hoa than thanh nhan vat nao",
+          "status": "answered",
+          "parser": "llm",
+          "chain": [
+            "portrays"
+          ],
+          "entity": "man thu",
+          "start": "038b3fbe-d6fd-4df7-a2ef-fc9d4766901b",
+          "got": [
+            "Đào Tam Xuân"
+          ],
+          "want": [
+            "Đào Tam Xuân"
+          ],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 1574.09,
+          "llm_ms": 1512.81,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {
+            "diff": {
+              "extra": [],
+              "missing": []
+            }
+          }
+        },
+        {
+          "id": "F021-1",
+          "group": "F021",
+          "split": "fresh",
+          "kind": "answer",
+          "variant": "dau",
+          "hops": 1,
+          "direction": "reverse",
+          "question": "Diễn viên nào từng hóa thân thành Diễm Kiều?",
+          "status": "answered",
+          "parser": "llm",
+          "chain": [
+            "^portrays"
+          ],
+          "entity": "Diễm Kiều",
+          "start": "m:dfe3f10ac3cc3e42",
+          "got": [
+            "Lý Nhã Kỳ"
+          ],
+          "want": [
+            "Lý Nhã Kỳ"
+          ],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 1425.69,
+          "llm_ms": 1409.97,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {
+            "diff": {
+              "extra": [],
+              "missing": []
+            }
+          }
+        },
+        {
+          "id": "F021-2",
+          "group": "F021",
+          "split": "fresh",
+          "kind": "answer",
+          "variant": "khong_dau",
+          "hops": 1,
+          "direction": "reverse",
+          "question": "nguoi vao vai diem kieu la ai",
+          "status": "answered",
+          "parser": "llm",
+          "chain": [
+            "^portrays"
+          ],
+          "entity": "diem kieu",
+          "start": "m:dfe3f10ac3cc3e42",
+          "got": [
+            "Lý Nhã Kỳ"
+          ],
+          "want": [
+            "Lý Nhã Kỳ"
+          ],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 1511.11,
+          "llm_ms": 1494.94,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {
+            "diff": {
+              "extra": [],
+              "missing": []
+            }
+          }
+        },
+        {
+          "id": "F022-1",
+          "group": "F022",
+          "split": "fresh",
+          "kind": "answer",
+          "variant": "dau",
+          "hops": 1,
+          "direction": "forward",
+          "question": "Sỹ Đan từng trình diễn sáng tác của ai?",
+          "status": "answered",
+          "parser": "llm",
+          "chain": [
+            "^performs_work_of"
+          ],
+          "entity": "Sỹ Đan",
+          "start": "52999523-9923-42aa-8387-d2251e58fa53",
+          "got": [],
+          "want": [
+            "Lâm Quốc Cường"
+          ],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 1320.59,
+          "llm_ms": 1306.38,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": false,
+          "labels": [
+            "wrong_chain"
+          ],
+          "primary": "wrong_chain",
+          "detail": {
+            "wrong_chain": {
+              "got": [
+                "^performs_work_of"
+              ],
+              "want": [
+                "performs_work_of"
+              ]
+            },
+            "diff": {
+              "extra": [],
+              "missing": [
+                "Lâm Quốc Cường"
+              ]
+            }
+          }
+        },
+        {
+          "id": "F022-2",
+          "group": "F022",
+          "split": "fresh",
+          "kind": "answer",
+          "variant": "khong_dau",
+          "hops": 1,
+          "direction": "forward",
+          "question": "sy dan bieu dien tac pham cua ai",
+          "status": "answered",
+          "parser": "llm",
+          "chain": [
+            "performs_work_of"
+          ],
+          "entity": "sy dan",
+          "start": "52999523-9923-42aa-8387-d2251e58fa53",
+          "got": [
+            "Lâm Quốc Cường"
+          ],
+          "want": [
+            "Lâm Quốc Cường"
+          ],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 1386.42,
+          "llm_ms": 1365.97,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {
+            "diff": {
+              "extra": [],
+              "missing": []
+            }
+          }
+        },
+        {
+          "id": "F023-1",
+          "group": "F023",
+          "split": "fresh",
+          "kind": "answer",
+          "variant": "dau",
+          "hops": 1,
+          "direction": "reverse",
+          "question": "Ca sĩ nào từng trình bày ca khúc của Lạc Trôi?",
+          "status": "answered",
+          "parser": "llm",
+          "chain": [
+            "^performs_work_of"
+          ],
+          "entity": "Lạc Trôi",
+          "start": "m:1a83389c14d0c40c",
+          "got": [
+            "Sơn Tùng M-TP"
+          ],
+          "want": [
+            "Sơn Tùng M-TP"
+          ],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 1724.13,
+          "llm_ms": 1705.18,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {
+            "diff": {
+              "extra": [],
+              "missing": []
+            }
+          }
+        },
+        {
+          "id": "F023-2",
+          "group": "F023",
+          "split": "fresh",
+          "kind": "answer",
+          "variant": "khong_dau",
+          "hops": 1,
+          "direction": "reverse",
+          "question": "ai tung hat tac pham cua lac troi",
+          "status": "answered",
+          "parser": "llm",
+          "chain": [
+            "^performs_work_of"
+          ],
+          "entity": "lac troi",
+          "start": "m:1a83389c14d0c40c",
+          "got": [
+            "Sơn Tùng M-TP"
+          ],
+          "want": [
+            "Sơn Tùng M-TP"
+          ],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 1406.2,
+          "llm_ms": 1384.24,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {
+            "diff": {
+              "extra": [],
+              "missing": []
+            }
+          }
+        },
+        {
+          "id": "F024-1",
+          "group": "F024",
+          "split": "fresh",
+          "kind": "answer",
+          "variant": "dau",
+          "hops": 1,
+          "direction": "forward",
+          "question": "Ai từng bắt tay hợp tác với Lê Trí Viễn?",
+          "status": "answered",
+          "parser": "llm",
+          "chain": [
+            "collaborates_with"
+          ],
+          "entity": "Lê Trí Viễn",
+          "start": "0dbd600d-6d4c-4766-ac66-ad52c6907fcb",
+          "got": [
+            "Nguyễn Ngọc Phấn"
+          ],
+          "want": [
+            "Nguyễn Ngọc Phấn"
+          ],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 1534.63,
+          "llm_ms": 1516.33,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {
+            "diff": {
+              "extra": [],
+              "missing": []
+            }
+          }
+        },
+        {
+          "id": "F024-2",
+          "group": "F024",
+          "split": "fresh",
+          "kind": "answer",
+          "variant": "khong_dau",
+          "hops": 1,
+          "direction": "forward",
+          "question": "cong su cua le tri vien la ai",
+          "status": "answered",
+          "parser": "llm",
+          "chain": [
+            "^superior_of"
+          ],
+          "entity": "le tri vien",
+          "start": "0dbd600d-6d4c-4766-ac66-ad52c6907fcb",
+          "got": [],
+          "want": [
+            "Nguyễn Ngọc Phấn"
+          ],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 1432.52,
+          "llm_ms": 1413.09,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": false,
+          "labels": [
+            "wrong_chain"
+          ],
+          "primary": "wrong_chain",
+          "detail": {
+            "wrong_chain": {
+              "got": [
+                "^superior_of"
+              ],
+              "want": [
+                "collaborates_with"
+              ]
+            },
+            "diff": {
+              "extra": [],
+              "missing": [
+                "Nguyễn Ngọc Phấn"
+              ]
+            }
+          }
+        },
+        {
+          "id": "F025-1",
+          "group": "F025",
+          "split": "fresh",
+          "kind": "answer",
+          "variant": "dau",
+          "hops": 1,
+          "direction": "forward",
+          "question": "Những thành viên chung nhóm với Trần Bảo Tín?",
+          "status": "answered",
+          "parser": "llm",
+          "chain": [
+            "same_group_as"
+          ],
+          "entity": "Trần Bảo Tín",
+          "start": "9897a98e-5b50-45bf-837a-09228ca641a3",
+          "got": [
+            "Hoàng Nghĩa Phú",
+            "Vũ Duy Chu"
+          ],
+          "want": [
+            "Vũ Duy Chu",
+            "Hoàng Nghĩa Phú"
+          ],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 1329.07,
+          "llm_ms": 1307.04,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {
+            "diff": {
+              "extra": [],
+              "missing": []
+            }
+          }
+        },
+        {
+          "id": "F025-2",
+          "group": "F025",
+          "split": "fresh",
+          "kind": "answer",
+          "variant": "khong_dau",
+          "hops": 1,
+          "direction": "forward",
+          "question": "ai chung ban nhac hay to chuc voi tran bao tin",
+          "status": "answered",
+          "parser": "llm",
+          "chain": [
+            "same_group_as",
+            "co_involved_with"
+          ],
+          "entity": "tran bao tin",
+          "start": "9897a98e-5b50-45bf-837a-09228ca641a3",
+          "got": [],
+          "want": [
+            "Vũ Duy Chu",
+            "Hoàng Nghĩa Phú"
+          ],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 1469.31,
+          "llm_ms": 1448.09,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": false,
+          "labels": [
+            "wrong_chain"
+          ],
+          "primary": "wrong_chain",
+          "detail": {
+            "wrong_chain": {
+              "got": [
+                "same_group_as",
+                "co_involved_with"
+              ],
+              "want": [
+                "same_group_as"
+              ]
+            },
+            "diff": {
+              "extra": [],
+              "missing": [
+                "Vũ Duy Chu",
+                "Hoàng Nghĩa Phú"
+              ]
+            }
+          }
+        },
+        {
+          "id": "F026-1",
+          "group": "F026",
+          "split": "fresh",
+          "kind": "answer",
+          "variant": "dau",
+          "hops": 1,
+          "direction": "forward",
+          "question": "Ai cùng liên quan một sự kiện với Nguyễn Đại Phạm?",
+          "status": "answered",
+          "parser": "llm",
+          "chain": [
+            "co_involved_with"
+          ],
+          "entity": "Nguyễn Đại Phạm",
+          "start": "db7bd9c2-b271-4977-9760-095f68b37053",
+          "got": [
+            "Hồ Quý Ly"
+          ],
+          "want": [
+            "Hồ Quý Ly"
+          ],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 1286.33,
+          "llm_ms": 1264.71,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {
+            "diff": {
+              "extra": [],
+              "missing": []
+            }
+          }
+        },
+        {
+          "id": "F026-2",
+          "group": "F026",
+          "split": "fresh",
+          "kind": "answer",
+          "variant": "khong_dau",
+          "hops": 1,
+          "direction": "forward",
+          "question": "ai cung lien quan mot su kien voi nguyen dai pham",
+          "status": "answered",
+          "parser": "llm",
+          "chain": [
+            "co_involved_with"
+          ],
+          "entity": "nguyen dai pham",
+          "start": "db7bd9c2-b271-4977-9760-095f68b37053",
+          "got": [
+            "Hồ Quý Ly"
+          ],
+          "want": [
+            "Hồ Quý Ly"
+          ],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 1356.77,
+          "llm_ms": 1331.32,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {
+            "diff": {
+              "extra": [],
+              "missing": []
+            }
+          }
+        },
+        {
+          "id": "F027-1",
+          "group": "F027",
+          "split": "fresh",
+          "kind": "answer",
+          "variant": "dau",
+          "hops": 1,
+          "direction": "forward",
+          "question": "Kình địch từng đối đầu với Tai Tzu Ying là ai?",
+          "status": "choose",
+          "parser": "llm",
+          "chain": [
+            "confronts"
+          ],
+          "entity": "Tai Tzu Ying",
+          "start": null,
+          "got": [],
+          "want": [
+            "Thùy Linh"
+          ],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 2514.01,
+          "llm_ms": 2498.27,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": false,
+          "labels": [
+            "ambiguity"
+          ],
+          "primary": "ambiguity",
+          "detail": {
+            "ambiguity": {
+              "kind": "false_ask",
+              "candidates": 2
+            }
+          }
+        },
+        {
+          "id": "F027-2",
+          "group": "F027",
+          "split": "fresh",
+          "kind": "answer",
+          "variant": "khong_dau",
+          "hops": 1,
+          "direction": "forward",
+          "question": "ke dich cua tai tzu ying la ai",
+          "status": "choose",
+          "parser": "llm",
+          "chain": [
+            "confronts"
+          ],
+          "entity": "tai tzu ying",
+          "start": null,
+          "got": [],
+          "want": [
+            "Thùy Linh"
+          ],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 1405.54,
+          "llm_ms": 1393.29,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": false,
+          "labels": [
+            "ambiguity"
+          ],
+          "primary": "ambiguity",
+          "detail": {
+            "ambiguity": {
+              "kind": "false_ask",
+              "candidates": 2
+            }
+          }
+        },
+        {
+          "id": "F028-1",
+          "group": "F028",
+          "split": "fresh",
+          "kind": "answer",
+          "variant": "dau",
+          "hops": 2,
+          "direction": "mixed",
+          "question": "Các thuộc cấp cùng cấp trên với Nguyễn Văn Tín là ai?",
+          "status": "answered",
+          "parser": "llm",
+          "chain": [
+            "^superior_of",
+            "superior_of"
+          ],
+          "entity": "Nguyễn Văn Tín",
+          "start": "43506d79-6637-4387-a711-3c7ae3e7c255",
+          "got": [
+            "Trần Toàn"
+          ],
+          "want": [
+            "Trần Toàn"
+          ],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 1695.96,
+          "llm_ms": 1671.18,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {
+            "diff": {
+              "extra": [],
+              "missing": []
+            }
+          }
+        },
+        {
+          "id": "F028-2",
+          "group": "F028",
+          "split": "fresh",
+          "kind": "answer",
+          "variant": "khong_dau",
+          "hops": 2,
+          "direction": "mixed",
+          "question": "cap duoi cua cap tren nguyen van tin la ai",
+          "status": "answered",
+          "parser": "llm",
+          "chain": [
+            "^superior_of",
+            "superior_of"
+          ],
+          "entity": "nguyen van tin",
+          "start": "43506d79-6637-4387-a711-3c7ae3e7c255",
+          "got": [
+            "Trần Toàn"
+          ],
+          "want": [
+            "Trần Toàn"
+          ],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 1641.76,
+          "llm_ms": 1617.99,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {
+            "diff": {
+              "extra": [],
+              "missing": []
+            }
+          }
+        },
+        {
+          "id": "F029-1",
+          "group": "F029",
+          "split": "fresh",
+          "kind": "answer",
+          "variant": "dau",
+          "hops": 2,
+          "direction": "mixed",
+          "question": "Cha mẹ của vợ hoặc chồng Dục Đức là ai?",
+          "status": "answered",
+          "parser": "llm",
+          "chain": [
+            "spouse_of",
+            "^parent_of"
+          ],
+          "entity": "Dục Đức",
+          "start": "5cd9354e-af71-4196-819d-2f0a87fe5175",
+          "got": [
+            "Phan Đình Bình"
+          ],
+          "want": [
+            "Phan Đình Bình"
+          ],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 1596.73,
+          "llm_ms": 1578.59,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {
+            "diff": {
+              "extra": [],
+              "missing": []
+            }
+          }
+        },
+        {
+          "id": "F029-2",
+          "group": "F029",
+          "split": "fresh",
+          "kind": "answer",
+          "variant": "khong_dau",
+          "hops": 2,
+          "direction": "mixed",
+          "question": "bo me cua vo hoac chong duc duc la ai",
+          "status": "answered",
+          "parser": "llm",
+          "chain": [
+            "spouse_of",
+            "^parent_of"
+          ],
+          "entity": "duc duc",
+          "start": "5cd9354e-af71-4196-819d-2f0a87fe5175",
+          "got": [
+            "Phan Đình Bình"
+          ],
+          "want": [
+            "Phan Đình Bình"
+          ],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 1482.35,
+          "llm_ms": 1460.54,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {
+            "diff": {
+              "extra": [],
+              "missing": []
+            }
+          }
+        },
+        {
+          "id": "F030-1",
+          "group": "F030",
+          "split": "fresh",
+          "kind": "empty",
+          "variant": "dau",
+          "hops": 1,
+          "direction": "forward",
+          "question": "Ai từng cộng tác cùng Hồ Quý Tỳ?",
+          "status": "answered",
+          "parser": "llm",
+          "chain": [
+            "collaborates_with"
+          ],
+          "entity": "Hồ Quý Tỳ",
+          "start": "m:2ee58b79233d540e",
+          "got": [],
+          "want": [],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 1642.85,
+          "llm_ms": 1625.48,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {
+            "diff": {
+              "extra": [],
+              "missing": []
+            }
+          }
+        },
+        {
+          "id": "F030-2",
+          "group": "F030",
+          "split": "fresh",
+          "kind": "empty",
+          "variant": "khong_dau",
+          "hops": 1,
+          "direction": "forward",
+          "question": "ai tung cong tac cung ho quy ty",
+          "status": "answered",
+          "parser": "llm",
+          "chain": [
+            "collaborates_with"
+          ],
+          "entity": "ho quy ty",
+          "start": "m:2ee58b79233d540e",
+          "got": [],
+          "want": [],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 1668.37,
+          "llm_ms": 1602.31,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {
+            "diff": {
+              "extra": [],
+              "missing": []
+            }
+          }
+        },
+        {
+          "id": "F031-1",
+          "group": "F031",
+          "split": "fresh",
+          "kind": "empty",
+          "variant": "dau",
+          "hops": 1,
+          "direction": "forward",
+          "question": "Con trai của Phan Võ tên là gì?",
+          "status": "answered",
+          "parser": "llm",
+          "chain": [
+            "parent_of"
+          ],
+          "entity": "Phan Võ",
+          "start": "66e231c7-e2e7-49d6-bc86-9a9b7be8570e",
+          "got": [],
+          "want": [],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 2304.13,
+          "llm_ms": 2277.96,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {
+            "diff": {
+              "extra": [],
+              "missing": []
+            }
+          }
+        },
+        {
+          "id": "F031-2",
+          "group": "F031",
+          "split": "fresh",
+          "kind": "empty",
+          "variant": "khong_dau",
+          "hops": 1,
+          "direction": "forward",
+          "question": "con trai cua phan vo ten la gi",
+          "status": "answered",
+          "parser": "llm",
+          "chain": [
+            "parent_of"
+          ],
+          "entity": "phan vo",
+          "start": "66e231c7-e2e7-49d6-bc86-9a9b7be8570e",
+          "got": [],
+          "want": [],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 1652.23,
+          "llm_ms": 1632.41,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {
+            "diff": {
+              "extra": [],
+              "missing": []
+            }
+          }
+        },
+        {
+          "id": "F032-1",
+          "group": "F032",
+          "split": "fresh",
+          "kind": "empty",
+          "variant": "dau",
+          "hops": 1,
+          "direction": "forward",
+          "question": "Đệ tử của Hương Trần gồm những ai?",
+          "status": "answered",
+          "parser": "llm",
+          "chain": [
+            "mentor_of"
+          ],
+          "entity": "Hương Trần",
+          "start": "m:0bccc79b2302a7f8",
+          "got": [],
+          "want": [],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 1358.4,
+          "llm_ms": 1342.94,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {
+            "diff": {
+              "extra": [],
+              "missing": []
+            }
+          }
+        },
+        {
+          "id": "F032-2",
+          "group": "F032",
+          "split": "fresh",
+          "kind": "empty",
+          "variant": "khong_dau",
+          "hops": 1,
+          "direction": "forward",
+          "question": "de tu cua huong tran gom nhung ai",
+          "status": "answered",
+          "parser": "llm",
+          "chain": [
+            "mentor_of"
+          ],
+          "entity": "huong tran",
+          "start": "m:0bccc79b2302a7f8",
+          "got": [],
+          "want": [],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 1294.14,
+          "llm_ms": 1274.62,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {
+            "diff": {
+              "extra": [],
+              "missing": []
+            }
+          }
+        },
+        {
+          "id": "F033-1",
+          "group": "F033",
+          "split": "fresh",
+          "kind": "ambiguous",
+          "variant": "dau",
+          "hops": 1,
+          "direction": "forward",
+          "question": "Con của Vũ Văn Dũng là ai?",
+          "status": "choose",
+          "parser": "llm",
+          "chain": [
+            "parent_of"
+          ],
+          "entity": "Vũ Văn Dũng",
+          "start": null,
+          "got": [],
+          "want": [],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 1441.49,
+          "llm_ms": 1426.42,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": false,
+          "labels": [
+            "ambiguity"
+          ],
+          "primary": "ambiguity",
+          "detail": {
+            "ambiguity": {
+              "kind": "wrong_candidates",
+              "missing": [
+                "41f453f4-9bd7-4ee7-a256-40c448053efe"
+              ],
+              "extra": []
+            }
+          }
+        },
+        {
+          "id": "F033-2",
+          "group": "F033",
+          "split": "fresh",
+          "kind": "ambiguous",
+          "variant": "khong_dau",
+          "hops": 1,
+          "direction": "forward",
+          "question": "con cua vu van dung la ai",
+          "status": "choose",
+          "parser": "llm",
+          "chain": [
+            "parent_of"
+          ],
+          "entity": "vu van dung",
+          "start": null,
+          "got": [],
+          "want": [],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 1367.92,
+          "llm_ms": 1350.31,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {}
+        },
+        {
+          "id": "F034-1",
+          "group": "F034",
+          "split": "fresh",
+          "kind": "attribute",
+          "variant": "dau",
+          "hops": 0,
+          "direction": null,
+          "question": "Võ Hồng Anh chào đời năm nào?",
+          "status": "answered",
+          "parser": "llm",
+          "chain": [],
+          "entity": "Võ Hồng Anh",
+          "start": "8d030121-44d2-427a-99af-6d2a6298f893",
+          "got": [],
+          "want": [],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 1357.87,
+          "llm_ms": 1342.76,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {}
+        },
+        {
+          "id": "F034-2",
+          "group": "F034",
+          "split": "fresh",
+          "kind": "attribute",
+          "variant": "khong_dau",
+          "hops": 0,
+          "direction": null,
+          "question": "nam sinh cua vo hong anh",
+          "status": "answered",
+          "parser": "llm",
+          "chain": [],
+          "entity": "vo hong anh",
+          "start": "8d030121-44d2-427a-99af-6d2a6298f893",
+          "got": [],
+          "want": [],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 1363.13,
+          "llm_ms": 1345.2,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {}
+        },
+        {
+          "id": "F035-1",
+          "group": "F035",
+          "split": "fresh",
+          "kind": "attribute",
+          "variant": "dau",
+          "hops": 0,
+          "direction": null,
+          "question": "Nguyễn Bặc chào đời năm nào?",
+          "status": "no_info",
+          "parser": "llm",
+          "chain": [],
+          "entity": "Nguyễn Bặc",
+          "start": "24065e00-4f6d-41e4-9ef8-1ed6327ceab8",
+          "got": [],
+          "want": [],
+          "parse_errors": [],
+          "error": "graph không có thông tin ngày hoặc năm sinh của \"Nguyễn Bặc\"",
+          "total_ms": 1236.76,
+          "llm_ms": 1222.21,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {}
+        },
+        {
+          "id": "F035-2",
+          "group": "F035",
+          "split": "fresh",
+          "kind": "attribute",
+          "variant": "khong_dau",
+          "hops": 0,
+          "direction": null,
+          "question": "nguyen bac sinh nam bao nhieu",
+          "status": "no_info",
+          "parser": "llm",
+          "chain": [],
+          "entity": "nguyen bac",
+          "start": "24065e00-4f6d-41e4-9ef8-1ed6327ceab8",
+          "got": [],
+          "want": [],
+          "parse_errors": [],
+          "error": "graph không có thông tin ngày hoặc năm sinh của \"Nguyễn Bặc\"",
+          "total_ms": 1545.21,
+          "llm_ms": 1528.85,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {}
+        },
+        {
+          "id": "F036-1",
+          "group": "F036",
+          "split": "fresh",
+          "kind": "overview",
+          "variant": "dau",
+          "hops": 0,
+          "direction": null,
+          "question": "Giới thiệu ngắn về Lý Cao Tông",
+          "status": "answered",
+          "parser": "llm",
+          "chain": [],
+          "entity": "Lý Cao Tông",
+          "start": "3abc20d3-b02d-4845-af4c-78529385db1d",
+          "got": [
+            "Ngô Lý Tín",
+            "Đoàn Thượng"
+          ],
+          "want": [],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 1203.36,
+          "llm_ms": 1185.15,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {}
+        },
+        {
+          "id": "F036-2",
+          "group": "F036",
+          "split": "fresh",
+          "kind": "overview",
+          "variant": "khong_dau",
+          "hops": 0,
+          "direction": null,
+          "question": "ly cao tong la nhan vat nao",
+          "status": "answered",
+          "parser": "llm",
+          "chain": [
+            "portrays"
+          ],
+          "entity": "ly cao tong",
+          "start": "3abc20d3-b02d-4845-af4c-78529385db1d",
+          "got": [],
+          "want": [],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 1488.96,
+          "llm_ms": 1468.38,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": false,
+          "labels": [
+            "wrong_chain"
+          ],
+          "primary": "wrong_chain",
+          "detail": {
+            "wrong_chain": {
+              "got": [
+                "portrays"
+              ],
+              "want": [],
+              "intent": "relation"
+            }
+          }
+        },
+        {
+          "id": "F037-1",
+          "group": "F037",
+          "split": "fresh",
+          "kind": "out_of_scope",
+          "variant": "dau",
+          "hops": 0,
+          "direction": null,
+          "question": "Nhuận Điền tốt nghiệp trường đại học nào?",
+          "status": "error",
+          "parser": null,
+          "chain": null,
+          "entity": null,
+          "start": null,
+          "got": [],
+          "want": [],
+          "parse_errors": [],
+          "error": "graph hiện tại không có quan hệ học vấn (studied_at), nên nằm ngoài phạm vi",
+          "total_ms": 1520.09,
+          "llm_ms": 1508.42,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {}
+        },
+        {
+          "id": "F037-2",
+          "group": "F037",
+          "split": "fresh",
+          "kind": "out_of_scope",
+          "variant": "khong_dau",
+          "hops": 0,
+          "direction": null,
+          "question": "nhuan dien dang lam giam doc cong ty nao",
+          "status": "error",
+          "parser": null,
+          "chain": null,
+          "entity": null,
+          "start": null,
+          "got": [],
+          "want": [],
+          "parse_errors": [],
+          "error": "graph hiện tại không có quan hệ nơi làm việc (works_for), nên nằm ngoài phạm vi",
+          "total_ms": 2822.6,
+          "llm_ms": 2803.08,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {}
+        },
+        {
+          "id": "F038-1",
+          "group": "F038",
+          "split": "fresh",
+          "kind": "out_of_scope",
+          "variant": "dau",
+          "hops": 0,
+          "direction": null,
+          "question": "Thủ đô của nước Pháp là thành phố nào?",
+          "status": "error",
+          "parser": null,
+          "chain": null,
+          "entity": null,
+          "start": null,
+          "got": [],
+          "want": [],
+          "parse_errors": [],
+          "error": "không liên quan tới graph",
+          "total_ms": 1232.49,
+          "llm_ms": 1216.83,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {}
+        },
+        {
+          "id": "F038-2",
+          "group": "F038",
+          "split": "fresh",
+          "kind": "out_of_scope",
+          "variant": "khong_dau",
+          "hops": 0,
+          "direction": null,
+          "question": "gia xang hom nay bao nhieu",
+          "status": "no_info",
+          "parser": "llm",
+          "chain": [],
+          "entity": "gia",
+          "start": "358d143c-4154-43ba-b3fe-a9353c0ef61c",
+          "got": [],
+          "want": [],
+          "parse_errors": [],
+          "error": "graph không có năm sinh hay tuổi của \"Gia\"",
+          "total_ms": 1247.55,
+          "llm_ms": 1232.35,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {}
+        }
+      ]
+    },
+    "pick": {
+      "summary": {
+        "mode": "pick",
+        "n": 76,
+        "passed": 59,
+        "rate": 0.776,
+        "by_split": {
+          "fresh": {
+            "n": 76,
+            "passed": 59,
+            "rate": 0.776
+          }
+        },
+        "by_kind": {
+          "ambiguous": {
+            "n": 2,
+            "passed": 1,
+            "rate": 0.5
+          },
+          "answer": {
+            "n": 58,
+            "passed": 44,
+            "rate": 0.759
+          },
+          "attribute": {
+            "n": 4,
+            "passed": 4,
+            "rate": 1.0
+          },
+          "empty": {
+            "n": 6,
+            "passed": 6,
+            "rate": 1.0
+          },
+          "out_of_scope": {
+            "n": 4,
+            "passed": 3,
+            "rate": 0.75
+          },
+          "overview": {
+            "n": 2,
+            "passed": 1,
+            "rate": 0.5
+          }
+        },
+        "by_hops": {
+          "1": {
+            "n": 60,
+            "passed": 46,
+            "rate": 0.767
+          },
+          "2": {
+            "n": 4,
+            "passed": 4,
+            "rate": 1.0
+          }
+        },
+        "by_variant": {
+          "dau": {
+            "n": 38,
+            "passed": 33,
+            "rate": 0.868
+          },
+          "khong_dau": {
+            "n": 38,
+            "passed": 26,
+            "rate": 0.684
+          }
+        },
+        "by_direction": {
+          "forward": {
+            "n": 46,
+            "passed": 34,
+            "rate": 0.739
+          },
+          "mixed": {
+            "n": 4,
+            "passed": 4,
+            "rate": 1.0
+          },
+          "reverse": {
+            "n": 16,
+            "passed": 13,
+            "rate": 0.812
+          }
+        },
+        "labels": {
+          "no_plan": 0,
+          "wrong_node": 0,
+          "wrong_chain": 11,
+          "wrong_filter": 2,
+          "attribute": 0,
+          "ambiguity": 3,
+          "scope": 1,
+          "extra_results": 0,
+          "missing_results": 0
+        },
+        "primary": {
+          "no_plan": 0,
+          "wrong_node": 0,
+          "wrong_chain": 11,
+          "wrong_filter": 2,
+          "attribute": 0,
+          "ambiguity": 3,
+          "scope": 1,
+          "extra_results": 0,
+          "missing_results": 0
+        },
+        "groups": {
+          "n": 38,
+          "all_pass": 22,
+          "inconsistent": [
+            "F003",
+            "F007",
+            "F008",
+            "F009",
+            "F011",
+            "F012",
+            "F015",
+            "F016",
+            "F019",
+            "F023",
+            "F024",
+            "F025",
+            "F033",
+            "F036",
+            "F037"
+          ]
+        },
+        "llm_asked": 76,
+        "latency_ms": {
+          "total": {
+            "n": 76,
+            "p50": 1559.1,
+            "p95": 1872.58,
+            "mean": 1597.61,
+            "max": 2034.92
+          },
+          "llm": {
+            "n": 76,
+            "p50": 1537.77,
+            "p95": 1840.82,
+            "mean": 1577.5,
+            "max": 2013.54
+          }
+        }
+      },
+      "results": [
+        {
+          "id": "F001-1",
+          "group": "F001",
+          "split": "fresh",
+          "kind": "answer",
+          "variant": "dau",
+          "hops": 1,
+          "direction": "forward",
+          "question": "Đời con của Alan Thicke có những ai?",
+          "status": "answered",
+          "parser": "pick",
+          "chain": [
+            "parent_of"
+          ],
+          "entity": "Alan Thicke",
+          "start": "m:8515556ac456e8e4",
+          "got": [
+            "Carter Thicke"
+          ],
+          "want": [
+            "Carter Thicke"
+          ],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 1542.89,
+          "llm_ms": 1524.98,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {
+            "diff": {
+              "extra": [],
+              "missing": []
+            }
+          }
+        },
+        {
+          "id": "F001-2",
+          "group": "F001",
+          "split": "fresh",
+          "kind": "answer",
+          "variant": "khong_dau",
+          "hops": 1,
+          "direction": "forward",
+          "question": "doi con cua alan thicke co nhung ai",
+          "status": "answered",
+          "parser": "pick",
+          "chain": [
+            "parent_of"
+          ],
+          "entity": "alan thicke",
+          "start": "m:8515556ac456e8e4",
+          "got": [
+            "Carter Thicke"
+          ],
+          "want": [
+            "Carter Thicke"
+          ],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 1565.53,
+          "llm_ms": 1546.74,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {
+            "diff": {
+              "extra": [],
+              "missing": []
+            }
+          }
+        },
+        {
+          "id": "F002-1",
+          "group": "F002",
+          "split": "fresh",
+          "kind": "answer",
+          "variant": "dau",
+          "hops": 1,
+          "direction": "forward",
+          "question": "Người con trai của Tôn Thất Tùng tên gì?",
+          "status": "answered",
+          "parser": "pick",
+          "chain": [
+            "parent_of"
+          ],
+          "entity": "Tôn Thất Tùng",
+          "start": "2630554b-27f6-4f94-8a8e-a73aeeb56364",
+          "got": [
+            "Tôn Thất Bách"
+          ],
+          "want": [
+            "Tôn Thất Bách"
+          ],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 1724.79,
+          "llm_ms": 1704.57,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {
+            "diff": {
+              "extra": [],
+              "missing": []
+            }
+          }
+        },
+        {
+          "id": "F002-2",
+          "group": "F002",
+          "split": "fresh",
+          "kind": "answer",
+          "variant": "khong_dau",
+          "hops": 1,
+          "direction": "forward",
+          "question": "con trai ton that tung la ai",
+          "status": "answered",
+          "parser": "pick",
+          "chain": [
+            "parent_of"
+          ],
+          "entity": "ton that tung",
+          "start": "2630554b-27f6-4f94-8a8e-a73aeeb56364",
+          "got": [
+            "Tôn Thất Bách"
+          ],
+          "want": [
+            "Tôn Thất Bách"
+          ],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 1801.84,
+          "llm_ms": 1745.82,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {
+            "diff": {
+              "extra": [],
+              "missing": []
+            }
+          }
+        },
+        {
+          "id": "F003-1",
+          "group": "F003",
+          "split": "fresh",
+          "kind": "answer",
+          "variant": "dau",
+          "hops": 1,
+          "direction": "forward",
+          "question": "Ái nữ của Kiều Tiên là ai?",
+          "status": "answered",
+          "parser": "pick",
+          "chain": [
+            "^parent_of"
+          ],
+          "entity": "Kiều Tiên",
+          "start": "m:318e4b2fe8c16d26",
+          "got": [],
+          "want": [
+            "Y Phụng"
+          ],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 1636.62,
+          "llm_ms": 1611.96,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": false,
+          "labels": [
+            "wrong_chain"
+          ],
+          "primary": "wrong_chain",
+          "detail": {
+            "wrong_chain": {
+              "got": [
+                "^parent_of"
+              ],
+              "want": [
+                "parent_of"
+              ]
+            },
+            "diff": {
+              "extra": [],
+              "missing": [
+                "Y Phụng"
+              ]
+            }
+          }
+        },
+        {
+          "id": "F003-2",
+          "group": "F003",
+          "split": "fresh",
+          "kind": "answer",
+          "variant": "khong_dau",
+          "hops": 1,
+          "direction": "forward",
+          "question": "ai la con gai cua kieu tien",
+          "status": "answered",
+          "parser": "pick",
+          "chain": [
+            "parent_of"
+          ],
+          "entity": "kieu tien",
+          "start": "m:318e4b2fe8c16d26",
+          "got": [
+            "Y Phụng"
+          ],
+          "want": [
+            "Y Phụng"
+          ],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 1546.84,
+          "llm_ms": 1526.54,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {
+            "diff": {
+              "extra": [],
+              "missing": []
+            }
+          }
+        },
+        {
+          "id": "F004-1",
+          "group": "F004",
+          "split": "fresh",
+          "kind": "answer",
+          "variant": "dau",
+          "hops": 1,
+          "direction": "reverse",
+          "question": "Song thân của Trịnh Tùng là những ai?",
+          "status": "answered",
+          "parser": "pick",
+          "chain": [
+            "^parent_of"
+          ],
+          "entity": "Trịnh Tùng",
+          "start": "b77304b5-b6e9-4e2c-9ec9-f5229dd01ba1",
+          "got": [
+            "Trịnh Kiểm"
+          ],
+          "want": [
+            "Trịnh Kiểm"
+          ],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 1345.63,
+          "llm_ms": 1329.28,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {
+            "diff": {
+              "extra": [],
+              "missing": []
+            }
+          }
+        },
+        {
+          "id": "F004-2",
+          "group": "F004",
+          "split": "fresh",
+          "kind": "answer",
+          "variant": "khong_dau",
+          "hops": 1,
+          "direction": "reverse",
+          "question": "bac sinh thanh cua trinh tung la ai",
+          "status": "answered",
+          "parser": "pick",
+          "chain": [
+            "^parent_of"
+          ],
+          "entity": "trinh tung",
+          "start": "b77304b5-b6e9-4e2c-9ec9-f5229dd01ba1",
+          "got": [
+            "Trịnh Kiểm"
+          ],
+          "want": [
+            "Trịnh Kiểm"
+          ],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 1559.16,
+          "llm_ms": 1540.18,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {
+            "diff": {
+              "extra": [],
+              "missing": []
+            }
+          }
+        },
+        {
+          "id": "F005-1",
+          "group": "F005",
+          "split": "fresh",
+          "kind": "answer",
+          "variant": "dau",
+          "hops": 1,
+          "direction": "reverse",
+          "question": "Thân phụ của Cao Xuân Huy là ai?",
+          "status": "answered",
+          "parser": "pick",
+          "chain": [
+            "^parent_of"
+          ],
+          "entity": "Cao Xuân Huy",
+          "start": "21014a2b-6e80-40bc-b0ca-c780dd6f1daf",
+          "got": [
+            "Cao Xuân Tiếu"
+          ],
+          "want": [
+            "Cao Xuân Tiếu"
+          ],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 1559.1,
+          "llm_ms": 1540.36,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {
+            "diff": {
+              "extra": [],
+              "missing": []
+            }
+          }
+        },
+        {
+          "id": "F005-2",
+          "group": "F005",
+          "split": "fresh",
+          "kind": "answer",
+          "variant": "khong_dau",
+          "hops": 1,
+          "direction": "reverse",
+          "question": "bo cua cao xuan huy ten la gi",
+          "status": "answered",
+          "parser": "pick",
+          "chain": [
+            "^parent_of"
+          ],
+          "entity": "cao xuan huy",
+          "start": "21014a2b-6e80-40bc-b0ca-c780dd6f1daf",
+          "got": [
+            "Cao Xuân Tiếu"
+          ],
+          "want": [
+            "Cao Xuân Tiếu"
+          ],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 1509.96,
+          "llm_ms": 1488.66,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {
+            "diff": {
+              "extra": [],
+              "missing": []
+            }
+          }
+        },
+        {
+          "id": "F006-1",
+          "group": "F006",
+          "split": "fresh",
+          "kind": "answer",
+          "variant": "dau",
+          "hops": 1,
+          "direction": "reverse",
+          "question": "Thân mẫu của Phạm Thị Thái Thảo là ai?",
+          "status": "answered",
+          "parser": "pick",
+          "chain": [
+            "^parent_of"
+          ],
+          "entity": "Phạm Thị Thái Thảo",
+          "start": "c50136b4-3b95-4de2-bb70-4d6072e66f1d",
+          "got": [
+            "Thái Hằng"
+          ],
+          "want": [
+            "Thái Hằng"
+          ],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 2034.92,
+          "llm_ms": 2013.54,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {
+            "diff": {
+              "extra": [],
+              "missing": []
+            }
+          }
+        },
+        {
+          "id": "F006-2",
+          "group": "F006",
+          "split": "fresh",
+          "kind": "answer",
+          "variant": "khong_dau",
+          "hops": 1,
+          "direction": "reverse",
+          "question": "me ruot cua pham thi thai thao la ai",
+          "status": "answered",
+          "parser": "pick",
+          "chain": [
+            "^parent_of"
+          ],
+          "entity": "pham thi thai thao",
+          "start": "c50136b4-3b95-4de2-bb70-4d6072e66f1d",
+          "got": [
+            "Thái Hằng"
+          ],
+          "want": [
+            "Thái Hằng"
+          ],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 1823.5,
+          "llm_ms": 1800.24,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {
+            "diff": {
+              "extra": [],
+              "missing": []
+            }
+          }
+        },
+        {
+          "id": "F007-1",
+          "group": "F007",
+          "split": "fresh",
+          "kind": "answer",
+          "variant": "dau",
+          "hops": 1,
+          "direction": "forward",
+          "question": "Vũ Thảo kết duyên cùng ai?",
+          "status": "answered",
+          "parser": "pick",
+          "chain": [
+            "partner_of"
+          ],
+          "entity": "Vũ Thảo",
+          "start": "dcd4cd46-2e55-41ec-bf11-4f7e3f656228",
+          "got": [],
+          "want": [
+            "Nguyễn Minh Nguyệt"
+          ],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 1537.39,
+          "llm_ms": 1520.7,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": false,
+          "labels": [
+            "wrong_chain"
+          ],
+          "primary": "wrong_chain",
+          "detail": {
+            "wrong_chain": {
+              "got": [
+                "partner_of"
+              ],
+              "want": [
+                "spouse_of"
+              ]
+            },
+            "diff": {
+              "extra": [],
+              "missing": [
+                "Nguyễn Minh Nguyệt"
+              ]
+            }
+          }
+        },
+        {
+          "id": "F007-2",
+          "group": "F007",
+          "split": "fresh",
+          "kind": "answer",
+          "variant": "khong_dau",
+          "hops": 1,
+          "direction": "forward",
+          "question": "vu thao ket hon voi ai",
+          "status": "answered",
+          "parser": "pick",
+          "chain": [
+            "spouse_of"
+          ],
+          "entity": "vu thao",
+          "start": "dcd4cd46-2e55-41ec-bf11-4f7e3f656228",
+          "got": [
+            "Nguyễn Minh Nguyệt"
+          ],
+          "want": [
+            "Nguyễn Minh Nguyệt"
+          ],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 1528.02,
+          "llm_ms": 1513.12,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {
+            "diff": {
+              "extra": [],
+              "missing": []
+            }
+          }
+        },
+        {
+          "id": "F008-1",
+          "group": "F008",
+          "split": "fresh",
+          "kind": "answer",
+          "variant": "dau",
+          "hops": 1,
+          "direction": "forward",
+          "question": "Phu nhân của Lê Uyên Phương là ai?",
+          "status": "answered",
+          "parser": "pick",
+          "chain": [
+            "spouse_of"
+          ],
+          "entity": "Lê Uyên Phương",
+          "start": "aae39d74-9462-4138-b9b7-b9eee70189c9",
+          "got": [
+            "Lâm Phúc Anh"
+          ],
+          "want": [
+            "Lâm Phúc Anh"
+          ],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 1802.03,
+          "llm_ms": 1783.67,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {
+            "diff": {
+              "extra": [],
+              "missing": []
+            }
+          }
+        },
+        {
+          "id": "F008-2",
+          "group": "F008",
+          "split": "fresh",
+          "kind": "answer",
+          "variant": "khong_dau",
+          "hops": 1,
+          "direction": "forward",
+          "question": "ba xa cua le uyen phuong ten gi",
+          "status": "answered",
+          "parser": "pick",
+          "chain": [
+            "^parent_of",
+            "^parent_of"
+          ],
+          "entity": "le uyen phuong",
+          "start": "aae39d74-9462-4138-b9b7-b9eee70189c9",
+          "got": [],
+          "want": [
+            "Lâm Phúc Anh"
+          ],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 1813.47,
+          "llm_ms": 1792.98,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": false,
+          "labels": [
+            "wrong_chain"
+          ],
+          "primary": "wrong_chain",
+          "detail": {
+            "wrong_chain": {
+              "got": [
+                "^parent_of",
+                "^parent_of"
+              ],
+              "want": [
+                "spouse_of"
+              ]
+            },
+            "diff": {
+              "extra": [],
+              "missing": [
+                "Lâm Phúc Anh"
+              ]
+            }
+          }
+        },
+        {
+          "id": "F009-1",
+          "group": "F009",
+          "split": "fresh",
+          "kind": "answer",
+          "variant": "dau",
+          "hops": 1,
+          "direction": "forward",
+          "question": "Phu quân của Trịnh Thị Ngọc Luyện là ai?",
+          "status": "answered",
+          "parser": "pick",
+          "chain": [
+            "spouse_of"
+          ],
+          "entity": "Trịnh Thị Ngọc Luyện",
+          "start": "m:b4a4e6f8acf259f3",
+          "got": [
+            "Lê Thánh Tông"
+          ],
+          "want": [
+            "Lê Thánh Tông"
+          ],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 1719.47,
+          "llm_ms": 1701.71,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {
+            "diff": {
+              "extra": [],
+              "missing": []
+            }
+          }
+        },
+        {
+          "id": "F009-2",
+          "group": "F009",
+          "split": "fresh",
+          "kind": "answer",
+          "variant": "khong_dau",
+          "hops": 1,
+          "direction": "forward",
+          "question": "ong xa cua trinh thi ngoc luyen la ai",
+          "status": "answered",
+          "parser": "pick",
+          "chain": [
+            "^parent_of"
+          ],
+          "entity": "trinh thi ngoc luyen",
+          "start": "m:b4a4e6f8acf259f3",
+          "got": [],
+          "want": [
+            "Lê Thánh Tông"
+          ],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 1843.66,
+          "llm_ms": 1823.97,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": false,
+          "labels": [
+            "wrong_chain"
+          ],
+          "primary": "wrong_chain",
+          "detail": {
+            "wrong_chain": {
+              "got": [
+                "^parent_of"
+              ],
+              "want": [
+                "spouse_of"
+              ]
+            },
+            "diff": {
+              "extra": [],
+              "missing": [
+                "Lê Thánh Tông"
+              ]
+            }
+          }
+        },
+        {
+          "id": "F010-1",
+          "group": "F010",
+          "split": "fresh",
+          "kind": "answer",
+          "variant": "dau",
+          "hops": 1,
+          "direction": "forward",
+          "question": "Người tình của Hiếu Minh Đế là ai?",
+          "status": "answered",
+          "parser": "pick",
+          "chain": [
+            "partner_of"
+          ],
+          "entity": "Hiếu Minh Đế",
+          "start": "m:b2b777e36d8935ee",
+          "got": [
+            "Trịnh Nghiễm"
+          ],
+          "want": [
+            "Trịnh Nghiễm"
+          ],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 1546.25,
+          "llm_ms": 1528.79,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {
+            "diff": {
+              "extra": [],
+              "missing": []
+            }
+          }
+        },
+        {
+          "id": "F010-2",
+          "group": "F010",
+          "split": "fresh",
+          "kind": "answer",
+          "variant": "khong_dau",
+          "hops": 1,
+          "direction": "forward",
+          "question": "ban doi chua cuoi cua hieu minh de la ai",
+          "status": "answered",
+          "parser": "pick",
+          "chain": [
+            "partner_of"
+          ],
+          "entity": "hieu minh de",
+          "start": "m:b2b777e36d8935ee",
+          "got": [
+            "Trịnh Nghiễm"
+          ],
+          "want": [
+            "Trịnh Nghiễm"
+          ],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 1623.5,
+          "llm_ms": 1604.72,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {
+            "diff": {
+              "extra": [],
+              "missing": []
+            }
+          }
+        },
+        {
+          "id": "F011-1",
+          "group": "F011",
+          "split": "fresh",
+          "kind": "answer",
+          "variant": "dau",
+          "hops": 1,
+          "direction": "forward",
+          "question": "Những anh em trai ruột của Lê Văn Kỷ gồm ai?",
+          "status": "answered",
+          "parser": "pick",
+          "chain": [
+            "sibling_of"
+          ],
+          "entity": "Lê Văn Kỷ",
+          "start": "a4fd88a9-eb15-4020-9936-bac2daacde23",
+          "got": [
+            "Lê Văn Thiêm"
+          ],
+          "want": [
+            "Lê Văn Thiêm"
+          ],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 1765.48,
+          "llm_ms": 1747.64,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {
+            "diff": {
+              "extra": [],
+              "missing": []
+            }
+          }
+        },
+        {
+          "id": "F011-2",
+          "group": "F011",
+          "split": "fresh",
+          "kind": "answer",
+          "variant": "khong_dau",
+          "hops": 1,
+          "direction": "forward",
+          "question": "anh em trai cua le van ky la ai",
+          "status": "answered",
+          "parser": "pick",
+          "chain": [
+            "sibling_of"
+          ],
+          "entity": "le van ky",
+          "start": "a4fd88a9-eb15-4020-9936-bac2daacde23",
+          "got": [
+            "Lê Văn Thiêm"
+          ],
+          "want": [
+            "Lê Văn Thiêm"
+          ],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 1861.51,
+          "llm_ms": 1804.36,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": false,
+          "labels": [
+            "wrong_filter"
+          ],
+          "primary": "wrong_filter",
+          "detail": {
+            "wrong_filter": {
+              "got": [],
+              "want": [],
+              "got_node": [],
+              "want_node": [
+                {
+                  "step": 0,
+                  "attribute": "gender",
+                  "value": "nam"
+                }
+              ]
+            },
+            "diff": {
+              "extra": [],
+              "missing": []
+            }
+          }
+        },
+        {
+          "id": "F012-1",
+          "group": "F012",
+          "split": "fresh",
+          "kind": "answer",
+          "variant": "dau",
+          "hops": 1,
+          "direction": "forward",
+          "question": "Chị em gái ruột của Lê Thị Ý Lan là ai?",
+          "status": "answered",
+          "parser": "pick",
+          "chain": [
+            "sibling_of"
+          ],
+          "entity": "Lê Thị Ý Lan",
+          "start": "m:fb7a2bcaa3fed3c0",
+          "got": [
+            "Hồ Quỳnh Hương"
+          ],
+          "want": [
+            "Hồ Quỳnh Hương"
+          ],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 1471.77,
+          "llm_ms": 1452.72,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {
+            "diff": {
+              "extra": [],
+              "missing": []
+            }
+          }
+        },
+        {
+          "id": "F012-2",
+          "group": "F012",
+          "split": "fresh",
+          "kind": "answer",
+          "variant": "khong_dau",
+          "hops": 1,
+          "direction": "forward",
+          "question": "em gai ruot cua le thi y lan la ai",
+          "status": "answered",
+          "parser": "pick",
+          "chain": [
+            "sibling_of"
+          ],
+          "entity": "le thi y lan",
+          "start": "m:fb7a2bcaa3fed3c0",
+          "got": [
+            "Hồ Quỳnh Hương"
+          ],
+          "want": [
+            "Hồ Quỳnh Hương"
+          ],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 1556.98,
+          "llm_ms": 1537.77,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": false,
+          "labels": [
+            "wrong_filter"
+          ],
+          "primary": "wrong_filter",
+          "detail": {
+            "wrong_filter": {
+              "got": [],
+              "want": [],
+              "got_node": [],
+              "want_node": [
+                {
+                  "step": 0,
+                  "attribute": "gender",
+                  "value": "nữ"
+                }
+              ]
+            },
+            "diff": {
+              "extra": [],
+              "missing": []
+            }
+          }
+        },
+        {
+          "id": "F013-1",
+          "group": "F013",
+          "split": "fresh",
+          "kind": "answer",
+          "variant": "dau",
+          "hops": 1,
+          "direction": "forward",
+          "question": "Ai có quan hệ họ hàng với Nam Phương Hoàng?",
+          "status": "answered",
+          "parser": "pick",
+          "chain": [
+            "relative_of"
+          ],
+          "entity": "Nam Phương Hoàng",
+          "start": "m:555bda961eced634",
+          "got": [
+            "Lê Phát Đạt"
+          ],
+          "want": [
+            "Lê Phát Đạt"
+          ],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 1342.66,
+          "llm_ms": 1322.09,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {
+            "diff": {
+              "extra": [],
+              "missing": []
+            }
+          }
+        },
+        {
+          "id": "F013-2",
+          "group": "F013",
+          "split": "fresh",
+          "kind": "answer",
+          "variant": "khong_dau",
+          "hops": 1,
+          "direction": "forward",
+          "question": "ai co quan he ho hang voi nam phuong hoang",
+          "status": "answered",
+          "parser": "pick",
+          "chain": [
+            "relative_of"
+          ],
+          "entity": "nam phuong hoang",
+          "start": "m:555bda961eced634",
+          "got": [
+            "Lê Phát Đạt"
+          ],
+          "want": [
+            "Lê Phát Đạt"
+          ],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 1872.58,
+          "llm_ms": 1851.16,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {
+            "diff": {
+              "extra": [],
+              "missing": []
+            }
+          }
+        },
+        {
+          "id": "F014-1",
+          "group": "F014",
+          "split": "fresh",
+          "kind": "answer",
+          "variant": "dau",
+          "hops": 1,
+          "direction": "forward",
+          "question": "Những ai nằm dưới sự chỉ huy của Trần Nghệ Tông?",
+          "status": "answered",
+          "parser": "pick",
+          "chain": [
+            "superior_of"
+          ],
+          "entity": "Trần Nghệ Tông",
+          "start": "0389726c-cb87-4077-bfaf-39046aacc852",
+          "got": [
+            "Băng Hồ",
+            "Hồ Quý Ly",
+            "Quý Ly"
+          ],
+          "want": [
+            "Băng Hồ",
+            "Hồ Quý Ly",
+            "Quý Ly"
+          ],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 1558.73,
+          "llm_ms": 1536.35,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {
+            "diff": {
+              "extra": [],
+              "missing": []
+            }
+          }
+        },
+        {
+          "id": "F014-2",
+          "group": "F014",
+          "split": "fresh",
+          "kind": "answer",
+          "variant": "khong_dau",
+          "hops": 1,
+          "direction": "forward",
+          "question": "thuoc ha cua tran nghe tong gom nhung ai",
+          "status": "answered",
+          "parser": "pick",
+          "chain": [
+            "superior_of"
+          ],
+          "entity": "tran nghe tong",
+          "start": "0389726c-cb87-4077-bfaf-39046aacc852",
+          "got": [
+            "Băng Hồ",
+            "Hồ Quý Ly",
+            "Quý Ly"
+          ],
+          "want": [
+            "Băng Hồ",
+            "Hồ Quý Ly",
+            "Quý Ly"
+          ],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 1676.82,
+          "llm_ms": 1656.4,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {
+            "diff": {
+              "extra": [],
+              "missing": []
+            }
+          }
+        },
+        {
+          "id": "F015-1",
+          "group": "F015",
+          "split": "fresh",
+          "kind": "answer",
+          "variant": "dau",
+          "hops": 1,
+          "direction": "reverse",
+          "question": "Tĩnh Hải quân phục vụ dưới trướng ai?",
+          "status": "answered",
+          "parser": "pick",
+          "chain": [
+            "^superior_of"
+          ],
+          "entity": "Tĩnh Hải quân",
+          "start": "m:e501c3bbbd5b7e56",
+          "got": [
+            "Cao Biền"
+          ],
+          "want": [
+            "Cao Biền"
+          ],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 1530.69,
+          "llm_ms": 1512.1,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {
+            "diff": {
+              "extra": [],
+              "missing": []
+            }
+          }
+        },
+        {
+          "id": "F015-2",
+          "group": "F015",
+          "split": "fresh",
+          "kind": "answer",
+          "variant": "khong_dau",
+          "hops": 1,
+          "direction": "reverse",
+          "question": "thu truong cua tinh hai quan la ai",
+          "status": "answered",
+          "parser": "pick",
+          "chain": [
+            "superior_of"
+          ],
+          "entity": "tinh hai quan",
+          "start": "m:e501c3bbbd5b7e56",
+          "got": [],
+          "want": [
+            "Cao Biền"
+          ],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 1741.48,
+          "llm_ms": 1721.69,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": false,
+          "labels": [
+            "wrong_chain"
+          ],
+          "primary": "wrong_chain",
+          "detail": {
+            "wrong_chain": {
+              "got": [
+                "superior_of"
+              ],
+              "want": [
+                "^superior_of"
+              ]
+            },
+            "diff": {
+              "extra": [],
+              "missing": [
+                "Cao Biền"
+              ]
+            }
+          }
+        },
+        {
+          "id": "F016-1",
+          "group": "F016",
+          "split": "fresh",
+          "kind": "answer",
+          "variant": "dau",
+          "hops": 1,
+          "direction": "forward",
+          "question": "Ai là người tiền nhiệm trước Huỳnh Năm?",
+          "status": "answered",
+          "parser": "pick",
+          "chain": [
+            "successor_of"
+          ],
+          "entity": "Huỳnh Năm",
+          "start": "5510f578-d94c-4147-82db-2a4c59a710e7",
+          "got": [
+            "Nguyễn Bá Thanh"
+          ],
+          "want": [
+            "Nguyễn Bá Thanh"
+          ],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 1759.93,
+          "llm_ms": 1743.52,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {
+            "diff": {
+              "extra": [],
+              "missing": []
+            }
+          }
+        },
+        {
+          "id": "F016-2",
+          "group": "F016",
+          "split": "fresh",
+          "kind": "answer",
+          "variant": "khong_dau",
+          "hops": 1,
+          "direction": "forward",
+          "question": "huynh nam noi nghiep ai",
+          "status": "answered",
+          "parser": "pick",
+          "chain": [
+            "collaborates_with"
+          ],
+          "entity": "huynh nam",
+          "start": "5510f578-d94c-4147-82db-2a4c59a710e7",
+          "got": [],
+          "want": [
+            "Nguyễn Bá Thanh"
+          ],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 1928.1,
+          "llm_ms": 1913.71,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": false,
+          "labels": [
+            "wrong_chain"
+          ],
+          "primary": "wrong_chain",
+          "detail": {
+            "wrong_chain": {
+              "got": [
+                "collaborates_with"
+              ],
+              "want": [
+                "successor_of"
+              ]
+            },
+            "diff": {
+              "extra": [],
+              "missing": [
+                "Nguyễn Bá Thanh"
+              ]
+            }
+          }
+        },
+        {
+          "id": "F017-1",
+          "group": "F017",
+          "split": "fresh",
+          "kind": "answer",
+          "variant": "dau",
+          "hops": 1,
+          "direction": "reverse",
+          "question": "Ai là người kế vị sau Vikrantavarman IV?",
+          "status": "answered",
+          "parser": "pick",
+          "chain": [
+            "^successor_of"
+          ],
+          "entity": "Vikrantavarman IV",
+          "start": "7107bd25-3ada-4e8f-a418-26e30f7094a7",
+          "got": [
+            "Jaya Simhavarman II"
+          ],
+          "want": [
+            "Jaya Simhavarman II"
+          ],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 1611.56,
+          "llm_ms": 1597.94,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {
+            "diff": {
+              "extra": [],
+              "missing": []
+            }
+          }
+        },
+        {
+          "id": "F017-2",
+          "group": "F017",
+          "split": "fresh",
+          "kind": "answer",
+          "variant": "khong_dau",
+          "hops": 1,
+          "direction": "reverse",
+          "question": "vikrantavarman iv duoc ai ke nhiem",
+          "status": "answered",
+          "parser": "pick",
+          "chain": [
+            "^successor_of"
+          ],
+          "entity": "vikrantavarman iv",
+          "start": "7107bd25-3ada-4e8f-a418-26e30f7094a7",
+          "got": [
+            "Jaya Simhavarman II"
+          ],
+          "want": [
+            "Jaya Simhavarman II"
+          ],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 1585.82,
+          "llm_ms": 1572.92,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {
+            "diff": {
+              "extra": [],
+              "missing": []
+            }
+          }
+        },
+        {
+          "id": "F018-1",
+          "group": "F018",
+          "split": "fresh",
+          "kind": "answer",
+          "variant": "dau",
+          "hops": 1,
+          "direction": "forward",
+          "question": "Những học trò từng được Trương Vĩnh Ký dìu dắt?",
+          "status": "answered",
+          "parser": "pick",
+          "chain": [
+            "mentor_of"
+          ],
+          "entity": "Trương Vĩnh Ký",
+          "start": "444d2cb3-b10c-4630-9c81-ed3532372501",
+          "got": [
+            "Mai Nham"
+          ],
+          "want": [
+            "Mai Nham"
+          ],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 1743.64,
+          "llm_ms": 1727.54,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {
+            "diff": {
+              "extra": [],
+              "missing": []
+            }
+          }
+        },
+        {
+          "id": "F018-2",
+          "group": "F018",
+          "split": "fresh",
+          "kind": "answer",
+          "variant": "khong_dau",
+          "hops": 1,
+          "direction": "forward",
+          "question": "mon sinh cua truong vinh ky la ai",
+          "status": "answered",
+          "parser": "pick",
+          "chain": [
+            "mentor_of"
+          ],
+          "entity": "truong vinh ky",
+          "start": "444d2cb3-b10c-4630-9c81-ed3532372501",
+          "got": [
+            "Mai Nham"
+          ],
+          "want": [
+            "Mai Nham"
+          ],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 1621.73,
+          "llm_ms": 1599.97,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {
+            "diff": {
+              "extra": [],
+              "missing": []
+            }
+          }
+        },
+        {
+          "id": "F019-1",
+          "group": "F019",
+          "split": "fresh",
+          "kind": "answer",
+          "variant": "dau",
+          "hops": 1,
+          "direction": "reverse",
+          "question": "Ai là người dẫn dắt, dạy dỗ Rafael Nadal?",
+          "status": "answered",
+          "parser": "pick",
+          "chain": [
+            "^mentor_of"
+          ],
+          "entity": "Rafael Nadal",
+          "start": "98d7d8b6-3cb1-4b92-b674-248141a0915e",
+          "got": [
+            "Toni Nadal"
+          ],
+          "want": [
+            "Toni Nadal"
+          ],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 1427.18,
+          "llm_ms": 1412.32,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {
+            "diff": {
+              "extra": [],
+              "missing": []
+            }
+          }
+        },
+        {
+          "id": "F019-2",
+          "group": "F019",
+          "split": "fresh",
+          "kind": "answer",
+          "variant": "khong_dau",
+          "hops": 1,
+          "direction": "reverse",
+          "question": "an su cua rafael nadal la ai",
+          "status": "answered",
+          "parser": "pick",
+          "chain": [
+            "partner_of"
+          ],
+          "entity": "rafael nadal",
+          "start": "98d7d8b6-3cb1-4b92-b674-248141a0915e",
+          "got": [],
+          "want": [
+            "Toni Nadal"
+          ],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 1431.84,
+          "llm_ms": 1416.45,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": false,
+          "labels": [
+            "wrong_chain"
+          ],
+          "primary": "wrong_chain",
+          "detail": {
+            "wrong_chain": {
+              "got": [
+                "partner_of"
+              ],
+              "want": [
+                "^mentor_of"
+              ]
+            },
+            "diff": {
+              "extra": [],
+              "missing": [
+                "Toni Nadal"
+              ]
+            }
+          }
+        },
+        {
+          "id": "F020-1",
+          "group": "F020",
+          "split": "fresh",
+          "kind": "answer",
+          "variant": "dau",
+          "hops": 1,
+          "direction": "forward",
+          "question": "Nhân vật nào từng do Mẫn Thu thủ vai?",
+          "status": "answered",
+          "parser": "pick",
+          "chain": [
+            "portrays"
+          ],
+          "entity": "Mẫn Thu",
+          "start": "038b3fbe-d6fd-4df7-a2ef-fc9d4766901b",
+          "got": [
+            "Đào Tam Xuân"
+          ],
+          "want": [
+            "Đào Tam Xuân"
+          ],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 1429.13,
+          "llm_ms": 1410.5,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {
+            "diff": {
+              "extra": [],
+              "missing": []
+            }
+          }
+        },
+        {
+          "id": "F020-2",
+          "group": "F020",
+          "split": "fresh",
+          "kind": "answer",
+          "variant": "khong_dau",
+          "hops": 1,
+          "direction": "forward",
+          "question": "man thu hoa than thanh nhan vat nao",
+          "status": "answered",
+          "parser": "pick",
+          "chain": [
+            "portrays"
+          ],
+          "entity": "man thu",
+          "start": "038b3fbe-d6fd-4df7-a2ef-fc9d4766901b",
+          "got": [
+            "Đào Tam Xuân"
+          ],
+          "want": [
+            "Đào Tam Xuân"
+          ],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 1651.99,
+          "llm_ms": 1633.7,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {
+            "diff": {
+              "extra": [],
+              "missing": []
+            }
+          }
+        },
+        {
+          "id": "F021-1",
+          "group": "F021",
+          "split": "fresh",
+          "kind": "answer",
+          "variant": "dau",
+          "hops": 1,
+          "direction": "reverse",
+          "question": "Diễn viên nào từng hóa thân thành Diễm Kiều?",
+          "status": "answered",
+          "parser": "pick",
+          "chain": [
+            "^portrays"
+          ],
+          "entity": "Diễm Kiều",
+          "start": "m:dfe3f10ac3cc3e42",
+          "got": [
+            "Lý Nhã Kỳ"
+          ],
+          "want": [
+            "Lý Nhã Kỳ"
+          ],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 1878.67,
+          "llm_ms": 1822.9,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {
+            "diff": {
+              "extra": [],
+              "missing": []
+            }
+          }
+        },
+        {
+          "id": "F021-2",
+          "group": "F021",
+          "split": "fresh",
+          "kind": "answer",
+          "variant": "khong_dau",
+          "hops": 1,
+          "direction": "reverse",
+          "question": "nguoi vao vai diem kieu la ai",
+          "status": "answered",
+          "parser": "pick",
+          "chain": [
+            "^portrays"
+          ],
+          "entity": "diem kieu",
+          "start": "m:dfe3f10ac3cc3e42",
+          "got": [
+            "Lý Nhã Kỳ"
+          ],
+          "want": [
+            "Lý Nhã Kỳ"
+          ],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 1698.22,
+          "llm_ms": 1680.44,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {
+            "diff": {
+              "extra": [],
+              "missing": []
+            }
+          }
+        },
+        {
+          "id": "F022-1",
+          "group": "F022",
+          "split": "fresh",
+          "kind": "answer",
+          "variant": "dau",
+          "hops": 1,
+          "direction": "forward",
+          "question": "Sỹ Đan từng trình diễn sáng tác của ai?",
+          "status": "answered",
+          "parser": "pick",
+          "chain": [
+            "performs_work_of"
+          ],
+          "entity": "Sỹ Đan",
+          "start": "52999523-9923-42aa-8387-d2251e58fa53",
+          "got": [
+            "Lâm Quốc Cường"
+          ],
+          "want": [
+            "Lâm Quốc Cường"
+          ],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 1736.41,
+          "llm_ms": 1721.64,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {
+            "diff": {
+              "extra": [],
+              "missing": []
+            }
+          }
+        },
+        {
+          "id": "F022-2",
+          "group": "F022",
+          "split": "fresh",
+          "kind": "answer",
+          "variant": "khong_dau",
+          "hops": 1,
+          "direction": "forward",
+          "question": "sy dan bieu dien tac pham cua ai",
+          "status": "answered",
+          "parser": "pick",
+          "chain": [
+            "performs_work_of"
+          ],
+          "entity": "sy dan",
+          "start": "52999523-9923-42aa-8387-d2251e58fa53",
+          "got": [
+            "Lâm Quốc Cường"
+          ],
+          "want": [
+            "Lâm Quốc Cường"
+          ],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 1539.47,
+          "llm_ms": 1520.98,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {
+            "diff": {
+              "extra": [],
+              "missing": []
+            }
+          }
+        },
+        {
+          "id": "F023-1",
+          "group": "F023",
+          "split": "fresh",
+          "kind": "answer",
+          "variant": "dau",
+          "hops": 1,
+          "direction": "reverse",
+          "question": "Ca sĩ nào từng trình bày ca khúc của Lạc Trôi?",
+          "status": "answered",
+          "parser": "pick",
+          "chain": [
+            "performs_work_of"
+          ],
+          "entity": "Lạc Trôi",
+          "start": "m:1a83389c14d0c40c",
+          "got": [],
+          "want": [
+            "Sơn Tùng M-TP"
+          ],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 1463.31,
+          "llm_ms": 1447.48,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": false,
+          "labels": [
+            "wrong_chain"
+          ],
+          "primary": "wrong_chain",
+          "detail": {
+            "wrong_chain": {
+              "got": [
+                "performs_work_of"
+              ],
+              "want": [
+                "^performs_work_of"
+              ]
+            },
+            "diff": {
+              "extra": [],
+              "missing": [
+                "Sơn Tùng M-TP"
+              ]
+            }
+          }
+        },
+        {
+          "id": "F023-2",
+          "group": "F023",
+          "split": "fresh",
+          "kind": "answer",
+          "variant": "khong_dau",
+          "hops": 1,
+          "direction": "reverse",
+          "question": "ai tung hat tac pham cua lac troi",
+          "status": "answered",
+          "parser": "pick",
+          "chain": [
+            "^performs_work_of"
+          ],
+          "entity": "lac troi",
+          "start": "m:1a83389c14d0c40c",
+          "got": [
+            "Sơn Tùng M-TP"
+          ],
+          "want": [
+            "Sơn Tùng M-TP"
+          ],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 1350.43,
+          "llm_ms": 1331.76,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {
+            "diff": {
+              "extra": [],
+              "missing": []
+            }
+          }
+        },
+        {
+          "id": "F024-1",
+          "group": "F024",
+          "split": "fresh",
+          "kind": "answer",
+          "variant": "dau",
+          "hops": 1,
+          "direction": "forward",
+          "question": "Ai từng bắt tay hợp tác với Lê Trí Viễn?",
+          "status": "answered",
+          "parser": "pick",
+          "chain": [
+            "collaborates_with"
+          ],
+          "entity": "Lê Trí Viễn",
+          "start": "0dbd600d-6d4c-4766-ac66-ad52c6907fcb",
+          "got": [
+            "Nguyễn Ngọc Phấn"
+          ],
+          "want": [
+            "Nguyễn Ngọc Phấn"
+          ],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 1504.95,
+          "llm_ms": 1487.3,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {
+            "diff": {
+              "extra": [],
+              "missing": []
+            }
+          }
+        },
+        {
+          "id": "F024-2",
+          "group": "F024",
+          "split": "fresh",
+          "kind": "answer",
+          "variant": "khong_dau",
+          "hops": 1,
+          "direction": "forward",
+          "question": "cong su cua le tri vien la ai",
+          "status": "answered",
+          "parser": "pick",
+          "chain": [
+            "superior_of"
+          ],
+          "entity": "le tri vien",
+          "start": "0dbd600d-6d4c-4766-ac66-ad52c6907fcb",
+          "got": [],
+          "want": [
+            "Nguyễn Ngọc Phấn"
+          ],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 1466.01,
+          "llm_ms": 1449.4,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": false,
+          "labels": [
+            "wrong_chain"
+          ],
+          "primary": "wrong_chain",
+          "detail": {
+            "wrong_chain": {
+              "got": [
+                "superior_of"
+              ],
+              "want": [
+                "collaborates_with"
+              ]
+            },
+            "diff": {
+              "extra": [],
+              "missing": [
+                "Nguyễn Ngọc Phấn"
+              ]
+            }
+          }
+        },
+        {
+          "id": "F025-1",
+          "group": "F025",
+          "split": "fresh",
+          "kind": "answer",
+          "variant": "dau",
+          "hops": 1,
+          "direction": "forward",
+          "question": "Những thành viên chung nhóm với Trần Bảo Tín?",
+          "status": "answered",
+          "parser": "pick",
+          "chain": [
+            "same_group_as"
+          ],
+          "entity": "Trần Bảo Tín",
+          "start": "9897a98e-5b50-45bf-837a-09228ca641a3",
+          "got": [
+            "Hoàng Nghĩa Phú",
+            "Vũ Duy Chu"
+          ],
+          "want": [
+            "Vũ Duy Chu",
+            "Hoàng Nghĩa Phú"
+          ],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 1497.83,
+          "llm_ms": 1480.68,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {
+            "diff": {
+              "extra": [],
+              "missing": []
+            }
+          }
+        },
+        {
+          "id": "F025-2",
+          "group": "F025",
+          "split": "fresh",
+          "kind": "answer",
+          "variant": "khong_dau",
+          "hops": 1,
+          "direction": "forward",
+          "question": "ai chung ban nhac hay to chuc voi tran bao tin",
+          "status": "answered",
+          "parser": "pick",
+          "chain": [
+            "co_involved_with"
+          ],
+          "entity": "tran bao tin",
+          "start": "9897a98e-5b50-45bf-837a-09228ca641a3",
+          "got": [],
+          "want": [
+            "Vũ Duy Chu",
+            "Hoàng Nghĩa Phú"
+          ],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 1475.21,
+          "llm_ms": 1455.0,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": false,
+          "labels": [
+            "wrong_chain"
+          ],
+          "primary": "wrong_chain",
+          "detail": {
+            "wrong_chain": {
+              "got": [
+                "co_involved_with"
+              ],
+              "want": [
+                "same_group_as"
+              ]
+            },
+            "diff": {
+              "extra": [],
+              "missing": [
+                "Vũ Duy Chu",
+                "Hoàng Nghĩa Phú"
+              ]
+            }
+          }
+        },
+        {
+          "id": "F026-1",
+          "group": "F026",
+          "split": "fresh",
+          "kind": "answer",
+          "variant": "dau",
+          "hops": 1,
+          "direction": "forward",
+          "question": "Ai cùng liên quan một sự kiện với Nguyễn Đại Phạm?",
+          "status": "answered",
+          "parser": "pick",
+          "chain": [
+            "co_involved_with"
+          ],
+          "entity": "Nguyễn Đại Phạm",
+          "start": "db7bd9c2-b271-4977-9760-095f68b37053",
+          "got": [
+            "Hồ Quý Ly"
+          ],
+          "want": [
+            "Hồ Quý Ly"
+          ],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 1582.9,
+          "llm_ms": 1562.88,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {
+            "diff": {
+              "extra": [],
+              "missing": []
+            }
+          }
+        },
+        {
+          "id": "F026-2",
+          "group": "F026",
+          "split": "fresh",
+          "kind": "answer",
+          "variant": "khong_dau",
+          "hops": 1,
+          "direction": "forward",
+          "question": "ai cung lien quan mot su kien voi nguyen dai pham",
+          "status": "answered",
+          "parser": "pick",
+          "chain": [
+            "co_involved_with"
+          ],
+          "entity": "nguyen dai pham",
+          "start": "db7bd9c2-b271-4977-9760-095f68b37053",
+          "got": [
+            "Hồ Quý Ly"
+          ],
+          "want": [
+            "Hồ Quý Ly"
+          ],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 1432.65,
+          "llm_ms": 1412.9,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {
+            "diff": {
+              "extra": [],
+              "missing": []
+            }
+          }
+        },
+        {
+          "id": "F027-1",
+          "group": "F027",
+          "split": "fresh",
+          "kind": "answer",
+          "variant": "dau",
+          "hops": 1,
+          "direction": "forward",
+          "question": "Kình địch từng đối đầu với Tai Tzu Ying là ai?",
+          "status": "choose",
+          "parser": "pick",
+          "chain": [
+            "confronts"
+          ],
+          "entity": "Tai Tzu Ying",
+          "start": null,
+          "got": [],
+          "want": [
+            "Thùy Linh"
+          ],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 1535.77,
+          "llm_ms": 1523.65,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": false,
+          "labels": [
+            "ambiguity"
+          ],
+          "primary": "ambiguity",
+          "detail": {
+            "ambiguity": {
+              "kind": "false_ask",
+              "candidates": 2
+            }
+          }
+        },
+        {
+          "id": "F027-2",
+          "group": "F027",
+          "split": "fresh",
+          "kind": "answer",
+          "variant": "khong_dau",
+          "hops": 1,
+          "direction": "forward",
+          "question": "ke dich cua tai tzu ying la ai",
+          "status": "choose",
+          "parser": "pick",
+          "chain": [
+            "confronts"
+          ],
+          "entity": "tai tzu ying",
+          "start": null,
+          "got": [],
+          "want": [
+            "Thùy Linh"
+          ],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 1412.44,
+          "llm_ms": 1399.64,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": false,
+          "labels": [
+            "ambiguity"
+          ],
+          "primary": "ambiguity",
+          "detail": {
+            "ambiguity": {
+              "kind": "false_ask",
+              "candidates": 2
+            }
+          }
+        },
+        {
+          "id": "F028-1",
+          "group": "F028",
+          "split": "fresh",
+          "kind": "answer",
+          "variant": "dau",
+          "hops": 2,
+          "direction": "mixed",
+          "question": "Các thuộc cấp cùng cấp trên với Nguyễn Văn Tín là ai?",
+          "status": "answered",
+          "parser": "pick",
+          "chain": [
+            "^superior_of",
+            "superior_of"
+          ],
+          "entity": "Nguyễn Văn Tín",
+          "start": "43506d79-6637-4387-a711-3c7ae3e7c255",
+          "got": [
+            "Trần Toàn"
+          ],
+          "want": [
+            "Trần Toàn"
+          ],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 1559.37,
+          "llm_ms": 1540.21,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {
+            "diff": {
+              "extra": [],
+              "missing": []
+            }
+          }
+        },
+        {
+          "id": "F028-2",
+          "group": "F028",
+          "split": "fresh",
+          "kind": "answer",
+          "variant": "khong_dau",
+          "hops": 2,
+          "direction": "mixed",
+          "question": "cap duoi cua cap tren nguyen van tin la ai",
+          "status": "answered",
+          "parser": "pick",
+          "chain": [
+            "^superior_of",
+            "superior_of"
+          ],
+          "entity": "nguyen van tin",
+          "start": "43506d79-6637-4387-a711-3c7ae3e7c255",
+          "got": [
+            "Trần Toàn"
+          ],
+          "want": [
+            "Trần Toàn"
+          ],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 1738.58,
+          "llm_ms": 1717.03,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {
+            "diff": {
+              "extra": [],
+              "missing": []
+            }
+          }
+        },
+        {
+          "id": "F029-1",
+          "group": "F029",
+          "split": "fresh",
+          "kind": "answer",
+          "variant": "dau",
+          "hops": 2,
+          "direction": "mixed",
+          "question": "Cha mẹ của vợ hoặc chồng Dục Đức là ai?",
+          "status": "answered",
+          "parser": "pick",
+          "chain": [
+            "spouse_of",
+            "^parent_of"
+          ],
+          "entity": "Dục Đức",
+          "start": "5cd9354e-af71-4196-819d-2f0a87fe5175",
+          "got": [
+            "Phan Đình Bình"
+          ],
+          "want": [
+            "Phan Đình Bình"
+          ],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 1499.06,
+          "llm_ms": 1481.56,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {
+            "diff": {
+              "extra": [],
+              "missing": []
+            }
+          }
+        },
+        {
+          "id": "F029-2",
+          "group": "F029",
+          "split": "fresh",
+          "kind": "answer",
+          "variant": "khong_dau",
+          "hops": 2,
+          "direction": "mixed",
+          "question": "bo me cua vo hoac chong duc duc la ai",
+          "status": "answered",
+          "parser": "pick",
+          "chain": [
+            "spouse_of",
+            "^parent_of"
+          ],
+          "entity": "duc duc",
+          "start": "5cd9354e-af71-4196-819d-2f0a87fe5175",
+          "got": [
+            "Phan Đình Bình"
+          ],
+          "want": [
+            "Phan Đình Bình"
+          ],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 1533.18,
+          "llm_ms": 1511.95,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {
+            "diff": {
+              "extra": [],
+              "missing": []
+            }
+          }
+        },
+        {
+          "id": "F030-1",
+          "group": "F030",
+          "split": "fresh",
+          "kind": "empty",
+          "variant": "dau",
+          "hops": 1,
+          "direction": "forward",
+          "question": "Ai từng cộng tác cùng Hồ Quý Tỳ?",
+          "status": "answered",
+          "parser": "pick",
+          "chain": [
+            "collaborates_with"
+          ],
+          "entity": "Hồ Quý Tỳ",
+          "start": "m:2ee58b79233d540e",
+          "got": [],
+          "want": [],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 1678.18,
+          "llm_ms": 1662.49,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {
+            "diff": {
+              "extra": [],
+              "missing": []
+            }
+          }
+        },
+        {
+          "id": "F030-2",
+          "group": "F030",
+          "split": "fresh",
+          "kind": "empty",
+          "variant": "khong_dau",
+          "hops": 1,
+          "direction": "forward",
+          "question": "ai tung cong tac cung ho quy ty",
+          "status": "answered",
+          "parser": "pick",
+          "chain": [
+            "collaborates_with"
+          ],
+          "entity": "ho quy ty",
+          "start": "m:2ee58b79233d540e",
+          "got": [],
+          "want": [],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 1450.73,
+          "llm_ms": 1433.69,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {
+            "diff": {
+              "extra": [],
+              "missing": []
+            }
+          }
+        },
+        {
+          "id": "F031-1",
+          "group": "F031",
+          "split": "fresh",
+          "kind": "empty",
+          "variant": "dau",
+          "hops": 1,
+          "direction": "forward",
+          "question": "Con trai của Phan Võ tên là gì?",
+          "status": "answered",
+          "parser": "pick",
+          "chain": [
+            "parent_of"
+          ],
+          "entity": "Phan Võ",
+          "start": "66e231c7-e2e7-49d6-bc86-9a9b7be8570e",
+          "got": [],
+          "want": [],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 1572.81,
+          "llm_ms": 1503.46,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {
+            "diff": {
+              "extra": [],
+              "missing": []
+            }
+          }
+        },
+        {
+          "id": "F031-2",
+          "group": "F031",
+          "split": "fresh",
+          "kind": "empty",
+          "variant": "khong_dau",
+          "hops": 1,
+          "direction": "forward",
+          "question": "con trai cua phan vo ten la gi",
+          "status": "answered",
+          "parser": "pick",
+          "chain": [
+            "parent_of"
+          ],
+          "entity": "phan vo",
+          "start": "66e231c7-e2e7-49d6-bc86-9a9b7be8570e",
+          "got": [],
+          "want": [],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 1503.43,
+          "llm_ms": 1480.53,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {
+            "diff": {
+              "extra": [],
+              "missing": []
+            }
+          }
+        },
+        {
+          "id": "F032-1",
+          "group": "F032",
+          "split": "fresh",
+          "kind": "empty",
+          "variant": "dau",
+          "hops": 1,
+          "direction": "forward",
+          "question": "Đệ tử của Hương Trần gồm những ai?",
+          "status": "answered",
+          "parser": "pick",
+          "chain": [
+            "mentor_of"
+          ],
+          "entity": "Hương Trần",
+          "start": "m:0bccc79b2302a7f8",
+          "got": [],
+          "want": [],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 1598.26,
+          "llm_ms": 1577.43,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {
+            "diff": {
+              "extra": [],
+              "missing": []
+            }
+          }
+        },
+        {
+          "id": "F032-2",
+          "group": "F032",
+          "split": "fresh",
+          "kind": "empty",
+          "variant": "khong_dau",
+          "hops": 1,
+          "direction": "forward",
+          "question": "de tu cua huong tran gom nhung ai",
+          "status": "answered",
+          "parser": "pick",
+          "chain": [
+            "mentor_of"
+          ],
+          "entity": "huong tran",
+          "start": "m:0bccc79b2302a7f8",
+          "got": [],
+          "want": [],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 1861.82,
+          "llm_ms": 1840.82,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {
+            "diff": {
+              "extra": [],
+              "missing": []
+            }
+          }
+        },
+        {
+          "id": "F033-1",
+          "group": "F033",
+          "split": "fresh",
+          "kind": "ambiguous",
+          "variant": "dau",
+          "hops": 1,
+          "direction": "forward",
+          "question": "Con của Vũ Văn Dũng là ai?",
+          "status": "choose",
+          "parser": "pick",
+          "chain": [
+            "parent_of"
+          ],
+          "entity": "Vũ Văn Dũng",
+          "start": null,
+          "got": [],
+          "want": [],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 1514.45,
+          "llm_ms": 1498.82,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": false,
+          "labels": [
+            "ambiguity"
+          ],
+          "primary": "ambiguity",
+          "detail": {
+            "ambiguity": {
+              "kind": "wrong_candidates",
+              "missing": [
+                "41f453f4-9bd7-4ee7-a256-40c448053efe"
+              ],
+              "extra": []
+            }
+          }
+        },
+        {
+          "id": "F033-2",
+          "group": "F033",
+          "split": "fresh",
+          "kind": "ambiguous",
+          "variant": "khong_dau",
+          "hops": 1,
+          "direction": "forward",
+          "question": "con cua vu van dung la ai",
+          "status": "choose",
+          "parser": "pick",
+          "chain": [
+            "parent_of"
+          ],
+          "entity": "vu van dung",
+          "start": null,
+          "got": [],
+          "want": [],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 1452.92,
+          "llm_ms": 1436.57,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {}
+        },
+        {
+          "id": "F034-1",
+          "group": "F034",
+          "split": "fresh",
+          "kind": "attribute",
+          "variant": "dau",
+          "hops": 0,
+          "direction": null,
+          "question": "Võ Hồng Anh chào đời năm nào?",
+          "status": "answered",
+          "parser": "pick",
+          "chain": [],
+          "entity": "Võ Hồng Anh",
+          "start": "8d030121-44d2-427a-99af-6d2a6298f893",
+          "got": [],
+          "want": [],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 1400.98,
+          "llm_ms": 1386.17,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {}
+        },
+        {
+          "id": "F034-2",
+          "group": "F034",
+          "split": "fresh",
+          "kind": "attribute",
+          "variant": "khong_dau",
+          "hops": 0,
+          "direction": null,
+          "question": "nam sinh cua vo hong anh",
+          "status": "answered",
+          "parser": "pick",
+          "chain": [],
+          "entity": "vo hong anh",
+          "start": "8d030121-44d2-427a-99af-6d2a6298f893",
+          "got": [],
+          "want": [],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 1380.82,
+          "llm_ms": 1361.2,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {}
+        },
+        {
+          "id": "F035-1",
+          "group": "F035",
+          "split": "fresh",
+          "kind": "attribute",
+          "variant": "dau",
+          "hops": 0,
+          "direction": null,
+          "question": "Nguyễn Bặc chào đời năm nào?",
+          "status": "no_info",
+          "parser": "pick",
+          "chain": [],
+          "entity": "Nguyễn Bặc",
+          "start": "24065e00-4f6d-41e4-9ef8-1ed6327ceab8",
+          "got": [],
+          "want": [],
+          "parse_errors": [],
+          "error": "graph không có thông tin ngày hoặc năm sinh của \"Nguyễn Bặc\"",
+          "total_ms": 1408.69,
+          "llm_ms": 1393.02,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {}
+        },
+        {
+          "id": "F035-2",
+          "group": "F035",
+          "split": "fresh",
+          "kind": "attribute",
+          "variant": "khong_dau",
+          "hops": 0,
+          "direction": null,
+          "question": "nguyen bac sinh nam bao nhieu",
+          "status": "no_info",
+          "parser": "pick",
+          "chain": [],
+          "entity": "nguyen bac",
+          "start": "24065e00-4f6d-41e4-9ef8-1ed6327ceab8",
+          "got": [],
+          "want": [],
+          "parse_errors": [],
+          "error": "graph không có thông tin ngày hoặc năm sinh của \"Nguyễn Bặc\"",
+          "total_ms": 1806.33,
+          "llm_ms": 1791.33,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {}
+        },
+        {
+          "id": "F036-1",
+          "group": "F036",
+          "split": "fresh",
+          "kind": "overview",
+          "variant": "dau",
+          "hops": 0,
+          "direction": null,
+          "question": "Giới thiệu ngắn về Lý Cao Tông",
+          "status": "answered",
+          "parser": "pick",
+          "chain": [],
+          "entity": "Lý Cao Tông",
+          "start": "3abc20d3-b02d-4845-af4c-78529385db1d",
+          "got": [
+            "Ngô Lý Tín",
+            "Đoàn Thượng"
+          ],
+          "want": [],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 1517.01,
+          "llm_ms": 1501.14,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {}
+        },
+        {
+          "id": "F036-2",
+          "group": "F036",
+          "split": "fresh",
+          "kind": "overview",
+          "variant": "khong_dau",
+          "hops": 0,
+          "direction": null,
+          "question": "ly cao tong la nhan vat nao",
+          "status": "answered",
+          "parser": "pick",
+          "chain": [
+            "portrays"
+          ],
+          "entity": "ly cao tong",
+          "start": "3abc20d3-b02d-4845-af4c-78529385db1d",
+          "got": [],
+          "want": [],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 1808.68,
+          "llm_ms": 1788.51,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": false,
+          "labels": [
+            "wrong_chain"
+          ],
+          "primary": "wrong_chain",
+          "detail": {
+            "wrong_chain": {
+              "got": [
+                "portrays"
+              ],
+              "want": [],
+              "intent": "relation"
+            }
+          }
+        },
+        {
+          "id": "F037-1",
+          "group": "F037",
+          "split": "fresh",
+          "kind": "out_of_scope",
+          "variant": "dau",
+          "hops": 0,
+          "direction": null,
+          "question": "Nhuận Điền tốt nghiệp trường đại học nào?",
+          "status": "error",
+          "parser": null,
+          "chain": null,
+          "entity": null,
+          "start": null,
+          "got": [],
+          "want": [],
+          "parse_errors": [],
+          "error": "graph hiện tại không có quan hệ tốt nghiệp (graduated_from), nên nằm ngoài phạm vi",
+          "total_ms": 1586.03,
+          "llm_ms": 1575.94,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {}
+        },
+        {
+          "id": "F037-2",
+          "group": "F037",
+          "split": "fresh",
+          "kind": "out_of_scope",
+          "variant": "khong_dau",
+          "hops": 0,
+          "direction": null,
+          "question": "nhuan dien dang lam giam doc cong ty nao",
+          "status": "answered",
+          "parser": "pick",
+          "chain": [
+            "business_partner_of"
+          ],
+          "entity": "nhuan dien",
+          "start": "m:f8f5c65a84139a4e",
+          "got": [],
+          "want": [],
+          "parse_errors": [],
+          "error": null,
+          "total_ms": 1580.25,
+          "llm_ms": 1560.05,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": false,
+          "labels": [
+            "scope"
+          ],
+          "primary": "scope",
+          "detail": {
+            "scope": {
+              "status": "answered",
+              "entity": "nhuan dien",
+              "chain": [
+                "business_partner_of"
+              ]
+            }
+          }
+        },
+        {
+          "id": "F038-1",
+          "group": "F038",
+          "split": "fresh",
+          "kind": "out_of_scope",
+          "variant": "dau",
+          "hops": 0,
+          "direction": null,
+          "question": "Thủ đô của nước Pháp là thành phố nào?",
+          "status": "error",
+          "parser": null,
+          "chain": null,
+          "entity": null,
+          "start": null,
+          "got": [],
+          "want": [],
+          "parse_errors": [],
+          "error": "không liên quan tới graph",
+          "total_ms": 1334.43,
+          "llm_ms": 1324.48,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {}
+        },
+        {
+          "id": "F038-2",
+          "group": "F038",
+          "split": "fresh",
+          "kind": "out_of_scope",
+          "variant": "khong_dau",
+          "hops": 0,
+          "direction": null,
+          "question": "gia xang hom nay bao nhieu",
+          "status": "error",
+          "parser": null,
+          "chain": null,
+          "entity": null,
+          "start": null,
+          "got": [],
+          "want": [],
+          "parse_errors": [],
+          "error": "câu hỏi không liên quan tới graph",
+          "total_ms": 1423.88,
+          "llm_ms": 1413.74,
+          "llm_cached": false,
+          "llm_used": true,
+          "passed": true,
+          "labels": [],
+          "primary": null,
+          "detail": {}
+        }
+      ]
+    }
+  },
+  "skipped": [],
+  "llm_calls": 153,
+  "questions": {
+    "n": 76,
+    "groups": 38,
+    "kinds": {
+      "answer": 58,
+      "empty": 6,
+      "ambiguous": 2,
+      "attribute": 4,
+      "overview": 2,
+      "out_of_scope": 4
+    },
+    "splits": {
+      "fresh": 76
+    }
+  }
+}

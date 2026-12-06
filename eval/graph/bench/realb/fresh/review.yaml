@@ -1,0 +1,120 @@
+# Duyệt câu của tập fresh (make_fresh.py): chỉ loại câu sai nghĩa so với ý, không sửa chữ. Người duyệt: Claude, 06/12/2026,
+# đọc câu và mô tả nhu cầu, không chạy câu qua luật hay engine trước khi duyệt.
+con:f2c62df0:
+  verdict: giữ
+con:m:1c84dd:
+  verdict: giữ
+con:c20f06c9:
+  verdict: giữ
+con_nam:02bd2fd7:
+  verdict: giữ
+con_nam:m:0908ef:
+  verdict: giữ
+con_nu:m:9e63aa:
+  verdict: giữ
+con_nu:m:a7abf7:
+  verdict: giữ
+cha_me:766d0b1c:
+  verdict: giữ
+cha_me:m:5ab675:
+  verdict: giữ
+cha_me:a8a73e66:
+  verdict: giữ
+cha:18bd9cce:
+  verdict: giữ
+cha:21014a2b:
+  verdict: giữ
+me:c50136b4:
+  verdict: giữ
+vo_chong:07249f40:
+  verdict: giữ
+vo_chong:d3891ae4:
+  verdict: giữ
+vo_chong:70741e08:
+  verdict: giữ
+vo:697675b1:
+  verdict: giữ
+vo:11a33a86:
+  verdict: giữ
+chong:b1325d7c:
+  verdict: giữ
+chong:m:9474d5:
+  verdict: giữ
+anh_chi_em:92855543:
+  verdict: giữ
+anh_chi_em:71232cec:
+  verdict: giữ
+anh_em_trai:3005232f:
+  verdict: giữ
+  reason: 'hỏi ''em trai'' trong khi ý là mọi anh em trai: graph không ghi anh hay em, giữ như make_kin.py coi ''em trai'' là anh em trai ruột'
+chi_em_gai:2344f939:
+  verdict: giữ
+cap_tren:89f62333:
+  verdict: giữ
+cap_tren:425af7c9:
+  verdict: giữ
+cap_tren:6959742d:
+  verdict: giữ
+cap_duoi:m:43f002:
+  verdict: giữ
+cap_duoi:m:aedda6:
+  verdict: giữ
+thay:m:f76821:
+  verdict: giữ
+thay:010e0d29:
+  verdict: giữ
+hoc_tro:m:0a3a48:
+  verdict: giữ
+hoc_tro:m:8d29df:
+  verdict: giữ
+ke_nhiem:4ae562c3:
+  verdict: giữ
+tien_nhiem:5510f578:
+  verdict: giữ
+dong_vai:038b3fbe:
+  verdict: giữ
+duoc_dong:m:c7c686:
+  verdict: giữ
+duoc_dong:m:8f9850:
+  verdict: giữ
+the_hien:b9212573:
+  verdict: giữ
+duoc_the_hien:m:8d9a46:
+  verdict: giữ
+duoc_the_hien:m:4ceba9:
+  verdict: giữ
+hop_tac:92c31f4c:
+  verdict: giữ
+hop_tac:93ddbc37:
+  verdict: giữ
+cung_nhom:m:4ec26b:
+  verdict: giữ
+cung_nhom:m:a99bf3:
+  verdict: giữ
+doi_thu:m:5f5752:
+  verdict: giữ
+doi_thu:m:01090d:
+  verdict: giữ
+ban:95446bf0:
+  verdict: giữ
+nguoi_yeu:ccf76bf7:
+  verdict: giữ
+ho_hang:dc51a4c9:
+  verdict: giữ
+ho_hang:m:555bda:
+  verdict: giữ
+cung_vu_viec:38a3d79e:
+  verdict: loại
+  reason: hỏi thêm vụ việc nào (graph không có node vụ việc), không chỉ hỏi người
+chau:m:021086:
+  verdict: loại
+  reason: 'câu hỏi con của Đoan Huy, ý là cháu (con của các con): sai số bước'
+con_cua_vo_chong:m:69a043:
+  verdict: loại
+  reason: 'câu hỏi con của Nguyễn Bổng, ý là con của vợ hoặc chồng: sai số bước'
+cap_tren-rong:156dff0a:
+  verdict: giữ
+hop_tac-rong:4e567e47:
+  verdict: giữ
+con-rong:m:78da93:
+  verdict: giữ

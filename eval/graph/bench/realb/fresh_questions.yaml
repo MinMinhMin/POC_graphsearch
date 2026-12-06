@@ -1,0 +1,1726 @@
+# [graph-query] Tập `fresh` siêu sạch cho data thật (dataset realb), sinh bằng
+# eval/graph/bench/realb/make_fresh.py, không sửa tay. Đáp án tính độc lập từ rawgraph.py (ngưỡng 0.5).
+# Bảo đảm: 0% trùng thực thể xuất phát với dev/test (questions.yaml), 0% trùng nhóm/câu hỏi với kho ví dụ vir2.py.
+# KỶ LUẬT ĐO: KHÔNG chỉnh luật, prompt hay kho ví dụ sau khi xem lỗi trên tập này!
+- id: F001-1
+  dataset: realb
+  group: F001
+  split: fresh
+  kind: answer
+  variant: dau
+  question: Đời con của Alan Thicke có những ai?
+  hops: 1
+  direction: forward
+  start:
+  - m:8515556ac456e8e4
+  start_names:
+  - Alan Thicke
+  chain:
+  - parent_of
+  expected:
+  - m:2dab57617a55a001
+  expected_names:
+  - Carter Thicke
+  review: fresh-unseen
+  note: ''
+  frame: f_par_any
+- id: F001-2
+  dataset: realb
+  group: F001
+  split: fresh
+  kind: answer
+  variant: khong_dau
+  question: doi con cua alan thicke co nhung ai
+  hops: 1
+  direction: forward
+  start:
+  - m:8515556ac456e8e4
+  start_names:
+  - Alan Thicke
+  chain:
+  - parent_of
+  expected:
+  - m:2dab57617a55a001
+  expected_names:
+  - Carter Thicke
+  review: fresh-unseen
+  note: ''
+  frame: f_par_any
+- id: F002-1
+  dataset: realb
+  group: F002
+  split: fresh
+  kind: answer
+  variant: dau
+  question: Người con trai của Tôn Thất Tùng tên gì?
+  hops: 1
+  direction: forward
+  start:
+  - 2630554b-27f6-4f94-8a8e-a73aeeb56364
+  start_names:
+  - Tôn Thất Tùng
+  chain:
+  - parent_of
+  node_filters:
+  - step: 0
+    attribute: gender
+    value: nam
+  expected:
+  - 06ceb7fa-38fd-431d-929b-8c1de46ef32e
+  expected_names:
+  - Tôn Thất Bách
+  review: fresh-unseen
+  note: ''
+  frame: f_par_m
+- id: F002-2
+  dataset: realb
+  group: F002
+  split: fresh
+  kind: answer
+  variant: khong_dau
+  question: con trai ton that tung la ai
+  hops: 1
+  direction: forward
+  start:
+  - 2630554b-27f6-4f94-8a8e-a73aeeb56364
+  start_names:
+  - Tôn Thất Tùng
+  chain:
+  - parent_of
+  node_filters:
+  - step: 0
+    attribute: gender
+    value: nam
+  expected:
+  - 06ceb7fa-38fd-431d-929b-8c1de46ef32e
+  expected_names:
+  - Tôn Thất Bách
+  review: fresh-unseen
+  note: ''
+  frame: f_par_m
+- id: F003-1
+  dataset: realb
+  group: F003
+  split: fresh
+  kind: answer
+  variant: dau
+  question: Ái nữ của Kiều Tiên là ai?
+  hops: 1
+  direction: forward
+  start:
+  - m:318e4b2fe8c16d26
+  start_names:
+  - Kiều Tiên
+  chain:
+  - parent_of
+  node_filters:
+  - step: 0
+    attribute: gender
+    value: nữ
+  expected:
+  - 2911da8e-20c3-4c38-bee3-b64859181120
+  expected_names:
+  - Y Phụng
+  review: fresh-unseen
+  note: ''
+  frame: f_par_f
+- id: F003-2
+  dataset: realb
+  group: F003
+  split: fresh
+  kind: answer
+  variant: khong_dau
+  question: ai la con gai cua kieu tien
+  hops: 1
+  direction: forward
+  start:
+  - m:318e4b2fe8c16d26
+  start_names:
+  - Kiều Tiên
+  chain:
+  - parent_of
+  node_filters:
+  - step: 0
+    attribute: gender
+    value: nữ
+  expected:
+  - 2911da8e-20c3-4c38-bee3-b64859181120
+  expected_names:
+  - Y Phụng
+  review: fresh-unseen
+  note: ''
+  frame: f_par_f
+- id: F004-1
+  dataset: realb
+  group: F004
+  split: fresh
+  kind: answer
+  variant: dau
+  question: Song thân của Trịnh Tùng là những ai?
+  hops: 1
+  direction: reverse
+  start:
+  - b77304b5-b6e9-4e2c-9ec9-f5229dd01ba1
+  start_names:
+  - Trịnh Tùng
+  chain:
+  - ^parent_of
+  expected:
+  - 54d79a2b-4621-47bf-8ea9-c745bcb20176
+  expected_names:
+  - Trịnh Kiểm
+  review: fresh-unseen
+  note: ''
+  frame: f_par_up_any
+- id: F004-2
+  dataset: realb
+  group: F004
+  split: fresh
+  kind: answer
+  variant: khong_dau
+  question: bac sinh thanh cua trinh tung la ai
+  hops: 1
+  direction: reverse
+  start:
+  - b77304b5-b6e9-4e2c-9ec9-f5229dd01ba1
+  start_names:
+  - Trịnh Tùng
+  chain:
+  - ^parent_of
+  expected:
+  - 54d79a2b-4621-47bf-8ea9-c745bcb20176
+  expected_names:
+  - Trịnh Kiểm
+  review: fresh-unseen
+  note: ''
+  frame: f_par_up_any
+- id: F005-1
+  dataset: realb
+  group: F005
+  split: fresh
+  kind: answer
+  variant: dau
+  question: Thân phụ của Cao Xuân Huy là ai?
+  hops: 1
+  direction: reverse
+  start:
+  - 21014a2b-6e80-40bc-b0ca-c780dd6f1daf
+  start_names:
+  - Cao Xuân Huy
+  chain:
+  - ^parent_of
+  node_filters:
+  - step: 0
+    attribute: gender
+    value: nam
+  expected:
+  - 00bd09a9-83fe-429f-9e29-a6981cf6eea2
+  expected_names:
+  - Cao Xuân Tiếu
+  review: fresh-unseen
+  note: ''
+  frame: f_par_up_m
+- id: F005-2
+  dataset: realb
+  group: F005
+  split: fresh
+  kind: answer
+  variant: khong_dau
+  question: bo cua cao xuan huy ten la gi
+  hops: 1
+  direction: reverse
+  start:
+  - 21014a2b-6e80-40bc-b0ca-c780dd6f1daf
+  start_names:
+  - Cao Xuân Huy
+  chain:
+  - ^parent_of
+  node_filters:
+  - step: 0
+    attribute: gender
+    value: nam
+  expected:
+  - 00bd09a9-83fe-429f-9e29-a6981cf6eea2
+  expected_names:
+  - Cao Xuân Tiếu
+  review: fresh-unseen
+  note: ''
+  frame: f_par_up_m
+- id: F006-1
+  dataset: realb
+  group: F006
+  split: fresh
+  kind: answer
+  variant: dau
+  question: Thân mẫu của Phạm Thị Thái Thảo là ai?
+  hops: 1
+  direction: reverse
+  start:
+  - c50136b4-3b95-4de2-bb70-4d6072e66f1d
+  start_names:
+  - Phạm Thị Thái Thảo
+  chain:
+  - ^parent_of
+  node_filters:
+  - step: 0
+    attribute: gender
+    value: nữ
+  expected:
+  - 760c601a-706e-44c7-999e-283bfb616d90
+  expected_names:
+  - Thái Hằng
+  review: fresh-unseen
+  note: ''
+  frame: f_par_up_f
+- id: F006-2
+  dataset: realb
+  group: F006
+  split: fresh
+  kind: answer
+  variant: khong_dau
+  question: me ruot cua pham thi thai thao la ai
+  hops: 1
+  direction: reverse
+  start:
+  - c50136b4-3b95-4de2-bb70-4d6072e66f1d
+  start_names:
+  - Phạm Thị Thái Thảo
+  chain:
+  - ^parent_of
+  node_filters:
+  - step: 0
+    attribute: gender
+    value: nữ
+  expected:
+  - 760c601a-706e-44c7-999e-283bfb616d90
+  expected_names:
+  - Thái Hằng
+  review: fresh-unseen
+  note: ''
+  frame: f_par_up_f
+- id: F007-1
+  dataset: realb
+  group: F007
+  split: fresh
+  kind: answer
+  variant: dau
+  question: Vũ Thảo kết duyên cùng ai?
+  hops: 1
+  direction: forward
+  start:
+  - dcd4cd46-2e55-41ec-bf11-4f7e3f656228
+  start_names:
+  - Vũ Thảo
+  chain:
+  - spouse_of
+  expected:
+  - m:e3a2224bff3fa039
+  expected_names:
+  - Nguyễn Minh Nguyệt
+  review: fresh-unseen
+  note: ''
+  frame: f_spo_any
+- id: F007-2
+  dataset: realb
+  group: F007
+  split: fresh
+  kind: answer
+  variant: khong_dau
+  question: vu thao ket hon voi ai
+  hops: 1
+  direction: forward
+  start:
+  - dcd4cd46-2e55-41ec-bf11-4f7e3f656228
+  start_names:
+  - Vũ Thảo
+  chain:
+  - spouse_of
+  expected:
+  - m:e3a2224bff3fa039
+  expected_names:
+  - Nguyễn Minh Nguyệt
+  review: fresh-unseen
+  note: ''
+  frame: f_spo_any
+- id: F008-1
+  dataset: realb
+  group: F008
+  split: fresh
+  kind: answer
+  variant: dau
+  question: Phu nhân của Lê Uyên Phương là ai?
+  hops: 1
+  direction: forward
+  start:
+  - aae39d74-9462-4138-b9b7-b9eee70189c9
+  start_names:
+  - Lê Uyên Phương
+  chain:
+  - spouse_of
+  node_filters:
+  - step: 0
+    attribute: gender
+    value: nữ
+  expected:
+  - 0f43ecb9-cd04-4f78-aa70-f82fcb4bf0c2
+  expected_names:
+  - Lâm Phúc Anh
+  review: fresh-unseen
+  note: ''
+  frame: f_spo_f
+- id: F008-2
+  dataset: realb
+  group: F008
+  split: fresh
+  kind: answer
+  variant: khong_dau
+  question: ba xa cua le uyen phuong ten gi
+  hops: 1
+  direction: forward
+  start:
+  - aae39d74-9462-4138-b9b7-b9eee70189c9
+  start_names:
+  - Lê Uyên Phương
+  chain:
+  - spouse_of
+  node_filters:
+  - step: 0
+    attribute: gender
+    value: nữ
+  expected:
+  - 0f43ecb9-cd04-4f78-aa70-f82fcb4bf0c2
+  expected_names:
+  - Lâm Phúc Anh
+  review: fresh-unseen
+  note: ''
+  frame: f_spo_f
+- id: F009-1
+  dataset: realb
+  group: F009
+  split: fresh
+  kind: answer
+  variant: dau
+  question: Phu quân của Trịnh Thị Ngọc Luyện là ai?
+  hops: 1
+  direction: forward
+  start:
+  - m:b4a4e6f8acf259f3
+  start_names:
+  - Trịnh Thị Ngọc Luyện
+  chain:
+  - spouse_of
+  node_filters:
+  - step: 0
+    attribute: gender
+    value: nam
+  expected:
+  - 395da606-0145-4812-91b5-dcc0d21a0399
+  expected_names:
+  - Lê Thánh Tông
+  review: fresh-unseen
+  note: ''
+  frame: f_spo_m
+- id: F009-2
+  dataset: realb
+  group: F009
+  split: fresh
+  kind: answer
+  variant: khong_dau
+  question: ong xa cua trinh thi ngoc luyen la ai
+  hops: 1
+  direction: forward
+  start:
+  - m:b4a4e6f8acf259f3
+  start_names:
+  - Trịnh Thị Ngọc Luyện
+  chain:
+  - spouse_of
+  node_filters:
+  - step: 0
+    attribute: gender
+    value: nam
+  expected:
+  - 395da606-0145-4812-91b5-dcc0d21a0399
+  expected_names:
+  - Lê Thánh Tông
+  review: fresh-unseen
+  note: ''
+  frame: f_spo_m
+- id: F010-1
+  dataset: realb
+  group: F010
+  split: fresh
+  kind: answer
+  variant: dau
+  question: Người tình của Hiếu Minh Đế là ai?
+  hops: 1
+  direction: forward
+  start:
+  - m:b2b777e36d8935ee
+  start_names:
+  - Hiếu Minh Đế
+  chain:
+  - partner_of
+  expected:
+  - m:809c7807a802217d
+  expected_names:
+  - Trịnh Nghiễm
+  review: fresh-unseen
+  note: ''
+  frame: f_prt_any
+- id: F010-2
+  dataset: realb
+  group: F010
+  split: fresh
+  kind: answer
+  variant: khong_dau
+  question: ban doi chua cuoi cua hieu minh de la ai
+  hops: 1
+  direction: forward
+  start:
+  - m:b2b777e36d8935ee
+  start_names:
+  - Hiếu Minh Đế
+  chain:
+  - partner_of
+  expected:
+  - m:809c7807a802217d
+  expected_names:
+  - Trịnh Nghiễm
+  review: fresh-unseen
+  note: ''
+  frame: f_prt_any
+- id: F011-1
+  dataset: realb
+  group: F011
+  split: fresh
+  kind: answer
+  variant: dau
+  question: Những anh em trai ruột của Lê Văn Kỷ gồm ai?
+  hops: 1
+  direction: forward
+  start:
+  - a4fd88a9-eb15-4020-9936-bac2daacde23
+  start_names:
+  - Lê Văn Kỷ
+  chain:
+  - sibling_of
+  node_filters:
+  - step: 0
+    attribute: gender
+    value: nam
+  expected:
+  - 03952251-ce26-4d06-8916-128c22708bf3
+  expected_names:
+  - Lê Văn Thiêm
+  review: fresh-unseen
+  note: ''
+  frame: f_sib_m
+- id: F011-2
+  dataset: realb
+  group: F011
+  split: fresh
+  kind: answer
+  variant: khong_dau
+  question: anh em trai cua le van ky la ai
+  hops: 1
+  direction: forward
+  start:
+  - a4fd88a9-eb15-4020-9936-bac2daacde23
+  start_names:
+  - Lê Văn Kỷ
+  chain:
+  - sibling_of
+  node_filters:
+  - step: 0
+    attribute: gender
+    value: nam
+  expected:
+  - 03952251-ce26-4d06-8916-128c22708bf3
+  expected_names:
+  - Lê Văn Thiêm
+  review: fresh-unseen
+  note: ''
+  frame: f_sib_m
+- id: F012-1
+  dataset: realb
+  group: F012
+  split: fresh
+  kind: answer
+  variant: dau
+  question: Chị em gái ruột của Lê Thị Ý Lan là ai?
+  hops: 1
+  direction: forward
+  start:
+  - m:fb7a2bcaa3fed3c0
+  start_names:
+  - Lê Thị Ý Lan
+  chain:
+  - sibling_of
+  node_filters:
+  - step: 0
+    attribute: gender
+    value: nữ
+  expected:
+  - 12bf98cd-b239-4973-b76d-51f3db9a963d
+  expected_names:
+  - Hồ Quỳnh Hương
+  review: fresh-unseen
+  note: 'graph không ghi anh hay em: đáp án là mọi anh chị em ruột đúng giới tính'
+  frame: f_sib_f
+- id: F012-2
+  dataset: realb
+  group: F012
+  split: fresh
+  kind: answer
+  variant: khong_dau
+  question: em gai ruot cua le thi y lan la ai
+  hops: 1
+  direction: forward
+  start:
+  - m:fb7a2bcaa3fed3c0
+  start_names:
+  - Lê Thị Ý Lan
+  chain:
+  - sibling_of
+  node_filters:
+  - step: 0
+    attribute: gender
+    value: nữ
+  expected:
+  - 12bf98cd-b239-4973-b76d-51f3db9a963d
+  expected_names:
+  - Hồ Quỳnh Hương
+  review: fresh-unseen
+  note: 'graph không ghi anh hay em: đáp án là mọi anh chị em ruột đúng giới tính'
+  frame: f_sib_f
+- id: F013-1
+  dataset: realb
+  group: F013
+  split: fresh
+  kind: answer
+  variant: dau
+  question: Ai có quan hệ họ hàng với Nam Phương Hoàng?
+  hops: 1
+  direction: forward
+  start:
+  - m:555bda961eced634
+  start_names:
+  - Nam Phương Hoàng
+  chain:
+  - relative_of
+  expected:
+  - 3f09ac73-790c-4b99-8ced-c676c46c2b97
+  expected_names:
+  - Lê Phát Đạt
+  review: fresh-unseen
+  note: ''
+  frame: f_rel_any
+- id: F013-2
+  dataset: realb
+  group: F013
+  split: fresh
+  kind: answer
+  variant: khong_dau
+  question: ai co quan he ho hang voi nam phuong hoang
+  hops: 1
+  direction: forward
+  start:
+  - m:555bda961eced634
+  start_names:
+  - Nam Phương Hoàng
+  chain:
+  - relative_of
+  expected:
+  - 3f09ac73-790c-4b99-8ced-c676c46c2b97
+  expected_names:
+  - Lê Phát Đạt
+  review: fresh-unseen
+  note: ''
+  frame: f_rel_any
+- id: F014-1
+  dataset: realb
+  group: F014
+  split: fresh
+  kind: answer
+  variant: dau
+  question: Những ai nằm dưới sự chỉ huy của Trần Nghệ Tông?
+  hops: 1
+  direction: forward
+  start:
+  - 0389726c-cb87-4077-bfaf-39046aacc852
+  start_names:
+  - Trần Nghệ Tông
+  chain:
+  - superior_of
+  expected:
+  - 68459792-9250-4c49-861b-06a098925281
+  - 7ec297bd-5f9d-4bfb-8cc8-c5e57f6f0e99
+  - m:d98c10b3c4bd87a4
+  expected_names:
+  - Băng Hồ
+  - Hồ Quý Ly
+  - Quý Ly
+  review: fresh-unseen
+  note: ''
+  frame: f_sup_fwd
+- id: F014-2
+  dataset: realb
+  group: F014
+  split: fresh
+  kind: answer
+  variant: khong_dau
+  question: thuoc ha cua tran nghe tong gom nhung ai
+  hops: 1
+  direction: forward
+  start:
+  - 0389726c-cb87-4077-bfaf-39046aacc852
+  start_names:
+  - Trần Nghệ Tông
+  chain:
+  - superior_of
+  expected:
+  - 68459792-9250-4c49-861b-06a098925281
+  - 7ec297bd-5f9d-4bfb-8cc8-c5e57f6f0e99
+  - m:d98c10b3c4bd87a4
+  expected_names:
+  - Băng Hồ
+  - Hồ Quý Ly
+  - Quý Ly
+  review: fresh-unseen
+  note: ''
+  frame: f_sup_fwd
+- id: F015-1
+  dataset: realb
+  group: F015
+  split: fresh
+  kind: answer
+  variant: dau
+  question: Tĩnh Hải quân phục vụ dưới trướng ai?
+  hops: 1
+  direction: reverse
+  start:
+  - m:e501c3bbbd5b7e56
+  start_names:
+  - Tĩnh Hải quân
+  chain:
+  - ^superior_of
+  expected:
+  - af2b3519-819f-4865-b704-18baca8c4794
+  expected_names:
+  - Cao Biền
+  review: fresh-unseen
+  note: ''
+  frame: f_sup_rev
+- id: F015-2
+  dataset: realb
+  group: F015
+  split: fresh
+  kind: answer
+  variant: khong_dau
+  question: thu truong cua tinh hai quan la ai
+  hops: 1
+  direction: reverse
+  start:
+  - m:e501c3bbbd5b7e56
+  start_names:
+  - Tĩnh Hải quân
+  chain:
+  - ^superior_of
+  expected:
+  - af2b3519-819f-4865-b704-18baca8c4794
+  expected_names:
+  - Cao Biền
+  review: fresh-unseen
+  note: ''
+  frame: f_sup_rev
+- id: F016-1
+  dataset: realb
+  group: F016
+  split: fresh
+  kind: answer
+  variant: dau
+  question: Ai là người tiền nhiệm trước Huỳnh Năm?
+  hops: 1
+  direction: forward
+  start:
+  - 5510f578-d94c-4147-82db-2a4c59a710e7
+  start_names:
+  - Huỳnh Năm
+  chain:
+  - successor_of
+  expected:
+  - 0cfadfb2-4684-4bf3-860b-2e8553d36203
+  expected_names:
+  - Nguyễn Bá Thanh
+  review: fresh-unseen
+  note: ''
+  frame: f_suc_fwd
+- id: F016-2
+  dataset: realb
+  group: F016
+  split: fresh
+  kind: answer
+  variant: khong_dau
+  question: huynh nam noi nghiep ai
+  hops: 1
+  direction: forward
+  start:
+  - 5510f578-d94c-4147-82db-2a4c59a710e7
+  start_names:
+  - Huỳnh Năm
+  chain:
+  - successor_of
+  expected:
+  - 0cfadfb2-4684-4bf3-860b-2e8553d36203
+  expected_names:
+  - Nguyễn Bá Thanh
+  review: fresh-unseen
+  note: ''
+  frame: f_suc_fwd
+- id: F017-1
+  dataset: realb
+  group: F017
+  split: fresh
+  kind: answer
+  variant: dau
+  question: Ai là người kế vị sau Vikrantavarman IV?
+  hops: 1
+  direction: reverse
+  start:
+  - 7107bd25-3ada-4e8f-a418-26e30f7094a7
+  start_names:
+  - Vikrantavarman IV
+  chain:
+  - ^successor_of
+  expected:
+  - 0506d8ea-1387-46c5-a328-3a312b8e915a
+  expected_names:
+  - Jaya Simhavarman II
+  review: fresh-unseen
+  note: ''
+  frame: f_suc_rev
+- id: F017-2
+  dataset: realb
+  group: F017
+  split: fresh
+  kind: answer
+  variant: khong_dau
+  question: vikrantavarman iv duoc ai ke nhiem
+  hops: 1
+  direction: reverse
+  start:
+  - 7107bd25-3ada-4e8f-a418-26e30f7094a7
+  start_names:
+  - Vikrantavarman IV
+  chain:
+  - ^successor_of
+  expected:
+  - 0506d8ea-1387-46c5-a328-3a312b8e915a
+  expected_names:
+  - Jaya Simhavarman II
+  review: fresh-unseen
+  note: ''
+  frame: f_suc_rev
+- id: F018-1
+  dataset: realb
+  group: F018
+  split: fresh
+  kind: answer
+  variant: dau
+  question: Những học trò từng được Trương Vĩnh Ký dìu dắt?
+  hops: 1
+  direction: forward
+  start:
+  - 444d2cb3-b10c-4630-9c81-ed3532372501
+  start_names:
+  - Trương Vĩnh Ký
+  chain:
+  - mentor_of
+  expected:
+  - f8b65d6f-f85a-4195-8c70-2ce4b6186eae
+  expected_names:
+  - Mai Nham
+  review: fresh-unseen
+  note: ''
+  frame: f_men_fwd
+- id: F018-2
+  dataset: realb
+  group: F018
+  split: fresh
+  kind: answer
+  variant: khong_dau
+  question: mon sinh cua truong vinh ky la ai
+  hops: 1
+  direction: forward
+  start:
+  - 444d2cb3-b10c-4630-9c81-ed3532372501
+  start_names:
+  - Trương Vĩnh Ký
+  chain:
+  - mentor_of
+  expected:
+  - f8b65d6f-f85a-4195-8c70-2ce4b6186eae
+  expected_names:
+  - Mai Nham
+  review: fresh-unseen
+  note: ''
+  frame: f_men_fwd
+- id: F019-1
+  dataset: realb
+  group: F019
+  split: fresh
+  kind: answer
+  variant: dau
+  question: Ai là người dẫn dắt, dạy dỗ Rafael Nadal?
+  hops: 1
+  direction: reverse
+  start:
+  - 98d7d8b6-3cb1-4b92-b674-248141a0915e
+  start_names:
+  - Rafael Nadal
+  chain:
+  - ^mentor_of
+  expected:
+  - 7264ad75-d633-4d56-b133-29ce6d3fb184
+  expected_names:
+  - Toni Nadal
+  review: fresh-unseen
+  note: ''
+  frame: f_men_rev
+- id: F019-2
+  dataset: realb
+  group: F019
+  split: fresh
+  kind: answer
+  variant: khong_dau
+  question: an su cua rafael nadal la ai
+  hops: 1
+  direction: reverse
+  start:
+  - 98d7d8b6-3cb1-4b92-b674-248141a0915e
+  start_names:
+  - Rafael Nadal
+  chain:
+  - ^mentor_of
+  expected:
+  - 7264ad75-d633-4d56-b133-29ce6d3fb184
+  expected_names:
+  - Toni Nadal
+  review: fresh-unseen
+  note: ''
+  frame: f_men_rev
+- id: F020-1
+  dataset: realb
+  group: F020
+  split: fresh
+  kind: answer
+  variant: dau
+  question: Nhân vật nào từng do Mẫn Thu thủ vai?
+  hops: 1
+  direction: forward
+  start:
+  - 038b3fbe-d6fd-4df7-a2ef-fc9d4766901b
+  start_names:
+  - Mẫn Thu
+  chain:
+  - portrays
+  expected:
+  - m:26ce6c52e0db6e1a
+  expected_names:
+  - Đào Tam Xuân
+  review: fresh-unseen
+  note: ''
+  frame: f_por_fwd
+- id: F020-2
+  dataset: realb
+  group: F020
+  split: fresh
+  kind: answer
+  variant: khong_dau
+  question: man thu hoa than thanh nhan vat nao
+  hops: 1
+  direction: forward
+  start:
+  - 038b3fbe-d6fd-4df7-a2ef-fc9d4766901b
+  start_names:
+  - Mẫn Thu
+  chain:
+  - portrays
+  expected:
+  - m:26ce6c52e0db6e1a
+  expected_names:
+  - Đào Tam Xuân
+  review: fresh-unseen
+  note: ''
+  frame: f_por_fwd
+- id: F021-1
+  dataset: realb
+  group: F021
+  split: fresh
+  kind: answer
+  variant: dau
+  question: Diễn viên nào từng hóa thân thành Diễm Kiều?
+  hops: 1
+  direction: reverse
+  start:
+  - m:dfe3f10ac3cc3e42
+  start_names:
+  - Diễm Kiều
+  chain:
+  - ^portrays
+  expected:
+  - 766c6f1d-9ed3-4fa3-bb13-37351640f549
+  expected_names:
+  - Lý Nhã Kỳ
+  review: fresh-unseen
+  note: ''
+  frame: f_por_rev
+- id: F021-2
+  dataset: realb
+  group: F021
+  split: fresh
+  kind: answer
+  variant: khong_dau
+  question: nguoi vao vai diem kieu la ai
+  hops: 1
+  direction: reverse
+  start:
+  - m:dfe3f10ac3cc3e42
+  start_names:
+  - Diễm Kiều
+  chain:
+  - ^portrays
+  expected:
+  - 766c6f1d-9ed3-4fa3-bb13-37351640f549
+  expected_names:
+  - Lý Nhã Kỳ
+  review: fresh-unseen
+  note: ''
+  frame: f_por_rev
+- id: F022-1
+  dataset: realb
+  group: F022
+  split: fresh
+  kind: answer
+  variant: dau
+  question: Sỹ Đan từng trình diễn sáng tác của ai?
+  hops: 1
+  direction: forward
+  start:
+  - 52999523-9923-42aa-8387-d2251e58fa53
+  start_names:
+  - Sỹ Đan
+  chain:
+  - performs_work_of
+  expected:
+  - de4adf61-ec90-45c4-bc0e-c9ba238d19a3
+  expected_names:
+  - Lâm Quốc Cường
+  review: fresh-unseen
+  note: ''
+  frame: f_prf_fwd
+- id: F022-2
+  dataset: realb
+  group: F022
+  split: fresh
+  kind: answer
+  variant: khong_dau
+  question: sy dan bieu dien tac pham cua ai
+  hops: 1
+  direction: forward
+  start:
+  - 52999523-9923-42aa-8387-d2251e58fa53
+  start_names:
+  - Sỹ Đan
+  chain:
+  - performs_work_of
+  expected:
+  - de4adf61-ec90-45c4-bc0e-c9ba238d19a3
+  expected_names:
+  - Lâm Quốc Cường
+  review: fresh-unseen
+  note: ''
+  frame: f_prf_fwd
+- id: F023-1
+  dataset: realb
+  group: F023
+  split: fresh
+  kind: answer
+  variant: dau
+  question: Ca sĩ nào từng trình bày ca khúc của Lạc Trôi?
+  hops: 1
+  direction: reverse
+  start:
+  - m:1a83389c14d0c40c
+  start_names:
+  - Lạc Trôi
+  chain:
+  - ^performs_work_of
+  expected:
+  - 009a1f94-979f-4bbf-b3a7-90dea3b32c1b
+  expected_names:
+  - Sơn Tùng M-TP
+  review: fresh-unseen
+  note: ''
+  frame: f_prf_rev
+- id: F023-2
+  dataset: realb
+  group: F023
+  split: fresh
+  kind: answer
+  variant: khong_dau
+  question: ai tung hat tac pham cua lac troi
+  hops: 1
+  direction: reverse
+  start:
+  - m:1a83389c14d0c40c
+  start_names:
+  - Lạc Trôi
+  chain:
+  - ^performs_work_of
+  expected:
+  - 009a1f94-979f-4bbf-b3a7-90dea3b32c1b
+  expected_names:
+  - Sơn Tùng M-TP
+  review: fresh-unseen
+  note: ''
+  frame: f_prf_rev
+- id: F024-1
+  dataset: realb
+  group: F024
+  split: fresh
+  kind: answer
+  variant: dau
+  question: Ai từng bắt tay hợp tác với Lê Trí Viễn?
+  hops: 1
+  direction: forward
+  start:
+  - 0dbd600d-6d4c-4766-ac66-ad52c6907fcb
+  start_names:
+  - Lê Trí Viễn
+  chain:
+  - collaborates_with
+  expected:
+  - m:4c1fa2ed47ce2a78
+  expected_names:
+  - Nguyễn Ngọc Phấn
+  review: fresh-unseen
+  note: ''
+  frame: f_col_any
+- id: F024-2
+  dataset: realb
+  group: F024
+  split: fresh
+  kind: answer
+  variant: khong_dau
+  question: cong su cua le tri vien la ai
+  hops: 1
+  direction: forward
+  start:
+  - 0dbd600d-6d4c-4766-ac66-ad52c6907fcb
+  start_names:
+  - Lê Trí Viễn
+  chain:
+  - collaborates_with
+  expected:
+  - m:4c1fa2ed47ce2a78
+  expected_names:
+  - Nguyễn Ngọc Phấn
+  review: fresh-unseen
+  note: ''
+  frame: f_col_any
+- id: F025-1
+  dataset: realb
+  group: F025
+  split: fresh
+  kind: answer
+  variant: dau
+  question: Những thành viên chung nhóm với Trần Bảo Tín?
+  hops: 1
+  direction: forward
+  start:
+  - 9897a98e-5b50-45bf-837a-09228ca641a3
+  start_names:
+  - Trần Bảo Tín
+  chain:
+  - same_group_as
+  expected:
+  - 5e392629-acce-4877-900b-11fd38ff52d3
+  - 661be983-a8d9-4838-98d3-aedbecf936ee
+  expected_names:
+  - Vũ Duy Chu
+  - Hoàng Nghĩa Phú
+  review: fresh-unseen
+  note: ''
+  frame: f_grp_any
+- id: F025-2
+  dataset: realb
+  group: F025
+  split: fresh
+  kind: answer
+  variant: khong_dau
+  question: ai chung ban nhac hay to chuc voi tran bao tin
+  hops: 1
+  direction: forward
+  start:
+  - 9897a98e-5b50-45bf-837a-09228ca641a3
+  start_names:
+  - Trần Bảo Tín
+  chain:
+  - same_group_as
+  expected:
+  - 5e392629-acce-4877-900b-11fd38ff52d3
+  - 661be983-a8d9-4838-98d3-aedbecf936ee
+  expected_names:
+  - Vũ Duy Chu
+  - Hoàng Nghĩa Phú
+  review: fresh-unseen
+  note: ''
+  frame: f_grp_any
+- id: F026-1
+  dataset: realb
+  group: F026
+  split: fresh
+  kind: answer
+  variant: dau
+  question: Ai cùng liên quan một sự kiện với Nguyễn Đại Phạm?
+  hops: 1
+  direction: forward
+  start:
+  - db7bd9c2-b271-4977-9760-095f68b37053
+  start_names:
+  - Nguyễn Đại Phạm
+  chain:
+  - co_involved_with
+  expected:
+  - 7ec297bd-5f9d-4bfb-8cc8-c5e57f6f0e99
+  expected_names:
+  - Hồ Quý Ly
+  review: fresh-unseen
+  note: ''
+  frame: f_coi_any
+- id: F026-2
+  dataset: realb
+  group: F026
+  split: fresh
+  kind: answer
+  variant: khong_dau
+  question: ai cung lien quan mot su kien voi nguyen dai pham
+  hops: 1
+  direction: forward
+  start:
+  - db7bd9c2-b271-4977-9760-095f68b37053
+  start_names:
+  - Nguyễn Đại Phạm
+  chain:
+  - co_involved_with
+  expected:
+  - 7ec297bd-5f9d-4bfb-8cc8-c5e57f6f0e99
+  expected_names:
+  - Hồ Quý Ly
+  review: fresh-unseen
+  note: ''
+  frame: f_coi_any
+- id: F027-1
+  dataset: realb
+  group: F027
+  split: fresh
+  kind: answer
+  variant: dau
+  question: Kình địch từng đối đầu với Tai Tzu Ying là ai?
+  hops: 1
+  direction: forward
+  start:
+  - m:5f5752cf81175326
+  start_names:
+  - Tai Tzu Ying
+  chain:
+  - confronts
+  expected:
+  - ba8e3777-8e07-422d-a77c-98c97abe00d7
+  expected_names:
+  - Thùy Linh
+  review: fresh-unseen
+  note: ''
+  frame: f_cnf_any
+- id: F027-2
+  dataset: realb
+  group: F027
+  split: fresh
+  kind: answer
+  variant: khong_dau
+  question: ke dich cua tai tzu ying la ai
+  hops: 1
+  direction: forward
+  start:
+  - m:5f5752cf81175326
+  start_names:
+  - Tai Tzu Ying
+  chain:
+  - confronts
+  expected:
+  - ba8e3777-8e07-422d-a77c-98c97abe00d7
+  expected_names:
+  - Thùy Linh
+  review: fresh-unseen
+  note: ''
+  frame: f_cnf_any
+- id: F028-1
+  dataset: realb
+  group: F028
+  split: fresh
+  kind: answer
+  variant: dau
+  question: Các thuộc cấp cùng cấp trên với Nguyễn Văn Tín là ai?
+  hops: 2
+  direction: mixed
+  start:
+  - 43506d79-6637-4387-a711-3c7ae3e7c255
+  start_names:
+  - Nguyễn Văn Tín
+  chain:
+  - ^superior_of
+  - superior_of
+  expected:
+  - 52a4f713-390e-4ed2-92f0-d8ef3e6fc1f8
+  expected_names:
+  - Trần Toàn
+  review: fresh-unseen
+  note: ''
+  frame: f_2hop_sup
+- id: F028-2
+  dataset: realb
+  group: F028
+  split: fresh
+  kind: answer
+  variant: khong_dau
+  question: cap duoi cua cap tren nguyen van tin la ai
+  hops: 2
+  direction: mixed
+  start:
+  - 43506d79-6637-4387-a711-3c7ae3e7c255
+  start_names:
+  - Nguyễn Văn Tín
+  chain:
+  - ^superior_of
+  - superior_of
+  expected:
+  - 52a4f713-390e-4ed2-92f0-d8ef3e6fc1f8
+  expected_names:
+  - Trần Toàn
+  review: fresh-unseen
+  note: ''
+  frame: f_2hop_sup
+- id: F029-1
+  dataset: realb
+  group: F029
+  split: fresh
+  kind: answer
+  variant: dau
+  question: Cha mẹ của vợ hoặc chồng Dục Đức là ai?
+  hops: 2
+  direction: mixed
+  start:
+  - 5cd9354e-af71-4196-819d-2f0a87fe5175
+  start_names:
+  - Dục Đức
+  chain:
+  - spouse_of
+  - ^parent_of
+  expected:
+  - e3b8695d-7766-4837-a5fe-b9602d5c9728
+  expected_names:
+  - Phan Đình Bình
+  review: fresh-unseen
+  note: ''
+  frame: f_2hop_inlaw
+- id: F029-2
+  dataset: realb
+  group: F029
+  split: fresh
+  kind: answer
+  variant: khong_dau
+  question: bo me cua vo hoac chong duc duc la ai
+  hops: 2
+  direction: mixed
+  start:
+  - 5cd9354e-af71-4196-819d-2f0a87fe5175
+  start_names:
+  - Dục Đức
+  chain:
+  - spouse_of
+  - ^parent_of
+  expected:
+  - e3b8695d-7766-4837-a5fe-b9602d5c9728
+  expected_names:
+  - Phan Đình Bình
+  review: fresh-unseen
+  note: ''
+  frame: f_2hop_inlaw
+- id: F030-1
+  dataset: realb
+  group: F030
+  split: fresh
+  kind: empty
+  variant: dau
+  question: Ai từng cộng tác cùng Hồ Quý Tỳ?
+  hops: 1
+  direction: forward
+  start:
+  - m:2ee58b79233d540e
+  start_names:
+  - Hồ Quý Tỳ
+  chain:
+  - collaborates_with
+  expected: []
+  expected_names: []
+  review: fresh-unseen
+  note: toàn cạnh dưới ngưỡng độ tin cậy 0,5 nên phải trả rỗng
+  frame: f_empty_below
+- id: F030-2
+  dataset: realb
+  group: F030
+  split: fresh
+  kind: empty
+  variant: khong_dau
+  question: ai tung cong tac cung ho quy ty
+  hops: 1
+  direction: forward
+  start:
+  - m:2ee58b79233d540e
+  start_names:
+  - Hồ Quý Tỳ
+  chain:
+  - collaborates_with
+  expected: []
+  expected_names: []
+  review: fresh-unseen
+  note: toàn cạnh dưới ngưỡng độ tin cậy 0,5 nên phải trả rỗng
+  frame: f_empty_below
+- id: F031-1
+  dataset: realb
+  group: F031
+  split: fresh
+  kind: empty
+  variant: dau
+  question: Con trai của Phan Võ tên là gì?
+  hops: 1
+  direction: forward
+  start:
+  - 66e231c7-e2e7-49d6-bc86-9a9b7be8570e
+  start_names:
+  - Phan Võ
+  chain:
+  - parent_of
+  node_filters:
+  - step: 0
+    attribute: gender
+    value: nam
+  expected: []
+  expected_names: []
+  review: fresh-unseen
+  note: có con nhưng chưa rõ giới tính nam (không được đoán)
+  frame: f_empty_gender
+- id: F031-2
+  dataset: realb
+  group: F031
+  split: fresh
+  kind: empty
+  variant: khong_dau
+  question: con trai cua phan vo ten la gi
+  hops: 1
+  direction: forward
+  start:
+  - 66e231c7-e2e7-49d6-bc86-9a9b7be8570e
+  start_names:
+  - Phan Võ
+  chain:
+  - parent_of
+  node_filters:
+  - step: 0
+    attribute: gender
+    value: nam
+  expected: []
+  expected_names: []
+  review: fresh-unseen
+  note: có con nhưng chưa rõ giới tính nam (không được đoán)
+  frame: f_empty_gender
+- id: F032-1
+  dataset: realb
+  group: F032
+  split: fresh
+  kind: empty
+  variant: dau
+  question: Đệ tử của Hương Trần gồm những ai?
+  hops: 1
+  direction: forward
+  start:
+  - m:0bccc79b2302a7f8
+  start_names:
+  - Hương Trần
+  chain:
+  - mentor_of
+  expected: []
+  expected_names: []
+  review: fresh-unseen
+  note: người này có cạnh khác nhưng không có cạnh mentor_of nào
+  frame: f_empty_none
+- id: F032-2
+  dataset: realb
+  group: F032
+  split: fresh
+  kind: empty
+  variant: khong_dau
+  question: de tu cua huong tran gom nhung ai
+  hops: 1
+  direction: forward
+  start:
+  - m:0bccc79b2302a7f8
+  start_names:
+  - Hương Trần
+  chain:
+  - mentor_of
+  expected: []
+  expected_names: []
+  review: fresh-unseen
+  note: người này có cạnh khác nhưng không có cạnh mentor_of nào
+  frame: f_empty_none
+- id: F033-1
+  dataset: realb
+  group: F033
+  split: fresh
+  kind: ambiguous
+  variant: dau
+  question: Con của Vũ Văn Dũng là ai?
+  hops: 1
+  direction: forward
+  start:
+  - 09d12a37-9ce2-4128-b003-dc79744aec7f
+  - 3de34941-6674-4fe5-937b-ea98bf62ee3f
+  - 41f453f4-9bd7-4ee7-a256-40c448053efe
+  start_names:
+  - Võ Văn Dũng
+  - Vũ Văn Dũng
+  - Trần Phương
+  chain:
+  - parent_of
+  expected: []
+  expected_names: []
+  review: fresh-unseen
+  note: 'trùng tên thật giữa nhiều người trong graph: bắt buộc hỏi lại (status choose)'
+  frame: f_ambiguous
+- id: F033-2
+  dataset: realb
+  group: F033
+  split: fresh
+  kind: ambiguous
+  variant: khong_dau
+  question: con cua vu van dung la ai
+  hops: 1
+  direction: forward
+  start:
+  - 09d12a37-9ce2-4128-b003-dc79744aec7f
+  - 3de34941-6674-4fe5-937b-ea98bf62ee3f
+  - 41f453f4-9bd7-4ee7-a256-40c448053efe
+  start_names:
+  - Võ Văn Dũng
+  - Vũ Văn Dũng
+  - Trần Phương
+  chain:
+  - parent_of
+  expected: []
+  expected_names: []
+  review: fresh-unseen
+  note: 'trùng tên thật giữa nhiều người trong graph: bắt buộc hỏi lại (status choose)'
+  frame: f_ambiguous
+- id: F034-1
+  dataset: realb
+  group: F034
+  split: fresh
+  kind: attribute
+  variant: dau
+  question: Võ Hồng Anh chào đời năm nào?
+  hops: 0
+  direction: null
+  start:
+  - 8d030121-44d2-427a-99af-6d2a6298f893
+  start_names:
+  - Võ Hồng Anh
+  chain: []
+  expected: []
+  expected_names: []
+  review: fresh-unseen
+  note: ''
+  attribute: birth_year
+  expected_value: 1939
+  frame: f_attr_born
+- id: F034-2
+  dataset: realb
+  group: F034
+  split: fresh
+  kind: attribute
+  variant: khong_dau
+  question: nam sinh cua vo hong anh
+  hops: 0
+  direction: null
+  start:
+  - 8d030121-44d2-427a-99af-6d2a6298f893
+  start_names:
+  - Võ Hồng Anh
+  chain: []
+  expected: []
+  expected_names: []
+  review: fresh-unseen
+  note: ''
+  attribute: birth_year
+  expected_value: 1939
+  frame: f_attr_born
+- id: F035-1
+  dataset: realb
+  group: F035
+  split: fresh
+  kind: attribute
+  variant: dau
+  question: Nguyễn Bặc chào đời năm nào?
+  hops: 0
+  direction: null
+  start:
+  - 24065e00-4f6d-41e4-9ef8-1ed6327ceab8
+  start_names:
+  - Nguyễn Bặc
+  chain: []
+  expected: []
+  expected_names: []
+  review: fresh-unseen
+  note: 'graph không có năm sinh: phải trả no_info, không đoán'
+  attribute: birth_year
+  expected_value: null
+  frame: f_attr_unborn
+- id: F035-2
+  dataset: realb
+  group: F035
+  split: fresh
+  kind: attribute
+  variant: khong_dau
+  question: nguyen bac sinh nam bao nhieu
+  hops: 0
+  direction: null
+  start:
+  - 24065e00-4f6d-41e4-9ef8-1ed6327ceab8
+  start_names:
+  - Nguyễn Bặc
+  chain: []
+  expected: []
+  expected_names: []
+  review: fresh-unseen
+  note: 'graph không có năm sinh: phải trả no_info, không đoán'
+  attribute: birth_year
+  expected_value: null
+  frame: f_attr_unborn
+- id: F036-1
+  dataset: realb
+  group: F036
+  split: fresh
+  kind: overview
+  variant: dau
+  question: Giới thiệu ngắn về Lý Cao Tông
+  hops: 0
+  direction: null
+  start:
+  - 3abc20d3-b02d-4845-af4c-78529385db1d
+  start_names:
+  - Lý Cao Tông
+  chain: []
+  expected: []
+  expected_names: []
+  review: fresh-unseen
+  note: ''
+  frame: f_overview
+- id: F036-2
+  dataset: realb
+  group: F036
+  split: fresh
+  kind: overview
+  variant: khong_dau
+  question: ly cao tong la nhan vat nao
+  hops: 0
+  direction: null
+  start:
+  - 3abc20d3-b02d-4845-af4c-78529385db1d
+  start_names:
+  - Lý Cao Tông
+  chain: []
+  expected: []
+  expected_names: []
+  review: fresh-unseen
+  note: ''
+  frame: f_overview
+- id: F037-1
+  dataset: realb
+  group: F037
+  split: fresh
+  kind: out_of_scope
+  variant: dau
+  question: Nhuận Điền tốt nghiệp trường đại học nào?
+  hops: 0
+  direction: null
+  start: []
+  start_names: []
+  chain: []
+  expected: []
+  expected_names: []
+  review: fresh-unseen
+  note: 'thực thể có trong graph nhưng realb không có quan hệ trường học / công ty: phải từ chối'
+  frame: f_oos_domain
+- id: F037-2
+  dataset: realb
+  group: F037
+  split: fresh
+  kind: out_of_scope
+  variant: khong_dau
+  question: nhuan dien dang lam giam doc cong ty nao
+  hops: 0
+  direction: null
+  start: []
+  start_names: []
+  chain: []
+  expected: []
+  expected_names: []
+  review: fresh-unseen
+  note: 'thực thể có trong graph nhưng realb không có quan hệ trường học / công ty: phải từ chối'
+  frame: f_oos_domain
+- id: F038-1
+  dataset: realb
+  group: F038
+  split: fresh
+  kind: out_of_scope
+  variant: dau
+  question: Thủ đô của nước Pháp là thành phố nào?
+  hops: 0
+  direction: null
+  start: []
+  start_names: []
+  chain: []
+  expected: []
+  expected_names: []
+  review: fresh-unseen
+  note: kiến thức chung ngoài phạm vi graph
+  frame: f_oos_general
+- id: F038-2
+  dataset: realb
+  group: F038
+  split: fresh
+  kind: out_of_scope
+  variant: khong_dau
+  question: gia xang hom nay bao nhieu
+  hops: 0
+  direction: null
+  start: []
+  start_names: []
+  chain: []
+  expected: []
+  expected_names: []
+  review: fresh-unseen
+  note: kiến thức chung ngoài phạm vi graph
+  frame: f_oos_general

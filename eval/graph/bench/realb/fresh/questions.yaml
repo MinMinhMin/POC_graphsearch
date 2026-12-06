@@ -1,0 +1,1351 @@
+# [graph-query] Tập fresh của realb: câu do LLM viết theo thói quen gõ tìm kiếm (eval/graph/bench/realb/make_fresh.py), không sửa tay.
+# Ý cần hỏi do máy chọn theo băm; đáp án tính từ cạnh thô (rawgraph.py), ngưỡng độ tin cậy 0.5. Câu sai nghĩa bị loại ở
+# fresh/review.yaml (không sửa chữ). Chỉ chạy MỘT lần sau khi luật và prompt đóng băng; ghi lần chạy ở eval/graph/bench/README.md.
+- id: F001-1
+  dataset: realb
+  group: F001
+  split: fresh
+  kind: answer
+  variant: khong_dau
+  question: hun sen co nhung nguoi con nao
+  hops: 1
+  direction: forward
+  start:
+  - f2c62df0-e078-442e-81a9-5bef6d7a9107
+  start_names:
+  - Hun Sen
+  chain:
+  - parent_of
+  expected:
+  - m:5ab675372510e977
+  expected_names:
+  - Hun Manet
+  review: claude-mock
+  note: ''
+  frame: con
+  writer: llm (CLOUD_MODEL)
+  need: muốn biết Hun Sen có những người con nào
+- id: F002-1
+  dataset: realb
+  group: F002
+  split: fresh
+  kind: answer
+  variant: khong_dau_tu_khoa
+  question: hoai chau con cai nao
+  hops: 1
+  direction: forward
+  start:
+  - m:1c84ddfe9208a677
+  start_names:
+  - Hoài Châu
+  chain:
+  - parent_of
+  expected:
+  - 63a8aded-72af-4ffd-bd24-9272cf8e18e3
+  expected_names:
+  - Thanh Ngân
+  review: claude-mock
+  note: ''
+  frame: con
+  writer: llm (CLOUD_MODEL)
+  need: muốn biết Hoài Châu có những người con nào
+- id: F003-1
+  dataset: realb
+  group: F003
+  split: fresh
+  kind: answer
+  variant: van_noi
+  question: Trần Thừa có những người con nào vậy nhỉ?
+  hops: 1
+  direction: forward
+  start:
+  - c20f06c9-bb60-4260-8a3e-792f365e7381
+  start_names:
+  - Trần Thừa
+  chain:
+  - parent_of
+  expected:
+  - 489bfecc-5b9a-444d-a8b8-bcad3df3ced4
+  - 74c7447e-3063-4849-940b-8e11bc5fb494
+  - db90c683-764e-4550-a6cc-7ec8dee120e3
+  expected_names:
+  - Trần Nhật Hiệu
+  - An Sinh vương
+  - Trần Cảnh
+  review: claude-mock
+  note: ''
+  frame: con
+  writer: llm (CLOUD_MODEL)
+  need: muốn biết Trần Thừa có những người con nào
+- id: F004-1
+  dataset: realb
+  group: F004
+  split: fresh
+  kind: answer
+  variant: van_noi
+  question: Đoàn Đức Ban có những con trai nào vậy nhỉ?
+  hops: 1
+  direction: forward
+  start:
+  - 02bd2fd7-38db-47b0-89c5-d18a11d9792c
+  start_names:
+  - Đoàn Đức Ban
+  chain:
+  - parent_of
+  node_filters:
+  - step: 0
+    attribute: gender
+    value: nam
+  expected:
+  - 14110ed1-f815-4bf2-977f-5ccbe0634bb9
+  expected_names:
+  - Đoàn Chuẩn
+  review: claude-mock
+  note: ''
+  frame: con_nam
+  writer: llm (CLOUD_MODEL)
+  need: muốn biết những người con là nam giới của Đoàn Đức Ban
+- id: F005-1
+  dataset: realb
+  group: F005
+  split: fresh
+  kind: answer
+  variant: khong_dau
+  question: con trai cua ngo kinh la ai
+  hops: 1
+  direction: forward
+  start:
+  - m:0908ef06090581d2
+  start_names:
+  - Ngô Kinh
+  chain:
+  - parent_of
+  node_filters:
+  - step: 0
+    attribute: gender
+    value: nam
+  expected:
+  - 7ff79991-ab3c-40fe-a6cf-03e7f4bda404
+  expected_names:
+  - Duyên Ý Dụ Vương
+  review: claude-mock
+  note: ''
+  frame: con_nam
+  writer: llm (CLOUD_MODEL)
+  need: muốn biết những người con là nam giới của Ngô Kinh
+- id: F006-1
+  dataset: realb
+  group: F006
+  split: fresh
+  kind: answer
+  variant: khong_dau
+  question: con gai cua tran ngoc hoang
+  hops: 1
+  direction: forward
+  start:
+  - m:9e63aa14a84c9768
+  start_names:
+  - Trần Ngọc Hoằng
+  chain:
+  - parent_of
+  node_filters:
+  - step: 0
+    attribute: gender
+    value: nữ
+  expected:
+  - 152012ec-a21c-4c59-8bda-08a583462246
+  expected_names:
+  - Trần Ngọc Sương
+  review: claude-mock
+  note: ''
+  frame: con_nu
+  writer: llm (CLOUD_MODEL)
+  need: muốn biết những người con là nữ giới của Trần Ngọc Hoằng
+- id: F007-1
+  dataset: realb
+  group: F007
+  split: fresh
+  kind: answer
+  variant: van_noi
+  question: Sáu Tửng có mấy đứa con gái nhỉ?
+  hops: 1
+  direction: forward
+  start:
+  - m:a7abf78078c895ee
+  start_names:
+  - Sáu Tửng
+  chain:
+  - parent_of
+  node_filters:
+  - step: 0
+    attribute: gender
+    value: nữ
+  expected:
+  - 215a400f-1c91-4e2a-b890-03b9294eae4c
+  expected_names:
+  - Bạch Huệ
+  review: claude-mock
+  note: ''
+  frame: con_nu
+  writer: llm (CLOUD_MODEL)
+  need: muốn biết những người con là nữ giới của Sáu Tửng
+- id: F008-1
+  dataset: realb
+  group: F008
+  split: fresh
+  kind: answer
+  variant: cau_hoi
+  question: Bố mẹ của Tôn Thất Thiệp là ai vậy?
+  hops: 1
+  direction: reverse
+  start:
+  - 766d0b1c-260d-45aa-9c9e-1e13615a59b6
+  start_names:
+  - Tôn Thất Thiệp
+  chain:
+  - ^parent_of
+  expected:
+  - m:05ace05ffff051b1
+  expected_names:
+  - Tôn Thất Thuyết
+  review: claude-mock
+  note: ''
+  frame: cha_me
+  writer: llm (CLOUD_MODEL)
+  need: muốn biết bố mẹ của Tôn Thất Thiệp là những ai
+- id: F009-1
+  dataset: realb
+  group: F009
+  split: fresh
+  kind: answer
+  variant: khong_dau_tu_khoa
+  question: bo me hun manet la ai
+  hops: 1
+  direction: reverse
+  start:
+  - m:5ab675372510e977
+  start_names:
+  - Hun Manet
+  chain:
+  - ^parent_of
+  expected:
+  - f2c62df0-e078-442e-81a9-5bef6d7a9107
+  expected_names:
+  - Hun Sen
+  review: claude-mock
+  note: ''
+  frame: cha_me
+  writer: llm (CLOUD_MODEL)
+  need: muốn biết bố mẹ của Hun Manet là những ai
+- id: F010-1
+  dataset: realb
+  group: F010
+  split: fresh
+  kind: answer
+  variant: khong_dau
+  question: bo me cua my huyen la ai
+  hops: 1
+  direction: reverse
+  start:
+  - a8a73e66-2ee9-43aa-9f3f-8bf9f759e52b
+  start_names:
+  - Mỹ Huyền
+  chain:
+  - ^parent_of
+  expected:
+  - aeb7c915-1e44-4f2a-80db-596cc8805a8b
+  expected_names:
+  - Thu Hồ
+  review: claude-mock
+  note: ''
+  frame: cha_me
+  writer: llm (CLOUD_MODEL)
+  need: muốn biết bố mẹ của Mỹ Huyền là những ai
+- id: F011-1
+  dataset: realb
+  group: F011
+  split: fresh
+  kind: answer
+  variant: van_noi
+  question: Người cha của Hưng Nhượng vương Trần Quốc Tảng là ai vậy?
+  hops: 1
+  direction: reverse
+  start:
+  - 18bd9cce-29e2-4ee2-8ee2-e77a83d75983
+  start_names:
+  - Hưng Nhượng vương Trần Quốc Tảng
+  chain:
+  - ^parent_of
+  node_filters:
+  - step: 0
+    attribute: gender
+    value: nam
+  expected:
+  - 3a390b59-6ae0-4dfd-bf45-26806f188cfb
+  expected_names:
+  - Trần Quốc Tuấn
+  review: claude-mock
+  note: ''
+  frame: cha
+  writer: llm (CLOUD_MODEL)
+  need: muốn biết người cha của Hưng Nhượng vương Trần Quốc Tảng là ai
+- id: F012-1
+  dataset: realb
+  group: F012
+  split: fresh
+  kind: answer
+  variant: tu_khoa
+  question: cha cua Cao Xuan Huy
+  hops: 1
+  direction: reverse
+  start:
+  - 21014a2b-6e80-40bc-b0ca-c780dd6f1daf
+  start_names:
+  - Cao Xuân Huy
+  chain:
+  - ^parent_of
+  node_filters:
+  - step: 0
+    attribute: gender
+    value: nam
+  expected:
+  - 00bd09a9-83fe-429f-9e29-a6981cf6eea2
+  expected_names:
+  - Cao Xuân Tiếu
+  review: claude-mock
+  note: ''
+  frame: cha
+  writer: llm (CLOUD_MODEL)
+  need: muốn biết người cha của Cao Xuân Huy là ai
+- id: F013-1
+  dataset: realb
+  group: F013
+  split: fresh
+  kind: answer
+  variant: khong_dau
+  question: me cua pham thi thai thao la ai
+  hops: 1
+  direction: reverse
+  start:
+  - c50136b4-3b95-4de2-bb70-4d6072e66f1d
+  start_names:
+  - Phạm Thị Thái Thảo
+  chain:
+  - ^parent_of
+  node_filters:
+  - step: 0
+    attribute: gender
+    value: nữ
+  expected:
+  - 760c601a-706e-44c7-999e-283bfb616d90
+  expected_names:
+  - Thái Hằng
+  review: claude-mock
+  note: ''
+  frame: me
+  writer: llm (CLOUD_MODEL)
+  need: muốn biết người mẹ của Phạm Thị Thái Thảo là ai
+- id: F014-1
+  dataset: realb
+  group: F014
+  split: fresh
+  kind: answer
+  variant: van_noi
+  question: Đăng Khôi kết hôn với ai vậy nhỉ?
+  hops: 1
+  direction: forward
+  start:
+  - 07249f40-65e1-44d0-ab20-b60ceb31ce9b
+  start_names:
+  - Đăng Khôi
+  chain:
+  - spouse_of
+  expected:
+  - m:e8b535d14e403b26
+  expected_names:
+  - Thủy Anh
+  review: claude-mock
+  note: ''
+  frame: vo_chong
+  writer: llm (CLOUD_MODEL)
+  need: muốn biết Đăng Khôi kết hôn với ai (không nói rõ vợ hay chồng)
+- id: F015-1
+  dataset: realb
+  group: F015
+  split: fresh
+  kind: answer
+  variant: cau_hoi
+  question: Nguyễn Lệ Liễu kết hôn với ai vậy?
+  hops: 1
+  direction: forward
+  start:
+  - d3891ae4-d1a3-4040-80ad-174ecd65a131
+  start_names:
+  - Nguyễn Lệ Liễu
+  chain:
+  - spouse_of
+  expected:
+  - m:4566c41efb2ddc00
+  expected_names:
+  - Quang Bình
+  review: claude-mock
+  note: ''
+  frame: vo_chong
+  writer: llm (CLOUD_MODEL)
+  need: muốn biết Nguyễn Lệ Liễu kết hôn với ai (không nói rõ vợ hay chồng)
+- id: F016-1
+  dataset: realb
+  group: F016
+  split: fresh
+  kind: answer
+  variant: khong_dau
+  question: ky han ket hon voi ai
+  hops: 1
+  direction: forward
+  start:
+  - 70741e08-95e1-4b09-8911-fe270f1d7866
+  start_names:
+  - Kỳ Hân
+  chain:
+  - spouse_of
+  expected:
+  - f252f68c-4fef-4d97-bc8a-98845f5ccf08
+  expected_names:
+  - Mạc Hồng Quân
+  review: claude-mock
+  note: ''
+  frame: vo_chong
+  writer: llm (CLOUD_MODEL)
+  need: muốn biết Kỳ Hân kết hôn với ai (không nói rõ vợ hay chồng)
+- id: F017-1
+  dataset: realb
+  group: F017
+  split: fresh
+  kind: answer
+  variant: van_noi
+  question: Vậy Nam Hùng có vợ là ai nhỉ?
+  hops: 1
+  direction: forward
+  start:
+  - 697675b1-c615-40ac-8df7-081af0a87534
+  start_names:
+  - Nam Hùng
+  chain:
+  - spouse_of
+  node_filters:
+  - step: 0
+    attribute: gender
+    value: nữ
+  expected:
+  - 9d061a5a-f9f2-48c5-8f97-21036f529dd5
+  expected_names:
+  - Nguyễn Thị Anh
+  review: claude-mock
+  note: ''
+  frame: vo
+  writer: llm (CLOUD_MODEL)
+  need: muốn biết Nam Hùng có vợ là ai
+- id: F018-1
+  dataset: realb
+  group: F018
+  split: fresh
+  kind: answer
+  variant: tu_khoa
+  question: Cao Ngọc Hùng vợ là ai
+  hops: 1
+  direction: forward
+  start:
+  - 11a33a86-56c8-4929-bc78-2525b56d0174
+  start_names:
+  - Cao Ngọc Hùng
+  chain:
+  - spouse_of
+  node_filters:
+  - step: 0
+    attribute: gender
+    value: nữ
+  expected:
+  - 0f534dd0-2930-4280-9e28-a47fda92340a
+  expected_names:
+  - Nguyễn Thị Huyền
+  review: claude-mock
+  note: ''
+  frame: vo
+  writer: llm (CLOUD_MODEL)
+  need: muốn biết Cao Ngọc Hùng có vợ là ai
+- id: F019-1
+  dataset: realb
+  group: F019
+  split: fresh
+  kind: answer
+  variant: tu_khoa
+  question: Trung Trac chong la ai
+  hops: 1
+  direction: forward
+  start:
+  - b1325d7c-3005-419f-bc80-cbddf669657c
+  start_names:
+  - Trưng Trắc
+  chain:
+  - spouse_of
+  node_filters:
+  - step: 0
+    attribute: gender
+    value: nam
+  expected:
+  - f69c1d0d-5c18-4c1c-b194-c7f057655737
+  expected_names:
+  - Thi Sách
+  review: claude-mock
+  note: ''
+  frame: chong
+  writer: llm (CLOUD_MODEL)
+  need: muốn biết Trưng Trắc có chồng là ai
+- id: F020-1
+  dataset: realb
+  group: F020
+  split: fresh
+  kind: answer
+  variant: van_noi
+  question: Chồng của Đinh Quế Hương là ai vậy nhỉ?
+  hops: 1
+  direction: forward
+  start:
+  - m:9474d5daf801e33c
+  start_names:
+  - Đinh Quế Hương
+  chain:
+  - spouse_of
+  node_filters:
+  - step: 0
+    attribute: gender
+    value: nam
+  expected:
+  - 937a64e8-8816-4414-b51a-ccadd61d3343
+  expected_names:
+  - Nguyễn Bồ
+  review: claude-mock
+  note: ''
+  frame: chong
+  writer: llm (CLOUD_MODEL)
+  need: muốn biết Đinh Quế Hương có chồng là ai
+- id: F021-1
+  dataset: realb
+  group: F021
+  split: fresh
+  kind: answer
+  variant: tu_khoa
+  question: anh chi em ruot cua Le Long Dinh
+  hops: 1
+  direction: forward
+  start:
+  - 92855543-26d0-47b0-bbed-c43c5f9b398e
+  start_names:
+  - Lê Long Đĩnh
+  chain:
+  - sibling_of
+  expected:
+  - bab4afb7-8e2b-4103-8407-cc3fec762b45
+  expected_names:
+  - Lê Trung Tông
+  review: claude-mock
+  note: ''
+  frame: anh_chi_em
+  writer: llm (CLOUD_MODEL)
+  need: muốn biết anh chị em ruột của Lê Long Đĩnh
+- id: F022-1
+  dataset: realb
+  group: F022
+  split: fresh
+  kind: answer
+  variant: khong_dau_tu_khoa
+  question: nguyen tien manh anh chi em ruot
+  hops: 1
+  direction: forward
+  start:
+  - 71232cec-35b9-4173-9c6b-845e5d6c12e9
+  start_names:
+  - Nguyễn Tiến Mạnh
+  chain:
+  - sibling_of
+  expected:
+  - m:dc36c505cd54f6e2
+  expected_names:
+  - Nguyễn Mạnh Thiệp
+  review: claude-mock
+  note: ''
+  frame: anh_chi_em
+  writer: llm (CLOUD_MODEL)
+  need: muốn biết anh chị em ruột của Nguyễn Tiến Mạnh
+- id: F023-1
+  dataset: realb
+  group: F023
+  split: fresh
+  kind: answer
+  variant: van_noi
+  question: Phạm Nhật Vũ có mấy thằng em trai nhỉ?
+  hops: 1
+  direction: forward
+  start:
+  - 3005232f-8830-46e4-9999-1df7ab4a4567
+  start_names:
+  - Phạm Nhật Vũ
+  chain:
+  - sibling_of
+  node_filters:
+  - step: 0
+    attribute: gender
+    value: nam
+  expected:
+  - 05c2b0bc-0dc0-4665-af42-7535b86ab738
+  expected_names:
+  - Phạm Nhật Vượng
+  review: claude-mock
+  note: ''
+  frame: anh_em_trai
+  writer: llm (CLOUD_MODEL)
+  need: muốn biết các anh em ruột là con trai của Phạm Nhật Vũ (không phân biệt anh hay em)
+- id: F024-1
+  dataset: realb
+  group: F024
+  split: fresh
+  kind: answer
+  variant: van_noi
+  question: Phạm Thu Hương có mấy chị em gái vậy nhỉ?
+  hops: 1
+  direction: forward
+  start:
+  - 2344f939-49e1-4cdd-a907-28280ead1e8c
+  start_names:
+  - Phạm Thu Hương
+  chain:
+  - sibling_of
+  node_filters:
+  - step: 0
+    attribute: gender
+    value: nữ
+  expected:
+  - b0250582-dbc0-4637-be11-07f11cd1c41b
+  expected_names:
+  - Phạm Thúy Hằng
+  review: claude-mock
+  note: ''
+  frame: chi_em_gai
+  writer: llm (CLOUD_MODEL)
+  need: muốn biết các chị em ruột là con gái của Phạm Thu Hương (không phân biệt chị hay em)
+- id: F025-1
+  dataset: realb
+  group: F025
+  split: fresh
+  kind: answer
+  variant: cau_hoi
+  question: Phạm Văn Nhân phục vụ dưới quyền ai?
+  hops: 1
+  direction: reverse
+  start:
+  - 89f62333-9bd9-4326-a250-946539b62862
+  start_names:
+  - Phạm Văn Nhân
+  chain:
+  - ^superior_of
+  expected:
+  - 35c54791-9216-48cf-8fff-83f140204bb4
+  expected_names:
+  - Nguyễn Phúc Ánh
+  review: claude-mock
+  note: ''
+  frame: cap_tren
+  writer: llm (CLOUD_MODEL)
+  need: muốn biết Phạm Văn Nhân phục vụ dưới quyền ai, ai là người chỉ huy hoặc cấp trên của Phạm Văn Nhân
+- id: F026-1
+  dataset: realb
+  group: F026
+  split: fresh
+  kind: answer
+  variant: khong_dau_tu_khoa
+  question: ha van my phuc vu duoi quyen ai
+  hops: 1
+  direction: reverse
+  start:
+  - 425af7c9-97ce-4eec-83bf-bfcd642b09f8
+  start_names:
+  - Hà Văn Mỹ
+  chain:
+  - ^superior_of
+  expected:
+  - 1591e9f4-0915-4571-a219-1f8a0da91fcd
+  expected_names:
+  - Phan Đình Phùng
+  review: claude-mock
+  note: ''
+  frame: cap_tren
+  writer: llm (CLOUD_MODEL)
+  need: muốn biết Hà Văn Mỹ phục vụ dưới quyền ai, ai là người chỉ huy hoặc cấp trên của Hà Văn Mỹ
+- id: F027-1
+  dataset: realb
+  group: F027
+  split: fresh
+  kind: answer
+  variant: cau_hoi
+  question: Lê Sỹ Mạnh phục vụ dưới quyền ai vậy?
+  hops: 1
+  direction: reverse
+  start:
+  - 6959742d-c1e4-4b6b-9aad-9e6c472b1670
+  start_names:
+  - Lê Sỹ Mạnh
+  chain:
+  - ^superior_of
+  expected:
+  - 2e6925fd-aa80-40ea-8281-64217ac256ca
+  expected_names:
+  - Henrique Calisto
+  review: claude-mock
+  note: ''
+  frame: cap_tren
+  writer: llm (CLOUD_MODEL)
+  need: muốn biết Lê Sỹ Mạnh phục vụ dưới quyền ai, ai là người chỉ huy hoặc cấp trên của Lê Sỹ Mạnh
+- id: F028-1
+  dataset: realb
+  group: F028
+  split: fresh
+  kind: answer
+  variant: cau_hoi
+  question: Vua Phế Đế từng có những ai dưới quyền vậy?
+  hops: 1
+  direction: forward
+  start:
+  - m:43f0027a69a4e0ab
+  start_names:
+  - vua Phế Đế
+  chain:
+  - superior_of
+  expected:
+  - 7c1dd15a-8eef-41a3-9c9f-c8dc32351e8c
+  expected_names:
+  - Đào Sư Tích
+  review: claude-mock
+  note: ''
+  frame: cap_duoi
+  writer: llm (CLOUD_MODEL)
+  need: muốn biết những ai từng ở dưới quyền vua Phế Đế
+- id: F029-1
+  dataset: realb
+  group: F029
+  split: fresh
+  kind: answer
+  variant: khong_dau_tu_khoa
+  question: nhung ai duoi quyen la thai hau
+  hops: 1
+  direction: forward
+  start:
+  - m:aedda64e6ada8bcf
+  start_names:
+  - Lã thái hậu
+  chain:
+  - superior_of
+  expected:
+  - m:a613078d3baa3719
+  expected_names:
+  - Triệu vương Lưu Hữu
+  review: claude-mock
+  note: ''
+  frame: cap_duoi
+  writer: llm (CLOUD_MODEL)
+  need: muốn biết những ai từng ở dưới quyền Lã thái hậu
+- id: F030-1
+  dataset: realb
+  group: F030
+  split: fresh
+  kind: answer
+  variant: cau_hoi
+  question: Ai là người đã dạy dỗ, truyền nghề cho Chúa Sãi?
+  hops: 1
+  direction: reverse
+  start:
+  - m:f76821cad3614273
+  start_names:
+  - Chúa Sãi
+  chain:
+  - ^mentor_of
+  expected:
+  - 07d0b7e9-1921-4e82-9af9-93b36a6d0513
+  expected_names:
+  - Đào Duy Từ
+  review: claude-mock
+  note: ''
+  frame: thay
+  writer: llm (CLOUD_MODEL)
+  need: muốn biết ai đã dạy dỗ, truyền nghề cho Chúa Sãi
+- id: F031-1
+  dataset: realb
+  group: F031
+  split: fresh
+  kind: answer
+  variant: khong_dau
+  question: ai da day do nhung cho nhu trung lan giac
+  hops: 1
+  direction: reverse
+  start:
+  - 010e0d29-666a-4544-9c02-affcfc063d7f
+  start_names:
+  - Như Trừng Lân Giác
+  chain:
+  - ^mentor_of
+  expected:
+  - d9ccf84d-a9cb-451e-8135-4a44868210bf
+  expected_names:
+  - Chân Nguyên
+  review: claude-mock
+  note: ''
+  frame: thay
+  writer: llm (CLOUD_MODEL)
+  need: muốn biết ai đã dạy dỗ, truyền nghề cho Như Trừng Lân Giác
+- id: F032-1
+  dataset: realb
+  group: F032
+  split: fresh
+  kind: answer
+  variant: khong_dau
+  question: asep suharno da day ai
+  hops: 1
+  direction: forward
+  start:
+  - m:0a3a48ba36e2ab1f
+  start_names:
+  - Asep Suharno
+  chain:
+  - mentor_of
+  expected:
+  - 9a51dd56-6fce-4da3-b863-889f52a26541
+  expected_names:
+  - Phạm Cao Cường
+  review: claude-mock
+  note: ''
+  frame: hoc_tro
+  writer: llm (CLOUD_MODEL)
+  need: muốn biết Asep Suharno đã dạy dỗ, đào tạo những ai
+- id: F033-1
+  dataset: realb
+  group: F033
+  split: fresh
+  kind: answer
+  variant: khong_dau
+  question: hany rambod da day nhung ai
+  hops: 1
+  direction: forward
+  start:
+  - m:8d29df5b1becba49
+  start_names:
+  - Hany Rambod
+  chain:
+  - mentor_of
+  expected:
+  - m:150d60c1b01bd0b5
+  expected_names:
+  - Phil Heath
+  review: claude-mock
+  note: ''
+  frame: hoc_tro
+  writer: llm (CLOUD_MODEL)
+  need: muốn biết Hany Rambod đã dạy dỗ, đào tạo những ai
+- id: F034-1
+  dataset: realb
+  group: F034
+  split: fresh
+  kind: answer
+  variant: khong_dau_tu_khoa
+  question: ai thay dang thanh thuy
+  hops: 1
+  direction: reverse
+  start:
+  - 4ae562c3-28fb-4f72-83a0-42b2c2c5de86
+  start_names:
+  - Đặng Thanh Thủy
+  chain:
+  - ^successor_of
+  expected:
+  - 1701fc6a-f093-4b44-9431-1a05374e5413
+  expected_names:
+  - Ngô Thị Hương
+  review: claude-mock
+  note: ''
+  frame: ke_nhiem
+  writer: llm (CLOUD_MODEL)
+  need: muốn biết ai là người lên thay Đặng Thanh Thủy sau này (kế vị hoặc kế nhiệm Đặng Thanh Thủy)
+- id: F035-1
+  dataset: realb
+  group: F035
+  split: fresh
+  kind: answer
+  variant: khong_dau
+  question: huynh nam thay ai
+  hops: 1
+  direction: forward
+  start:
+  - 5510f578-d94c-4147-82db-2a4c59a710e7
+  start_names:
+  - Huỳnh Năm
+  chain:
+  - successor_of
+  expected:
+  - 0cfadfb2-4684-4bf3-860b-2e8553d36203
+  expected_names:
+  - Nguyễn Bá Thanh
+  review: claude-mock
+  note: ''
+  frame: tien_nhiem
+  writer: llm (CLOUD_MODEL)
+  need: muốn biết Huỳnh Năm đã lên thay ai (người trước Huỳnh Năm)
+- id: F036-1
+  dataset: realb
+  group: F036
+  split: fresh
+  kind: answer
+  variant: van_noi
+  question: Mẫn Thu đã đóng những nhân vật nào vậy nhỉ?
+  hops: 1
+  direction: forward
+  start:
+  - 038b3fbe-d6fd-4df7-a2ef-fc9d4766901b
+  start_names:
+  - Mẫn Thu
+  chain:
+  - portrays
+  expected:
+  - m:26ce6c52e0db6e1a
+  expected_names:
+  - Đào Tam Xuân
+  review: claude-mock
+  note: ''
+  frame: dong_vai
+  writer: llm (CLOUD_MODEL)
+  need: muốn biết diễn viên Mẫn Thu đã đóng những nhân vật nào
+- id: F037-1
+  dataset: realb
+  group: F037
+  split: fresh
+  kind: answer
+  variant: van_noi
+  question: Mợ Ba đã có ai đóng vai trong phim hay sân khấu vậy nhỉ?
+  hops: 1
+  direction: reverse
+  start:
+  - m:c7c686e57d15a3fd
+  start_names:
+  - Mợ Ba
+  chain:
+  - ^portrays
+  expected:
+  - 00c9386f-12c9-4e3d-b7c3-179be9366a79
+  expected_names:
+  - Kaity Nguyễn
+  review: claude-mock
+  note: ''
+  frame: duoc_dong
+  writer: llm (CLOUD_MODEL)
+  need: muốn biết những diễn viên nào đã đóng vai Mợ Ba trên phim hoặc sân khấu
+- id: F038-1
+  dataset: realb
+  group: F038
+  split: fresh
+  kind: answer
+  variant: khong_dau
+  question: dien vien nao da dong vai duong qua
+  hops: 1
+  direction: reverse
+  start:
+  - m:8f9850dedaa6cc6b
+  start_names:
+  - Dương Quá
+  chain:
+  - ^portrays
+  expected:
+  - 009a0c60-fc71-468b-9889-dd3c1358af6d
+  expected_names:
+  - Trương Thế Thanh
+  review: claude-mock
+  note: ''
+  frame: duoc_dong
+  writer: llm (CLOUD_MODEL)
+  need: muốn biết những diễn viên nào đã đóng vai Dương Quá trên phim hoặc sân khấu
+- id: F039-1
+  dataset: realb
+  group: F039
+  split: fresh
+  kind: answer
+  variant: cau_hoi
+  question: Minh Huệ đã hát hoặc trình diễn tác phẩm của tác giả nào?
+  hops: 1
+  direction: forward
+  start:
+  - b9212573-b18e-499a-97bc-816fa7d10183
+  start_names:
+  - Minh Huệ
+  chain:
+  - performs_work_of
+  expected:
+  - 0a8de33d-16e9-4909-8381-dfa641419bbb
+  expected_names:
+  - Hồ Chí Minh
+  review: claude-mock
+  note: ''
+  frame: the_hien
+  writer: llm (CLOUD_MODEL)
+  need: muốn biết Minh Huệ đã hát hoặc trình diễn tác phẩm của tác giả nào
+- id: F040-1
+  dataset: realb
+  group: F040
+  split: fresh
+  kind: answer
+  variant: cau_hoi
+  question: Những ai đã hát hoặc trình diễn tác phẩm của Hòn Đất?
+  hops: 1
+  direction: reverse
+  start:
+  - m:8d9a467a400c1114
+  start_names:
+  - Hòn Đất
+  chain:
+  - ^performs_work_of
+  expected:
+  - 8979daf6-a084-4cc8-bcc8-b96ac064a650
+  expected_names:
+  - Anh Đức
+  review: claude-mock
+  note: ''
+  frame: duoc_the_hien
+  writer: llm (CLOUD_MODEL)
+  need: muốn biết những ai đã hát hoặc trình diễn tác phẩm của Hòn Đất
+- id: F041-1
+  dataset: realb
+  group: F041
+  split: fresh
+  kind: answer
+  variant: van_noi
+  question: Có ai đã hát hay trình diễn tác phẩm của Lại Vũ vậy nhỉ?
+  hops: 1
+  direction: reverse
+  start:
+  - m:4ceba9126aacdd72
+  start_names:
+  - Lại Vũ
+  chain:
+  - ^performs_work_of
+  expected:
+  - 2206aed9-c38f-49bb-abfb-51f5aeceb509
+  expected_names:
+  - Nguyễn Huy Tưởng
+  review: claude-mock
+  note: ''
+  frame: duoc_the_hien
+  writer: llm (CLOUD_MODEL)
+  need: muốn biết những ai đã hát hoặc trình diễn tác phẩm của Lại Vũ
+- id: F042-1
+  dataset: realb
+  group: F042
+  split: fresh
+  kind: answer
+  variant: cau_hoi
+  question: KraziNoyze đã từng làm chung với những ai vậy?
+  hops: 1
+  direction: forward
+  start:
+  - 92c31f4c-2fa6-4b0c-8d97-b3a9e62ba6ee
+  start_names:
+  - KraziNoyze
+  chain:
+  - collaborates_with
+  expected:
+  - 804435e4-ba06-4331-b6fe-a180c2c5b26f
+  expected_names:
+  - Hàng Lâm Trang Anh
+  review: claude-mock
+  note: ''
+  frame: hop_tac
+  writer: llm (CLOUD_MODEL)
+  need: muốn biết KraziNoyze đã từng cộng tác, làm chung với những ai
+- id: F043-1
+  dataset: realb
+  group: F043
+  split: fresh
+  kind: answer
+  variant: khong_dau
+  question: kewtiie lam chung voi ai
+  hops: 1
+  direction: forward
+  start:
+  - 93ddbc37-40e2-4466-b99d-d42b1ba72c76
+  start_names:
+  - Kewtiie
+  chain:
+  - collaborates_with
+  expected:
+  - e9195150-7642-437d-a880-a326186d07d3
+  expected_names:
+  - Marzuz
+  review: claude-mock
+  note: ''
+  frame: hop_tac
+  writer: llm (CLOUD_MODEL)
+  need: muốn biết Kewtiie đã từng cộng tác, làm chung với những ai
+- id: F044-1
+  dataset: realb
+  group: F044
+  split: fresh
+  kind: answer
+  variant: van_noi
+  question: Nguyễn Tiến Mẫn có những ai cùng nhóm, ban nhạc hay đội với vậy nhỉ?
+  hops: 1
+  direction: forward
+  start:
+  - m:4ec26b6094486599
+  start_names:
+  - Nguyễn Tiến Mẫn
+  chain:
+  - same_group_as
+  expected:
+  - m:f665e9976a94e8fc
+  expected_names:
+  - Nguyễn Tiến Hưng
+  review: claude-mock
+  note: ''
+  frame: cung_nhom
+  writer: llm (CLOUD_MODEL)
+  need: muốn biết những người ở cùng nhóm, ban nhạc hoặc đội với Nguyễn Tiến Mẫn
+- id: F045-1
+  dataset: realb
+  group: F045
+  split: fresh
+  kind: answer
+  variant: van_noi
+  question: Wonbi có những ai cùng nhóm nhỉ?
+  hops: 1
+  direction: forward
+  start:
+  - m:a99bf36672515930
+  start_names:
+  - Wonbi
+  chain:
+  - same_group_as
+  expected:
+  - m:042f0dadea618652
+  expected_names:
+  - Bex
+  review: claude-mock
+  note: ''
+  frame: cung_nhom
+  writer: llm (CLOUD_MODEL)
+  need: muốn biết những người ở cùng nhóm, ban nhạc hoặc đội với Wonbi
+- id: F046-1
+  dataset: realb
+  group: F046
+  split: fresh
+  kind: answer
+  variant: tu_khoa
+  question: Tai Tzu Ying doi dau voi ai
+  hops: 1
+  direction: forward
+  start:
+  - m:5f5752cf81175326
+  start_names:
+  - Tai Tzu Ying
+  chain:
+  - confronts
+  expected:
+  - ba8e3777-8e07-422d-a77c-98c97abe00d7
+  expected_names:
+  - Thùy Linh
+  review: claude-mock
+  note: ''
+  frame: doi_thu
+  writer: llm (CLOUD_MODEL)
+  need: muốn biết Tai Tzu Ying từng đối đầu, đánh nhau hoặc tranh tài với những ai
+- id: F047-1
+  dataset: realb
+  group: F047
+  split: fresh
+  kind: answer
+  variant: tu_khoa
+  question: Diego Occhiuzzi doi dau voi ai
+  hops: 1
+  direction: forward
+  start:
+  - m:01090db4bc7ff317
+  start_names:
+  - Diego Occhiuzzi
+  chain:
+  - confronts
+  expected:
+  - 7fc81f15-6907-4ab5-986b-6dbc61d4f88d
+  expected_names:
+  - Vũ Thành An
+  review: claude-mock
+  note: ''
+  frame: doi_thu
+  writer: llm (CLOUD_MODEL)
+  need: muốn biết Diego Occhiuzzi từng đối đầu, đánh nhau hoặc tranh tài với những ai
+- id: F048-1
+  dataset: realb
+  group: F048
+  split: fresh
+  kind: answer
+  variant: van_noi
+  question: Vũ Tông Phan có bạn bè nào vậy nhỉ?
+  hops: 1
+  direction: forward
+  start:
+  - 95446bf0-cb93-4599-a85b-4641adb3acf6
+  start_names:
+  - Vũ Tông Phan
+  chain:
+  - friend_of
+  expected:
+  - 1feba41e-fece-4f35-9362-717df9614b18
+  - m:88a684adaa165e0a
+  expected_names:
+  - Cao Bá Quát
+  - Nguyễn Văn Siêu
+  review: claude-mock
+  note: ''
+  frame: ban
+  writer: llm (CLOUD_MODEL)
+  need: muốn biết bạn bè của Vũ Tông Phan
+- id: F049-1
+  dataset: realb
+  group: F049
+  split: fresh
+  kind: answer
+  variant: cau_hoi
+  question: Lê Vũ Anh từng yêu ai vậy?
+  hops: 1
+  direction: forward
+  start:
+  - ccf76bf7-0996-471b-ba6a-5496cc63b002
+  start_names:
+  - Lê Vũ Anh
+  chain:
+  - partner_of
+  expected:
+  - m:f14af847b7a4777b
+  expected_names:
+  - Viktor Maslov
+  review: claude-mock
+  note: ''
+  frame: nguoi_yeu
+  writer: llm (CLOUD_MODEL)
+  need: muốn biết Lê Vũ Anh từng yêu ai, người yêu của Lê Vũ Anh là ai
+- id: F050-1
+  dataset: realb
+  group: F050
+  split: fresh
+  kind: answer
+  variant: cau_hoi
+  question: Kim Kê có những ai là họ hàng khác không?
+  hops: 1
+  direction: forward
+  start:
+  - dc51a4c9-385c-4b2a-a9fc-513fddddf81d
+  start_names:
+  - Kim Kê
+  chain:
+  - relative_of
+  expected:
+  - m:8a841acf5daa6e30
+  expected_names:
+  - Đặng Văn Chương
+  review: claude-mock
+  note: ''
+  frame: ho_hang
+  writer: llm (CLOUD_MODEL)
+  need: muốn biết những người có họ hàng với Kim Kê (ngoài bố mẹ, con, vợ chồng, anh chị em ruột)
+- id: F051-1
+  dataset: realb
+  group: F051
+  split: fresh
+  kind: answer
+  variant: tu_khoa
+  question: họ hàng của Nam Phương Hoàng
+  hops: 1
+  direction: forward
+  start:
+  - m:555bda961eced634
+  start_names:
+  - Nam Phương Hoàng
+  chain:
+  - relative_of
+  expected:
+  - 3f09ac73-790c-4b99-8ced-c676c46c2b97
+  expected_names:
+  - Lê Phát Đạt
+  review: claude-mock
+  note: ''
+  frame: ho_hang
+  writer: llm (CLOUD_MODEL)
+  need: muốn biết những người có họ hàng với Nam Phương Hoàng (ngoài bố mẹ, con, vợ chồng, anh chị em ruột)
+- id: F055-1
+  dataset: realb
+  group: F055
+  split: fresh
+  kind: empty
+  variant: cau_hoi
+  question: A.T phục vụ dưới quyền ai vậy?
+  hops: 1
+  direction: reverse
+  start:
+  - 156dff0a-b5e1-4b88-a40d-a6a315db5fe9
+  start_names:
+  - A.T
+  chain:
+  - ^superior_of
+  expected: []
+  expected_names: []
+  review: claude-mock
+  note: toàn cạnh dưới ngưỡng 0,5 nên không có đáp án
+  frame: cap_tren
+  writer: llm (CLOUD_MODEL)
+  need: muốn biết A.T phục vụ dưới quyền ai, ai là người chỉ huy hoặc cấp trên của A.T
+- id: F056-1
+  dataset: realb
+  group: F056
+  split: fresh
+  kind: empty
+  variant: khong_dau_tu_khoa
+  question: vu thanh tu anh lam chung voi ai
+  hops: 1
+  direction: forward
+  start:
+  - 4e567e47-94b1-4c1c-b223-290ea46eae70
+  start_names:
+  - Vũ Thành Tự Anh
+  chain:
+  - collaborates_with
+  expected: []
+  expected_names: []
+  review: claude-mock
+  note: toàn cạnh dưới ngưỡng 0,5 nên không có đáp án
+  frame: hop_tac
+  writer: llm (CLOUD_MODEL)
+  need: muốn biết Vũ Thành Tự Anh đã từng cộng tác, làm chung với những ai
+- id: F057-1
+  dataset: realb
+  group: F057
+  split: fresh
+  kind: empty
+  variant: khong_dau
+  question: trung tuc vuong le lai co nhung nguoi con nao
+  hops: 1
+  direction: forward
+  start:
+  - m:78da9306f3c9316a
+  start_names:
+  - Trung Túc Vương Lê Lai
+  chain:
+  - parent_of
+  expected: []
+  expected_names: []
+  review: claude-mock
+  note: toàn cạnh dưới ngưỡng 0,5 nên không có đáp án
+  frame: con
+  writer: llm (CLOUD_MODEL)
+  need: muốn biết Trung Túc Vương Lê Lai có những người con nào

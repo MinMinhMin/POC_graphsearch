@@ -1,0 +1,305 @@
+# [graph-query] 16 quan hệ của cạnh thật (eval/graph/realb/make_realb.py). Ontology do nhóm relation chốt; đây là bản đọc theo cạnh thật.
+- name: parent_of
+  origin: data
+  group: Social
+  meaning: Là cha hoặc mẹ của (nguồn là cha mẹ, đích là con)
+  source:
+    types:
+    - Person
+    domain: null
+  target:
+    types:
+    - Person
+    domain: null
+  inverse: ''
+  symmetric: false
+  constraints: []
+  attributes: []
+  extracted_by_team: true
+  evidence_count: 0
+  example_record_ids: []
+- name: spouse_of
+  origin: data
+  group: Social
+  meaning: Là vợ hoặc chồng của
+  source:
+    types:
+    - Person
+    domain: null
+  target:
+    types:
+    - Person
+    domain: null
+  inverse: ''
+  symmetric: true
+  constraints: []
+  attributes: []
+  extracted_by_team: true
+  evidence_count: 0
+  example_record_ids: []
+- name: sibling_of
+  origin: data
+  group: Social
+  meaning: Là anh, chị, em ruột của
+  source:
+    types:
+    - Person
+    domain: null
+  target:
+    types:
+    - Person
+    domain: null
+  inverse: ''
+  symmetric: true
+  constraints: []
+  attributes: []
+  extracted_by_team: true
+  evidence_count: 0
+  example_record_ids: []
+- name: relative_of
+  origin: data
+  group: Social
+  meaning: Là họ hàng của (ngoài cha mẹ, con, vợ chồng, anh chị em)
+  source:
+    types:
+    - Person
+    domain: null
+  target:
+    types:
+    - Person
+    domain: null
+  inverse: ''
+  symmetric: true
+  constraints: []
+  attributes: []
+  extracted_by_team: true
+  evidence_count: 0
+  example_record_ids: []
+- name: superior_of
+  origin: data
+  group: Social
+  meaning: Là cấp trên, người đứng đầu của (nguồn là cấp trên, đích là cấp dưới)
+  source:
+    types:
+    - Person
+    domain: null
+  target:
+    types:
+    - Person
+    domain: null
+  inverse: ''
+  symmetric: false
+  constraints: []
+  attributes: []
+  extracted_by_team: true
+  evidence_count: 0
+  example_record_ids: []
+- name: successor_of
+  origin: data
+  group: Social
+  meaning: Kế nhiệm, thay thế (nguồn là người kế nhiệm, đích là người tiền nhiệm)
+  source:
+    types:
+    - Person
+    domain: null
+  target:
+    types:
+    - Person
+    domain: null
+  inverse: ''
+  symmetric: false
+  constraints: []
+  attributes: []
+  extracted_by_team: true
+  evidence_count: 0
+  example_record_ids: []
+- name: mentor_of
+  origin: data
+  group: Social
+  meaning: Là thầy, người dìu dắt của (nguồn là thầy, đích là học trò)
+  source:
+    types:
+    - Person
+    domain: null
+  target:
+    types:
+    - Person
+    domain: null
+  inverse: ''
+  symmetric: false
+  constraints: []
+  attributes: []
+  extracted_by_team: true
+  evidence_count: 0
+  example_record_ids: []
+- name: friend_of
+  origin: data
+  group: Social
+  meaning: Là bạn của
+  source:
+    types:
+    - Person
+    domain: null
+  target:
+    types:
+    - Person
+    domain: null
+  inverse: ''
+  symmetric: true
+  constraints: []
+  attributes: []
+  extracted_by_team: true
+  evidence_count: 0
+  example_record_ids: []
+- name: partner_of
+  origin: data
+  group: Social
+  meaning: Là người yêu, bạn đời của (không phải vợ chồng)
+  source:
+    types:
+    - Person
+    domain: null
+  target:
+    types:
+    - Person
+    domain: null
+  inverse: ''
+  symmetric: true
+  constraints: []
+  attributes: []
+  extracted_by_team: true
+  evidence_count: 0
+  example_record_ids: []
+- name: business_partner_of
+  origin: data
+  group: Social
+  meaning: Là đối tác kinh doanh của
+  source:
+    types:
+    - Person
+    domain: null
+  target:
+    types:
+    - Person
+    domain: null
+  inverse: ''
+  symmetric: true
+  constraints: []
+  attributes: []
+  extracted_by_team: true
+  evidence_count: 0
+  example_record_ids: []
+- name: collaborates_with
+  origin: data
+  group: Social
+  meaning: Hợp tác, làm việc cùng
+  source:
+    types:
+    - Person
+    domain: null
+  target:
+    types:
+    - Person
+    domain: null
+  inverse: ''
+  symmetric: true
+  constraints: []
+  attributes: []
+  extracted_by_team: true
+  evidence_count: 0
+  example_record_ids: []
+- name: same_group_as
+  origin: data
+  group: Social
+  meaning: Cùng nhóm, ban nhạc, tổ chức với
+  source:
+    types:
+    - Person
+    domain: null
+  target:
+    types:
+    - Person
+    domain: null
+  inverse: ''
+  symmetric: true
+  constraints: []
+  attributes: []
+  extracted_by_team: true
+  evidence_count: 0
+  example_record_ids: []
+- name: co_involved_with
+  origin: data
+  group: Social
+  meaning: Cùng tham gia một sự kiện, vụ việc với
+  source:
+    types:
+    - Person
+    domain: null
+  target:
+    types:
+    - Person
+    domain: null
+  inverse: ''
+  symmetric: true
+  constraints: []
+  attributes: []
+  extracted_by_team: true
+  evidence_count: 0
+  example_record_ids: []
+- name: confronts
+  origin: data
+  group: Social
+  meaning: Đối đầu, giao chiến với
+  source:
+    types:
+    - Person
+    domain: null
+  target:
+    types:
+    - Person
+    domain: null
+  inverse: ''
+  symmetric: true
+  constraints: []
+  attributes: []
+  extracted_by_team: true
+  evidence_count: 0
+  example_record_ids: []
+- name: portrays
+  origin: data
+  group: Social
+  meaning: Đóng vai, thủ vai (nguồn là diễn viên, đích là nhân vật)
+  source:
+    types:
+    - Person
+    domain: null
+  target:
+    types:
+    - Person
+    domain: null
+  inverse: ''
+  symmetric: false
+  constraints: []
+  attributes: []
+  extracted_by_team: true
+  evidence_count: 0
+  example_record_ids: []
+- name: performs_work_of
+  origin: data
+  group: Social
+  meaning: Thể hiện tác phẩm của (nguồn là người biểu diễn, đích là tác giả)
+  source:
+    types:
+    - Person
+    domain: null
+  target:
+    types:
+    - Person
+    domain: null
+  inverse: ''
+  symmetric: false
+  constraints: []
+  attributes: []
+  extracted_by_team: true
+  evidence_count: 0
+  example_record_ids: []

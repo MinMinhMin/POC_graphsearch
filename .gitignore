@@ -13,3 +13,10 @@ CLAUDE.local.md
 
 # trang duyệt đáp án (chứa mô tả người thật, sinh lại bằng eval/graph/bench/make_review.py)
 eval/graph/bench/**/review.html
+
+# dataset realb dựng từ data/ (gitignore), sinh lại bằng eval/graph/realb/make_realb.py
+eval/graph/realb/*.jsonl
+
+# log chạy của tập fresh vòng 3 (chỉ "đã ghi ..."), kết quả nằm ở nlbench.json/md
+eval/graph/bench/realb/fresh2-once/r*/*.err
+eval/graph/bench/realb/fresh2-once/r*/*.stdout

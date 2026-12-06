@@ -1,0 +1,25 @@
+=== r1 fixed start 18:43:51
+=== r1 fixed exit 0 18:47:55
+=== r1 semantic start 18:47:55
+=== r1 semantic exit 0 18:51:54
+=== r1 vir2 start 18:51:54
+=== r1 vir2 exit 0 18:55:42
+=== r1 graph_vir2 start 18:55:42
+=== r1 graph_vir2 exit 0 18:59:30
+=== r2 fixed start 18:59:30
+=== r2 fixed exit 0 19:03:17
+=== r2 semantic start 19:03:17
+=== r2 semantic exit 0 19:07:19
+=== r2 vir2 start 19:07:19
+=== r2 vir2 exit 0 19:11:18
+=== r2 graph_vir2 start 19:11:18
+=== r2 graph_vir2 exit 0 19:15:12
+=== r3 fixed start 19:15:12
+=== r3 fixed exit 0 19:18:53
+=== r3 semantic start 19:18:53
+=== r3 semantic exit 0 19:22:37
+=== r3 vir2 start 19:22:37
+=== r3 vir2 exit 0 19:26:36
+=== r3 graph_vir2 start 19:26:36
+=== r3 graph_vir2 exit 0 19:30:28
+ALLDONE
