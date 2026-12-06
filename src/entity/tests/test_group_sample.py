@@ -57,6 +57,45 @@ class Pairs(unittest.TestCase):
         self.assertEqual(found, sample.pairs(items, membership, seed=1, wanted=wanted))
 
 
+class OtherKind(unittest.TestCase):
+    def test_pairs_follow_whatever_group_key_the_membership_rows_use(self):
+        items, membership = world()
+        membership = [{"node_id": row["node_id"], "organization_id": row["person_id"], "score": row["score"]}
+                      for row in membership]
+        found = sample.pairs(items, membership, wanted=(("khác tên", 2),))
+        self.assertTrue(found)
+        self.assertEqual(found, sample.pairs(items, *[world()[1]], wanted=(("khác tên", 2),)))
+
+    def test_the_sheet_names_the_kind(self):
+        items, membership = world()
+        found = sample.pairs(items, membership, wanted=(("khác tên", 1),))
+        person = sample.sheet(found, membership, {}, kind="Person")
+        organization = sample.sheet(found, membership, {}, kind="Organization")
+        self.assertIn("cùng một người", person)
+        self.assertIn("điểm trong người này", person)
+        self.assertIn("cùng một tổ chức", organization)
+        self.assertNotIn("cùng một người", organization)
+        self.assertEqual(person, sample.sheet(found, membership, {}))
+
+    def test_the_command_reads_the_files_of_the_chosen_kind(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            nodes = [{"node_id": f"r{n}~o1", "node_type": "Organization", "name": "Công ty A", "source_ids": [f"r{n}"],
+                      "attributes": {"record": {"canonical_name": f"Dòng {n}", "path": "B › Nhóm"}, "mentions": [
+                          {"field": "description", "start": 0, "end": 9, "text": "Công ty A hát."}]}} for n in "12"]
+            rows = lambda found: "".join(json.dumps(row, ensure_ascii=False) + "\n" for row in found)
+            (root / "nodes.jsonl").write_text(rows(nodes), "utf-8")
+            (root / "id_map.jsonl").write_text("", "utf-8")
+            (root / "membership.organization.jsonl").write_text(
+                rows([{"node_id": f"r{n}~o1", "organization_id": "r1~o1", "score": 0.9} for n in "12"]), "utf-8")
+            (root / "data.jsonl").write_text(rows([{"id": "r1", "description": "Công ty."}]), "utf-8")
+            review = root / "mau.md"
+            with contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(main(["group-sample", "--type", "Organization", "--out", str(root), "--data",
+                                       str(root / "data.jsonl"), "--review", str(review)]), 0)
+            self.assertIn("cùng một tổ chức", review.read_text("utf-8"))
+
+
 class Sheet(unittest.TestCase):
     def test_each_pair_has_its_text_an_empty_mark_and_its_node_ids(self):
         items, membership = world()

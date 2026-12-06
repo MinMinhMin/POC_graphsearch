@@ -1,5 +1,5 @@
 # [entity] Loại node của bản ghi trong data. Định dạng: TASK_SPLIT.md mục 2.2.
-# Chỉ hai loại: người, và mọi thứ còn lại (chưa phân loại). Số đếm do `entity build --update-ontology` ghi.
+# Người, tổ chức, địa điểm, và mọi thứ còn lại (chưa phân loại). Số đếm do `entity build --update-ontology` ghi.
 - name: Person
   origin: poc
   domain: People & Lifestyle
@@ -166,6 +166,30 @@
   - 00072563-e8f3-4372-883a-7d978b216d07
   - 0007b423-43d1-4c08-afe1-8fb2cd4b2836
   - 00087cbf-7f33-4a09-9c4a-55da37513ba2
+- name: Organization
+  origin: data
+  domain: null
+  meaning: Một tổ chức cụ thể có tên (công ty, trường, cơ quan, đội, đảng, báo...)
+  attributes:
+  - extracted_by
+  - mentions
+  - record
+  - type_status
+  path_groups: []
+  record_count: 0
+  example_record_ids: []
+- name: Location
+  origin: data
+  domain: null
+  meaning: Một địa điểm cụ thể có tên (tỉnh, thành phố, xã, quốc gia, sông, núi...)
+  attributes:
+  - extracted_by
+  - mentions
+  - record
+  - type_status
+  path_groups: []
+  record_count: 0
+  example_record_ids: []
 - name: Other
   origin: data
   domain: null

@@ -74,6 +74,20 @@ class Candidates(unittest.TestCase):
         self.assertEqual(cluster.neighbours(turned(0, 0, 0), 1).tolist(), [[1], [0], [0]])
         self.assertEqual(cluster.neighbours(turned(0, 10, 90), 5, block=2).tolist(), [[1, 2], [0, 2], [1, 0]])
 
+    def test_the_block_shrinks_so_a_big_kind_fits_the_gpu(self):
+        self.assertEqual(cluster.block_for(100), cluster.BLOCK)
+        self.assertEqual(cluster.block_for(10 ** 9), 1)
+        for count in (49866, 67794, 250000):                # sắp xếp cả khối điểm: số ô mỗi khối có trần
+            self.assertLessEqual(cluster.block_for(count) * count, max(cluster.CELLS, count))
+        self.assertLess(cluster.block_for(67794), cluster.block_for(49866))
+
+    def test_neighbours_take_the_block_from_the_node_count_unless_told(self):
+        from unittest import mock
+        with mock.patch.object(cluster, "block_for", return_value=2) as chosen:
+            found = cluster.neighbours(turned(0, 10, 90), 5)
+        chosen.assert_called_once_with(3)
+        self.assertEqual(found.tolist(), [[1, 2], [0, 2], [1, 0]])          # kết quả không đổi theo cỡ khối
+
     def test_same_record_pairs_are_added_beyond_the_neighbours(self):
         found = cluster.candidate_pairs(turned(0, 0, 90, 90), ["x", "y", "x", "y"], k=1)
         self.assertEqual(found.tolist(), [[0, 1], [0, 2], [1, 3], [2, 3]])

@@ -1,4 +1,4 @@
-# feat/relation: quan hệ giữa hai người đã gom
+# feat/relation: quan hệ giữa các thực thể đã gom (người, tổ chức, địa điểm)
 
 ## Chạy
 
@@ -7,10 +7,13 @@ python3 -m venv .venv && .venv/bin/pip install -r src/relation/requirements.txt
 .venv/bin/python -m src.relation fetch-model                  # tải model lọc, khoảng 1,3 GB
 .venv/bin/python -m src.relation extract --no-api             # chỉ lọc trên máy, báo số cặp sẽ phải hỏi
 .venv/bin/python -m src.relation extract --update-ontology    # chạy đủ; cần TYPE_SAFE_API_KEY trong .env
+.venv/bin/python -m src.relation extract --types Person Organization Location --no-api   # thêm tổ chức, địa điểm
 .venv/bin/streamlit run src/entity/ui/app.py                  # trang "Quan hệ"
 ```
 
-Cần `out/nodes.jsonl`, `out/id_map.jsonl`, `out/membership.jsonl` (đã tách và gom người). `--limit N` chạy thử N cặp đầu vào `out/relation/trial/`.
+Cần `out/nodes.jsonl`, `out/id_map.jsonl` và file gom của **từng loại được chọn** trong `--types` (mặc định chỉ `Person`: `out/membership.jsonl`; `Organization`: `out/membership.organization.jsonl`; `Location`: `out/membership.location.jsonl`). Thiếu file của loại nào thì lệnh dừng và nêu đúng lệnh `group --type <loại>` cần chạy; loại không được chọn không cần file gom. `--limit N` chạy thử N cặp đầu vào `out/relation/trial/` (cặp người – người đứng trước).
+
+Chọn riêng `Person` (mặc định) cho `edges.jsonl` giống từng byte bản chỉ có người và dùng lại cache model, cache Jev đã có.
 
 **Dữ liệu gửi ra ngoài:** với mỗi cặp qua được bước lọc trên máy, đoạn văn (tên dòng và tối đa ba câu mô tả) cùng hai tên được gửi tới `api.typesafe.ai` (máy chủ ở Mỹ). Không gửi mã bản ghi hay mã người.
 
@@ -18,11 +21,26 @@ Cần `out/nodes.jsonl`, `out/id_map.jsonl`, `out/membership.jsonl` (đã tách 
 
 | Bước | Làm gì | Giữ khi |
 |---|---|---|
-| Tìm cặp | hai người khác nhau (sau gom) có node cùng một dòng; mỗi cặp xét một lần, từ dòng nêu họ gần nhau nhất | |
+| Tìm cặp | hai thực thể khác nhóm (sau gom) thuộc các loại được chọn, có node cùng một dòng; mỗi cặp xét một lần, từ dòng nêu họ gần nhau nhất. Đầu A là thực thể có loại đứng trước theo thứ tự người, tổ chức, địa điểm | |
 | Lọc trên máy | `knowledgator/gliner-relex-multi-v1.0`, đưa sẵn vị trí hai tên | điểm ≥ 0,5 |
 | Jev có/không | "Có quan hệ trực tiếp?", 100 cặp một lần gọi | điểm ≥ 0,8 |
-| Jev chọn loại | 24 đáp án loại + chiều và 3 đáp án chặn | tổng xác suất 24 đáp án ≥ 0,9; lấy đáp án cao nhất |
-| Ghi cạnh | đầu cạnh là node người trên dòng bằng chứng; `provenance.evidence` là một câu chép nguyên văn | |
+| Jev chọn loại | các đáp án loại + chiều của hồ sơ (người – người: 24) và 3 đáp án chặn | tổng xác suất các đáp án loại ≥ 0,9; lấy đáp án cao nhất |
+| Ghi cạnh | đầu cạnh là node trên dòng bằng chứng; `provenance.evidence` là một câu chép nguyên văn | |
+
+### Hồ sơ theo cặp loại
+
+Mỗi cặp loại có một hồ sơ (`relations.PROFILES`): nhãn cho model trên máy, câu quy tắc gửi Jev và danh sách đáp án. Ba bước chạy lần lượt từng hồ sơ; cache và tiền tính riêng.
+
+| Cặp (A, B) | Quan hệ | Đáp án loại | Đã đo |
+|---|---|---|---|
+| Người, Người | 16 loại như cũ | 24 | có (240 + 400 cặp mẫu) |
+| Người, Tổ chức | `works_for`, `owns`, `member_of` | 3 | có (252 cặp mẫu, Codex): cạnh đúng 97,5%, bắt được khoảng 83% |
+| Người, Địa điểm | `born_in`, `lives_in` | 2 | có (252 cặp mẫu, Codex): cạnh đúng 65% (84% nếu “quê ở X” tính là sinh ra) |
+| Tổ chức, Tổ chức | `subsidiary_of`, `collaborates_with` | 3 | có (239 cặp mẫu, Codex): cạnh đúng 90,0%, bắt được khoảng 39% (mẫu nhỏ) |
+| Tổ chức, Địa điểm | `located_in` | 1 | có (252 cặp mẫu, Codex): cạnh đúng 95,0%, **bắt được khoảng 5%** |
+| Địa điểm, Địa điểm | `located_in` | 2 | có (233 cặp mẫu, Codex): cạnh đúng 98,8%, bắt được khoảng 27% |
+
+Ba ngưỡng 0,5 / 0,8 / 0,9 giữ nguyên cho mọi hồ sơ, **chưa chỉnh** cho năm hồ sơ mới. Cả năm đã được Codex chấm (nhãn máy, không phải nhãn người); chi tiết và ước tính hạ ngưỡng ở [multi-type.md](../../docs/report/multi-type.md) mục 5. Trên `out/multi` cả sáu hồ sơ đã chạy: 143.010 cặp, 16.974 cạnh, 9.767.598 token (khoảng 0,410 USD). Ba hồ sơ có tổ chức chạy hai lần: lần đầu khi tổ chức còn gom, lần sau khi tổ chức tách riêng (`group --type Organization --no-merge`); số trong cột “Đã đo” là của lần đầu, và 4.459 cạnh chỉ có ở lần sau chưa được chấm. Bước tìm cặp xét thực thể sau gom, nên đổi cách gom thì phải chạy lại (cache dùng lại được phần nào trùng đoạn văn).
 
 `provenance.confidence` là xác suất của đúng đáp án loại được chọn, không phải xác suất "có quan hệ" (số đó nằm ở `pairs.jsonl`, cột `gate`).
 
@@ -32,9 +50,11 @@ Cần `out/nodes.jsonl`, `out/id_map.jsonl`, `out/membership.jsonl` (đã tách 
 |---|---|
 | `out/edges.jsonl` | cạnh; chỉ ghi khi chạy đủ, không cặp nào còn chờ Jev |
 | `out/reports/relation.json` | số đếm và chi phí |
-| `out/relation/pairs.jsonl` | mọi cặp ứng viên: đoạn văn, điểm từng bước, dừng ở đâu |
-| `out/relation/summary.json` | số cặp qua từng bước, token, tiền, ngưỡng |
-| `out/relation/cache/` | điểm model, câu trả lời Jev, sổ token. Chạy lại không trả tiền câu đã hỏi và ghi ra giống hệt |
+| `out/relation/pairs.jsonl` | mọi cặp ứng viên: hai đầu (`end_a`, `end_b`, `kind_a`, `kind_b`), hồ sơ, đoạn văn, điểm từng bước, dừng ở đâu |
+| `out/relation/summary.json` | số cặp qua từng bước, token, tiền, ngưỡng; `by_profile` chia số cặp, token và tiền theo hồ sơ; `kinds` là các loại đã chạy |
+| `out/relation/cache/` | điểm model, câu trả lời Jev, sổ token (lần gọi của hồ sơ khác người – người ghi thêm `profile`). Chạy lại không trả tiền câu đã hỏi và ghi ra giống hệt |
+
+Tên trường đổi so với bản chỉ có người: `person_a`, `person_b`, `source_person`, `target_person`, `people_with_relation` thành `end_a`, `end_b`, `source_end`, `target_end`, `entities_with_relation`. Khóa nhóm trong file gom vẫn là `person_id`, `organization_id`, `location_id`. Trang "Quan hệ" vẫn đọc được `pairs.jsonl` và `summary.json` cũ.
 
 ## Đo được gì, chưa đo gì
 
@@ -44,6 +64,10 @@ Cần `out/nodes.jsonl`, `out/id_map.jsonl`, `out/membership.jsonl` (đã tách 
 - Jev cho điểm hơi khác giữa hai lần hỏi cùng một câu (trên mẫu: lệch trung bình 0,02, lớn nhất 0,11), nên cặp sát ngưỡng có thể đổi kết quả nếu xóa cache.
 - `role`, `start_date`, `end_date` (cột `attributes` của cạnh) chưa trích; **sẽ bổ sung sau**, khi luồng node và luồng quan hệ đã chạy thêm một vài loại node và cặp quan hệ khác ngoài Person–Person. Trước đó `attributes` giữ `{}`.
 - Chưa gán nhãn người; chưa kiểm ràng buộc trong `ontology/relation_types.yaml`; chưa quét mở để tìm loại quan hệ ngoài 16 loại.
+
+## Giá
+
+`estimate_usd` ước tính tiền cho cặp chưa hỏi theo từng hồ sơ: số token câu chọn loại tỷ lệ với số đáp án (người – người 387 token cho 27 đáp án). Số thật nằm trong `summary.json` (`tokens`, `usd`, và `by_profile`).
 
 ## Test
 

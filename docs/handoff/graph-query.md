@@ -210,3 +210,21 @@ Nên thêm test cho các ca sau (`fixtures/` chưa có người đã gom nên kh
 - Thay đổi `contract/`, `TASK_SPLIT.md` chưa qua PR vào `main`.
 - `fixtures/` chưa có `membership.jsonl`, `persons.jsonl`; hai file này và `suggestions.jsonl` chưa có schema.
 - Chưa có lệnh `entity link`, nên chưa có `mention_map.jsonl`.
+
+## 9. Thêm tổ chức và địa điểm (nhánh `spike/multi-type`, chưa vào `main`)
+
+Phần này **chưa nằm** trong các mục trên. Nhánh `spike/multi-type` (từ `feat/relation`) thêm hai loại node và cạnh mới; khi nhánh vào `main`, loader cần làm tương tự mục 4 cho hai loại này. Số đo và kết quả: `docs/report/multi-type.md`.
+
+| Thay đổi | Cụ thể |
+|---|---|
+| Loại node | `Organization` (`<record_id>~o<số>`) và `Location` (`<record_id>~l<số>`), cạnh `Person` (`~p`) và `Other` |
+| File gom | mỗi loại một bộ bốn file, tên ở `TASK_SPLIT.md` mục 2.4 ("Tổ chức và địa điểm đã gom"); khóa `organization_id`, `location_id`; `Location` được gom bằng mô hình đã qua cổng đo. **`Organization` không được gom**: người dùng bỏ gom sau khi Codex chấm cặp gộp trên data thật chỉ đúng 57,5% (mục 3.1 và 4.5 của báo cáo). Bốn file của tổ chức vẫn có, nhưng mỗi node là một tổ chức (`organization_id` bằng `node_id`, `grouping_summary.organization.json` ghi `merged: false`) |
+| Cạnh mới | người → địa điểm `born_in`, `lives_in`; địa điểm → địa điểm và tổ chức → địa điểm `located_in`; người → tổ chức `works_for`, `owns`, `member_of`; tổ chức → tổ chức `subsidiary_of`, `collaborates_with` (cạnh `collaborates_with` giữa người cũng có). Trên `out/multi`: 16.974 cạnh, trong đó 11.384 cạnh có tổ chức (người – tổ chức 7.884, tổ chức – tổ chức 623, tổ chức – địa điểm 2.877). Codex chấm (nhãn máy) trên lần chạy đầu, khi tổ chức còn gom: cạnh người – tổ chức đúng 97,5%, tổ chức – tổ chức 90,0%, tổ chức – địa điểm 95,0%; 4.459 cạnh của lần chạy sau (tổ chức tách riêng) chưa chấm; nhưng tổ chức – địa điểm **chỉ bắt được khoảng 5%** cặp có quan hệ (nên thiếu cạnh là bình thường), người – địa điểm đúng 65% (84% nếu “quê ở X” tính là sinh ra). `ontology/relation_types.yaml` thêm các loại này và cho vài loại cũ nhận cả tổ chức |
+| Đầu cạnh | vẫn `{"node_id": …}`; đổi sang mã nhóm bằng `membership.<loại>.jsonl` của loại đầu cạnh, rồi mới kiểm hai đầu có cùng nhóm không (như bước 3–4 của mục 4.2) |
+
+Điều cần biết khi dựng graph và truy vấn:
+
+- **Một địa điểm có thể nằm ở nhiều nhóm.** Mô hình gom địa điểm đúng nhưng ít gộp: trên data hiện tại 864 tên bị chia thành nhiều nhóm, "Việt Nam" nằm ở 2.915 nhóm (9.060 node). Hỏi theo tên thì phải lấy hợp mọi nhóm cùng tên. Đừng coi `location_id` là duy nhất cho một nơi.
+- **Tổ chức chưa được gom: một tổ chức thật có thể là nhiều node.** Mỗi lần nhắc ở mỗi bản ghi là một node ("Bộ Giáo dục và Đào tạo" có 86 node cùng tên). Hỏi theo tên thì lấy hợp mọi node cùng tên (tên trùng là khóa tốt nhất ở đây; viết khác nhau như "ĐH FPT" và "Trường Đại học FPT" vẫn là node khác nhau). Cạnh người – tổ chức lặp theo từng bản ghi: cùng một người và cùng một tổ chức ở hai bản ghi là hai cạnh tới hai node tổ chức. Lý do không gom: Codex chấm cặp gộp của mô hình trên data thật chỉ đúng 57,5% (cặp gộp tên khác nhau khoảng 38%), nên người dùng bỏ gom; có thể gom lại sau khi dạy lại mô hình.
+- Một số nhóm địa điểm gộp nhầm hai đơn vị hành chính cùng tên trong một bản ghi (thị trấn X với huyện X). Tỉ lệ ở mục 4 của báo cáo; cạnh `located_in` giữa hai đơn vị đó mất vì hai đầu cùng một nhóm.
+- Mọi con số đúng/sai trong báo cáo là máy chấm máy (Codex, Claude đọc lại), **không có nhãn người**.

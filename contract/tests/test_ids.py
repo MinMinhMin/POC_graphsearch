@@ -19,6 +19,22 @@ class NodeId(unittest.TestCase):
             ids.node_id([])
 
 
+class EntityNodeId(unittest.TestCase):
+    def test_person_organization_location_suffixes_are_accepted(self):
+        for suffix in ("p1", "o2", "l12"):
+            self.assertTrue(ids.is_node_id_of(f"r1~{suffix}", ["r1"]), suffix)
+
+    def test_unknown_or_zero_suffixes_are_rejected(self):
+        for value in ("r1~x1", "r1~o0", "r1~o", "r2~o1"):
+            self.assertFalse(ids.is_node_id_of(value, ["r1"]), value)
+
+    def test_entity_node_id_and_record_of_node(self):
+        self.assertEqual(ids.entity_node_id("r1", "l", 3), "r1~l3")
+        self.assertEqual(ids.record_of_node("a-b~l12"), "a-b")
+        self.assertEqual(ids.record_of_node("a-b"), "a-b")
+        self.assertEqual(ids.record_of_node("a~b~o2"), "a~b")
+
+
 class MentionId(unittest.TestCase):
     def test_non_person_ignores_source_record_and_spelling_noise(self):
         a = ids.mention_id("Company", "Vingroup", "r1")

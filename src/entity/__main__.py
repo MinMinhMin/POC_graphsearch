@@ -3,7 +3,7 @@ import argparse
 import signal
 import sys
 
-from src.entity import build, dedup, extract, gold, models, verify
+from src.entity import build, dedup, extract, gold, kinds, models, verify
 from src.entity.grouping import encoder, evaluate, run, sample, train, wiki
 
 
@@ -61,6 +61,8 @@ def parser():
     command.add_argument("--ontology", default="ontology")
     command.add_argument("--model", choices=list(build.CHOICES), default=models.DEFAULT,
                          help="model tách tên người (mặc định: %(default)s); combined: kết hợp cả hai")
+    command.add_argument("--types", nargs="+", choices=list(kinds.ORDER), default=[kinds.PERSON],
+                         help="các loại node được dựng (mặc định: %(default)s); loại khác người cần --model nlphust")
     command.add_argument("--drop-gliner-roles", action="store_true",
                          help="bản kết hợp: bỏ cụm vai trò chung mà chỉ GLiNER thấy")
     command.add_argument("--no-publish", action="store_true",
@@ -92,25 +94,35 @@ def parser():
 
     command = commands.add_parser("wiki", help="dựng dữ liệu dạy bước gom từ dump Wikipedia tiếng Việt")
     command.add_argument("--dump", required=True, help="file *-pages-articles.xml.bz2")
-    command.add_argument("--out", default="data/wiki")
+    command.add_argument("--kind", choices=list(kinds.ORDER), default=kinds.PERSON,
+                         help="loại node; loại khác người chọn trang theo hộp thông tin và chia sạch (mặc định: %(default)s)")
+    command.add_argument("--out", help="mặc định data/wiki, hoặc data/wiki-<loại>")
+    command.add_argument("--share", type=float, default=0.2, help="loại khác người: phần trang được lấy theo băm tên")
+    command.add_argument("--per-page", type=int, default=30, help="số lần nhắc tối đa mỗi trang (người: 50)")
     command.add_argument("--limit-pages", type=int, help="chỉ đọc chừng này bài để thử")
-    command.add_argument("--sample", default="out/review/wiki_pairs_sample.md", help="mẫu 50 cặp cho người xem")
+    command.add_argument("--sample", default="out/review/wiki_pairs_sample.md", help="mẫu 50 cặp cho người xem (chỉ người)")
     command.set_defaults(run=wiki.main)
 
-    command = commands.add_parser("group-eval", help="đo cách mã hóa của bước gom trên dữ liệu Wikipedia")
+    command = commands.add_parser("wiki-audit", help="đếm node kiểm thử, kiểm định dùng chung gì với tập dạy")
     command.add_argument("--data", default="data/wiki", help="thư mục do lệnh wiki ghi")
+    command.set_defaults(run=wiki.audit)
+
+    command = commands.add_parser("group-eval", help="đo cách mã hóa của bước gom trên dữ liệu Wikipedia")
+    command.add_argument("--kind", choices=list(kinds.ORDER), default=kinds.PERSON, help="loại node (mặc định: %(default)s)")
+    command.add_argument("--data", help="thư mục do lệnh wiki ghi (mặc định theo loại)")
     command.add_argument("--modes", nargs="+", choices=list(encoder.MODES), default=["mean", "span"],
                          help="mean: A, trung bình cả đoạn; span: B, token của tên; marked: C, mô hình đã dạy")
-    command.add_argument("--trained", help="thư mục mô hình do group-train ghi, cần cho cách marked")
+    command.add_argument("--trained", help="thư mục mô hình do group-train ghi, cần cho cách marked (mặc định theo loại)")
     command.add_argument("--out", default="out", help="output tách node, để lấy phần node không có câu")
-    command.add_argument("--report", default="out/entity/grouping/eval.json")
+    command.add_argument("--report", help="mặc định theo --out và loại")
     command.add_argument("--device", choices=["auto", "cpu", "cuda"], default="auto")
     command.add_argument("--limit", type=int, help="chỉ đo chừng này node đầu mỗi tập (để thử)")
     command.set_defaults(run=evaluate.main)
 
     command = commands.add_parser("group-train", help="tinh chỉnh bộ mã hóa của bước gom trên dữ liệu Wikipedia")
-    command.add_argument("--data", default="data/wiki", help="thư mục do lệnh wiki ghi")
-    command.add_argument("--out", default="out/entity/grouping-model")
+    command.add_argument("--kind", choices=list(kinds.ORDER), default=kinds.PERSON, help="loại node (mặc định: %(default)s)")
+    command.add_argument("--data", help="thư mục do lệnh wiki ghi (mặc định theo loại)")
+    command.add_argument("--out", help="nơi ghi mô hình (mặc định theo loại)")
     command.add_argument("--pooling", choices=list(encoder.POOLINGS), default="mean",
                          help="mean: trung bình cả đoạn; mark: vector tại dấu [M]")
     command.add_argument("--epochs", type=int, default=train.EPOCHS)
@@ -125,16 +137,21 @@ def parser():
     command.add_argument("--dump-sha1", help="mã kiểm của bản dump")
     command.set_defaults(run=train.main)
 
-    command = commands.add_parser("group", help="gom node người trong out/ thành người")
+    command = commands.add_parser("group", help="gom node của một loại trong out/ thành từng thực thể")
+    command.add_argument("--type", choices=list(kinds.ORDER), default=kinds.PERSON, help="loại node (mặc định: %(default)s)")
     command.add_argument("--out", default="out", help="thư mục có nodes.jsonl, id_map.jsonl; ghi kết quả vào đây")
     command.add_argument("--to", help="ghi bốn file kết quả vào thư mục này thay cho --out, để xem trước")
-    command.add_argument("--model", default="out/entity/grouping-model", help="mô hình do group-train ghi")
-    command.add_argument("--report", default="out/entity/grouping/eval.json",
-                         help="báo cáo đo của đúng mô hình đó, để lấy ngưỡng")
+    command.add_argument("--model", help="mô hình do group-train ghi (mặc định theo --out và loại)")
+    command.add_argument("--report", help="báo cáo đo của đúng mô hình đó, để lấy ngưỡng (mặc định theo --out và loại)")
+    command.add_argument("--no-merge", action="store_true",
+                         help="không gộp gì: mỗi node một nhóm, không cần mô hình; ghi đủ bốn file để bước quan hệ dùng tiếp")
+    command.add_argument("--accept-failed-gate", action="store_true",
+                         help="chấp nhận một mô hình chưa qua cổng đo (quyết định của người dùng; được ghi vào grouping_summary)")
     command.add_argument("--device", choices=["auto", "cpu", "cuda"], default="auto")
     command.set_defaults(run=run.main)
 
     command = commands.add_parser("group-sample", help="rút mẫu cặp đã gom để chủ repo chấm tay")
+    command.add_argument("--type", choices=list(kinds.ORDER), default=kinds.PERSON, help="loại node (mặc định: %(default)s)")
     command.add_argument("--out", default="out", help="thư mục có nodes.jsonl, id_map.jsonl, membership.jsonl")
     command.add_argument("--data", default="data/branch_B.jsonl", help="để in mô tả của dòng cho người chấm")
     command.add_argument("--review", default="out/review/group_pairs_sample.md")

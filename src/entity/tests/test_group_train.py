@@ -171,6 +171,30 @@ class Loss(unittest.TestCase):
         self.assertEqual(self.value([[1, 0], [0, 1]], [("a", True), ("b", True)]), 0.0)
 
 
+class Rates(unittest.TestCase):
+    def test_person_keeps_every_variant_and_other_kinds_drop_the_person_only_ones(self):
+        self.assertEqual(train.rates_for("Person"), train.RATES)
+        for kind in ("Organization", "Location"):
+            found = train.rates_for(kind)
+            self.assertEqual((found["shorten"], found["honorific"]), (0.0, 0.0))
+            self.assertEqual({k: v for k, v in found.items() if k not in ("shorten", "honorific")},
+                             {k: v for k, v in train.RATES.items() if k not in ("shorten", "honorific")})
+        self.assertEqual(train.RATES["shorten"], 0.1)                          # bảng gốc không bị đổi
+
+    def test_the_rates_used_are_recorded_and_applied(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            tiny_model(root / "base")
+            nodes = [(item(name, record, [f"{name} hát ."]), person, False) for name, record, person in
+                     (("An", "a", "p"), ("An", "b", "p"), ("Chi", "c", "q"), ("Chi", "d", "q"))]
+            rates = train.rates_for("Organization")
+            summary = train.train(nodes, root / "base", root / "model", pooling="mark", epochs=1, batch=4, lr=1e-3,
+                                  device="cpu", progress=lambda line: None, about={"kind": "Organization"},
+                                  rates=rates)
+            self.assertEqual(summary["rates"], rates)
+            self.assertEqual(summary["kind"], "Organization")
+
+
 class Training(unittest.TestCase):
     def test_a_short_run_saves_a_model_that_can_be_loaded_and_recorded(self):
         with tempfile.TemporaryDirectory() as folder:
@@ -233,11 +257,19 @@ class Gate(unittest.TestCase):
 class CommandLine(unittest.TestCase):
     def test_training_has_a_command_and_the_evaluation_can_read_its_model(self):
         found = parser().parse_args(["group-train", "--pooling", "mark", "--limit", "9"])
-        self.assertEqual((found.run, found.pooling, found.limit, found.out),
-                         (train.main, "mark", 9, "out/entity/grouping-model"))
+        self.assertEqual((found.run, found.pooling, found.limit, found.out), (train.main, "mark", 9, None))
         self.assertEqual((found.epochs, found.batch, found.dump), (train.EPOCHS, train.BATCH, None))
         found = parser().parse_args(["group-eval", "--modes", "span", "marked", "--trained", "x"])
         self.assertEqual((found.modes, found.trained), (["span", "marked"], "x"))
+
+    def test_the_kind_chooses_the_default_places(self):
+        found = parser().parse_args(["group-train", "--kind", "Location"])
+        self.assertEqual((found.kind, found.data, found.out), ("Location", None, None))
+        self.assertEqual(train.places(found), (Path("data/wiki-location"), Path("out/entity/grouping-location/model")))
+        person = parser().parse_args(["group-train"])
+        self.assertEqual(train.places(person), (Path("data/wiki"), Path("out/entity/grouping-model")))
+        found = parser().parse_args(["group-eval", "--kind", "Organization"])
+        self.assertEqual(found.kind, "Organization")
 
 
 if __name__ == "__main__":

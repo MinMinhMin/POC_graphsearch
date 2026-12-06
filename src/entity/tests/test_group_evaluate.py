@@ -181,6 +181,13 @@ class Revised(unittest.TestCase):
 
 class Run(unittest.TestCase):
     def test_a_tuned_model_alone_is_measured_with_the_title_only_copy(self):
+        self.measured("Person", "Person", "p")
+
+    def test_the_run_of_another_kind_reads_that_kinds_nodes_and_records_it(self):
+        result = self.measured("Organization", "Organization", "o")
+        self.assertEqual(result["kind"], "Organization")
+
+    def measured(self, kind, node_type, short):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
             tiny_model(root / "model")
@@ -193,17 +200,49 @@ class Run(unittest.TestCase):
                                         "sentences": sentences, "person": person, "role": False}) + "\n"
                             for n, r, name, others, sentences, person in rows)
             (root / "data").mkdir()
-            for split in ("val", "test"):
-                (root / "data" / f"nodes.{split}.jsonl").write_text(nodes, "utf-8")
+            (root / "data" / "nodes.val.jsonl").write_text(nodes, "utf-8")
+            (root / "data" / "nodes.test.jsonl").write_text(nodes, "utf-8")
             (root / "out").mkdir()
             (root / "out" / "nodes.jsonl").write_text(json.dumps(
-                {"node_id": "n", "node_type": "Person", "name": "An", "source_ids": ["r"],
+                {"node_id": f"r~{short}1", "node_type": node_type, "name": "An", "source_ids": ["r"],
                  "attributes": {"record": {"canonical_name": "Chi"}, "mentions": []}}) + "\n", "utf-8")
             (root / "out" / "id_map.jsonl").write_text("", "utf-8")
             result = evaluate.run(root / "data", ["marked"], root / "out", root / "report.json", device="cpu",
-                                  progress=lambda line: None, trained=root / "model")
+                                  progress=lambda line: None, trained=root / "model", kind=kind)
             self.assertEqual(result["title_only"]["test"], {"nodes_changed": 2, "rows": 1})
             self.assertIn("row_merge_rate", result["modes"]["marked"]["test_title_only"]["at_merge"])
+            return result
+
+
+class OtherKind(unittest.TestCase):
+    def out(self, root, node_type):
+        (root / "out").mkdir(exist_ok=True)
+        rows = [{"node_id": f"r{n}~o1", "node_type": node_type, "name": "Công ty A", "source_ids": [f"r{n}"],
+                 "attributes": {"record": {"canonical_name": "Dòng"}, "mentions": [
+                     {"field": "description", "start": 0, "end": 9, "text": "Công ty A hát"}]}} for n in (1, 2)]
+        rows.append({"node_id": "p~p1", "node_type": "Person", "name": "An", "source_ids": ["p"],
+                     "attributes": {"record": {"canonical_name": "Dòng"}, "mentions": []}})
+        (root / "out" / "nodes.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows), "utf-8")
+        (root / "out" / "id_map.jsonl").write_text("", "utf-8")
+        return root / "out"
+
+    def test_the_share_of_nodes_without_a_sentence_counts_only_the_chosen_kind(self):
+        with tempfile.TemporaryDirectory() as folder:
+            out = self.out(Path(folder), "Organization")
+            self.assertEqual(evaluate.missing_share(out, "Organization"), 0.0)       # cả hai tổ chức đều có câu
+            self.assertEqual(evaluate.missing_share(out, "Person"), 1.0)
+
+    def test_a_kind_with_no_nodes_in_out_is_explained(self):
+        with tempfile.TemporaryDirectory() as folder:
+            out = self.out(Path(folder), "Organization")
+            with self.assertRaisesRegex(ValueError, "build --types Location"):
+                evaluate.missing_share(out, "Location")
+
+    def test_the_command_has_a_kind_and_defaults_by_kind(self):
+        from src.entity.__main__ import parser
+        found = parser().parse_args(["group-eval", "--kind", "Organization"])
+        self.assertEqual((found.kind, found.data, found.report, found.trained), ("Organization", None, None, None))
+        self.assertEqual(parser().parse_args(["group-eval"]).kind, "Person")
 
 
 class ModelFor(unittest.TestCase):

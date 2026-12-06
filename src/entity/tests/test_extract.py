@@ -39,6 +39,11 @@ class Extract(unittest.TestCase):
         for key in ("seconds", "load_seconds", "ram_peak_mb", "vram_peak_mb", "device", "cache_key"):
             self.assertIn(key, stats)
 
+    def test_stats_count_spans_of_each_kind_and_gliner_only_people(self):
+        stats = self.run_one()
+        self.assertEqual(stats["by_kind"], {"Person": 9, "Organization": 1, "Location": 0})
+        self.assertEqual(self.run_one("gliner")["by_kind"], {"Person": 7, "Organization": 0, "Location": 0})
+
     def test_name_and_description_sentences_are_read_but_not_a_flagged_description(self):
         self.run_one()
         self.assertIn("Trần Văn Cường (giữ)", FakeBackend.seen)

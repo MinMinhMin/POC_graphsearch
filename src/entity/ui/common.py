@@ -4,13 +4,13 @@ from pathlib import Path
 
 import streamlit as st
 
-from src.entity import build, explore, extract, files, models
+from src.entity import build, explore, extract, files, kinds, models
 from src.entity.grouping import browse, run
 from src.relation import browse as relation_browse
 from src.relation import pipeline as relation_pipeline
 
-MAIN, COMPARE, LABELS = "Tìm người", "So sánh hai model", "Gán nhãn"
-GROUP, GRADE = "Gom người", "Chấm cặp"
+MAIN, COMPARE, LABELS = "Tìm node", "So sánh hai model", "Gán nhãn"
+GROUP, GRADE = "Gom node", "Chấm cặp"
 RELATION = "Quan hệ"
 DEVICES = {"auto": "tự chọn", "cuda": "GPU", "cpu": "CPU"}
 LOG_LINES = 15
@@ -31,6 +31,26 @@ def problem(choice):
 
 def device_choice(key):
     return st.selectbox("Chạy model trên", list(DEVICES), format_func=DEVICES.get, key=key)
+
+
+def kind_choice(model, prefix, help_for=""):
+    """Ô chọn loại node cần tách (mỗi loại một ô, khóa <prefix>_<loại>); mặc định chỉ người. Loại mà model không tách
+    được bị tắt kèm lời giải thích. -> các loại được chọn, theo thứ tự người, tổ chức, địa điểm."""
+    chosen, off = [], []
+    for column, kind in zip(st.columns(len(kinds.ORDER)), kinds.ORDER):
+        key = f"{prefix}_{kind}"
+        found = models.supports(model, kind)
+        if not found:
+            st.session_state[key] = False
+            off.append(kinds.KINDS[kind].local_entity)
+        else:
+            st.session_state.setdefault(key, kind == kinds.PERSON)
+        if column.checkbox(kinds.KINDS[kind].title, key=key, disabled=not found, help=help_for or None):
+            chosen.append(kind)
+    if off:
+        st.caption(f"{explore.SHORT[model]} chỉ tách được người, không tách được {', '.join(off)}; muốn tách thêm thì "
+                   f"chọn {explore.SHORT[models.DEFAULT]}.")
+    return tuple(chosen)
 
 
 def log_box():
@@ -89,24 +109,29 @@ def rows(path):
     return _rows(str(path), stamp(path)) if Path(path).is_file() else []
 
 
-@st.cache_resource(max_entries=1, show_spinner="Đang đọc node người…")
-def _people(out, marked):
-    return browse.load_nodes(out)
+@st.cache_resource(max_entries=3, show_spinner="Đang đọc node…")
+def _nodes(out, kind, marked):
+    return browse.load_nodes(out, kind)
+
+
+def nodes_of(out, kind=kinds.PERSON):
+    """Node của một loại trong out/ (browse.Nodes); không có node nào của loại đó thì items rỗng."""
+    return _nodes(str(out), kind, tuple(stamp(Path(out) / name) for name in ("nodes.jsonl", "id_map.jsonl")))
 
 
 def people(out):
     """Node người trong out/ (browse.Nodes)."""
-    return _people(str(out), tuple(stamp(Path(out) / name) for name in ("nodes.jsonl", "id_map.jsonl")))
+    return nodes_of(out, kinds.PERSON)
 
 
-@st.cache_resource(max_entries=2, show_spinner="Đang đọc kết quả gom…")
-def _grouping(directory, marked):
-    return browse.load_result(directory)
+@st.cache_resource(max_entries=4, show_spinner="Đang đọc kết quả gom…")
+def _grouping(directory, kind, marked):
+    return browse.load_result(directory, kind)
 
 
-def grouping(directory):
-    """Kết quả gom trong directory (browse.Result), None khi chưa đủ file."""
-    return _grouping(str(directory), tuple(stamp(Path(directory) / name) for name in run.FILES))
+def grouping(directory, kind=kinds.PERSON):
+    """Kết quả gom của một loại trong directory (browse.Result), None khi chưa đủ file."""
+    return _grouping(str(directory), kind, tuple(stamp(Path(directory) / name) for name in run.files_of(kind)))
 
 
 @st.cache_resource(max_entries=1, show_spinner="Đang đọc kết quả quan hệ…")
@@ -117,7 +142,7 @@ def _relation(out, marked):
 def relation(out):
     """Kết quả tìm quan hệ trong out/ (relation browse.Result), None khi chưa chạy."""
     base = relation_pipeline.folder(out)
-    found = (base / "pairs.jsonl", base / "summary.json", Path(out) / "persons.jsonl")
+    found = (base / "pairs.jsonl", base / "summary.json", *(Path(out) / kinds.group_files(kind)[0] for kind in kinds.ORDER))
     return _relation(str(out), tuple(map(stamp, found)))
 
 

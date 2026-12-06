@@ -7,7 +7,7 @@ import importlib.util
 import os
 from pathlib import Path
 
-from src.relation.relations import LOCAL_ENTITY, LOCAL_LABELS
+from src.relation.relations import PERSON_PERSON
 
 REPO = "knowledgator/gliner-relex-multi-v1.0"          # Apache-2.0
 REVISION = "e990d9ba6f471b846f7d78bf7e4b4dab11761ada"
@@ -22,9 +22,10 @@ class LocalError(Exception):
     """Không chạy được model lọc; thông báo nêu cách sửa."""
 
 
-def cache_key():
-    """Mã của mọi thứ quyết định điểm; đổi thì phải chạy lại model."""
-    return f"{REPO}@{REVISION}|{LOCAL_ENTITY}|{','.join(LOCAL_LABELS)}"
+def cache_key(profile=None):
+    """Mã của mọi thứ quyết định điểm; đổi thì phải chạy lại model. Hồ sơ người – người giữ đúng mã đã lưu điểm."""
+    profile = profile or PERSON_PERSON
+    return f"{REPO}@{REVISION}|{','.join(profile.entities)}|{','.join(profile.local_labels)}"
 
 
 def _weights():
@@ -56,7 +57,9 @@ def fetch():
 
 
 def load(device="auto"):
-    """(danh sách (đoạn văn, vị trí tên {"A": [...], "B": [...]})) -> [{"score", "kind", "source"}]."""
+    """(danh sách (đoạn văn, vị trí tên {"A": [...], "B": [...]}[, hồ sơ quan hệ])) -> [{"score", "kind", "source"}].
+
+    Không nêu hồ sơ thì là hồ sơ người – người."""
     reason = problem()
     if reason:
         raise LocalError(reason)
@@ -74,12 +77,12 @@ def load(device="auto"):
         raise LocalError("hết VRAM khi nạp model lọc: tắt tiến trình đang dùng GPU") from error
     except OSError as error:
         raise LocalError(f"không nạp được model lọc: {error}") from error
-    labels = list(LOCAL_LABELS)
 
-    def one(text, spans):
-        """Điểm cao nhất trên mọi cặp (tên của người này, tên của người kia) và mọi nhãn."""
+    def one(text, spans, profile):
+        """Điểm cao nhất trên mọi cặp (tên của bên này, tên của bên kia) và mọi nhãn của hồ sơ."""
+        labels = list(profile.local_labels)
         marked = [{"start": start, "end": end} for side in "AB" for start, end in spans[side]]
-        prepared = model.prepare_batch([text], [LOCAL_ENTITY], [marked], labels)
+        prepared = model.prepare_batch([text], list(profile.entities), [marked], labels)
         words = prepared["word_input_spans"][0]
         if len(words) < 2:
             return NOTHING
@@ -103,13 +106,14 @@ def load(device="auto"):
                 continue
             score, label = max((float(scores[number, c]), classes[c + 1]) for c in range(len(labels)))
             if score > best["score"]:
-                best = {"score": round(score, 6), "kind": LOCAL_LABELS[label], "source": sides[head]}
+                best = {"score": round(score, 6), "kind": profile.local_labels[label], "source": sides[head]}
         return best
 
     def score(items):
         try:
             with torch.no_grad():
-                return [one(text, spans) for text, spans in items]
+                return [one(text, spans, found[0] if found else PERSON_PERSON)
+                        for text, spans, *found in items]
         except torch.cuda.OutOfMemoryError as error:
             raise LocalError("hết VRAM khi chạy model lọc: tắt tiến trình đang dùng GPU hoặc thêm --device cpu") \
                 from error

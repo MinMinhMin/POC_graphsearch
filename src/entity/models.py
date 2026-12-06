@@ -9,6 +9,8 @@ import os
 from dataclasses import dataclass
 from pathlib import Path
 
+from src.entity import kinds
+
 
 @dataclass(frozen=True)
 class Spec:
@@ -49,13 +51,29 @@ class ModelError(Exception):
 def cache_key(name):
     """Mã của mọi thứ quyết định kết quả thô; đổi thì phải chạy lại model."""
     spec = MODELS[name]
-    asked = f"{','.join(GLINER_LABELS)}|{GLINER_FLOOR}|{GLINER_TOKENIZER[1]}" if name == "gliner" else "PERSON|first"
+    asked = (f"{','.join(GLINER_LABELS)}|{GLINER_FLOOR}|{GLINER_TOKENIZER[1]}" if name == "gliner"
+             else f"{','.join(kinds.KINDS[kind].ner for kind in kinds.ORDER)}|first")
     return f"{spec.repo}@{spec.revision}|{asked}"
 
 
 def person_spans(name, raw):
     """[(đầu, cuối, điểm)] các đoạn tên người đủ điểm trong một đoạn văn."""
     return [(start, end, score) for start, end, score in raw["spans"] if score >= MIN_SCORE[name]]
+
+
+def spans_of(name, raw, kind):
+    """[(đầu, cuối, điểm)] các đoạn tên của một loại node đủ điểm. Người nằm ở raw["spans"], loại khác ở raw["typed"]."""
+    if kind == kinds.PERSON:
+        return person_spans(name, raw)
+    if not supports(name, kind):
+        return []
+    found = (raw.get("typed") or {}).get(kinds.KINDS[kind].ner, [])
+    return [(start, end, score) for start, end, score in found if score >= MIN_SCORE[name]]
+
+
+def supports(name, kind):
+    """Model này có tách được loại node này không: NlpHUST cả ba loại, GLiNER chỉ người."""
+    return kind == kinds.PERSON or name == "nlphust"
 
 
 # ---- tải và nạp ----
@@ -123,6 +141,23 @@ def _snapshot(spec):
                              local_files_only=True)
 
 
+def group_entities(text, entities):
+    """Kết quả thô của một đoạn văn: người ở "spans", tổ chức và địa điểm ở "typed". Các mảnh liền nhau cùng nhãn
+    (họ tách khỏi tên) được nối lại; nhãn khác (MISCELLANEOUS) bỏ."""
+    found = {}
+    for kind in kinds.KINDS.values():
+        spans = []
+        for item in sorted((e for e in entities if e["entity_group"].endswith(kind.ner)), key=lambda e: e["start"]):
+            if spans and not text[spans[-1][1]:item["start"]].strip():       # nối họ với tên bị tách
+                spans[-1][1] = int(item["end"])
+                spans[-1][2] = min(spans[-1][2], round(float(item["score"]), 4))
+            else:
+                spans.append([int(item["start"]), int(item["end"]), round(float(item["score"]), 4)])
+        found[kind.name] = spans
+    return {"spans": found[kinds.PERSON],
+            "typed": {kind.ner: found[kind.name] for kind in kinds.KINDS.values() if kind.name != kinds.PERSON}}
+
+
 def _load_nlphust(spec, device, batch_size):
     from transformers import AutoModelForTokenClassification, AutoTokenizer, pipeline
     folder = _snapshot(spec)
@@ -131,17 +166,8 @@ def _load_nlphust(spec, device, batch_size):
                    tokenizer=AutoTokenizer.from_pretrained(folder), device=device, aggregation_strategy="first")
 
     def predict(texts):
-        found = []
-        for text, entities in zip(texts, run(list(texts), batch_size=batch_size), strict=True):
-            spans = []
-            for item in sorted((e for e in entities if e["entity_group"].endswith("PERSON")), key=lambda e: e["start"]):
-                if spans and not text[spans[-1][1]:item["start"]].strip():       # nối họ với tên bị tách
-                    spans[-1][1] = int(item["end"])
-                    spans[-1][2] = min(spans[-1][2], round(float(item["score"]), 4))
-                else:
-                    spans.append([int(item["start"]), int(item["end"]), round(float(item["score"]), 4)])
-            found.append({"spans": spans})
-        return found
+        return [group_entities(text, entities)
+                for text, entities in zip(texts, run(list(texts), batch_size=batch_size), strict=True)]
     return predict
 
 

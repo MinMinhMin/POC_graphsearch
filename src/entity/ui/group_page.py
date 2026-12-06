@@ -1,25 +1,26 @@
-"""Gom người: chạy mô hình gom trên node người đã trích, xem trước kết quả, bấm nút mới ghi vào out/."""
+"""Gom node: chọn một loại (người, tổ chức, địa điểm), chạy mô hình gom của loại đó trên node đã trích, xem trước kết quả,
+bấm nút mới ghi vào out/."""
 import html
 import json
 import math
 
 import streamlit as st
 
+from src.entity import kinds
 from src.entity.grouping import browse, run
 from src.entity.ui import common
 
 PREVIEW, CURRENT = "Bản xem trước", "Đang có trong out/"
-SHOWN = 50                  # số người hiện trong bảng tìm
-PAGE = 20                   # số node mỗi trang của một người
-NEAR = 20                   # số cặp gợi ý hiện cho một người
+SHOWN = 50                  # số nhóm hiện trong bảng tìm
+PAGE = 20                   # số node mỗi trang của một nhóm
+NEAR = 20                   # số cặp gợi ý hiện cho một nhóm
 FLASH = "group_flash"
 STATUS = {"single": "đứng một mình", "name_only": "chỉ có tên, không đem so", "test_record": "bản ghi thử, không đem so"}
 
 
-def _folders(paths):
-    """(thư mục mô hình, báo cáo đo, thư mục xem trước); cùng chỗ mặc định với lệnh group."""
-    base = paths.out / "entity"
-    return base / "grouping-model", base / "grouping" / "eval.json", base / "grouping" / "preview"
+def _folders(paths, kind):
+    """(thư mục mô hình, báo cáo đo, thư mục xem trước) của một loại; cùng chỗ mặc định với lệnh group."""
+    return kinds.model_dir(paths.out, kind), kinds.eval_report(paths.out, kind), kinds.preview_dir(paths.out, kind)
 
 
 def _percent(value):
@@ -35,8 +36,9 @@ def _measured(report):
         return None
 
 
-def _model(model, report):
+def _model(model, report, kind):
     """Cho biết mô hình có dùng được không; True thì được chạy."""
+    noun = kinds.KINDS[kind].local_entity
     st.subheader("Mô hình")
     st.caption(f"Dùng mô hình ở {model}, với ngưỡng gộp đã đo cho đúng mô hình đó; không chỉnh tay.")
     try:
@@ -48,54 +50,60 @@ def _model(model, report):
     if measured:
         first, second = st.columns(2)
         first.metric("Mô hình nói đúng", _percent(measured[0]),
-                     help="Trong các cặp mô hình cho là cùng một người, tỉ lệ đúng là cùng một người.")
+                     help=f"Trong các cặp mô hình cho là cùng một {noun}, tỉ lệ đúng là cùng một {noun}.")
         second.metric("Mô hình tìm ra được", _percent(measured[1]),
-                      help="Trong các cặp thật sự cùng một người, tỉ lệ mô hình gộp được.")
+                      help=f"Trong các cặp thật sự cùng một {noun}, tỉ lệ mô hình gộp được.")
         st.caption("Hai số này đo trên Wikipedia tiếng Việt. Độ đúng trên data của mình chưa đo; muốn biết thì chấm "
                    f"ở trang “{common.GRADE}”.")
     return True
 
 
-def _run(paths, nodes, model, report, preview, usable):
+def _run(paths, nodes, model, report, preview, usable, kind):
+    noun = kinds.KINDS[kind].local_entity
     st.subheader("Chạy gom")
-    if nodes is None:
+    if nodes is None and kind == kinds.PERSON:
         st.info(f"Chưa có node người trong {paths.out}. Tách node ở trang “{common.COMPARE}” rồi bấm ghi vào out/.")
+    elif nodes is None:
+        st.info(f"Chưa có node {noun} trong {paths.out}. Ghi node có loại này vào out/ ở trang “{common.COMPARE}” "
+                f"(ô “Loại node ghi vào out/”), hoặc chạy `python3 -m src.entity build --types "
+                f"{' '.join(kinds.ORDER)}`.")
     else:
-        st.caption(f"Đầu vào: {len(nodes.items)} node người trong {paths.out}. Kết quả vào bản xem trước, chưa đổi "
+        st.caption(f"Đầu vào: {len(nodes.items)} node {noun} trong {paths.out}. Kết quả vào bản xem trước, chưa đổi "
                    "gì trong out/. Toàn bộ data chạy khoảng một phút trên GPU; trên CPU lâu hơn nhiều.")
     device = common.device_choice("group_device")
     if st.button("Chạy gom", type="primary", key="group_run", disabled=nodes is None or not usable):
-        argv = ["group", "--out", str(paths.out), "--to", str(preview), "--model", str(model),
+        argv = ["group", "--out", str(paths.out), "--type", kind, "--to", str(preview), "--model", str(model),
                 "--report", str(report), "--device", device]
         if not common.run_command(argv, "Đang gom…"):
             st.session_state["group_view"] = PREVIEW
 
 
-def _publish(paths, nodes, preview):
-    found = common.grouping(preview)
+def _publish(paths, nodes, preview, kind):
+    found = common.grouping(preview, kind)
     if found is None:
         return
+    names = run.files_of(kind)
     old = browse.stale(nodes, found)
-    same = browse.identical(preview, paths.out)
+    same = browse.identical(preview, paths.out, kind)
     if old:
         st.warning("Bản xem trước được gom từ một bộ node khác bộ đang có: chạy gom lại rồi mới ghi.")
     elif same:
         st.caption("Bản xem trước giống hệt kết quả đang có trong out/.")
     else:
-        st.caption(f"Ghi vào out/ sẽ thay bốn file: {', '.join(run.FILES)}. File node không đổi.")
+        st.caption(f"Ghi vào out/ sẽ thay bốn file: {', '.join(names)}. File node không đổi.")
     if st.button("Ghi bản xem trước vào out/", key="group_publish", disabled=old or same):
-        browse.publish(preview, paths.out)
-        st.session_state[FLASH] = f"Đã ghi vào out/: {', '.join(run.FILES)}."
+        browse.publish(preview, paths.out, kind)
+        st.session_state[FLASH] = f"Đã ghi vào out/: {', '.join(names)}."
         st.rerun()
 
 
-def _numbers(result, folder):
-    """Số node người trước và sau khi gom, và node sau khi gom được tạo ra thế nào."""
-    summary = result.summary
+def _numbers(result, folder, kind):
+    """Số node trước và sau khi gom, và node sau khi gom được tạo ra thế nào."""
+    summary, noun = result.summary, kinds.KINDS[kind].local_entity
     status, before, after = summary["status"], summary["nodes"], summary["persons"]
     first, second, third = st.columns(3)
-    first.metric("Node người trước khi gom", before)
-    second.metric("Node người sau khi gom", after, help="Mỗi người là một node sau khi gom.")
+    first.metric(f"Node {noun} trước khi gom", before)
+    second.metric(f"Node {noun} sau khi gom", after, help=f"Mỗi {noun} là một node sau khi gom.")
     third.metric("Bớt được", f"{before - after} ({_percent((before - after) / before if before else 0)})")
     made = [("Gộp từ hai node trở lên", summary["persons_with_two_nodes"], status["grouped"]),
             ("Đứng một mình (đã so, không gộp)", status["single"], status["single"]),
@@ -105,23 +113,24 @@ def _numbers(result, folder):
     made.append(("Tổng", after, before))
     st.dataframe([{"Loại node sau khi gom": kind, "Số node sau khi gom": now, "Lấy từ số node trước khi gom": old}
                   for kind, now, old in made], hide_index=True)
-    st.caption(f"Danh sách {after} node sau khi gom nằm ở {folder / 'persons.jsonl'}. File nodes.jsonl vẫn giữ các "
+    st.caption(f"Danh sách {after} node sau khi gom nằm ở {folder / kinds.group_files(kind)[0]}. File nodes.jsonl vẫn giữ các "
                f"node trước khi gom. Còn {summary['suggestions']} cặp gần giống nhưng máy không gộp.")
 
 
-def _node(nodes, result, node_id):
+def _node(nodes, result, node_id, kind):
     item, row = nodes.items[node_id], result.member[node_id]
     note = STATUS.get(row["status"]) or f"điểm trong người này: {row['score']:.3f}"
     lines = [f"<b>{html.escape(item.name)}</b> · tên dòng: {html.escape(item.title)} · {html.escape(note)}"]
     if nodes.paths.get(node_id):
         lines.append(f"Nhóm: {html.escape(nodes.paths[node_id])}")
     if item.others:
-        lines.append(f"Người khác trên dòng: {html.escape(', '.join(item.others))}")
+        lines.append(f"{kinds.KINDS[kind].title} khác trên dòng: {html.escape(', '.join(item.others))}")
     lines += [f"“{browse.highlighted(sentence, spans)}”" for sentence, spans in item.sentences]
     st.html("<div style='margin-bottom:0.6em'>" + "<br>".join(lines) + "</div>")
 
 
-def _person(nodes, result, person):
+def _person(nodes, result, person, kind):
+    key, noun = result.id_key, kinds.KINDS[kind].local_entity
     members = person["node_ids"]
     st.subheader(f"{person['name']}: {len(members)} node")
     if person["aliases"]:
@@ -129,63 +138,67 @@ def _person(nodes, result, person):
     first = 0
     if len(members) > PAGE:
         pages = math.ceil(len(members) / PAGE)
-        page = st.number_input(f"Trang node (1–{pages})", 1, pages, 1, key=f"group_nodes-{person['person_id']}")
+        page = st.number_input(f"Trang node (1–{pages})", 1, pages, 1, key=f"group_nodes-{person[key]}")
         first = (int(page) - 1) * PAGE
     for node_id in members[first:first + PAGE]:
-        _node(nodes, result, node_id)
-    near = result.near.get(person["person_id"], [])[:NEAR]
+        _node(nodes, result, node_id, kind)
+    near = result.near.get(person[key], [])[:NEAR]
     if near:
-        st.caption("Có thể cũng là người này: điểm gần ngưỡng nên máy không gộp.")
-        st.dataframe([{"Người": result.persons[other]["name"], "Số node": len(result.persons[other]["node_ids"]),
+        st.caption(f"Có thể cũng là {noun} này: điểm gần ngưỡng nên máy không gộp.")
+        st.dataframe([{kinds.KINDS[kind].title: result.persons[other]["name"], "Số node": len(result.persons[other]["node_ids"]),
                        "Tên dòng": nodes.items[other].title, "Điểm": round(score, 3)} for other, score in near],
                      hide_index=True)
 
 
-def _search(nodes, result):
+def _search(nodes, result, kind):
+    title, noun = kinds.KINDS[kind].title, kinds.KINDS[kind].local_entity
     query = st.text_input("Tìm theo tên", key="group_query")
     found, total = browse.search(result, query, SHOWN)
     if not found:
-        st.info("Không người nào có tên như vậy.")
+        st.info(f"Không {noun} nào có tên như vậy.")
         return
-    st.caption(f"{total} người khớp; hiện {len(found)} người nhiều node nhất.")
-    st.dataframe([{"Người": p["name"], "Số node": len(p["node_ids"]), "Số dòng": len(p["source_ids"]),
+    st.caption(f"{total} {noun} khớp; hiện {len(found)} {noun} nhiều node nhất.")
+    st.dataframe([{title: p["name"], "Số node": len(p["node_ids"]), "Số dòng": len(p["source_ids"]),
                    "Tên khác": ", ".join(p["aliases"])} for p in found], hide_index=True)
-    labels = {p["person_id"]: f"{number}. {p['name']} ({len(p['node_ids'])} node)"
+    labels = {p[result.id_key]: f"{number}. {p['name']} ({len(p['node_ids'])} node)"
               for number, p in enumerate(found, 1)}
-    chosen = st.selectbox("Xem người", list(labels), format_func=labels.get, key="group_person")
-    _person(nodes, result, result.persons[chosen])
+    chosen = st.selectbox(f"Xem {noun}", list(labels), format_func=labels.get, key="group_person")
+    _person(nodes, result, result.persons[chosen], kind)
 
 
-def _results(paths, nodes, preview):
+def _results(paths, nodes, preview, kind):
     st.subheader("Kết quả")
     folders = {PREVIEW: preview, CURRENT: paths.out}
-    views = [view for view, folder in folders.items() if common.grouping(folder) is not None]
+    views = [view for view, folder in folders.items() if common.grouping(folder, kind) is not None]
     if not views:
         st.info("Chưa có kết quả gom: bấm “Chạy gom”.")
         return
     view = st.radio("Xem", views, horizontal=True, key="group_view")
-    result = common.grouping(folders[view])
+    result = common.grouping(folders[view], kind)
     if browse.stale(nodes, result):
         st.warning("Kết quả này được gom từ một bộ node khác bộ đang có: chạy gom lại để xem được.")
         return
-    _numbers(result, folders[view])
-    _search(nodes, result)
+    _numbers(result, folders[view], kind)
+    _search(nodes, result, kind)
 
 
 def render(paths):
     st.title(common.GROUP)
-    st.caption("Gộp các node cùng chỉ một người, kể cả ở nhiều dòng và viết tên khác nhau. Vai diễn không gộp với "
-               "người thật.")
-    model, report, preview = _folders(paths)
+    st.caption("Gộp các node cùng chỉ một người, một tổ chức hoặc một địa điểm, kể cả ở nhiều dòng và viết tên khác "
+               "nhau. Mỗi loại có mô hình riêng, dạy và đo riêng. Vai diễn không gộp với người thật.")
+    kind = st.selectbox("Loại node cần gom", list(kinds.ORDER), format_func=lambda name: kinds.KINDS[name].title,
+                        key="group_kind")
+    model, report, preview = _folders(paths, kind)
     flash = st.session_state.pop(FLASH, None)
     if flash:
         st.success(flash)
     try:
-        nodes = common.people(paths.out) if (paths.out / "nodes.jsonl").is_file() else None
-        usable = _model(model, report)
-        _run(paths, nodes, model, report, preview, usable)
+        nodes = common.nodes_of(paths.out, kind) if (paths.out / "nodes.jsonl").is_file() else None
+        nodes = nodes if nodes is not None and nodes.items else None
+        usable = _model(model, report, kind)
+        _run(paths, nodes, model, report, preview, usable, kind)
         if nodes is not None:
-            _publish(paths, nodes, preview)
-            _results(paths, nodes, preview)
+            _publish(paths, nodes, preview, kind)
+            _results(paths, nodes, preview, kind)
     except (OSError, ValueError, KeyError) as error:
         st.error(f"Không đọc được: {error!r}")

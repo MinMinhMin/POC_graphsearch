@@ -110,8 +110,19 @@ def spent(calls):
     return dict(found)
 
 
-def ask(questions, state, send, answers, calls, stage, now, progress=None):
-    """{mã: (câu trả lời, lúc nhận)} cho mọi câu trong questions; chỉ gửi những câu chưa có trong answers."""
+def spent_by_profile(calls, unnamed):
+    """{hồ sơ: {bước: số token vào đã trả tiền}}; lần gọi không ghi hồ sơ (sổ cũ) tính cho unnamed."""
+    found = {}
+    for call in calls.values.values():
+        steps = found.setdefault(call.get("profile", unnamed), Counter())
+        steps[call["stage"]] += call["tokens"]
+    return {name: dict(steps) for name, steps in found.items()}
+
+
+def ask(questions, state, send, answers, calls, stage, now, progress=None, profile=None):
+    """{mã: (câu trả lời, lúc nhận)} cho mọi câu trong questions; chỉ gửi những câu chưa có trong answers.
+
+    profile: tên hồ sơ quan hệ, ghi vào sổ để chia tiền theo hồ sơ; None thì sổ giữ nguyên dạng cũ."""
     todo = {}
     for question in questions.values():
         key = _key(state, question)
@@ -142,8 +153,10 @@ def ask(questions, state, send, answers, calls, stage, now, progress=None):
                         for number, (key, _) in enumerate(batch) if f"q{number}" in found}
             answers.put(received)
             tokens = (reply.get("usage") or {}).get("input_tokens", 0)
-            calls.put({JsonlCache.key(stage, at, sorted(key for key, _ in batch)):
-                       {"stage": stage, "tokens": tokens, "questions": len(batch), "at": at}})
+            call = {"stage": stage, "tokens": tokens, "questions": len(batch), "at": at}
+            if profile:
+                call["profile"] = profile
+            calls.put({JsonlCache.key(stage, at, sorted(key for key, _ in batch)): call})
             if len(received) < len(batch):
                 failure = failure or JevError(f"Jev trả thiếu câu trả lời: {len(batch) - len(received)} câu")
             done += len(received)

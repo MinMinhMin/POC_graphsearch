@@ -193,8 +193,8 @@ class _Checker:
                 if types and node["node_type"] not in types.record_types:
                     self.error(where, f"node_type không có trong node_types.yaml: {node['node_type']}")
                 if not ids.is_node_id_of(node["node_id"], node["source_ids"]):
-                    self.error(where, "node_id phải là record_id nhỏ nhất trong source_ids, hoặc node người "
-                                      "<record_id>~p<số>")
+                    self.error(where, "node_id phải là record_id nhỏ nhất trong source_ids, hoặc node tách ra "
+                                      "<record_id>~p|o|l<số>")
         if id_rows is None:
             return
         self.duplicates("id_map.jsonl", [f"{row['record_id']} -> {row['node_id']}" for _, row in id_rows],
@@ -253,7 +253,7 @@ class _Checker:
                         self.error(where, f"{side}: node_id không tồn tại: {endpoint['node_id']}")
                 elif "record_id" in endpoint:
                     key = endpoint["record_id"]
-                    if known is not None and key not in known and (id_rows is not None or key.split("~p")[0] not in known):
+                    if known is not None and key not in known and (id_rows is not None or ids.record_of_node(key) not in known):
                         self.error(where, f"{side}: record_id không tồn tại: {key}")
                     elif mapping.get(key, key) is None:
                         self.error(where, f"{side}: bản ghi {key} ứng với nhiều node người, phải ghi node_id")

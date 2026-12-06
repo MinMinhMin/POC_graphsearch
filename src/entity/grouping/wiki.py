@@ -16,8 +16,8 @@ from pathlib import Path
 from xml.etree import ElementTree
 
 from contract import ids
-from src.entity import files, text
-from src.entity.grouping import inputs, wikitext
+from src.entity import files, kinds, text
+from src.entity.grouping import inputs, kinddata, wikitext
 
 PER_PERSON = 50                          # một người nhiều lần nhắc không được lấn át dữ liệu
 SPLITS = ("train", "val", "test")
@@ -87,6 +87,15 @@ def person_names(persons, redirects):
     return {ids.normalize_name(base_title(title)) for title in (*persons, *redirects)}
 
 
+class LeakError(Exception):
+    """Dữ liệu kiểm hoặc kiểm định dùng chung thực thể, bài, đoạn hay câu với tập dạy."""
+
+
+def article_of(record_id):
+    """Tên bài nguồn của một dòng Wikipedia ("<tên bài>#<số đoạn>")."""
+    return record_id.rsplit("#", 1)[0]
+
+
 def split_of(person):
     """Người cùng tiêu đề (bỏ phần trong ngoặc) luôn cùng một tập."""
     key = ids.normalize_name(base_title(person))
@@ -121,23 +130,24 @@ def _acted(paragraph, named):
     return found
 
 
-def _mentions(paragraph, title, lead, persons, redirects, named):
-    """[(vị trí, tên, người, là vai)] của một đoạn."""
+def _mentions(paragraph, title, lead, persons, redirects, named, roles=True):
+    """[(vị trí, tên, người, là vai)] của một đoạn. roles: có nhận vai diễn không (chỉ dữ liệu người)."""
     found = []
     for start, end, target in paragraph.links:
         target = redirects.get(target, target)
         name = _name(paragraph.text[start:end])
         if target in persons and name:
-            found.append((start, name, target, is_role(paragraph.text, start)))
+            found.append((start, name, target, roles and is_role(paragraph.text, start)))
     if lead and title in persons:
         bold = [(start, paragraph.text[start:end]) for start, end in paragraph.bold]
         position = paragraph.text.find(base_title(title))
         if position >= 0:
             bold.append((position, base_title(title)))
         found += [(start, _name(label), title, False) for start, label in bold if _name(label)]
-    linked = {name for _, name, _, _ in found}
-    found += [(start, name, UNLINKED + ids.normalize_name(name), True)
-              for start, name in _acted(paragraph, named) if name not in linked]
+    if roles:
+        linked = {name for _, name, _, _ in found}
+        found += [(start, name, UNLINKED + ids.normalize_name(name), True)
+                  for start, name in _acted(paragraph, named) if name not in linked]
     return found
 
 
@@ -173,24 +183,72 @@ def _row(paragraph, number, title, mentions):
             for position, name in enumerate(names, 1)]
 
 
-def rows(title, content, persons, redirects, named=None):
+def rows(title, content, persons, redirects, named=None, roles=True):
     """Các "dòng" của một trang: mỗi đoạn có người là một danh sách (item, người, là vai).
 
-    named: person_names(persons, redirects) đã tính sẵn."""
-    if title not in persons and not _CUE.search(content):     # lọc rẻ: trang không nhắc ai thì khỏi đọc kỹ
+    named: person_names(persons, redirects) đã tính sẵn. roles: nhận tên vai diễn ("đóng vai X") làm node vai; tổ chức
+    và địa điểm tắt đi, vì tên nhân vật phim không phải loại đó."""
+    if title not in persons and not (roles and _CUE.search(content)):     # lọc rẻ: trang không nhắc ai thì khỏi đọc kỹ
         linked = (wikitext.target_title(raw) for raw in _RAW_TARGET.findall(content))
         if not any(redirects.get(target, target) in persons for target in linked):
             return []
     named = person_names(persons, redirects) if named is None else named
     found = []
     for number, paragraph in enumerate(wikitext.paragraphs(content)):
-        row = _row(paragraph, number, title, _mentions(paragraph, title, number == 0, persons, redirects, named))
+        row = _row(paragraph, number, title,
+                   _mentions(paragraph, title, number == 0, persons, redirects, named, roles))
         if row:
             found.append(row)
     return found
 
 
 # ---- dựng bộ dữ liệu ----
+
+LEAK_KEYS = ("entities", "articles", "paragraphs", "sentences")
+
+
+def leakage(by_split):
+    """Với val và test: số node có thực thể, bài, đoạn hay câu trùng một node của tập train.
+
+    by_split: tập -> [(item, thực thể, là vai)]. Thực thể so theo tên bỏ phần trong ngoặc, như split_of."""
+    train = by_split.get("train", [])
+    seen = {"entities": {ids.normalize_name(base_title(entity)) for _, entity, _ in train},
+            "articles": {article_of(item.record_id) for item, _, _ in train},
+            "paragraphs": {item.record_id for item, _, _ in train},
+            "sentences": {sentence for item, _, _ in train for sentence, _ in item.sentences}}
+    found = {}
+    for split in ("val", "test"):
+        nodes = by_split.get(split, [])
+        counts = {key: 0 for key in LEAK_KEYS}
+        for item, entity, _ in nodes:
+            counts["entities"] += ids.normalize_name(base_title(entity)) in seen["entities"]
+            counts["articles"] += article_of(item.record_id) in seen["articles"]
+            counts["paragraphs"] += item.record_id in seen["paragraphs"]
+            counts["sentences"] += any(sentence in seen["sentences"] for sentence, _ in item.sentences)
+        found[split] = {"nodes": len(nodes), **counts,
+                        **{f"{key}_share": counts[key] / len(nodes) if nodes else 0.0 for key in LEAK_KEYS}}
+    return found
+
+
+def drop_shared_text(by_split):
+    """Bỏ khỏi val và test node có câu giống chữ một câu của train (bài khác chép lại cùng một câu).
+
+    -> (các tập sau khi bỏ, số node đã bỏ). Giữ nguyên train."""
+    seen = {sentence for item, _, _ in by_split.get("train", []) for sentence, _ in item.sentences}
+    kept, dropped = dict(by_split), 0
+    for split in ("val", "test"):
+        rows = by_split.get(split, [])
+        kept[split] = [node for node in rows if not any(sentence in seen for sentence, _ in node[0].sentences)]
+        dropped += len(rows) - len(kept[split])
+    return kept, dropped
+
+
+def require_clean(found):
+    """Báo lỗi nếu val hoặc test còn node dùng chung gì với tập train."""
+    leaks = [f"{split}: {found[split][key]} node chung {key}" for split in ("val", "test") for key in LEAK_KEYS
+             if found[split][key]]
+    if leaks:
+        raise LeakError("dữ liệu chưa tách sạch (" + "; ".join(leaks) + "): không ghi file")
 
 def _pairs(keys):
     return sum(n * (n - 1) // 2 for n in Counter(keys).values())
@@ -230,12 +288,17 @@ def read_nodes(path):
     return items, truth
 
 
-def build(dump, out_dir, limit_pages=None, per_person=PER_PERSON, progress=None):
-    """Đọc dump hai lượt, ghi nodes.<tập>.jsonl và summary.json; trả về summary."""
-    persons, redirects = person_index(pages(dump))
+def build(dump, out_dir, limit_pages=None, per_person=PER_PERSON, progress=None, index=None, clean=False, roles=True):
+    """Đọc dump hai lượt, ghi nodes.<tập>.jsonl và summary.json; trả về summary.
+
+    index: (trang, trang đổi hướng) của loại cần dạy; không nêu thì là các trang người. clean: chỉ giữ node có tập của
+    thực thể bằng tập của bài nguồn, bỏ khỏi val và test node có câu giống chữ một câu của train, rồi kiểm val và test
+    không dùng chung gì với train; còn chung thì LeakError và không ghi file. roles: nhận tên vai diễn làm node vai
+    (chỉ dữ liệu người)."""
+    persons, redirects = index if index is not None else person_index(pages(dump))
     if progress:
-        progress(f"{len(persons)} trang người, {len(redirects)} trang đổi hướng tới người")
-    kept, read, named = defaultdict(list), 0, person_names(persons, redirects)
+        progress(f"{len(persons)} trang, {len(redirects)} trang đổi hướng")
+    kept, read, named, dropped = defaultdict(list), 0, person_names(persons, redirects), 0
     for title, target, content in pages(dump):
         if target:
             continue
@@ -243,9 +306,12 @@ def build(dump, out_dir, limit_pages=None, per_person=PER_PERSON, progress=None)
         if limit_pages and read > limit_pages:
             break
         if progress and read % 100000 == 0:
-            progress(f"{read} bài, {len(kept)} người")
-        for row in rows(title, content, persons, redirects, named):
+            progress(f"{read} bài, {len(kept)} thực thể")
+        for row in rows(title, content, persons, redirects, named, roles):
             for item, person, role in row:
+                if clean and split_of(person) != split_of(article_of(item.record_id)):
+                    dropped += 1
+                    continue
                 rank = -int(hashlib.sha1(item.node_id.encode("utf-8")).hexdigest()[:15], 16)
                 entry = (rank, item.node_id, item, person, role)
                 if len(kept[person]) < per_person:
@@ -257,19 +323,29 @@ def build(dump, out_dir, limit_pages=None, per_person=PER_PERSON, progress=None)
     by_split = {split: [] for split in SPLITS}
     for node in nodes:
         by_split[split_of(node[1])].append(node)
+    copied = 0
+    if clean:
+        by_split, copied = drop_shared_text(by_split)
+        nodes = sorted((node for rows in by_split.values() for node in rows), key=lambda node: node[0].node_id)
     records = defaultdict(set)
     for item, person, _ in nodes:
         records[person].add(item.record_id)
+    found = leakage(by_split)
+    if clean:
+        require_clean(found)
     summary = {"person_pages": len(persons), "redirects_to_persons": len(redirects), "pages_read": read,
-               "nodes": len(nodes), "persons": len(kept),
+               "nodes": len(nodes), "persons": len({person for _, person, _ in nodes}),
                "persons_with_two_rows": sum(len(found) > 1 for found in records.values()),
                "role_nodes": sum(role for _, _, role in nodes),
                "unlinked_role_nodes": sum(person.startswith(UNLINKED) for _, person, _ in nodes),
                "per_person_limit": per_person,
-               "splits": {split: len(found) for split, found in by_split.items()}, "pairs": pair_counts(nodes)}
+               "splits": {split: len(rows) for split, rows in by_split.items()}, "pairs": pair_counts(nodes),
+               "leakage": found}
+    if clean:
+        summary["clean"] = {"kept": len(nodes), "dropped": dropped, "dropped_shared_text": copied}
     out_dir = Path(out_dir)
-    wanted = {out_dir / f"nodes.{split}.jsonl": files.jsonl(_record(*node) for node in found)
-              for split, found in by_split.items()}
+    wanted = {out_dir / f"nodes.{split}.jsonl": files.jsonl(_record(*node) for node in rows)
+              for split, rows in by_split.items()}
     wanted[out_dir / "summary.json"] = json.dumps(summary, ensure_ascii=False, indent=1) + "\n"
     files.write_files(wanted)
     return summary
@@ -332,16 +408,37 @@ def sample_text(found):
 def main(args):
     try:
         began = time.perf_counter()
-        summary = build(args.dump, args.out, args.limit_pages, progress=lambda line: print(line, flush=True))
-        nodes = []
-        for split in SPLITS:
-            items, truth = read_nodes(Path(args.out) / f"nodes.{split}.jsonl")
-            nodes += [(item, person, role) for item, (person, role) in zip(items, truth)]
-        found = sample_pairs(nodes)
-        files.write_files({args.sample: sample_text(found)})
+        index, out = None, args.out or kinds.wiki_dir(args.kind)
+        if args.kind != kinds.PERSON:
+            index = kinddata.page_index(pages(args.dump), args.kind, args.share)
+        summary = build(args.dump, out, args.limit_pages, per_person=args.per_page, index=index,
+                        clean=args.kind != kinds.PERSON, roles=args.kind == kinds.PERSON,
+                        progress=lambda line: print(line, flush=True))
         print(json.dumps(summary, ensure_ascii=False, indent=1))
-        print(f"{len(found)} cặp mẫu -> {args.sample}; {time.perf_counter() - began:.0f} giây")
-    except (OSError, ValueError, KeyError, StopIteration, ElementTree.ParseError) as error:
+        if args.kind == kinds.PERSON:
+            nodes = []
+            for split in SPLITS:
+                items, truth = read_nodes(Path(out) / f"nodes.{split}.jsonl")
+                nodes += [(item, person, role) for item, (person, role) in zip(items, truth)]
+            found = sample_pairs(nodes)
+            files.write_files({args.sample: sample_text(found)})
+            print(f"{len(found)} cặp mẫu -> {args.sample}")
+        print(f"{time.perf_counter() - began:.0f} giây")
+    except (OSError, ValueError, KeyError, StopIteration, ElementTree.ParseError, LeakError) as error:
+        print(f"lỗi: {error!r}", file=sys.stderr)
+        return 1
+    return 0
+
+
+def audit(args):
+    """In số node val và test dùng chung thực thể, bài, đoạn, câu với tập train của một thư mục dữ liệu đã dựng."""
+    try:
+        by_split = {}
+        for split in SPLITS:
+            items, truth = read_nodes(Path(args.data) / f"nodes.{split}.jsonl")
+            by_split[split] = [(item, person, role) for item, (person, role) in zip(items, truth)]
+        print(json.dumps(leakage(by_split), ensure_ascii=False, indent=1))
+    except (OSError, ValueError, KeyError) as error:
         print(f"lỗi: {error!r}", file=sys.stderr)
         return 1
     return 0

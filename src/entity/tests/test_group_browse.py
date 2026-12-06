@@ -44,6 +44,30 @@ class Folder(unittest.TestCase):
         (self.out / "id_map.jsonl").write_text("", "utf-8")
 
 
+class OtherKind(Folder):
+    def test_a_kind_reads_its_own_nodes_files_and_key(self):
+        school = dict(node("s1", "Trường A", "r7", node_type="Organization"), node_id="r7~o1")
+        (self.out / "nodes.jsonl").write_text(jsonl([*NODES, school]), "utf-8")
+        self.assertEqual(list(browse.load_nodes(self.out, "Organization").items), ["r7~o1"])
+        groups = [{"organization_id": "r7~o1", "name": "Trường A", "aliases": [], "node_ids": ["r7~o1"],
+                   "source_ids": ["r7"]}]
+        members = [{"node_id": "r7~o1", "organization_id": "r7~o1", "status": "single", "score": None}]
+        near = [{"organization_id_a": "r7~o1", "organization_id_b": "r7~o1", "score": 0.5}]
+        directory = self.root / "tổ chức"
+        directory.mkdir()
+        texts = (jsonl(groups), jsonl(members), jsonl(near), json.dumps({"nodes": 1}))
+        for name, text in zip(run.files_of("Organization"), texts):
+            (directory / name).write_text(text, "utf-8")
+        self.assertIsNone(browse.load_result(directory))                          # Person: không đủ file
+        result = browse.load_result(directory, "Organization")
+        self.assertEqual((result.kind, result.id_key, list(result.persons)), ("Organization", "organization_id",
+                                                                              ["r7~o1"]))
+        self.assertEqual(browse.search(result, "trường", 5)[1], 1)
+        copy = self.root / "chép"
+        browse.publish(directory, copy, "Organization")
+        self.assertTrue(browse.identical(directory, copy, "Organization"))
+
+
 class Reading(Folder):
     def test_person_nodes_with_the_path_of_their_row(self):
         nodes = [dict(found, attributes=found["attributes"] | {"record": {"canonical_name": "Đám cưới", "path": "B › X"}})

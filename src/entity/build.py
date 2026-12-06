@@ -4,6 +4,7 @@ Mỗi người tìm được là một node Person. Bản ghi mà canonical_name
 Không gộp node giữa các bản ghi.
 """
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -11,10 +12,10 @@ import yaml
 
 from contract import ids
 from contract.make_path_groups import path_levels
-from src.entity import combine, extract, files, models, names, text
+from src.entity import combine, extract, files, kinds, models, names, text
 from src.entity.combine import Person
 
-PERSON, OTHER = "Person", "Other"
+PERSON, OTHER = kinds.PERSON, "Other"
 COMBINED = "combined"
 CHOICES = (*models.MODELS, COMBINED)
 NAME_FIELD = "canonical_name"
@@ -23,6 +24,7 @@ _PRONOUNS = frozenset(
     "ông bà anh chị cô chú bác em cụ bé cậu dì mợ thím họ người ta mình nó hắn ngài chàng nàng vị thầy ấy này đó kia"
     .split())
 _TITLE_ONLY = frozenset(title.casefold() for title in names.TITLES)
+_QUALIFIER = re.compile(r"\s*\(([^()]+)\)")
 NO_PATH = "(không có path)"
 EXAMPLES = 5
 
@@ -60,22 +62,38 @@ def _span(segment, start, end):
     return (value, start, end) if len(value) >= 2 and any(c.isalpha() for c in value) else None
 
 
-def persons(record, flags, model, raws):
-    """Các người trong một bản ghi, theo thứ tự trường rồi vị trí. Cùng một chuỗi tên thì là một người."""
+def _qualifier(segment, end):
+    """Cụm trong ngoặc đứng ngay sau vị trí end (chỉ cách khoảng trắng), viết " (…)"; rỗng nếu không có."""
+    found = _QUALIFIER.match(segment, end)
+    inner = " ".join(found.group(1).split()) if found else ""
+    return f" ({inner})" if inner else ""
+
+
+def mentions_of(record, flags, model, raws, kind):
+    """Các node của một loại trong một bản ghi, theo thứ tự trường rồi vị trí. Cùng một chuỗi tên thì là một node.
+
+    Tổ chức và địa điểm đứng trong tên dòng mà liền sau là một cụm trong ngoặc thì tên node kèm cụm đó (thiết kế
+    nhiều loại node, mục 4); vị trí tô vẫn chỉ là tên."""
     found = {}
     for (source, segment), raw in zip(text.segments(record, flags), raws, strict=True):
-        for start, end, score in sorted(models.person_spans(model, raw)):
+        for start, end, score in sorted(models.spans_of(model, raw, kind)):
             cleaned = _span(segment, start, min(end, len(segment)))
             if not cleaned:
                 continue
             value, start, end = cleaned
-            if not is_name(value):
+            if kind == PERSON and not is_name(value):
                 continue
             key = ids.normalize_name(value)
-            person = found.setdefault(key, Person(value, source, score))
+            name = value + (_qualifier(segment, end) if kind != PERSON and source == NAME_FIELD else "")
+            person = found.setdefault(key, Person(name, source, score))
             person.score = max(person.score, score)
             person.mentions.append({"field": source, "start": start, "end": end, "text": segment, "score": score})
     return list(found.values())
+
+
+def persons(record, flags, model, raws):
+    """Các người trong một bản ghi, theo thứ tự trường rồi vị trí. Cùng một chuỗi tên thì là một người."""
+    return mentions_of(record, flags, model, raws, PERSON)
 
 
 def _metadata(record):
@@ -110,11 +128,40 @@ def _people(record, flags, results, model, drop_gliner_roles):
     return kept, len(people) - len(kept)
 
 
-def assemble(records, flags, results, model, drop_gliner_roles=False):
+def _entities(record, flags, results, model, drop_gliner_roles, types):
+    """({loại: [node của loại đó]}, số cụm vai trò đã bỏ). Người dựng như cũ; loại khác chỉ từ NlpHUST."""
+    found, gone = {}, 0
+    for kind in types:
+        if kind == PERSON:
+            found[kind], gone = _people(record, flags, results, model, drop_gliner_roles)
+        else:
+            found[kind] = mentions_of(record, flags, model, results[record["id"]], kind)
+    return found, gone
+
+
+def _subject(found, types):
+    """(node chủ của bản ghi hoặc None, bản ghi có cần node Other làm chủ không), theo thiết kế mục 4.
+
+    Có người trong tên dòng thì luật người như cũ (đúng một: chủ; từ hai: không có chủ). Không có người thì các loại
+    khác xét: không có: Other; đúng một: chủ; từ hai: Other."""
+    in_name = {kind: [e for e in found[kind] if e.mentions[0]["field"] == NAME_FIELD] for kind in found}
+    people = in_name.get(PERSON, [])
+    if people:
+        return (people[0] if len(people) == 1 else None), False
+    typed = [e for kind in found for e in in_name[kind]]
+    return (typed[0], False) if len(typed) == 1 else (None, True)
+
+
+def assemble(records, flags, results, model, drop_gliner_roles=False, types=(PERSON,)):
     """results: record_id -> kết quả thô từng đoạn của model; với combined là model -> bảng đó.
 
-    -> (nodes, id_map, summary).
+    types: các loại node được dựng (kinds.ORDER). -> (nodes, id_map, summary).
     """
+    types = kinds.parse(types)
+    unsupported = [kind for kind in types if kind != PERSON and model != models.DEFAULT]
+    if unsupported:
+        raise BuildError(f"{title(model)} chỉ tách được người, không tách được {', '.join(unsupported)}: dùng "
+                         f"--model {models.DEFAULT}")
     fixes = names.load_fixes()
     nodes, id_map = [], []
     counts = {"records_with_person": 0, "records_with_several_in_name": 0}
@@ -123,34 +170,36 @@ def assemble(records, flags, results, model, drop_gliner_roles=False):
         key = record["id"]
         marked = flags.get(key, frozenset())
         noisy = "name_noise" in marked
-        people, gone = _people(record, marked, results, model, drop_gliner_roles)
+        found, gone = _entities(record, marked, results, model, drop_gliner_roles, types)
         dropped += gone
+        people = found.get(PERSON, [])
         in_name = [person for person in people if person.mentions[0]["field"] == NAME_FIELD]
         counts["records_with_person"] += bool(people)
         counts["records_with_several_in_name"] += len(in_name) > 1
+        subject, needs_other = _subject(found, types)
         rows = []
-        if not in_name:                                   # bản thân bản ghi không phải người
+        if needs_other:                                   # bản thân bản ghi không phải một thực thể đã biết
             name = names.clean_name(record, noisy, fixes)
             nodes.append(_node(key, OTHER, name, _other_names(record, name, True), record, {"extracted_by": model}))
             rows.append((key, "identity", 1.0, "", "subject"))
-        subject = in_name[0] if len(in_name) == 1 else None
-        for number, person in enumerate(people, 1):
-            node_id = ids.person_node_id(key, number)
-            own = _other_names(record, person.name, noisy) if person is subject else []
-            attributes = {"extracted_by": model, "mentions": person.mentions}
-            if model == COMBINED:
-                attributes["found_by"] = person.found_by
-                seen_by["both" if len(person.found_by) > 1 else person.found_by[0]] += 1
-            nodes.append(_node(node_id, PERSON, person.name, sorted({*own, *person.aliases}), record, attributes))
-            by = ", ".join(models.MODELS[name].title for name in person.found_by or [model])
-            rows.append((node_id, "rule", person.score, f"tách từ {person.field} bằng {by}",
-                         "subject" if person is subject else "mentioned"))
+        for kind in types:
+            for number, entity in enumerate(found[kind], 1):
+                node_id = kinds.node_id(key, kind, number)
+                own = _other_names(record, entity.name, noisy) if entity is subject else []
+                attributes = {"extracted_by": model, "mentions": entity.mentions}
+                if model == COMBINED:
+                    attributes["found_by"] = entity.found_by
+                    seen_by["both" if len(entity.found_by) > 1 else entity.found_by[0]] += 1
+                nodes.append(_node(node_id, kind, entity.name, sorted({*own, *entity.aliases}), record, attributes))
+                by = ", ".join(models.MODELS[name].title for name in entity.found_by or [model])
+                rows.append((node_id, "rule", entity.score, f"tách từ {entity.field} bằng {by}",
+                             "subject" if entity is subject else "mentioned"))
         id_map += [{"record_id": key, "node_id": node_id, "method": method, "confidence": round(confidence, 4),
                     "reason": reason, "flags": sorted(marked), "role": role}
                    for node_id, method, confidence, reason, role in rows]
-    people_nodes = sum(node["node_type"] == PERSON for node in nodes)
-    summary = {"model": model, "total_records": len(records), "person_nodes": people_nodes,
-               "other_nodes": len(nodes) - people_nodes, **counts}
+    by_type = {kind: sum(node["node_type"] == kind for node in nodes) for kind in (*kinds.ORDER, OTHER)}
+    summary = {"model": model, "total_records": len(records), "person_nodes": by_type[PERSON],
+               "other_nodes": by_type[OTHER], "nodes_by_type": by_type, **counts}
     if model == COMBINED:
         summary.update(found_by=seen_by, roles_dropped=dropped)
     return nodes, id_map, summary
@@ -218,7 +267,8 @@ def run(args):
     results = {name: load_or_extract(args, records, flags, name) for name in needed(args.model)}
     if args.model != COMBINED:
         results = results[args.model]
-    nodes, id_map, summary = assemble(records, flags, results, args.model, args.drop_gliner_roles)
+    types = kinds.parse(args.types)
+    nodes, id_map, summary = assemble(records, flags, results, args.model, args.drop_gliner_roles, types)
     write_outputs(args.out, nodes, id_map, summary, not args.no_publish)
     if args.update_ontology:
         update_ontology(Path(args.ontology) / "node_types.yaml", records, nodes)
@@ -227,9 +277,10 @@ def run(args):
         seen = summary["found_by"]
         print(f"cả hai model thấy {seen['both']} node người, chỉ NlpHUST {seen['nlphust']}, chỉ GLiNER "
               f"{seen['gliner']}; đã bỏ {summary['roles_dropped']} cụm vai trò")
-    print(f"{title(args.model)}: {summary['total_records']} bản ghi -> {summary['person_nodes']} node "
-          f"Person, {summary['other_nodes']} node Other; {summary['records_with_several_in_name']} bản ghi có từ hai "
-          f"người trong tên -> {where}")
+    made = ", ".join(f"{count} node {kind}" for kind, count in summary["nodes_by_type"].items()
+                     if kind in types or kind == OTHER)
+    print(f"{title(args.model)}: {summary['total_records']} bản ghi -> {made}; "
+          f"{summary['records_with_several_in_name']} bản ghi có từ hai người trong tên -> {where}")
 
 
 def main(args):

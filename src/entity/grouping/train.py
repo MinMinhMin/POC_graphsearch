@@ -16,16 +16,22 @@ from itertools import combinations
 from pathlib import Path
 
 from contract import ids
-from src.entity import names
+from src.entity import kinds, names
 from src.entity.grouping import encoder, evaluate, inputs, metrics, rowtitle
 
 RATES = {"drop": 0.4, "shorten": 0.1, "honorific": 0.1, "tone": 0.2, "punctuate": 0.05,   # xác suất mỗi biến thể
          "title": 0.5}                                          # "title" tính theo đoạn, các biến thể kia theo node
+PERSON_ONLY = ("shorten", "honorific")           # biến thể chỉ có nghĩa với tên người (tên gọi, chức danh)
 BATCH, EPOCHS, ACCUMULATE = 64, 2, 1
 LEARNING_RATE, TEMPERATURE, WARMUP, DECAY = 2e-5, 0.05, 0.1, 0.01
 SAME_NAME = 2           # số node lấy từ một người khác trùng tên (hai node thì lô có thêm một cặp cùng người)
 ROLES = 4               # số lần nhắc vai của các người khác nhau thêm vào mỗi lô
 ALIASES = 3             # số cặp hai tên của một người trên cùng một dòng thêm vào mỗi lô
+
+
+def rates_for(kind):
+    """Xác suất các biến thể cho một loại: người giữ đủ; loại khác tắt hai biến thể chỉ dành cho tên người."""
+    return dict(RATES) if kind == kinds.PERSON else {**RATES, **dict.fromkeys(PERSON_ONLY, 0.0)}
 
 
 # ---- biến thể (mục 11) ----
@@ -271,11 +277,13 @@ def _marker_rows(model):
 
 
 def train(nodes, base, out, pooling="mean", epochs=EPOCHS, batch=BATCH, lr=LEARNING_RATE, accumulate=ACCUMULATE,
-          temperature=TEMPERATURE, seed=1, device="auto", progress=print, about=None, checkpointing=True):
+          temperature=TEMPERATURE, seed=1, device="auto", progress=print, about=None, checkpointing=True, rates=None):
     """Tinh chỉnh mô hình ở thư mục base, ghi mô hình và train.json vào out. Trả nội dung train.json.
 
+    rates: xác suất các biến thể (rates_for); không nêu thì RATES của người.
     checkpointing: tính lại phần giữa khi lan ngược; chậm hơn khoảng 30% nhưng một lô tốn VRAM bằng nửa."""
     import torch
+    rates = RATES if rates is None else rates
     torch.manual_seed(seed)
     model = encoder.Encoder("marked", base, device, pooling=pooling, half=False)
     on_gpu = str(model.device).startswith("cuda")
@@ -301,7 +309,7 @@ def train(nodes, base, out, pooling="mean", epochs=EPOCHS, batch=BATCH, lr=LEARN
         for number, chosen in enumerate(found):
             seen = views(nodes, chosen)
             doubled += len(seen) - len(chosen)
-            prepared = model.prepare(varied([(nodes[i][0], nodes[i][2]) for i in seen], rng))
+            prepared = model.prepare(varied([(nodes[i][0], nodes[i][2]) for i in seen], rng, rates))
             with torch.autocast("cuda", dtype=torch.float16, enabled=on_gpu):
                 vectors = model.vectors(prepared)
             value = loss(vectors.float(), [(nodes[i][1], nodes[i][2]) for i in seen], temperature, seen)
@@ -334,7 +342,7 @@ def train(nodes, base, out, pooling="mean", epochs=EPOCHS, batch=BATCH, lr=LEARN
     model.tokenizer.save_pretrained(out)
     summary = {"base": f"{encoder.REPO}@{encoder.REVISION}", "pooling": pooling, "seed": seed, "epochs": epochs,
                "batch": batch, "accumulate": accumulate, "lr": lr, "temperature": temperature,
-               "max_length": model.max_length, "rates": RATES, "frozen": "bảng embedding từ, trừ hàng [M] và [/M]",
+               "max_length": model.max_length, "rates": rates, "frozen": "bảng embedding từ, trừ hàng [M] và [/M]",
                "checkpointing": checkpointing, "skipped": skipped, "role_views": doubled,
                "nodes": len(nodes), "steps": steps, "seconds": round(time.perf_counter() - began),
                "peak_vram_mb": torch.cuda.max_memory_reserved() // 2**20 if on_gpu else None,
@@ -343,19 +351,25 @@ def train(nodes, base, out, pooling="mean", epochs=EPOCHS, batch=BATCH, lr=LEARN
     return summary
 
 
+def places(args):
+    """(thư mục dữ liệu, thư mục ghi mô hình) của lệnh group-train: do người dùng nêu, không thì theo loại."""
+    return (Path(args.data) if args.data else kinds.wiki_dir(args.kind),
+            Path(args.out) if args.out else kinds.model_dir("out", args.kind))
+
+
 def main(args):
     os.environ.setdefault("PYTORCH_CUDA_ALLOC_CONF", "expandable_segments:True")    # đỡ phân mảnh VRAM
     try:
-        data = Path(args.data)
+        data, out = places(args)
         items, truth = evaluate.load(data / "nodes.train.jsonl", args.limit)
         nodes = [(item, person, role) for item, (person, role) in zip(items, truth) if not item.status]
-        about = {"data": str(data), "dump": args.dump, "dump_sha1": args.dump_sha1}
-        summary = train(nodes, encoder.directory(), args.out, args.pooling, args.epochs, args.batch, args.lr,
+        about = {"data": str(data), "dump": args.dump, "dump_sha1": args.dump_sha1, "kind": args.kind}
+        summary = train(nodes, encoder.directory(), out, args.pooling, args.epochs, args.batch, args.lr,
                         args.accumulate, args.temperature, args.seed, args.device,
-                        progress=lambda line: print(line, flush=True), about=about)
+                        progress=lambda line: print(line, flush=True), about=about, rates=rates_for(args.kind))
     except (encoder.EncoderError, OSError, ValueError, KeyError) as error:
         print(f"lỗi: {error!r}", file=sys.stderr)
         return 1
-    print(f"đã ghi {args.out}: {summary['steps']} lô, {summary['seconds']} giây, "
+    print(f"đã ghi {out}: {summary['steps']} lô, {summary['seconds']} giây, "
           f"đỉnh VRAM {summary['peak_vram_mb']} MB")
     return 0

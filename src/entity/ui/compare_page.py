@@ -4,7 +4,7 @@ import json
 import streamlit as st
 
 from contract.check import check_directory
-from src.entity import build, combine, compare, explore, gold, models
+from src.entity import build, combine, compare, explore, gold, kinds, models
 from src.entity.ui import common
 
 ERRORS_SHOWN = 50
@@ -123,17 +123,27 @@ def _write(paths, outputs, device):
             options = ["--drop-gliner-roles"]
             st.caption(f"Đã bỏ {dropped} cụm trong bản xem trước.")
     _preview(paths, name, planned)
-    if st.button("Ghi nodes.jsonl và id_map.jsonl", type="primary", key="build"):
-        if not common.run_command(["build", *paths.build_options(), "--model", name, "--device", device, *options],
-                                  "Đang ghi…"):
+    summary = paths.out / "entity" / "summary.json"
+    written = json.loads(summary.read_text(encoding="utf-8")) if summary.is_file() else None
+    st.markdown("**Loại node ghi vào out/** (để gom theo từng loại ở trang “Gom node”)")
+    types = common.kind_choice(name, "write_kind", "Bản xem trước ở trên chỉ có người; node của loại thêm được dựng "
+                                                    "khi ghi, từ kết quả NlpHUST đã chạy.")
+    present = [kind for kind, count in ((written or {}).get("nodes_by_type") or {}).items()
+               if count and kind in kinds.KINDS and kind not in types]
+    if present:
+        st.warning("out/ đang có node " + ", ".join(kinds.KINDS[kind].local_entity for kind in present) +
+                   ": ghi với lựa chọn này sẽ bỏ chúng khỏi nodes.jsonl, và kết quả gom của các loại đó không còn khớp.")
+    if types and st.button("Ghi nodes.jsonl và id_map.jsonl", type="primary", key="build"):
+        if not common.run_command(["build", *paths.build_options(), "--model", name, "--device", device,
+                                   "--types", *types, *options], "Đang ghi…"):
             st.session_state[JUST_WRITTEN] = True
             st.rerun()                      # để phần xem trước đọc lại file vừa ghi
-    summary = paths.out / "entity" / "summary.json"
-    if not summary.is_file():
+    if written is None:
         return
-    written = json.loads(summary.read_text(encoding="utf-8"))
-    st.caption(f"out/ hiện có {written['person_nodes']} node người và {written['other_nodes']} node khác, theo "
-               f"{common.model_title(written['model'])}.")
+    more = [f"{written['nodes_by_type'][kind]} node {kinds.KINDS[kind].local_entity}" for kind in kinds.ORDER
+            if kind != kinds.PERSON and written.get("nodes_by_type", {}).get(kind)]
+    st.caption(f"out/ hiện có {', '.join([f'{written['person_nodes']} node người', *more])} và "
+               f"{written['other_nodes']} node khác, theo {common.model_title(written['model'])}.")
     if st.button("Chạy contract.check trên out/", key="check"):
         with st.spinner("Đang kiểm…"):
             errors = check_directory(paths.out, paths.ontology, paths.data, paths.record_flags).errors

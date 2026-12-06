@@ -1,4 +1,4 @@
-# [relation] 7 quan hệ ví dụ của POC.md và 16 quan hệ người – người feat/relation đang trích. Định dạng: TASK_SPLIT.md mục 2.3.
+# [relation] 7 quan hệ ví dụ của POC.md, 16 quan hệ người – người và 4 quan hệ giữa người, tổ chức, địa điểm (member_of, born_in, lives_in, located_in; chưa kiểm chứng) feat/relation đang trích. Định dạng: TASK_SPLIT.md mục 2.3.
 # 16 loại người – người lấy từ docs/ontology/relations-draft.md (dựng từ mẫu 240 cặp, chưa quét mở toàn bộ).
 - name: works_for
   origin: poc
@@ -8,7 +8,7 @@
     types: [Person]
     domain: People & Lifestyle
   target:
-    types: [Company]
+    types: [Company, Organization]
     domain: Economy & Production
   inverse: ''
   symmetric: false
@@ -25,7 +25,7 @@
     types: [Person]
     domain: People & Lifestyle
   target:
-    types: [Company]
+    types: [Company, Organization]
     domain: Economy & Production
   inverse: ''
   symmetric: false
@@ -56,10 +56,10 @@
   group: null
   meaning: ''
   source:
-    types: [Company]
+    types: [Company, Organization]
     domain: Economy & Production
   target:
-    types: [Company]
+    types: [Company, Organization]
     domain: Economy & Production
   inverse: ''
   symmetric: false
@@ -294,10 +294,10 @@
   group: Production
   meaning: "cùng làm một hoạt động hay tác phẩm"
   source:
-    types: [Person]
+    types: [Person, Organization]
     domain: People & Lifestyle
   target:
-    types: [Person]
+    types: [Person, Organization]
     domain: People & Lifestyle
   inverse: "chính nó"
   symmetric: true
@@ -391,3 +391,71 @@
   extracted_by_team: true
   evidence_count: 39
   example_record_ids: [013530c8-b1ee-409c-b328-1cfb09ebd235, 02231df0-6255-4b75-9e72-7de1b6538a1e, 065852fb-12ed-4653-a0c0-e899af843aff]
+- name: member_of
+  origin: data
+  group: Entity
+  meaning: "source là thành viên của target (kể cả nhân viên, học viên)"
+  source:
+    types: [Person]
+    domain: null
+  target:
+    types: [Organization]
+    domain: null
+  inverse: "có thành viên"
+  symmetric: false
+  constraints: []
+  attributes: [role, start_date, end_date]
+  extracted_by_team: true
+  evidence_count: 0
+  example_record_ids: []
+- name: born_in
+  origin: data
+  group: Entity
+  meaning: "source sinh ra tại target"
+  source:
+    types: [Person]
+    domain: null
+  target:
+    types: [Location]
+    domain: null
+  inverse: "nơi sinh của"
+  symmetric: false
+  constraints: []
+  attributes: [role, start_date, end_date]
+  extracted_by_team: true
+  evidence_count: 0
+  example_record_ids: []
+- name: lives_in
+  origin: data
+  group: Entity
+  meaning: "source sống hoặc làm việc tại target"
+  source:
+    types: [Person]
+    domain: null
+  target:
+    types: [Location]
+    domain: null
+  inverse: "nơi ở của"
+  symmetric: false
+  constraints: []
+  attributes: [role, start_date, end_date]
+  extracted_by_team: true
+  evidence_count: 0
+  example_record_ids: []
+- name: located_in
+  origin: data
+  group: Entity
+  meaning: "source đặt tại hoặc nằm trong target"
+  source:
+    types: [Organization, Location]
+    domain: null
+  target:
+    types: [Location]
+    domain: null
+  inverse: "chứa"
+  symmetric: false
+  constraints: []
+  attributes: [role, start_date, end_date]
+  extracted_by_team: true
+  evidence_count: 0
+  example_record_ids: []

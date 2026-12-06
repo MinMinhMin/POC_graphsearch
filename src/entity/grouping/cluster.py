@@ -11,15 +11,23 @@ import numpy as np
 
 NEIGHBOURS = 50
 CHUNK = 1 << 18                      # số cặp tính điểm một lượt
+BLOCK = 2048                         # số node tối đa tìm hàng xóm một lượt
+CELLS = BLOCK * 30000                # số ô điểm tối đa một lượt: điểm, điểm đã sắp và chỉ số chiếm chừng 16 byte mỗi ô
 
 
-def neighbours(vectors, k, device="cpu", block=2048):
+def block_for(count):
+    """Số node tìm hàng xóm một lượt: giảm khi có nhiều node để khối điểm (lượt × count) vẫn vừa bộ nhớ GPU."""
+    return max(1, min(BLOCK, CELLS // max(count, 1)))
+
+
+def neighbours(vectors, k, device="cpu", block=None):
     """Chỉ số k node giống nhất của từng node (không gồm chính nó); bằng điểm thì chỉ số nhỏ đứng trước."""
     count = len(vectors)
     k = max(0, min(k, count - 1))
     found = np.zeros((count, k), dtype=np.int64)
     if not k:
         return found
+    block = block or block_for(count)
     import torch
     everything = torch.from_numpy(np.ascontiguousarray(vectors, dtype=np.float32)).to(device)
     for start in range(0, count, block):

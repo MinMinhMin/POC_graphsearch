@@ -13,8 +13,8 @@ from src.entity.tests import support
 
 ROOT = Path(__file__).resolve().parents[3]
 APP = ROOT / "src" / "entity" / "ui" / "app.py"
-MAIN, COMPARE, LABELS = "Tìm người", "So sánh hai model", "Gán nhãn"
-GROUP, GRADE = "Gom người", "Chấm cặp"
+MAIN, COMPARE, LABELS = "Tìm node", "So sánh hai model", "Gán nhãn"
+GROUP, GRADE = "Gom node", "Chấm cặp"
 RELATION = "Quan hệ"
 MODEL_WORDS = ("NlpHUST", "GLiNER", "Chỉ NlpHUST thấy", "<mark>")
 CODES = ("E1", "E2", "E4", "type_level", "tầng", "mDeBERTa")
@@ -95,6 +95,52 @@ class Ui(UiCase):
         self.click(app, "run")
         self.assertIn("Bà Cụ Lan", set(self.table(app, "Tên người")["Tên người"]))
         self.assertFalse((self.ws.out / "nodes.jsonl").exists())
+
+    def test_other_kinds_can_be_chosen_and_each_gets_its_table(self):
+        app = self.open()
+        self.assertEqual([app.checkbox(key=f"kind_{kind}").value for kind in ("Person", "Organization", "Location")],
+                         [True, False, False])
+        self.ok(app.checkbox(key="kind_Organization").set_value(True).run())
+        app = self.click(app, "run")
+        shown = self.metrics(app)
+        self.assertEqual((shown["Node người"], shown["Node tổ chức"], shown["Node khác"]), ("8", "1", "1"))
+        self.assertNotIn("Node địa điểm", shown)
+        self.assertEqual(list(self.table(app, "Tên tổ chức")["Tên tổ chức"]), ["Trường THPT Ví Dụ"])
+        self.assertIn("Trấn Thành", set(self.table(app, "Tên người")["Tên người"]))
+
+    def test_a_model_that_only_knows_people_switches_the_other_kinds_off(self):
+        app = self.open()
+        self.ok(app.checkbox(key="kind_Organization").set_value(True).run())
+        app = self.ok(app.radio(key="model").set_value("gliner").run())
+        box = app.checkbox(key="kind_Organization")
+        self.assertEqual((box.disabled, box.value, app.checkbox(key="kind_Person").disabled), (True, False, False))
+        self.assertIn("chỉ tách được người", self.text(app))
+        app = self.click(app, "run")
+        self.assertNotIn("Node tổ chức", self.metrics(app))
+        self.assertEqual(self.metrics(app)["Node người"], "6")
+
+    def test_at_least_one_kind_must_stay_chosen(self):
+        app = self.open()
+        app = self.ok(app.checkbox(key="kind_Person").set_value(False).run())
+        self.assertTrue(app.button(key="run").disabled)
+        self.assertIn("ít nhất một loại", self.text(app))
+
+    def test_typed_nodes_can_be_written_to_out_for_the_grouping(self):
+        app = self.compared()
+        self.ok(app.checkbox(key="write_kind_Organization").set_value(True).run())
+        self.click(app, "build")
+        found = {n["node_type"] for n in self.ws.rows("out/nodes.jsonl")}
+        self.assertEqual(found, {"Person", "Organization", "Other"})
+        self.assertIn("1 node tổ chức", self.text(app))
+        self.ok(app.radio(key="publish_model").set_value("gliner").run())
+        self.assertTrue(app.checkbox(key="write_kind_Organization").disabled)
+
+    def test_writing_only_people_warns_when_out_has_other_kinds(self):
+        app = self.compared()
+        self.ok(app.checkbox(key="write_kind_Organization").set_value(True).run())
+        self.click(app, "build")
+        app = self.ok(app.checkbox(key="write_kind_Organization").set_value(False).run())
+        self.assertIn("sẽ bỏ", self.text(app))
 
     def test_combined_choice_on_the_main_page(self):
         app = self.open()

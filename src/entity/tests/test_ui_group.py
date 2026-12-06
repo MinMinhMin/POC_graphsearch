@@ -6,6 +6,7 @@ import io
 import json
 import unittest
 
+from src.entity import kinds
 from src.entity.__main__ import main
 from src.entity.grouping import run
 from src.entity.tests import support
@@ -20,16 +21,16 @@ APART, TOGETHER = 1.01, -1.0                # ngưỡng làm không cặp nào g
 @unittest.skipUnless(importlib.util.find_spec("streamlit") and importlib.util.find_spec("torch"),
                      "cần streamlit và torch (src/entity/requirements-ui.txt, requirements.txt)")
 class Grouping(UiCase):
-    def extracted(self):
-        code, said = self.ws.run("build")
+    def extracted(self, *types):
+        code, said = self.ws.run("build", *(["--types", *types] if types else []))
         self.assertEqual(code, 0, said)
 
-    def trained(self, merge, passed=True):
-        model = self.ws.out / "entity" / "grouping-model"
+    def trained(self, merge, passed=True, kind=kinds.PERSON):
+        model = kinds.model_dir(self.ws.out, kind)
         tiny_model(model)
         (model / "train.json").write_text(json.dumps(TRAINED), "utf-8")
         measured = MARKED | {"merge_threshold": merge, "suggest_threshold": -1.0, "test": MEASURED}
-        report = self.ws.out / "entity" / "grouping" / "eval.json"
+        report = kinds.eval_report(self.ws.out, kind)
         report.parent.mkdir(parents=True, exist_ok=True)
         report.write_text(json.dumps({"gate": {"passed": passed}, "modes": {"marked": measured}}), "utf-8")
         return model, report
@@ -74,6 +75,53 @@ class Grouping(UiCase):
         self.assertEqual(self.numbers(app), ("8", "8", "0 (0.0%)"))
         self.assertEqual(self.metrics(app)["Mô hình tìm ra được"], "83.3%")
         self.assertIn("Điểm", self.table(app, "Điểm").columns)          # cặp gợi ý của người đang xem
+
+    def chosen(self, app, kind):
+        return self.ok(app.selectbox(key="group_kind").set_value(kind).run())
+
+    def test_the_kind_to_group_is_chosen_and_goes_to_its_own_preview(self):
+        self.extracted("Person", "Organization")
+        self.trained(APART, kind="Organization")
+        app = self.open(GROUP)
+        self.assertEqual(app.selectbox(key="group_kind").value, "Person")
+        self.chosen(app, "Organization")
+        self.ok(app.selectbox(key="group_device").set_value("cpu").run())
+        app = self.click(app, "group_run")
+        preview = kinds.preview_dir(self.ws.out, "Organization")
+        self.assertTrue(all((preview / name).is_file() for name in kinds.group_files("Organization")))
+        self.assertFalse(kinds.preview_dir(self.ws.out, "Person").exists())
+        shown = self.metrics(app)
+        self.assertEqual((shown["Node tổ chức trước khi gom"], shown["Node tổ chức sau khi gom"]), ("1", "1"))
+        self.assertIn("organizations.jsonl", self.text(app))
+        self.assertNotIn("Node người trước khi gom", shown)
+
+    def test_a_grouped_kind_is_written_to_out_under_its_own_file_names(self):
+        self.extracted("Person", "Organization")
+        self.trained(APART, kind="Organization")
+        app = self.chosen(self.open(GROUP), "Organization")
+        self.ok(app.selectbox(key="group_device").set_value("cpu").run())
+        self.click(app, "group_run")
+        app = self.click(app, "group_publish")
+        names = kinds.group_files("Organization")
+        self.assertTrue(all((self.ws.out / name).is_file() for name in names))
+        self.assertFalse((self.ws.out / "persons.jsonl").exists())
+        self.assertIn(f"Đã ghi vào out/: {', '.join(names)}", self.text(app))
+
+    def test_a_kind_without_nodes_in_out_says_which_build_to_run(self):
+        self.extracted()
+        self.trained(APART, kind="Organization")
+        app = self.chosen(self.open(GROUP), "Organization")
+        self.assertTrue(app.button(key="group_run").disabled)
+        self.assertIn("build --types", self.text(app))
+
+    def test_a_kind_without_a_model_cannot_be_run(self):
+        self.extracted("Person", "Organization")
+        app = self.chosen(self.open(GROUP), "Location")
+        self.assertTrue(app.button(key="group_run").disabled)
+        self.assertIn("Chưa chạy được", self.text(app))
+        app = self.chosen(app, "Organization")
+        self.assertTrue(app.button(key="group_run").disabled)
+        self.assertIn("Chưa chạy được", self.text(app))
 
     def test_search_by_name_shows_the_nodes_of_a_person_with_the_name_marked(self):
         app = self.grouped(TOGETHER)

@@ -13,7 +13,7 @@ from pathlib import Path
 
 from contract.make_path_groups import read_jsonl
 from contract.validate import read_record_flags
-from src.entity import cache, files, models, text
+from src.entity import cache, files, kinds, models, text
 
 ROOT = Path(__file__).resolve().parents[2]
 CHUNK = 512                       # ghi cache sau mỗi lô, bị ngắt vẫn giữ phần đã tính
@@ -93,14 +93,17 @@ def run_one(name, records, flags, out_dir, cache_dir, device="auto", batch_size=
                 progress(start + len(chunk), len(missing))
         seconds = time.perf_counter() - began
     rows, persons, with_person = [], 0, 0
+    by_kind = dict.fromkeys(kinds.ORDER, 0)
     for record_id, segments in inputs.items():
         raws = [store.get(keys[value]) for _, value in segments]
+        for kind in by_kind:
+            by_kind[kind] += sum(len(models.spans_of(name, raw, kind)) for raw in raws)
         found = sum(len(models.person_spans(name, raw)) for raw in raws)
         persons += found
         with_person += bool(found)
         rows.append({"record_id": record_id, "input": input_hash(segments), "segments": raws})
     stats = {"model": name, "cache_key": models.cache_key(name), "records": len(rows), "persons": persons,
-             "records_with_person": with_person, "texts": len(keys), "cached": len(keys) - len(missing),
+             "records_with_person": with_person, "by_kind": by_kind, "texts": len(keys), "cached": len(keys) - len(missing),
              "computed": len(missing), "seconds": round(seconds, 1), "load_seconds": round(load_seconds, 1),
              "device": getattr(backend, "device", None), "vram_peak_mb": backend.peak_mb() if backend else None,
              "ram_peak_mb": _ram_peak_mb()}

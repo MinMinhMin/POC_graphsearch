@@ -17,15 +17,29 @@ def node_id(record_ids):
     return min(group)
 
 
+ENTITY_SHORTS = "pol"               # p: người, o: tổ chức, l: địa điểm (src/entity/kinds.py giữ bảng đầy đủ)
+_ENTITY_SUFFIX = re.compile(r"~[" + ENTITY_SHORTS + r"][1-9]\d*$")
+
+
 def person_node_id(record_id, number):
     """Node của người thứ number tách ra từ một bản ghi (TASK_SPLIT.md mục 2.4)."""
-    return f"{record_id}~p{number}"
+    return entity_node_id(record_id, "p", number)
+
+
+def entity_node_id(record_id, short, number):
+    """Node thứ number của loại có mã short (p, o, l) tách ra từ một bản ghi."""
+    return f"{record_id}~{short}{number}"
+
+
+def record_of_node(node_id_):
+    """record_id của một node tách ra từ bản ghi; node không có đuôi thì giữ nguyên."""
+    return _ENTITY_SUFFIX.sub("", node_id_)
 
 
 def is_node_id_of(value, record_ids):
-    """node_id hợp lệ của nhóm: record_id nhỏ nhất, hoặc node người tách ra từ bản ghi đó."""
+    """node_id hợp lệ của nhóm: record_id nhỏ nhất, hoặc node tách ra từ bản ghi đó (người, tổ chức, địa điểm)."""
     first = node_id(record_ids)
-    return value == first or re.fullmatch(re.escape(first) + r"~p[1-9]\d*", value) is not None
+    return value == first or (value.startswith(first) and _ENTITY_SUFFIX.fullmatch(value[len(first):]) is not None)
 
 
 def record_map(id_rows):

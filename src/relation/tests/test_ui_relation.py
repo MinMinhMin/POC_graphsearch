@@ -3,8 +3,9 @@ import importlib.util
 import json
 import unittest
 
+from src.entity import kinds
 from src.entity.tests.test_ui import CODES, UiCase
-from src.relation import pipeline
+from src.relation import browse, pipeline
 from src.relation.tests import support
 
 PAGE = "Quan hệ"
@@ -16,6 +17,11 @@ class Relations(UiCase):
         data, out = support.village().write(self.ws.root)
         pipeline.run(data, out, support.ROOT / "ontology", support.Scorer(), support.Jev() if send else None,
                      now=lambda: "2026-12-06T08:00:00+00:00")
+
+    def extracted_kinds(self, built=None):
+        data, out = (built or support.workplace()).write(self.ws.root)
+        pipeline.run(data, out, support.ROOT / "ontology", support.Scorer(), support.Jev(),
+                     now=lambda: "2026-12-06T08:00:00+00:00", kinds=kinds.ORDER)
 
     def html(self, app):
         return "".join(element.proto.body for element in app.get("html"))
@@ -66,6 +72,47 @@ class Relations(UiCase):
         app = self.open(PAGE)
         self.assertIn("còn 5 cặp chưa hỏi Jev", self.text(app))
         self.assertIn("Không cạnh nào khớp", self.text(app))
+
+    def test_a_run_over_several_kinds_shows_each_pair_type_and_filters_by_it(self):
+        self.extracted_kinds()
+        app = self.open(PAGE)
+        self.assertEqual(self.metrics(app), {"Cặp ứng viên": "3", "Cạnh quan hệ": "3", "Thực thể có quan hệ": "5",
+                                             "Tiền hỏi Jev (USD)": "0.0003"})
+        profiles = self.table(app, "Cặp loại node")
+        self.assertEqual(list(profiles["Cặp loại node"]), ["Người – Tổ chức", "Tổ chức – Địa điểm", "Địa điểm – Địa điểm"])
+        self.assertEqual(list(profiles["Cạnh"]), [1, 1, 1])
+        self.assertIn("chưa kiểm chứng", self.text(app))
+        self.assertEqual(len(self.table(app, "Bên thứ nhất")), 3)
+        app = self.ok(app.selectbox(key="relation_profile").set_value("Person-Organization").run())
+        edges = self.table(app, "Bên thứ nhất")
+        self.assertEqual(edges[["Bên thứ nhất", "Quan hệ", "Bên thứ hai", "Loại hai bên"]].values.tolist(),
+                         [["Hùng", "làm việc cho", "Mai Linh", "Người → Tổ chức"]])
+
+    def test_dropped_pairs_follow_the_pair_type_filter(self):
+        self.extracted_kinds(support.mixed())
+        app = self.ok(self.open(PAGE).radio(key="relation_step").set_value("gate_low").run())
+        self.assertEqual(list(self.table(app, "Điểm ở bước bỏ")["Bên A"]), ["Giang"])
+        app = self.ok(app.selectbox(key="relation_profile").set_value("Organization-Location").run())
+        self.assertIn("Không cặp nào khớp", self.text(app))
+        app = self.ok(app.selectbox(key="relation_profile").set_value("Person-Person").run())
+        self.assertEqual(list(self.table(app, "Điểm ở bước bỏ")["Bên A"]), ["Giang"])
+
+    def test_a_result_written_before_there_were_several_kinds_still_opens(self):
+        self.extracted()
+        base = pipeline.folder(self.ws.out)
+        older = {"end_a": "person_a", "end_b": "person_b", "source_end": "source_person", "target_end": "target_person"}
+        rows = [{older.get(key, key): value for key, value in row.items() if key not in ("kind_a", "kind_b", "profile")}
+                for row in browse.load(self.ws.out).rows]
+        (base / "pairs.jsonl").write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), "utf-8")
+        summary = json.loads((base / "summary.json").read_text("utf-8"))
+        for key in ("kinds", "by_profile"):
+            summary.pop(key)
+        summary["people_with_relation"] = summary.pop("entities_with_relation")
+        (base / "summary.json").write_text(json.dumps(summary), "utf-8")
+        app = self.open(PAGE)
+        self.assertEqual(self.metrics(app)["Người có quan hệ"], "6")
+        self.assertEqual(len(self.table(app, "Người thứ nhất")), 3)
+        self.assertNotIn("relation_profile", [box.key for box in app.selectbox])
 
     def test_a_new_grouping_is_pointed_out(self):
         self.extracted()

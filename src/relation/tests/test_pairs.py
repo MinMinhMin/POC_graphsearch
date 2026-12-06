@@ -1,18 +1,21 @@
 """Cặp người ứng viên: sinh từ node cùng dòng, gộp theo người, kèm đoạn văn và câu bằng chứng."""
 import unittest
 
+from src.entity.kinds import LOCATION, ORGANIZATION, PERSON
 from src.relation import pairs
-from src.relation.tests.support import DESCRIPTION, MOTHER, NAME, Data, family, record
+from src.relation.tests.support import DESCRIPTION, MOTHER, NAME, Data, family, record, workplace
+
+ALL = (PERSON, ORGANIZATION, LOCATION)
 
 
-def found(data):
-    return pairs.candidates(data.records, data.nodes, data.membership, data.id_rows)
+def found(data, **options):
+    return pairs.candidates(data.records, data.nodes, data.membership, data.id_rows, **options)
 
 
 class Candidates(unittest.TestCase):
     def test_two_people_of_a_row_make_a_pair_with_the_row_name_and_their_sentence(self):
         [pair], counts = found(family())
-        self.assertEqual((pair.person_a, pair.person_b, pair.record_id), ("p-hoan", "p-tong", "r1"))
+        self.assertEqual((pair.end_a, pair.end_b, pair.record_id), ("p-hoan", "p-tong", "r1"))
         self.assertEqual((pair.node_a, pair.node_b), (("r1~p1",), ("r1~p2",)))
         self.assertEqual(pairs.passage(pair), f"Ngọc Hoan. {MOTHER}")
         self.assertEqual((pair.name_a, pair.name_b), ("Ngọc Hoan", "Trịnh Tông"))
@@ -25,7 +28,7 @@ class Candidates(unittest.TestCase):
         data.person("p-hoan", "Ngọc Hoan", (DESCRIPTION, MOTHER))
         data.person("p-tong", "Trịnh Tông", (NAME, "Trịnh Tông"), (DESCRIPTION, MOTHER), subject=True)
         [pair], _ = found(data)
-        self.assertEqual((pair.person_a, pair.name_a, pair.name_b), ("p-tong", "Trịnh Tông", "Ngọc Hoan"))
+        self.assertEqual((pair.end_a, pair.name_a, pair.name_b), ("p-tong", "Trịnh Tông", "Ngọc Hoan"))
 
     def test_two_nodes_of_one_person_are_not_a_pair(self):
         data = Data().add(record("r1", "Ngọc Hoan", MOTHER))
@@ -71,6 +74,45 @@ class Candidates(unittest.TestCase):
         data.person("p-binh", "Bình", *((DESCRIPTION, s) for s in alone))
         [pair], _ = found(data)
         self.assertEqual(pairs.passage(pair), "Bình làm việc 1. Bình làm việc 2. An đến sau.")
+
+
+class Kinds(unittest.TestCase):
+    def test_every_row_of_the_workplace_gives_one_pair_of_its_own_profile_with_a_the_earlier_kind(self):
+        found_pairs, counts = found(workplace(), kinds=ALL)
+        self.assertEqual([(p.pair_id, p.kind_a, p.kind_b, p.profile, p.end_a, p.end_b) for p in found_pairs], [
+            ("o-mailinh|p-hung", PERSON, ORGANIZATION, "Person-Organization", "p-hung", "o-mailinh"),
+            ("l-lamha|o-tanha", ORGANIZATION, LOCATION, "Organization-Location", "o-tanha", "l-lamha"),
+            ("l-lamdong|l-lamha", LOCATION, LOCATION, "Location-Location", "l-lamdong", "l-lamha")])
+        self.assertEqual((counts["pairs"], counts["rows_with_two_entities"]), (3, 3))
+
+    def test_the_person_is_a_even_when_the_row_is_about_the_organization(self):
+        [pair, _, _] = found(workplace(), kinds=ALL)[0]
+        self.assertEqual((pair.name_a, pair.name_b, pair.node_a, pair.node_b),
+                         ("Hùng", "Mai Linh", ("w1~p1",), ("w1~o1",)))
+
+    def test_two_nodes_of_one_group_are_not_a_pair_and_a_pair_is_not_repeated_across_nodes(self):
+        data = Data().add(record("r1", "Lâm Hà", "Lâm Hà và huyện Lâm Hà gần Bảo Lộc."))
+        data.location("l-a", "Lâm Hà", (DESCRIPTION, "Lâm Hà và huyện Lâm Hà gần Bảo Lộc."))
+        data.location("l-a", "huyện Lâm Hà", (DESCRIPTION, "Lâm Hà và huyện Lâm Hà gần Bảo Lộc."))
+        data.location("l-b", "Bảo Lộc", (DESCRIPTION, "Lâm Hà và huyện Lâm Hà gần Bảo Lộc."))
+        [pair], counts = found(data, kinds=ALL)
+        self.assertEqual((pair.pair_id, pair.node_a, pair.node_b, counts["pairs"]),
+                         ("l-a|l-b", ("r1~l1", "r1~l2"), ("r1~l3",), 1))
+
+    def test_kinds_not_chosen_are_ignored_and_need_no_grouping(self):
+        data = workplace()
+        data.membership = [row for row in data.membership if "person_id" in row]
+        self.assertEqual(found(data)[0], [])
+
+    def test_a_chosen_kind_without_grouping_says_which_group_command_to_run(self):
+        data = workplace()
+        data.membership = [row for row in data.membership if "organization_id" not in row]
+        with self.assertRaisesRegex(pairs.PairError, "group --type Organization"):
+            found(data, kinds=(PERSON, ORGANIZATION))
+
+    def test_only_the_chosen_kinds_make_pairs(self):
+        found_pairs, _ = found(workplace(), kinds=(ORGANIZATION, LOCATION))
+        self.assertEqual([p.profile for p in found_pairs], ["Organization-Location", "Location-Location"])
 
 
 class Evidence(unittest.TestCase):

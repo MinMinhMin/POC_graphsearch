@@ -184,7 +184,7 @@ Danh sách đầy đủ và số lượng loại node, loại quan hệ **không
 {"record_id": "", "node_id": "", "method": "identity|rule|llm|manual", "confidence": 1.0, "reason": "", "flags": [], "role": "subject|mentioned"}
 ```
 
-Một bản ghi có thể ứng với **nhiều node**: mỗi người tách được từ `canonical_name` hoặc mô tả là một node `Person` có `node_id` dạng `<record_id>~p<số>`. Node của chính bản ghi có `node_id` là `record_id`. Mỗi bản ghi có ít nhất một dòng `id_map`. `role` cho biết node đó nói về chính bản ghi (`subject`) hay là người được nhắc (`mentioned`); thiếu `role` nghĩa là `subject`. Một bản ghi có nhiều nhất một `subject`: node `Other` của nó, hoặc người duy nhất trong `canonical_name`; `canonical_name` có từ hai người thì không có.
+Một bản ghi có thể ứng với **nhiều node**: mỗi người tách được từ `canonical_name` hoặc mô tả là một node `Person` có `node_id` dạng `<record_id>~p<số>` (tổ chức `~o<số>`, địa điểm `~l<số>`, xem mục "Tổ chức và địa điểm đã gom" dưới đây). Node của chính bản ghi có `node_id` là `record_id`. Mỗi bản ghi có ít nhất một dòng `id_map`. `role` cho biết node đó nói về chính bản ghi (`subject`) hay là người được nhắc (`mentioned`); thiếu `role` nghĩa là `subject`. Một bản ghi có nhiều nhất một `subject`: node `Other` của nó, hoặc người duy nhất trong `canonical_name`; `canonical_name` có từ hai người thì không có.
 
 `flags` ghi lỗi dữ liệu, ví dụ `name_description_mismatch` (mô tả nói về đối tượng khác với tên). Các cờ đã kiểm tra trước nằm ở mục 2.12.
 
@@ -217,6 +217,20 @@ Bước gom tìm các node `Person` cùng chỉ một người. `nodes.jsonl` v�
 - `status`: `grouped` người có từ hai node; `single` có đem so nhưng không gộp với ai; `name_only` node chỉ có cái tên nên không đem so; `test_record` node của bản ghi thử. `score` chỉ có ở `grouped`, còn lại là `null`.
 - Tên người **không duy nhất**. Không gộp theo tên.
 - Ba file này chưa có schema trong `contract/`, `contract.check` chưa kiểm.
+
+#### Tổ chức và địa điểm đã gom (nhánh `spike/multi-type`, chưa vào `main`)
+
+`entity build --types Person Organization Location` tách thêm node `Organization` (`<record_id>~o<số>`) và `Location` (`<record_id>~l<số>`); `node_types.yaml` có đủ ba loại cộng `Other`. Mỗi loại gom riêng bằng mô hình riêng (`entity group --type <loại>`), cùng ý nghĩa và cùng cách đọc như phần Người ở trên, chỉ đổi tên file và khóa:
+
+| Loại | File trong thư mục ra | Khóa nhóm |
+|---|---|---|
+| `Person` | `membership.jsonl`, `persons.jsonl`, `suggestions.jsonl`, `grouping_summary.json` | `person_id` |
+| `Organization` | `membership.organization.jsonl`, `organizations.jsonl`, `suggestions.organization.jsonl`, `grouping_summary.organization.json` | `organization_id` |
+| `Location` | `membership.location.jsonl`, `locations.jsonl`, `suggestions.location.jsonl`, `grouping_summary.location.json` | `location_id` |
+
+- Mã nhóm cũng là `node_id` nhỏ nhất của nhóm. Một loại chỉ có bốn file khi đã được gom; lệnh `group` chỉ chạy khi mô hình qua cổng đo, hoặc khi người dùng chấp nhận mô hình chưa qua cổng bằng `--accept-failed-gate`. `Organization` từng thuộc trường hợp sau (nhóm “tên khác nhau” đúng khoảng 92% trên test Wikipedia, thấp hơn mốc 95%), rồi người dùng bỏ gom vì Codex chấm trên data thật cho cặp gộp chỉ đúng 57,5% (`docs/report/multi-type.md` mục 3.1 và 4.5). Lệnh `group --type <loại> --no-merge` ghi đủ bốn file nhưng không gộp gì (mỗi node một nhóm, `grouping_summary.<loại>.json` ghi `merged: false`): `Organization` trên `out/multi` hiện ở dạng này, nên `organization_id` bằng `node_id` và không có tổ chức nào có hai node. Loại không có file gom nào thì mỗi node của nó đứng riêng.
+- Tên địa điểm và tổ chức **không duy nhất**, và mô hình gom địa điểm còn để cùng một nơi ở nhiều nhóm (tên "Việt Nam" nằm ở 2.915 nhóm, tổ chức "Bộ Giáo dục và Đào tạo" ở 11 nhóm trên data hiện tại). Truy vấn theo tên phải lấy hợp mọi nhóm cùng tên, không giả định một tên là một nhóm. Số đo: `docs/report/multi-type.md`.
+- `edges.jsonl` có thêm cạnh người – địa điểm (`born_in`, `lives_in`), địa điểm – địa điểm và tổ chức – địa điểm (`located_in`), người – tổ chức (`works_for`, `owns`, `member_of`) và tổ chức – tổ chức (`subsidiary_of`, `collaborates_with`); Trên `out/multi` hiện có 16.974 cạnh (người – tổ chức 7.884, tổ chức – tổ chức 623, tổ chức – địa điểm 2.877); cạnh có tổ chức lặp theo từng bản ghi vì tổ chức chưa gom. Codex chấm cạnh có tổ chức của lần chạy đầu (tổ chức còn gom): đúng 97,5% (người – tổ chức), 90,0% (tổ chức – tổ chức), 95,0% (tổ chức – địa điểm), nhưng tổ chức – địa điểm chỉ bắt được khoảng 5% cặp có quan hệ; 4.459 cạnh của lần chạy sau chưa chấm; số ở `docs/report/multi-type.md` mục 5. Đầu cạnh vẫn là `{"node_id": …}`; đổi sang mã nhóm theo bảng trên (tra file `membership` của loại đầu cạnh) lúc dựng graph, giống người ở mục 2.10. Loader của `feat/graph-query` cần làm bước này cho tổ chức và địa điểm; hướng dẫn hiện chỉ viết cho người (`docs/handoff/graph-query.md`).
 
 ### 2.5. `eval/relation/candidates.jsonl` (quan hệ ứng viên từ bước quét mở)
 
