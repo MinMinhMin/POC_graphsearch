@@ -1,0 +1,2 @@
+# UI thử việc trích node: .venv/bin/streamlit run src/entity/ui/app.py (chạy từ gốc repo)
+streamlit==1.68.0

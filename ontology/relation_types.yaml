@@ -1,5 +1,5 @@
-# [relation] 7 quan hệ ví dụ của POC.md. Định dạng: TASK_SPLIT.md mục 2.3.
-# Danh sách đầy đủ do feat/relation xác định sau khi quét toàn bộ data.
+# [relation] 7 quan hệ ví dụ của POC.md và 16 quan hệ người – người feat/relation đang trích. Định dạng: TASK_SPLIT.md mục 2.3.
+# 16 loại người – người lấy từ docs/ontology/relations-draft.md (dựng từ mẫu 240 cặp, chưa quét mở toàn bộ).
 - name: works_for
   origin: poc
   group: null
@@ -119,3 +119,275 @@
   extracted_by_team: false
   evidence_count: 0
   example_record_ids: []
+- name: parent_of
+  origin: data
+  group: Social
+  meaning: "source là cha hoặc mẹ của target"
+  source:
+    types: [Person]
+    domain: People & Lifestyle
+  target:
+    types: [Person]
+    domain: People & Lifestyle
+  inverse: "con của"
+  symmetric: false
+  constraints: ["Tối đa một cha ruột và một mẹ ruột", "Không có cạnh chiều ngược giữa cùng cặp", "Không tạo vòng tổ tiên", "Không cùng lúc là vợ chồng hay anh chị em"]
+  attributes: [role, start_date, end_date]
+  extracted_by_team: true
+  evidence_count: 276
+  example_record_ids: [00928e00-5491-44dc-b469-c46024706b2b, 00bd09a9-83fe-429f-9e29-a6981cf6eea2, 00ff9a92-29fa-4d1a-9ba1-5c7ed56fba04]
+- name: spouse_of
+  origin: data
+  group: Social
+  meaning: "vợ chồng"
+  source:
+    types: [Person]
+    domain: People & Lifestyle
+  target:
+    types: [Person]
+    domain: People & Lifestyle
+  inverse: "chính nó"
+  symmetric: true
+  constraints: ["Không cùng lúc là cha mẹ – con hay anh chị em ruột", "Một người được có nhiều vợ hoặc chồng"]
+  attributes: [role, start_date, end_date]
+  extracted_by_team: true
+  evidence_count: 134
+  example_record_ids: [00ff9a92-29fa-4d1a-9ba1-5c7ed56fba04, 01309444-3c2d-4caf-8f52-374d6692c71c, 0134613a-f8e4-4288-900a-306d85295721]
+- name: partner_of
+  origin: data
+  group: Social
+  meaning: "người yêu, cặp đôi chưa nói là vợ chồng"
+  source:
+    types: [Person]
+    domain: People & Lifestyle
+  target:
+    types: [Person]
+    domain: People & Lifestyle
+  inverse: "chính nó"
+  symmetric: true
+  constraints: ["Không cùng lúc là cha mẹ – con hay anh chị em ruột"]
+  attributes: [role, start_date, end_date]
+  extracted_by_team: true
+  evidence_count: 8
+  example_record_ids: [281f0610-1132-4308-b058-7a85cfe0fb17, 3073b49e-c034-4682-98ca-0a32c2d20bea, 3a57c9fe-eff6-4c78-8907-630448fc33a6]
+- name: sibling_of
+  origin: data
+  group: Social
+  meaning: "anh chị em"
+  source:
+    types: [Person]
+    domain: People & Lifestyle
+  target:
+    types: [Person]
+    domain: People & Lifestyle
+  inverse: "chính nó"
+  symmetric: true
+  constraints: ["Không cùng lúc là cha mẹ – con"]
+  attributes: [role, start_date, end_date]
+  extracted_by_team: true
+  evidence_count: 98
+  example_record_ids: [01309444-3c2d-4caf-8f52-374d6692c71c, 0225e8f3-695b-4ee6-91b7-67e241239737, 0380b5aa-4250-4e66-bdaa-b026ed302c6b]
+- name: relative_of
+  origin: data
+  group: Social
+  meaning: "họ hàng khác; source là bề trên"
+  source:
+    types: [Person]
+    domain: People & Lifestyle
+  target:
+    types: [Person]
+    domain: People & Lifestyle
+  inverse: "họ hàng bề dưới của"
+  symmetric: false
+  constraints: ["Cần role", "Không dùng khi đã là cha mẹ – con, vợ chồng hoặc anh chị em"]
+  attributes: [role, start_date, end_date]
+  extracted_by_team: true
+  evidence_count: 34
+  example_record_ids: [07df319b-1597-43af-b603-cc78300f6537, 141f80db-2f9d-4817-8fe4-aed8dd826542, 1cf9fbb5-223f-48fa-b73e-fb127fb3b751]
+- name: friend_of
+  origin: data
+  group: Social
+  meaning: "bạn bè, bạn học, kết nghĩa"
+  source:
+    types: [Person]
+    domain: People & Lifestyle
+  target:
+    types: [Person]
+    domain: People & Lifestyle
+  inverse: "chính nó"
+  symmetric: true
+  constraints: []
+  attributes: [role, start_date, end_date]
+  extracted_by_team: true
+  evidence_count: 13
+  example_record_ids: [00c9386f-12c9-4e3d-b7c3-179be9366a79, 01a0074a-953f-4d24-8af4-8058d536219b, 55d222a7-1c2b-4817-aa98-bf4c4d2d1507]
+- name: mentor_of
+  origin: data
+  group: Social
+  meaning: "source dạy, huấn luyện, truyền nghề cho target"
+  source:
+    types: [Person]
+    domain: People & Lifestyle
+  target:
+    types: [Person]
+    domain: People & Lifestyle
+  inverse: "học trò của"
+  symmetric: false
+  constraints: ["Không có cạnh chiều ngược giữa cùng cặp"]
+  attributes: [role, start_date, end_date]
+  extracted_by_team: true
+  evidence_count: 67
+  example_record_ids: [00ad92fb-b8f2-4c5a-9584-e9f82c9ff62b, 010e0d29-666a-4544-9c02-affcfc063d7f, 012394e8-0cfc-4477-a7f8-8bd6d834034e]
+- name: superior_of
+  origin: data
+  group: Organizational
+  meaning: "source là vua, chỉ huy, cấp trên, quản lý của target"
+  source:
+    types: [Person]
+    domain: People & Lifestyle
+  target:
+    types: [Person]
+    domain: People & Lifestyle
+  inverse: "phục vụ dưới quyền"
+  symmetric: false
+  constraints: ["Cần câu nói rõ phục vụ, chỉ huy hoặc quản lý", "Không hai chiều trong cùng thời gian"]
+  attributes: [role, start_date, end_date]
+  extracted_by_team: true
+  evidence_count: 248
+  example_record_ids: [00ad1b26-5b06-426e-b66a-16101139e52d, 00ce5d3c-b314-4413-80d8-807ce031b458, 010e0d29-666a-4544-9c02-affcfc063d7f]
+- name: successor_of
+  origin: data
+  group: Organizational
+  meaning: "source kế vị, kế nhiệm target"
+  source:
+    types: [Person]
+    domain: People & Lifestyle
+  target:
+    types: [Person]
+    domain: People & Lifestyle
+  inverse: "tiền nhiệm của"
+  symmetric: false
+  constraints: ["Cần câu nói rõ kế vị, kế nhiệm hoặc truyền ngôi", "Không tạo vòng với cùng role"]
+  attributes: [role, start_date, end_date]
+  extracted_by_team: true
+  evidence_count: 21
+  example_record_ids: [026ad85f-284d-4406-9482-453cfabe2e16, 0506d8ea-1387-46c5-a328-3a312b8e915a, 06a9e820-26dd-4e66-87b5-c6deba43e569]
+- name: same_group_as
+  origin: data
+  group: Organizational
+  meaning: "cùng một nhóm, đội, hoặc danh xưng tập thể được nêu tên"
+  source:
+    types: [Person]
+    domain: People & Lifestyle
+  target:
+    types: [Person]
+    domain: People & Lifestyle
+  inverse: "chính nó"
+  symmetric: true
+  constraints: ["Cần role là tên nhóm hoặc danh xưng; danh sách không tên thì không tính"]
+  attributes: [role, start_date, end_date]
+  extracted_by_team: true
+  evidence_count: 139
+  example_record_ids: [00cb60e9-bb15-4635-a91f-5ef9cceda6ba, 041a046c-268b-44fa-9893-2ad1612182c4, 07f6516a-f67d-4e28-86db-2a2770d63d3a]
+- name: collaborates_with
+  origin: data
+  group: Production
+  meaning: "cùng làm một hoạt động hay tác phẩm"
+  source:
+    types: [Person]
+    domain: People & Lifestyle
+  target:
+    types: [Person]
+    domain: People & Lifestyle
+  inverse: "chính nó"
+  symmetric: true
+  constraints: ["Hai người làm chung với nhau; cùng hợp tác với người thứ ba thì không tính"]
+  attributes: [role, start_date, end_date]
+  extracted_by_team: true
+  evidence_count: 156
+  example_record_ids: [01cbb531-c8df-4566-adb2-671e675ad919, 023b73f0-8275-486e-9037-08c53cc27b4d, 02eac389-1656-4ebf-a9bc-dec30024975d]
+- name: performs_work_of
+  origin: data
+  group: Production
+  meaning: "source hát, diễn, phổ nhạc, viết tặng gắn với tác phẩm hoặc con người target"
+  source:
+    types: [Person]
+    domain: People & Lifestyle
+  target:
+    types: [Person]
+    domain: People & Lifestyle
+  inverse: "được thể hiện bởi"
+  symmetric: false
+  constraints: []
+  attributes: [role, start_date, end_date]
+  extracted_by_team: true
+  evidence_count: 50
+  example_record_ids: [026f0684-95b4-4f3d-96b8-b702f0a2fb9e, 04ac94c8-7f21-4d8c-9fc0-decdb64648d3, 05dbb1e1-67a4-4730-81f8-b827a660fa57]
+- name: portrays
+  origin: data
+  group: Production
+  meaning: "source đóng vai nhân vật target"
+  source:
+    types: [Person]
+    domain: People & Lifestyle
+  target:
+    types: [Person]
+    domain: People & Lifestyle
+  inverse: "được đóng bởi"
+  symmetric: false
+  constraints: ["Target là nhân vật được đóng, không gộp với diễn viên"]
+  attributes: [role, start_date, end_date]
+  extracted_by_team: true
+  evidence_count: 81
+  example_record_ids: [009a0c60-fc71-468b-9889-dd3c1358af6d, 00c9386f-12c9-4e3d-b7c3-179be9366a79, 010ec5cc-04a3-438c-8bd4-169d78042616]
+- name: business_partner_of
+  origin: data
+  group: Business
+  meaning: "cùng sáng lập, đầu tư, làm ăn"
+  source:
+    types: [Person]
+    domain: People & Lifestyle
+  target:
+    types: [Person]
+    domain: People & Lifestyle
+  inverse: "chính nó"
+  symmetric: true
+  constraints: []
+  attributes: [role, start_date, end_date]
+  extracted_by_team: true
+  evidence_count: 4
+  example_record_ids: [0277cc2b-81ef-44f2-8963-711f7d190583, 10fbe25d-921a-4963-b5b1-3b15bee00aa2, 70c472fb-f658-43ee-b0d5-6ed57337ac10]
+- name: confronts
+  origin: data
+  group: Event
+  meaning: "source đánh bại, giết, ám sát, tranh tài với target"
+  source:
+    types: [Person]
+    domain: People & Lifestyle
+  target:
+    types: [Person]
+    domain: People & Lifestyle
+  inverse: "bị đối đầu bởi"
+  symmetric: false
+  constraints: []
+  attributes: [role, start_date, end_date]
+  extracted_by_team: true
+  evidence_count: 35
+  example_record_ids: [04b881c9-6b8e-4da2-b62b-6e7829d18ef3, 0506d8ea-1387-46c5-a328-3a312b8e915a, 05418f52-4580-46ca-aa16-e7fb21b014a0]
+- name: co_involved_with
+  origin: data
+  group: Event
+  meaning: "cùng dính tới một vụ việc được nêu rõ"
+  source:
+    types: [Person]
+    domain: People & Lifestyle
+  target:
+    types: [Person]
+    domain: People & Lifestyle
+  inverse: "chính nó"
+  symmetric: true
+  constraints: ["Cần role là tên vụ việc"]
+  attributes: [role, start_date, end_date]
+  extracted_by_team: true
+  evidence_count: 39
+  example_record_ids: [013530c8-b1ee-409c-b328-1cfb09ebd235, 02231df0-6255-4b75-9e72-7de1b6538a1e, 065852fb-12ed-4653-a0c0-e899af843aff]

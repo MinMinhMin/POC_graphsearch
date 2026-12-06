@@ -1,0 +1,10 @@
+# [entity] Thư viện phần model cục bộ (không bắt buộc: build --no-model chạy không cần).
+# CPU: thêm --extra-index-url https://download.pytorch.org/whl/cpu
+-r requirements.txt
+torch==2.15.0
+transformers==5.22.2
+gliner==0.2.30
+sentencepiece==0.2.3
+tiktoken==0.14.0
+protobuf==7.36.2
+safetensors==0.8.0

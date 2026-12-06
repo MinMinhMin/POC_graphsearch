@@ -1,23 +1,19 @@
 record_id,flags,node_type,reason
-000226a9-924e-4c51-9831-d20b6f624e0a,,Event,"vụ án / vụ việc có tên riêng (cùng thực thể: G:0fc17793, G:26c7f6e3, G:bd161cf7)"
+000226a9-924e-4c51-9831-d20b6f624e0a,,Other,"vụ án / vụ việc có tên riêng (cùng thực thể: G:0fc17793, G:26c7f6e3, G:bd161cf7)"
 0053fe5b-2cc1-43c4-aeaf-cd60f2567de7,name_noise,,lặp chữ 'Trường Trường'
-00684733-91f4-4b41-a28e-ed63434f3817,name_description_mismatch,,mô tả nói về Khải Định
 00dcd8fd-7ed0-408f-96a5-c553d90cdf6f,test_record,,tên có dấu hiệu dữ liệu thử hoặc placeholder
-0249c1b6-c4fe-415f-b829-22fa314678d6,,Organization,"đơn vị / cơ quan quân đội (cùng thực thể: G:ae522100, G:ed555216)"
+0249c1b6-c4fe-415f-b829-22fa314678d6,,Other,"đơn vị / cơ quan quân đội (cùng thực thể: G:ae522100, G:ed555216)"
 02786a84-e386-4bd8-b7ac-87e94a181ff6,name_noise,,lặp chữ 'Trường Trường'
 0410c46d-229d-4062-b1e5-232c1daf8865,name_noise,,ghi chú biên tập lọt vào tên
-0455e52f-dba1-457c-95b5-9e909e1e8c6f,,Organization,"đơn vị / cơ quan quân đội (cùng thực thể: G:0f381eca, G:631bf2fb, G:a3b5e327)"
-045d0530-12f1-46bb-a9cf-fda3d19b8581,name_noise,,ghi chú biên tập lọt vào tên
-045dc55c-f73b-4c31-965e-868794a0dc31,,Organization,đơn vị / cơ quan quân đội (cùng thực thể: G:1bd35247)
-04ad2472-ab99-4431-92d9-2353a863ba87,,Company,công ty bảo vệ
+0455e52f-dba1-457c-95b5-9e909e1e8c6f,,Other,"đơn vị / cơ quan quân đội (cùng thực thể: G:0f381eca, G:631bf2fb, G:a3b5e327)"
+045dc55c-f73b-4c31-965e-868794a0dc31,,Other,đơn vị / cơ quan quân đội (cùng thực thể: G:1bd35247)
+04ad2472-ab99-4431-92d9-2353a863ba87,,Other,công ty bảo vệ
 04ecdcf6-587a-47fa-bec7-58f3b75eca3a,name_noise,,ghi chú biên tập lọt vào tên
 05103059-62e7-411d-9e19-7f460d940cc4,name_noise,,lặp chữ 'Trường Trường'
 05514076-0252-47b6-bbb1-41fb50f98ae4,name_noise,,ghi chú biên tập lọt vào tên
-057130a5-4646-4246-9852-ca0e77ac2777,name_noise,,ghi chú biên tập lọt vào tên
 066475af-b211-4747-803d-27eeb29318e9,name_noise,,lặp chữ 'Trường Trường'
 06b7accc-b72f-4879-8a74-4e82a43772d6,name_noise,,lặp chữ 'Trường Trường'
 0702b730-d07a-40db-9ce7-bb913237e0b4,name_noise,,ghi chú biên tập lọt vào tên
-077ede5e-0cb7-4d4f-8cf6-c73a95872480,composite_name,,tên ghép công ty và người
 07abf276-f086-45bf-a7f9-74bcefc23f26,name_noise,,ghi chú biên tập lọt vào tên
 08850000-30d3-4ed3-aeeb-3ed6e8874523,name_noise,,ghi chú biên tập lọt vào tên
 08a4b7cd-8db7-41a1-bab3-3df28a25be90,name_noise,,ghi chú biên tập lọt vào tên
@@ -28,64 +24,50 @@ record_id,flags,node_type,reason
 0a7c1d33-163b-41c4-9ddb-e66a42a5e03c,name_description_mismatch,,mô tả nói về Nguyên Ngọc
 0a7fa9f3-49a6-45a7-938e-717b85c64e07,name_noise,,ghi chú biên tập lọt vào tên
 0ae41868-eef0-4b42-948d-af36c84f01cb,name_description_mismatch,,mô tả nói về Phạm Thị Huệ
-0bd230bd-5bd0-4944-bfa1-13e083f96041,name_noise,,ghi chú biên tập lọt vào tên
 0d263b28-5572-42b7-8498-49f1ce472f17,name_noise,,ghi chú biên tập lọt vào tên
 0d775540-7afc-4462-acef-60d13a601379,name_noise,,lặp chữ 'Trường Trường'
 0e277b60-c32e-4dab-9dbd-bc114eaa3ca2,name_noise,,ghi chú biên tập lọt vào tên
 0e9638d2-7c8b-4dde-bb8d-2975de46f39e,name_noise,,ghi chú biên tập lọt vào tên
 0eab5537-3701-4734-9947-7cba1fb75f0e,name_noise,,ghi chú biên tập lọt vào tên
-0f3ac0c9-c1c3-4ecf-8d1a-afa24f36400d,name_noise,,ghi chú biên tập lọt vào tên
-0f567fd0-0088-4e40-8d57-398ea10e405a,name_description_mismatch,,mô tả nói về Đại học Sư phạm TP.HCM
 0f76a2bb-50fc-462f-9461-f4606955661e,name_noise,,lặp chữ 'Trường Trường'
 105828ce-d487-43c2-ac3b-9f353246ff14,name_noise,,lặp chữ 'Trường Trường'
-106f9886-7463-474a-ba59-d46c587e9a16,name_noise,,ghi chú biên tập lọt vào tên
 110ec3ad-ecf5-4fe2-9948-0e666dc380f0,name_noise,,ký tự Cyrillic trộn trong tên Latin
-11367fe6-a07a-4160-ac45-c9de20764129,name_noise,,ghi chú biên tập lọt vào tên
 11d2c3ad-7645-436e-85d4-e03df202adef,name_noise,,ghi chú biên tập lọt vào tên
 120594bf-71c4-4577-a102-4f09dde85e2f,name_noise,,lặp chữ 'Trường Trường'
 12e4fc9c-cf59-4465-b323-2ef98a21da31,name_noise,,ghi chú biên tập lọt vào tên
-12f786c2-10e0-4d8b-a8d7-a9f2327a1513,,Organization,"đơn vị / cơ quan quân đội (cùng thực thể: G:1641ec27, G:7ffc7447, G:e3d75d81)"
+12f786c2-10e0-4d8b-a8d7-a9f2327a1513,,Other,"đơn vị / cơ quan quân đội (cùng thực thể: G:1641ec27, G:7ffc7447, G:e3d75d81)"
 1392c5b4-145c-4bcd-bb32-e9f56fd8cf9d,name_noise,,ghi chú biên tập lọt vào tên
 13c52baf-66c0-45e1-b3be-4d084722ddd0,name_noise,,ghi chú biên tập lọt vào tên
-13ed808e-963b-4fd8-8f6e-aa236579204c,,Organization,"đơn vị / cơ quan quân đội (cùng thực thể: G:9796ae28, G:9e01703f)"
-1410ebb4-b50e-4344-af04-14e92141f8b5,,Company,"hãng vận tải / nền tảng gọi xe (cùng thực thể: E:3adf63ba, E:6e673574, E:efd17e16)"
+13ed808e-963b-4fd8-8f6e-aa236579204c,,Other,"đơn vị / cơ quan quân đội (cùng thực thể: G:9796ae28, G:9e01703f)"
+1410ebb4-b50e-4344-af04-14e92141f8b5,,Other,"hãng vận tải / nền tảng gọi xe (cùng thực thể: E:3adf63ba, E:6e673574, E:efd17e16)"
 15c185c0-227a-46c9-aa4e-16b456b2df99,composite_name,,tên ghép công ty và người
 16614e20-5c17-4fd2-8092-2da7ca1a459f,name_noise,,ghi chú biên tập lọt vào tên
 173dcf1a-9f1b-4467-b053-fe251cb512d0,name_noise,,ghi chú biên tập lọt vào tên
 17773d1c-29a3-4862-96d2-0200ef37cb05,name_description_mismatch,,mô tả nói về hệ chữ Kana tiếng Nhật
-18079403-a4ee-4142-a944-f8819c9fd27a,name_noise,,ghi chú biên tập lọt vào tên
 18e63304-5512-40c9-9580-502e55adb4c3,name_noise,,ghi chú biên tập lọt vào tên
 18fb2d4b-a966-428c-b7d2-751b7a43954f,name_noise,,ghi chú biên tập lọt vào tên
 1a52f620-afce-4a6c-b238-356d0171084c,name_description_mismatch,,mô tả nói về khí khổng (sinh học)
-1ad9d146-805f-45ec-8148-fbe32a4c95e7,name_description_mismatch,,mô tả nói về thương hiệu dược mỹ phẩm
 1b3c79da-5a90-4760-b9fa-434b4aa87265,name_noise,,ký tự Cyrillic trộn trong tên Latin
 1bc24eae-a90c-4496-9932-5bbc2892960c,name_noise,,lặp chữ 'Trường Trường'
 1ebf2fcf-4d2c-4d27-a665-f27dfd70bf01,name_description_mismatch,,mô tả nói về doanh nghiệp kim loại (tên ghi là ban nhạc)
-1f00f1ae-e114-4471-b50a-e2e2102588b2,name_description_mismatch,,mô tả là chữ ký thảo luận wiki
-1f9b3f5f-3413-447d-9391-366663ffe3c2,,Organization,"đơn vị / cơ quan quân đội (cùng thực thể: G:6591af8b, G:8a928cc1)"
-1fe458a7-1a72-4a2c-887c-ba2b97e6029e,,Company,công ty bảo vệ
-205001b5-65a8-4d24-9aa2-0f76d831dbc8,,Organization,"đơn vị / cơ quan quân đội (cùng thực thể: G:27c55dee, G:894b2f2a)"
+1f9b3f5f-3413-447d-9391-366663ffe3c2,,Other,"đơn vị / cơ quan quân đội (cùng thực thể: G:6591af8b, G:8a928cc1)"
+1fe458a7-1a72-4a2c-887c-ba2b97e6029e,,Other,công ty bảo vệ
+205001b5-65a8-4d24-9aa2-0f76d831dbc8,,Other,"đơn vị / cơ quan quân đội (cùng thực thể: G:27c55dee, G:894b2f2a)"
 2050f1ef-b62b-490b-92b1-698566c604fc,name_noise,,ghi chú biên tập lọt vào tên
 20d14a61-d8a2-4e0d-84b5-aed9eb26167e,name_noise,,ghi chú biên tập lọt vào tên
 20eee4d1-20b2-4688-bd73-c20d1d89b547,name_description_mismatch,,mô tả nói về Lê Thanh Thuý
 21b59221-dec8-40af-b04d-f2ef5ee981d7,name_noise,,ghi chú biên tập lọt vào tên
-21e7988f-ce75-455a-87da-f22e56088146,,Organization,"đơn vị / cơ quan quân đội (cùng thực thể: G:3b657cbc, G:f3ad609e)"
+21e7988f-ce75-455a-87da-f22e56088146,,Other,"đơn vị / cơ quan quân đội (cùng thực thể: G:3b657cbc, G:f3ad609e)"
 223e194d-e62f-43d9-9a15-e6a3f7759cd9,name_noise,,ghi chú biên tập lọt vào tên
-2326dfb9-da87-4c30-b0c7-4021a906a526,name_description_mismatch,,mô tả nói về Lê Dư
-23d1f1a0-6faa-4f44-bbfd-81b5b1b8cdc8,name_noise,,ghi chú biên tập lọt vào tên
 246cf558-f9dc-4e54-a246-ab57c1b987be,name_noise,,lặp chữ 'Trường Trường'
 24810100-71d9-4a76-8ed7-fda899d85f6a,name_noise,,lặp chữ 'Trường Trường'
-250c3eef-1ffc-458e-b85d-081ba4743389,name_noise,,ghi chú biên tập lọt vào tên
-26078b02-a476-4468-82c8-100b86f6b5f0,name_noise,,ghi chú biên tập lọt vào tên
 2779689a-600c-48d5-9461-033c9893c598,name_noise,,ghi chú biên tập lọt vào tên
 27b5f416-62a0-4c52-8295-b3669acbba4f,name_description_mismatch,,mô tả nói về Gia Cát Lượng
 2845d146-894a-494c-bdd0-961b64f163a5,name_noise,,ghi chú biên tập lọt vào tên
-288033c2-0847-4355-b513-8436ad3ba60a,,Event,đám cưới của người nổi tiếng (sự kiện) (cùng thực thể: G:acb1d6f7)
+288033c2-0847-4355-b513-8436ad3ba60a,,Other,đám cưới của người nổi tiếng (sự kiện) (cùng thực thể: G:acb1d6f7)
 289c22b1-ff9d-4324-b6fd-b6ecb88843b3,name_noise,,ghi chú biên tập lọt vào tên
-28dd3ff1-125f-4a9b-a187-6e88099d51e6,name_noise,,ghi chú biên tập lọt vào tên
 29b70797-67b7-4d6b-af1b-acbf12446684,name_noise,,ghi chú biên tập lọt vào tên
 29dbc4b4-5b6d-4c10-bc45-8d8bd927747c,name_noise,,ký tự Cyrillic trộn trong tên Latin
-2a2ec6f1-483e-4c52-b326-5908a1d17db1,name_noise,,ghi chú biên tập lọt vào tên
 2a61ca63-5420-4c41-8b4b-c296a1f23741,name_noise,,ghi chú biên tập lọt vào tên
 2cea9dcf-57d3-496e-b677-5881a95fa739,name_description_mismatch,,mô tả nói về Nguyễn Thị Huyền
 2e026f73-e3d8-43df-ae88-54cccb09d3c3,name_noise,,ghi chú biên tập lọt vào tên
@@ -100,146 +82,107 @@ record_id,flags,node_type,reason
 31716d22-7f4f-49f0-acc7-b0a6fdd98244,name_noise,,ghi chú biên tập lọt vào tên
 32e3129b-8df9-4113-8139-ae9fe9dfda04,name_noise,,ký tự Cyrillic trộn trong tên Latin
 332c0932-8e90-4110-9cb9-c893084f6519,name_noise,,ghi chú biên tập lọt vào tên
-339f366b-f729-402f-b5da-4f9dc4f0cf7a,name_noise,,ghi chú biên tập lọt vào tên
-340fa7b0-1534-41b3-bb64-040bd3e63ca4,,Company,công ty bảo vệ
+340fa7b0-1534-41b3-bb64-040bd3e63ca4,,Other,công ty bảo vệ
 343bd66e-5c8c-4474-b530-80d2635a9e20,name_noise,,ghi chú biên tập lọt vào tên
-34dd9355-8b52-447d-adf1-5ed9626b99ea,,Organization,"đơn vị / cơ quan quân đội (cùng thực thể: G:374d1a9f, G:63b4a282, G:f3b3f9d0)"
+34dd9355-8b52-447d-adf1-5ed9626b99ea,,Other,"đơn vị / cơ quan quân đội (cùng thực thể: G:374d1a9f, G:63b4a282, G:f3b3f9d0)"
 351afd9b-106f-49cc-96ab-41d8cdb2ddf4,name_noise,,lặp chữ 'Trường Trường'
-355993cc-b6b0-4e5e-932c-cee2860a458b,name_noise,,ghi chú biên tập lọt vào tên
-3584c477-0b76-470a-a1af-67562491fc87,,Organization,"đơn vị / cơ quan quân đội (cùng thực thể: G:0d9c12ff, G:318fe27a, G:9b90ac7a)"
+3584c477-0b76-470a-a1af-67562491fc87,,Other,"đơn vị / cơ quan quân đội (cùng thực thể: G:0d9c12ff, G:318fe27a, G:9b90ac7a)"
 359b2b52-0a36-461a-b4f9-25b1cb7a4c83,composite_name,,tên ghép công ty và người
 35de364a-9c93-4856-ab78-6688fb1d2097,name_noise,,lặp chữ 'Trường Trường'
-366fb9d3-20a6-4a6a-95e2-7dd0eb441e2c,name_noise,,ghi chú biên tập lọt vào tên
 36f1441d-3f8f-4d33-9023-c9257fd9ff03,name_description_mismatch,,mô tả nói về công ty Asia Entertainment
 36f1ef29-14b3-48ef-8495-caa185f49b11,name_noise,,lặp chữ 'Trường Trường'
 37ab97c9-dde2-40a0-a009-132d867c10ca,name_noise,,lặp chữ 'Trường Trường'
 3ae1e329-213b-4d88-950a-c8811f0d71ab,name_noise,,ghi chú biên tập lọt vào tên
-3c4b3854-21a3-4c48-892a-4b9c7f30fdf4,name_description_mismatch,,mô tả nói về Ngọc Hạ
 3ccaa06f-0264-45e7-8832-e58f5b3d339d,name_noise,,ghi chú biên tập lọt vào tên
-3cd749a4-f0d5-4057-91be-f50af9f3d252,composite_name,,tên ghép công ty và người
-3d7e1489-078a-4a1c-9350-23a88d937f91,,Organization,đơn vị / cơ quan quân đội (cùng thực thể: G:46761a08)
 3dc4d321-527c-45f9-b555-166b741c0987,name_noise,,ghi chú biên tập lọt vào tên
 3e10ed8a-7a0a-48e5-8436-3e415899e6ed,composite_name,,tên ghép công ty và người
 3eabc6ce-0d58-4844-ba42-ae6cc8862e6a,name_description_mismatch,,mô tả nói về Trần Hào
-3eb88b79-8c53-4a6c-8ba2-5f7ade345fb9,name_noise,,ghi chú biên tập lọt vào tên
 3fd67e75-41bd-47a4-9b96-0079dbf014e2,name_noise,,mã số lọt vào tên
 402a92a5-9cc5-41d0-899e-7b0f2919e619,name_noise,,ký tự Cyrillic trộn trong tên Latin
-40583e7f-315c-4a19-bfae-5126f1760e64,name_noise,,ký tự Cyrillic trộn trong tên Latin
 40916d58-c462-4a55-a52a-65e87ffbd19d,name_noise,,lặp chữ 'Trường Trường'
 436ca1d7-45e0-4126-a975-811c9bbc474a,name_noise,,ghi chú biên tập lọt vào tên
-442081b6-31bc-43f8-a9b4-b0f8add7a1ff,,Organization,"đơn vị / cơ quan quân đội (cùng thực thể: G:cf6e9e44, G:f0c8c73b)"
+442081b6-31bc-43f8-a9b4-b0f8add7a1ff,,Other,"đơn vị / cơ quan quân đội (cùng thực thể: G:cf6e9e44, G:f0c8c73b)"
 44d10a02-f4b1-437f-bb9c-7fde381342ed,name_noise,,ghi chú biên tập lọt vào tên
 44ef5d9b-6031-4d87-a374-84e369aac1bf,name_noise,,ghi chú biên tập lọt vào tên
 4506638e-bb81-4260-b014-5e1015063bd2,name_noise,,ghi chú biên tập lọt vào tên
-455c3cc6-3542-49aa-a7a1-fb9d7a776d11,name_noise,,ghi chú biên tập lọt vào tên
-46473bec-71ef-4c24-b42a-572c003a39ed,name_noise,,ghi chú biên tập lọt vào tên
 47418406-e30e-4d01-9508-286802296220,name_noise,,ghi chú biên tập lọt vào tên
 47b025bd-ac14-46b4-9e22-dcb79ce71268,name_noise,,ghi chú biên tập lọt vào tên
 47d8ccbe-92eb-4d11-b72c-1a4319cbe1b7,name_noise,,lặp chữ 'Trường Trường'
 49487522-5ee5-4156-a815-c058fefeb8f8,name_noise,,lặp chữ 'Trường Trường'
 4951b80f-39dc-40c7-8abd-9da3151fd624,name_noise,,lặp chữ 'Trường Trường'
-4962d1b5-9bbe-4645-83c3-c28e401dd21b,,Organization,"đơn vị / cơ quan quân đội (cùng thực thể: G:1e752c25, G:2bf9eaa7, G:52142fb8)"
+4962d1b5-9bbe-4645-83c3-c28e401dd21b,,Other,"đơn vị / cơ quan quân đội (cùng thực thể: G:1e752c25, G:2bf9eaa7, G:52142fb8)"
 49768595-a300-4dca-a51b-70c9109c45c7,name_noise,,ghi chú biên tập lọt vào tên
 499b6818-0b7b-470e-a5e1-2f7ae7b39476,name_noise,,lặp chữ 'Trường Trường'
-49d8f769-6499-4603-8db1-d0d5b72bd390,,Organization,"đơn vị / cơ quan quân đội (cùng thực thể: G:8f4cae1a, G:eda0f3cf)"
-4a847e5d-12cf-4539-884b-69756f05900b,name_noise,,ghi chú biên tập lọt vào tên
+49d8f769-6499-4603-8db1-d0d5b72bd390,,Other,"đơn vị / cơ quan quân đội (cùng thực thể: G:8f4cae1a, G:eda0f3cf)"
 4b10176c-8e43-4dfb-ab66-32a932ada57f,name_noise,,lặp chữ 'Trường Trường'
 4b206f68-3afd-424c-8c04-360ae0bd1923,name_noise,,lặp chữ 'Trường Trường'
-4bc8830d-9ac9-401f-8b32-4ce1bd65aa39,name_description_mismatch,,mô tả nói về tập đoàn THACO
 4c5179c6-f26d-4774-985c-748464b608b4,name_description_mismatch,,mô tả nói về Hồ Văn Mười
 4e39700a-bb0b-4cca-9743-d81577ec1807,name_noise,,ghi chú biên tập lọt vào tên
 4e9a7d3b-f4e5-4469-81e3-87579468408e,name_description_mismatch,,mô tả nói về bài viết về làng xã / dòng họ
-4efd6cc4-aa49-4d82-a8e9-d2e9d251ebb3,name_noise,,ghi chú biên tập lọt vào tên
-4f564c21-a89a-4b1e-9b7a-fa5a586623f0,name_noise,,ghi chú biên tập lọt vào tên
 50ee2382-096d-4fc6-b9a2-c353ce2b212f,name_noise,,ghi chú biên tập lọt vào tên
-51125408-c0e2-4192-9811-255474fb5600,,Event,chương trình / chiến dịch / phong trào có tên (cùng thực thể: G:aec23e95)
+51125408-c0e2-4192-9811-255474fb5600,,Other,chương trình / chiến dịch / phong trào có tên (cùng thực thể: G:aec23e95)
 515d0b99-421a-40c2-bb51-b2dfff93238d,name_noise,,ghi chú biên tập lọt vào tên
 51829d4d-4b38-4338-9107-faf550cce157,name_noise,,lặp chữ 'Trường Trường'
-518868fc-d61b-4175-82ec-863e93a9cd47,composite_name,,tên ghép công ty và người
 527ceb6c-4a72-4241-afa9-a8247cb1bfb8,name_noise,,ghi chú biên tập lọt vào tên
 52ce0048-9267-43e1-9a8a-7bc320399258,name_noise,,lặp chữ 'Trường Trường'
 536ef109-6a3b-439f-9d2c-ba779d6dbce7,name_noise,,ghi chú biên tập lọt vào tên
-53889ced-0552-44a0-9519-7b8756f5b0d5,name_noise,,ghi chú biên tập lọt vào tên
-53b74eb7-38dd-4f83-9c3d-6c47015f57a3,,Organization,"đơn vị / cơ quan quân đội (cùng thực thể: G:05e91206, G:628f407a)"
-53c58397-cfba-4151-a9ae-41c11448838c,name_noise,,ghi chú biên tập lọt vào tên
-53fa9eeb-0f65-4f87-b596-ca9222205892,name_noise,,ghi chú biên tập lọt vào tên
+53b74eb7-38dd-4f83-9c3d-6c47015f57a3,,Other,"đơn vị / cơ quan quân đội (cùng thực thể: G:05e91206, G:628f407a)"
 5712cf27-4367-47cb-9176-3e4f8ee86799,name_noise,,lặp chữ 'Trường Trường'
 572d2b0e-ecfb-4c4b-9cee-845e646c4cb0,name_noise,,lặp chữ 'Trường Trường'
-575e236b-ceee-47a1-a7a3-a7e8f81c8987,name_noise,,ghi chú biên tập lọt vào tên
-5779f8ad-caea-4409-90c0-9d6c3db4a1af,name_noise,,ghi chú biên tập lọt vào tên
 5820b5ca-7190-4ad7-bccf-cee738932529,name_noise,,lặp chữ 'Trường Trường'
 583014a5-9320-4a00-8f16-11dfaf0a3c8f,name_noise,,lặp chữ 'Trường Trường'
-586af7a3-3cfe-43ff-bc69-df646caaa34c,,Organization,đơn vị / cơ quan quân đội (cùng thực thể: G:41bf047e)
+586af7a3-3cfe-43ff-bc69-df646caaa34c,,Other,đơn vị / cơ quan quân đội (cùng thực thể: G:41bf047e)
 58e7a573-1f41-479e-a360-215c054aa80b,name_noise,,ghi chú biên tập lọt vào tên
 59260a79-d3b9-407f-b2e6-49455b6cb484,name_noise,,lặp chữ 'Trường Trường'
-595b1671-04d9-4be8-94e7-776cdd37dfcf,name_noise,,ghi chú biên tập lọt vào tên
 59791409-ed0c-43b2-a45d-7203e21de979,name_noise,,lặp chữ 'Trường Trường'
-59ff3a9f-5cc0-40ed-84e5-eb2a1fc2d68d,,Company,công ty bảo vệ
-5ad24e1d-dd85-4adb-b6b8-d0499dd9c6f1,,Company,công ty bảo vệ
+59ff3a9f-5cc0-40ed-84e5-eb2a1fc2d68d,,Other,công ty bảo vệ
+5ad24e1d-dd85-4adb-b6b8-d0499dd9c6f1,,Other,công ty bảo vệ
 5af2c3b4-a571-4d87-b29f-875f502d7b74,name_noise,,ghi chú biên tập lọt vào tên
-5afdef49-fb64-4722-a614-b49199517811,composite_name,,tên ghép công ty và người
-5b0bddfe-8b8b-46af-9f88-279e4398e088,,Event,chương trình / chiến dịch / phong trào có tên (cùng thực thể: G:874e2e1f)
+5b0bddfe-8b8b-46af-9f88-279e4398e088,,Other,chương trình / chiến dịch / phong trào có tên (cùng thực thể: G:874e2e1f)
 5b124500-bf18-40de-b938-8d01af2679b5,name_noise,,lặp chữ 'Trường Trường'
 5c017f97-c0e8-43b3-8695-8ff4f35a972a,name_noise,,lặp chữ 'Trường Trường'
 5c1637d3-46c5-44b0-a51a-3f3fa8fd78b3,name_noise,,ghi chú biên tập lọt vào tên
 5c7a5420-6594-4a9e-bae3-7f1958be3783,name_noise,,lặp chữ 'Trường Trường'
 5c957ac0-3bab-416d-ae16-3da1da8e6d59,name_noise,,ghi chú biên tập lọt vào tên
 5ccdb37e-197a-4d5a-9cca-f9e2c91f6c80,name_description_mismatch,,mô tả nói về Lê Dư
-5cdc0b66-1057-4ac1-b995-9b2079c21665,,Company,công ty bảo vệ
+5cdc0b66-1057-4ac1-b995-9b2079c21665,,Other,công ty bảo vệ
 5d4a2b04-08db-438d-8177-fde29cb19fda,name_noise,,ghi chú biên tập lọt vào tên
 5de2e5c3-1ba0-4018-a909-1aa5519094b1,name_noise,,ghi chú biên tập lọt vào tên
-5e48aaa9-560c-461d-b4e7-6c30bf6c1ddc,,Organization,đơn vị / cơ quan quân đội (cùng thực thể: G:489cae14)
+5e48aaa9-560c-461d-b4e7-6c30bf6c1ddc,,Other,đơn vị / cơ quan quân đội (cùng thực thể: G:489cae14)
 5e9ab319-f2b3-4836-bbc1-c73f66f66730,name_description_mismatch,,mô tả nói về vụ thảm sát Bình Phước 2015
-5ec4e11d-0eb0-4ce6-9e43-bd8afe7a0fee,,Organization,"đơn vị / cơ quan quân đội (cùng thực thể: G:aeeed56b, G:f5292685)"
-5ef190ae-0803-401e-9df5-0a36c4220c00,,Organization,"đơn vị / cơ quan quân đội (cùng thực thể: G:03371d95, G:0ce995d7, G:52f35dea)"
-5f6c8dc5-e5f6-4a66-8986-9fd6041bbda1,,Organization,đơn vị / cơ quan quân đội (cùng thực thể: G:6d28658d)
-5fbd4c65-d981-456d-864c-45dd3f71d304,composite_name,,tên ghép công ty và người
-6022b908-636d-4206-be10-a50bb335f071,composite_name,,tên ghép công ty và người
+5ec4e11d-0eb0-4ce6-9e43-bd8afe7a0fee,,Other,"đơn vị / cơ quan quân đội (cùng thực thể: G:aeeed56b, G:f5292685)"
+5ef190ae-0803-401e-9df5-0a36c4220c00,,Other,"đơn vị / cơ quan quân đội (cùng thực thể: G:03371d95, G:0ce995d7, G:52f35dea)"
+5f6c8dc5-e5f6-4a66-8986-9fd6041bbda1,,Other,đơn vị / cơ quan quân đội (cùng thực thể: G:6d28658d)
 60c275a5-dc12-49a6-ae29-c5b9f47865ac,name_noise,,lặp chữ 'Trường Trường'
 60df6773-4d6f-4081-a618-b9e7778f0423,name_noise,,ghi chú biên tập lọt vào tên
 615f41e5-4402-4fa0-aa4c-2684ec617470,name_noise,,ghi chú biên tập lọt vào tên
-622e2f04-8726-4c88-9205-9376b245d3c6,name_description_mismatch,,mô tả nói về doanh nghiệp kim loại (tên ghi là ban nhạc)
 62518de0-e398-484f-9c92-5bc03986284f,name_description_mismatch,,mô tả nói về thương hiệu thời trang Dior (tên ghi là streamer)
 6291934f-0462-49b4-9826-036db57f70cf,composite_name,,tên ghép công ty và người
 62dda1ad-abee-42d1-a3f7-b49240180731,name_description_mismatch,,mô tả nói về Nguyễn Thị Hương
 6458a4b5-b069-4a60-a8fb-df44f24d0ab4,name_description_mismatch,,mô tả nói về Trần Thị Thanh Thuý
 647aebef-2c1c-446d-8d1c-380c3abb64a8,name_noise,,ghi chú biên tập lọt vào tên
-649fda81-3141-4232-b30e-5d68c6b7bbec,name_noise,,ghi chú biên tập lọt vào tên
 64aded8d-6993-4deb-9e32-6adf2ff4aea1,name_noise,,lặp chữ 'Trường Trường'
-64d12f9c-d0ce-4e3f-9039-1f075c54c4c2,,Event,đám cưới của người nổi tiếng (sự kiện) (cùng thực thể: G:1c12ec0c)
+64d12f9c-d0ce-4e3f-9039-1f075c54c4c2,,Other,đám cưới của người nổi tiếng (sự kiện) (cùng thực thể: G:1c12ec0c)
 6525dd01-b023-41b9-9123-83847c14df99,name_description_mismatch,,mô tả nói về lịch sử Trung Quốc
 65901d3c-afb8-40a3-ba43-73c0857b41be,name_noise,,lặp chữ 'Trường Trường'
 65afa653-08b1-4aff-9c46-921dcb4aa035,name_noise,,lặp chữ 'Trường Trường'
-65cdf5b8-1bd2-4e51-888d-6d8981f91275,name_noise,,ghi chú biên tập lọt vào tên
-665271b6-80a1-4507-98ba-8ace84f67867,name_noise,,ký tự Cyrillic trộn trong tên Latin
 673cbeea-6fe8-4a04-b73e-0c4123ae7a35,name_noise,,lặp chữ 'Trường Trường'
-69e8ec4a-868a-46f0-a87f-685a4a62f42c,name_noise,,ghi chú biên tập lọt vào tên
-6abd41a4-56b4-4964-9322-72cd2252c9df,name_noise,,ghi chú biên tập lọt vào tên
-6b034d0e-ec5b-4576-8fa9-bbd8e1494b1e,name_noise,,ghi chú biên tập lọt vào tên
-6bb1e936-e3ec-4dd4-ba74-9397d436ea8b,name_noise,,ghi chú biên tập lọt vào tên
 6be7c2e1-4eba-47e7-a887-7404dd168148,name_noise,,lặp chữ 'Trường Trường'
 6ccf2d0e-4e46-4adc-aa41-db316429ea2b,name_noise,,ghi chú biên tập lọt vào tên
-6d16e1a6-fdab-495d-a853-2c06c3c2e447,,Organization,"đơn vị / cơ quan quân đội (cùng thực thể: G:8694c33a, G:a6fcfb9c)"
-6d220c43-664e-441b-a699-0583d5634e88,,Organization,đơn vị / cơ quan quân đội (cùng thực thể: G:980398b3)
+6d16e1a6-fdab-495d-a853-2c06c3c2e447,,Other,"đơn vị / cơ quan quân đội (cùng thực thể: G:8694c33a, G:a6fcfb9c)"
+6d220c43-664e-441b-a699-0583d5634e88,,Other,đơn vị / cơ quan quân đội (cùng thực thể: G:980398b3)
 6d795a76-43cb-4df4-8351-48a057e34cad,name_noise,,ghi chú biên tập lọt vào tên
 6dc8023e-d18c-4d71-b3d0-8fb112bdc4ed,name_noise,,ghi chú biên tập lọt vào tên
-6ef9d325-99cb-4488-92dc-90677130d34a,name_noise,,ghi chú biên tập lọt vào tên
-6f684f0a-797a-4956-8204-d971b12f6969,name_noise,,ghi chú biên tập lọt vào tên
 6fcad932-f43a-43e5-9b34-cfa2e46c9956,name_noise,,ghi chú biên tập lọt vào tên
 71909ab3-67f9-4cb0-a340-54939ef0a8db,name_noise,,ký tự Cyrillic trộn trong tên Latin
 719614b8-511e-49e4-bb99-c5f8bf63d4ee,name_noise,,ghi chú biên tập lọt vào tên
-71ed9c46-a31f-4779-8759-9e07c00bb164,name_noise,,ghi chú biên tập lọt vào tên
 7310f4a2-d7ff-4923-9134-597b29b3cc87,name_noise,,lặp chữ 'Trường Trường'
 758dc5e3-1c17-48ea-b656-4baa9133b747,name_description_mismatch,,mô tả nói về Trịnh - Nguyễn phân tranh
-7594ad22-f7f1-41e6-85aa-f3dc0e263306,composite_name,,tên ghép công ty và người
-75bf6796-f06a-4462-b6d3-bc97c338b626,,Organization,"đơn vị / cơ quan quân đội (cùng thực thể: G:ad118b66, G:c8878130, G:ff69d46a)"
-75fb1b5b-fd98-40d9-938b-2c9ad4c7c6df,name_noise,,ghi chú biên tập lọt vào tên
+75bf6796-f06a-4462-b6d3-bc97c338b626,,Other,"đơn vị / cơ quan quân đội (cùng thực thể: G:ad118b66, G:c8878130, G:ff69d46a)"
 765e171e-61ad-418b-aea4-6a7889585a77,name_noise,,ghi chú biên tập lọt vào tên
-77be9bd7-1a13-4b74-9b60-4511b2bbb3e4,composite_name,,tên ghép công ty và người
 78519484-5301-4c92-bb83-5cf54e7f40ce,name_noise,,lặp chữ 'Trường Trường'
 785d28ea-8498-4f86-a5e1-fc315bb52113,name_noise,,lặp chữ 'Trường Trường'
 78833dbd-ca91-484a-86f6-a6d8b23a9cf9,name_description_mismatch,,mô tả nói về khởi nghĩa nông dân Đàng Ngoài
-79ba41fb-b950-436b-bd2a-0951d22d7d6b,name_description_mismatch,,mô tả nói về công ty Asia Entertainment
 7b53eefe-05fc-48ab-b91e-2d13b0d896fc,name_noise,,lặp chữ 'Trường Trường'
 7df62d9a-544a-4e11-9a18-417f7f030969,name_noise,,ghi chú biên tập lọt vào tên
 7e363913-55bf-40ec-8fa1-5b16d768c188,name_noise,,lặp chữ 'Trường Trường'
@@ -248,75 +191,65 @@ record_id,flags,node_type,reason
 7e811aca-91bf-473a-8e0f-0f466029fcfa,name_description_mismatch,,mô tả nói về Khải Định
 7f220200-e5db-40c1-9fdb-049b4563ee65,name_noise,,ghi chú biên tập lọt vào tên
 7fc069ef-b7ed-41f3-9ffd-12c9e82aaab4,name_noise,,ký tự Cyrillic trộn trong tên Latin
-811bb183-a131-45fc-aaf2-9a76e8881da1,name_noise,,ghi chú biên tập lọt vào tên
-8264a6a6-bea3-456a-8774-ed6c884706b9,name_description_mismatch,,mô tả là menu wiki
 841422a1-5a8b-4e3e-a437-2effbb2cac5c,name_description_mismatch,,mô tả là chữ ký thảo luận wiki
 84b2d8ca-d163-4b75-8ec2-237088d5ce97,name_noise,,lặp chữ 'Trường Trường'
-85796005-a3da-4569-960e-54849878d0e5,name_noise,,ghi chú biên tập lọt vào tên
-85e0e1ac-2acb-4eb7-a616-d45d2980fd3c,,Company,công ty bảo vệ
+851f68f2-1db7-473c-821b-b96ef0e322cf,name_description_mismatch,,"hồ sơ người nhưng mô tả là đảo, sông"
+85e0e1ac-2acb-4eb7-a616-d45d2980fd3c,,Other,công ty bảo vệ
 8647d370-43f4-466f-bf0a-c02deda11a1c,name_description_mismatch,,mô tả nói về Tạ Tương
-865b872a-3a0c-49d3-ad69-d88d54a01bed,name_noise,,ghi chú biên tập lọt vào tên
 87267521-d836-433e-ae66-aef706d7b5ca,name_noise,,ghi chú biên tập lọt vào tên
 876e0424-c0dd-4e69-bc1d-60b936a49765,name_noise,,ghi chú biên tập lọt vào tên
-88da93de-8df7-4293-a3b5-941cd68f8e95,name_description_mismatch,,mô tả nói về Nguyên Ngọc
 899881e4-95d5-421c-83e5-6d835243989b,name_noise,,lặp chữ 'Trường Trường'
 89ab7d88-6725-498d-9572-b66325515fab,name_description_mismatch,,mô tả nói về Chi Bảo
 8a67ddfe-a591-429c-9f52-275fc6855fb7,name_noise,,lặp chữ 'Trường Trường'
 8afcd1c4-cd88-4ad2-8ee5-b57193c23d29,name_noise,,ghi chú biên tập lọt vào tên
 8b0d3fe0-74d1-475e-ae6c-911291b7a8d5,name_noise,,lặp chữ 'Trường Trường'
-8b2bcae3-0667-4e1f-a4cc-381c564ff431,name_noise,,ghi chú biên tập lọt vào tên
 8c6f1b1c-84ce-45eb-ac0a-4977ea4acdc7,name_noise,,lặp chữ 'Trường Trường'
 8d47e0ca-d468-4970-8b87-b5c46f8c2356,name_noise,,lặp chữ 'Trường Trường'
 8d8ce32d-35ee-4832-9212-b873ea31f7c1,name_noise,,ghi chú biên tập lọt vào tên
 8f842e3b-9a7b-4482-8d59-f8ec6755dd99,name_noise,,ghi chú biên tập lọt vào tên
 9019fc14-324b-4457-a1f2-85706069fe96,name_noise,,lặp chữ 'Trường Trường'
-907420ba-5f9e-4874-9356-9c5055af561f,,Company,công ty bảo vệ
-9139307b-70b9-4d6d-817e-88008b50be9a,,Organization,"đơn vị / cơ quan quân đội (cùng thực thể: G:1d9b1fba, G:291c9952, G:a4e11ec6)"
-9239761b-50f2-4251-a265-5db8827bfe34,name_noise,,ghi chú biên tập lọt vào tên
-92768caf-9a54-41ce-b5ab-167e74498c34,,Organization,"đơn vị / cơ quan quân đội (cùng thực thể: G:011045ac, G:0b66ace6, G:7eaacbc7)"
+907420ba-5f9e-4874-9356-9c5055af561f,,Other,công ty bảo vệ
+9139307b-70b9-4d6d-817e-88008b50be9a,,Other,"đơn vị / cơ quan quân đội (cùng thực thể: G:1d9b1fba, G:291c9952, G:a4e11ec6)"
+92768caf-9a54-41ce-b5ab-167e74498c34,,Other,"đơn vị / cơ quan quân đội (cùng thực thể: G:011045ac, G:0b66ace6, G:7eaacbc7)"
 928cbefd-dfd9-4228-bb7c-d7925a24909e,name_noise,,ghi chú biên tập lọt vào tên
 92f23d24-17e7-446b-9b4c-0fccd0365264,name_noise,,ghi chú biên tập lọt vào tên
-95270200-c1de-4469-a50d-ded5c95fd2c9,,Organization,"đơn vị / cơ quan quân đội (cùng thực thể: G:027caed5, G:7759e456)"
+92f9522e-d21e-4d9d-a204-3c2115d271f5,name_description_mismatch,,"hồ sơ người nhưng mô tả là đảo, sông"
+95270200-c1de-4469-a50d-ded5c95fd2c9,,Other,"đơn vị / cơ quan quân đội (cùng thực thể: G:027caed5, G:7759e456)"
 957ef3eb-24aa-4dd3-811a-1feac196b586,name_noise,,ghi chú biên tập lọt vào tên
 95a9a97a-5a8e-4316-a299-56ceaa419ea1,name_noise,,lặp chữ 'Trường Trường'
-95b94d63-9aa6-4c34-b4e5-8cdc577092a5,,Organization,"đơn vị / cơ quan quân đội (cùng thực thể: G:75d7f7f8, G:ab4705d6, G:dde9766b)"
+95b94d63-9aa6-4c34-b4e5-8cdc577092a5,,Other,"đơn vị / cơ quan quân đội (cùng thực thể: G:75d7f7f8, G:ab4705d6, G:dde9766b)"
 95f7e649-7712-4e4d-a9a4-5934ba2b2838,name_description_mismatch,,mô tả nói về tập đoàn THACO
 961f0083-d0d3-4cb5-8796-2108fd1c9584,name_noise,,lặp chữ 'Trường Trường'
 96483df5-45f7-4200-84fb-75ae76647f02,name_noise,,lặp chữ 'Trường Trường'
-972538dd-1561-4966-97d4-8f856e778dfb,,Company,công ty bảo vệ
+972538dd-1561-4966-97d4-8f856e778dfb,,Other,công ty bảo vệ
 978dff2e-9956-4217-9501-b1ffd3a6d8bb,name_noise,,ghi chú biên tập lọt vào tên
 980bb4ae-a177-43b3-8262-a42f34bc9c17,name_noise,,lặp chữ 'Trường Trường'
 989b33e7-83df-497a-9aed-0e2a0a61463f,name_noise,,lặp chữ 'Trường Trường'
-99004eae-b7c9-44b5-a284-5e8d1f9b1112,name_noise,,ghi chú biên tập lọt vào tên
 9923f0e5-6ac7-4cf5-a7bf-ff19d17a48cc,name_noise,,lặp chữ 'Trường Trường'
 99bba8ae-5626-450a-9beb-7906182553d8,name_noise,,lặp chữ 'Trường Trường'
 99ff2deb-bd95-4390-a561-1a4b7ce5a74e,composite_name,,tên ghép công ty và người
-9a49923e-040a-4774-a935-e65af2f3f556,composite_name,,tên ghép công ty và người
 9aed771f-48ed-49ed-877c-c1873c0e11c6,name_noise,,ghi chú biên tập lọt vào tên
 9bccd52e-e889-43fa-8ce6-7f7ae6e9ced1,name_noise,,ghi chú biên tập lọt vào tên
 9bf3d4b6-4bc7-4c9f-aa94-c3bc38562238,name_description_mismatch,,mô tả nói về Tôn Trung Sơn
 9cd6b41c-3add-4720-8fab-6e417a312cd4,name_noise,,lặp chữ 'Trường Trường'
-9dc28287-dc03-4f0c-87d9-752e0a3f76b0,,Organization,đơn vị / cơ quan quân đội (cùng thực thể: G:06e7e299)
+9dc28287-dc03-4f0c-87d9-752e0a3f76b0,,Other,đơn vị / cơ quan quân đội (cùng thực thể: G:06e7e299)
 9e0d9227-33ce-413c-ba43-c20b1fc7e244,name_noise,,ghi chú biên tập lọt vào tên
-9edf0714-595f-4100-8004-e43f16b02750,name_noise,,ghi chú biên tập lọt vào tên
 9f257df9-3ab6-417e-9d64-e5234705d5e9,name_noise,,lặp chữ 'Trường Trường'
-9f7ad53b-b04c-467a-9dbc-c752b19ffeb3,,Organization,"đơn vị / cơ quan quân đội (cùng thực thể: G:09893f90, G:5a17c6c4, G:b03121d3)"
-9fd91283-1590-43d4-a1d3-5e4e6a3429fe,name_noise,,ghi chú biên tập lọt vào tên
+9f7ad53b-b04c-467a-9dbc-c752b19ffeb3,,Other,"đơn vị / cơ quan quân đội (cùng thực thể: G:09893f90, G:5a17c6c4, G:b03121d3)"
 a4df30f0-bcd1-45d6-a55b-149a6dee4516,name_noise,,ghi chú biên tập lọt vào tên
-a4f25331-cf74-4311-9759-8f5329e70b2e,,Organization,đơn vị / cơ quan quân đội (cùng thực thể: G:471a45c1)
+a4f25331-cf74-4311-9759-8f5329e70b2e,,Other,đơn vị / cơ quan quân đội (cùng thực thể: G:471a45c1)
 a5d326ed-1639-4970-9369-c2283bccf8cd,name_noise,,lặp chữ 'Trường Trường'
 a5dd48f0-9169-42fb-893f-c8f670ec6303,name_noise,,lặp chữ 'Trường Trường'
-a64a18ba-76cb-4fda-b0b5-396c076b0811,,Organization,"đơn vị / cơ quan quân đội (cùng thực thể: G:20cff5b6, G:24df9e80)"
-a688ec61-f5e8-4723-b470-cddcd742e908,name_noise,,ghi chú biên tập lọt vào tên
+a64a18ba-76cb-4fda-b0b5-396c076b0811,,Other,"đơn vị / cơ quan quân đội (cùng thực thể: G:20cff5b6, G:24df9e80)"
 a692b548-89b8-4726-aeb0-1e38c2cad5ad,name_noise,,ghi chú biên tập lọt vào tên
 a6f88ebf-10b4-4ab0-b917-cea6c47ba831,name_noise,,ghi chú biên tập lọt vào tên
 a83239e3-00fd-46cd-930c-8c9f872d900a,name_noise,,ký tự Cyrillic trộn trong tên Latin
 a8584215-32b0-420b-8927-f0ebc52e4896,name_noise,,ghi chú biên tập lọt vào tên
-a86004bc-cff7-43e4-abed-8e0a0b1d38ec,,Organization,"đơn vị / cơ quan quân đội (cùng thực thể: G:799bc939, G:8b13627e, G:8bb5bbe6)"
+a86004bc-cff7-43e4-abed-8e0a0b1d38ec,,Other,"đơn vị / cơ quan quân đội (cùng thực thể: G:799bc939, G:8b13627e, G:8bb5bbe6)"
 a90b7ca0-312d-4f8b-b4df-8b039ef063db,name_description_mismatch,,mô tả nói về Nguyễn Thị Ánh Viên
 aa49269c-96bd-4fdc-9d8a-e86ccb4e76d5,name_noise,,ghi chú biên tập lọt vào tên
 aad9a52c-072b-4195-950e-7d0362220e96,name_noise,,ký tự Cyrillic trộn trong tên Latin
-ab35e348-370f-401f-b9d0-a05fecf56e61,,Organization,"đơn vị / cơ quan quân đội (cùng thực thể: G:31572691, G:919eb18a)"
+ab35e348-370f-401f-b9d0-a05fecf56e61,,Other,"đơn vị / cơ quan quân đội (cùng thực thể: G:31572691, G:919eb18a)"
 ab5b24bf-74ca-4cca-9793-af304f9fe577,name_noise,,ghi chú biên tập lọt vào tên
 ac079915-386a-4b0e-b698-1ffa65576a6f,name_noise,,ghi chú biên tập lọt vào tên
 ac38a49f-6c06-4f0a-ba5b-1178ea22ec3b,composite_name,,tên ghép công ty và người
@@ -326,37 +259,29 @@ acb81608-2182-4b81-8e00-e9722f9beea0,name_noise,,ghi chú biên tập lọt vào
 ad04d0f1-74c5-4ddd-b69b-7dce1ffd32ac,name_noise,,ghi chú biên tập lọt vào tên
 ad20484b-73be-4794-b07a-0e40fbfa6c33,name_noise,,ghi chú biên tập lọt vào tên
 ad219d3f-a2a5-48fe-86d2-af888ff03ae3,name_noise,,ghi chú biên tập lọt vào tên
-ad439c5e-82ec-4c7b-b52e-519f197e5999,,Organization,"đơn vị / cơ quan quân đội (cùng thực thể: G:1de4886b, G:5ef7f55b, G:6fbe5275)"
-adb32c8b-a9cd-4059-b221-4853a4131438,name_noise,,ghi chú biên tập lọt vào tên
+ad439c5e-82ec-4c7b-b52e-519f197e5999,,Other,"đơn vị / cơ quan quân đội (cùng thực thể: G:1de4886b, G:5ef7f55b, G:6fbe5275)"
 af6eccc6-d2fd-4a9e-8f13-c10565eea1c3,name_noise,,lặp chữ 'Trường Trường'
 b018f862-7b63-4ac6-8fd9-1565318cefb4,name_noise,,lặp chữ 'Trường Trường'
-b101f244-92fc-451f-8cae-75c8a6b7d26d,,Organization,đơn vị / cơ quan quân đội (cùng thực thể: G:628024e9)
+b101f244-92fc-451f-8cae-75c8a6b7d26d,,Other,đơn vị / cơ quan quân đội (cùng thực thể: G:628024e9)
 b11c29b9-ba49-4730-94df-2fc06102f7b5,name_noise,,ghi chú biên tập lọt vào tên
 b240ca32-9eb0-40da-9a29-2a1014f30783,name_noise,,lặp chữ 'Trường Trường'
 b2e26772-56ec-431e-998a-575adcad1364,name_noise,,lặp chữ 'Trường Trường'
-b453d8c3-d444-4070-89aa-ab4e0d0c1f9f,name_description_mismatch,,mô tả nói về vụ thảm sát Bình Phước 2015
 b4575c95-4cc6-4e18-9cc6-bf516e1667ec,name_noise,,lặp chữ 'Trường Trường'
 b588b174-5c09-45c4-9902-811e68cd5423,name_noise,,lặp chữ 'Trường Trường'
 b5e9cb7c-520f-41a1-a9cb-3c3bc1f4935a,name_noise,,lặp chữ 'Trường Trường'
 b5ffdeca-df9b-4ca2-8e58-22250873b563,name_noise,,ghi chú biên tập lọt vào tên
-b710c0f3-6fad-4339-bb25-663335d604ac,,Organization,"đơn vị / cơ quan quân đội (cùng thực thể: G:137e17ed, G:16452fc2)"
-b81511bb-0214-4945-907f-0d88bd4962e8,composite_name,,tên ghép công ty và người
-b8cc7c0d-0c2c-4681-a376-abfaa95d60d3,name_noise,,ghi chú biên tập lọt vào tên
-b9a36a60-3762-4ab4-81c4-9e83d31686dc,,Company,công ty bảo vệ
+b710c0f3-6fad-4339-bb25-663335d604ac,,Other,"đơn vị / cơ quan quân đội (cùng thực thể: G:137e17ed, G:16452fc2)"
+b9a36a60-3762-4ab4-81c4-9e83d31686dc,,Other,công ty bảo vệ
 b9bf80e3-e07b-45ed-ac83-4480dc28faea,name_noise,,ký tự Cyrillic trộn trong tên Latin
-ba004bfa-00cb-4c56-9fb2-845a66cf200b,name_noise,,ghi chú biên tập lọt vào tên
-bab1b458-f6ff-45f3-96b3-925566f2c556,,Company,công ty bảo vệ
-bac487ef-8f76-46d9-9ecf-891f5fb67c60,name_description_mismatch,,mô tả nói về Trương Hồ Phương Nga
+bab1b458-f6ff-45f3-96b3-925566f2c556,,Other,công ty bảo vệ
 bb147b99-9064-4b9b-ba2e-75feb05fc4ff,name_noise,,lặp chữ 'Trường Trường'
-bbf3fe43-93cb-4226-9824-2de20e04ed63,,Organization,"đơn vị / cơ quan quân đội (cùng thực thể: G:26440f29, G:7892e54e, G:8c91d7e5)"
+bbf3fe43-93cb-4226-9824-2de20e04ed63,,Other,"đơn vị / cơ quan quân đội (cùng thực thể: G:26440f29, G:7892e54e, G:8c91d7e5)"
 bc021c29-b31c-439a-b1eb-038109bb058a,name_noise,,ghi chú biên tập lọt vào tên
 bd64daa8-004f-4829-8ebe-06657cc334c9,name_noise,,lặp chữ 'Trường Trường'
-be6e7cb4-2629-4a31-90b2-9b6e3076548f,name_noise,,ghi chú biên tập lọt vào tên
 bf4e3d48-43a8-4243-9399-90e022ea1455,name_noise,,lặp chữ 'Trường Trường'
-c0383173-eb2a-4f13-888c-4ccf343d99e3,,Organization,đơn vị / cơ quan quân đội (cùng thực thể: G:46761a08)
+c0383173-eb2a-4f13-888c-4ccf343d99e3,,Other,đơn vị / cơ quan quân đội (cùng thực thể: G:46761a08)
 c16c3fde-52d9-4553-9335-5fdd921cc5d4,name_description_mismatch,,mô tả nói về thương hiệu dược mỹ phẩm
 c191f2f5-ed97-46cb-a7fc-b102671d419b,name_description_mismatch,,mô tả nói về Trương Hồ Phương Nga
-c23b14f0-e648-4524-9a20-fb84ed065454,name_noise,,ký tự Cyrillic trộn trong tên Latin
 c2458505-99af-4029-9704-bf3c8fa31e07,name_noise,,ghi chú biên tập lọt vào tên
 c26646ea-6472-4857-bd41-3c4bc9405d41,name_noise,,ghi chú biên tập lọt vào tên
 c379af63-395c-45db-8c2b-904eca52f1b2,name_noise,,ghi chú biên tập lọt vào tên
@@ -370,32 +295,24 @@ c7f32a59-8504-4f60-9b2b-ed3e6d63ff9b,name_noise,,lặp chữ 'Trường Trườn
 c8347603-1618-457d-bac8-7bebe30b0d5a,name_noise,,lặp chữ 'Trường Trường'
 c87e6a42-964b-4963-94bc-6dec325ce0a7,name_noise,,ghi chú biên tập lọt vào tên
 c894455d-5724-47e0-80af-b2e990b13532,name_noise,,ghi chú biên tập lọt vào tên
-c8b1afbe-014c-4caf-838b-2b20d8acf314,,Event,chương trình / chiến dịch / phong trào có tên (cùng thực thể: G:d50a5239)
+c8b1afbe-014c-4caf-838b-2b20d8acf314,,Other,chương trình / chiến dịch / phong trào có tên (cùng thực thể: G:d50a5239)
 c964c29e-ea88-4f74-abdc-655c351e12f9,name_noise,,lặp chữ 'Trường Trường'
 c9aad5d3-6740-4a53-9482-e445763213a9,name_noise,,ghi chú biên tập lọt vào tên
-c9c7a3b1-2faf-46a3-b427-36ebe5963978,name_noise,,ghi chú biên tập lọt vào tên
 ca49d966-f03c-4def-b716-cbce01eb447d,name_noise,,ghi chú biên tập lọt vào tên
 cb2b2177-7e78-4c91-9bda-c8f77f543f0b,name_noise,,ghi chú biên tập lọt vào tên
-cbe92895-d442-46e7-849d-984ac64febf8,,Event,vụ án / vụ việc có tên riêng
-cbfac154-4690-42b7-aba3-df3f35dfb6bd,name_noise,,ghi chú biên tập lọt vào tên
-cc76dbe0-4942-4870-9205-ece8a12fef16,name_noise,,ghi chú biên tập lọt vào tên
-cc842ec5-5779-463d-9b0a-d32f77053a88,name_noise,,ghi chú biên tập lọt vào tên
-cccefb76-cb94-4306-b5c9-f12a17dcb16b,name_noise,,ghi chú biên tập lọt vào tên
+cbe92895-d442-46e7-849d-984ac64febf8,,Other,vụ án / vụ việc có tên riêng
 cd836aea-415a-4876-bb93-646387800763,name_noise,,ghi chú biên tập lọt vào tên
 cea96aa5-6003-47b0-b20b-1f244f1b3f2b,name_noise,,lặp chữ 'Trường Trường'
-cf3ba71f-3344-489e-ab9a-ca5b393b0f52,,Organization,"đơn vị / cơ quan quân đội (cùng thực thể: G:40d642c3, G:64972fa3, G:eb817dbe)"
+cf3ba71f-3344-489e-ab9a-ca5b393b0f52,,Other,"đơn vị / cơ quan quân đội (cùng thực thể: G:40d642c3, G:64972fa3, G:eb817dbe)"
 cf428575-cce0-4578-b91d-fb7f3f6a5e9a,name_noise,,lặp chữ 'Trường Trường'
 d018fd0c-9097-4808-838b-20a0aa55c348,name_noise,,lặp chữ 'Trường Trường'
 d042c2ca-e20f-4932-a0b3-636fd195153a,name_description_mismatch,,mô tả là chữ ký bot wiki
-d2e4bee9-fd88-4da3-977c-dc69fc1e4dec,name_noise,,ghi chú biên tập lọt vào tên
 d30ba14e-06ba-4bf4-b3aa-821aadd474ff,name_description_mismatch,,mô tả nói về Đại học Quốc gia Hà Nội
 d3771afb-94b0-41e4-9578-09b5467b1c68,composite_name,,tên ghép công ty và người
-d4cba9ec-b62c-4759-b101-4dc9a5dc6707,,Event,đám cưới của người nổi tiếng (sự kiện) (cùng thực thể: G:0595ac98)
-d4cdd183-a9cb-46c3-8d59-893b281da86b,name_noise,,ghi chú biên tập lọt vào tên
 d5fb4990-72ed-4130-bc49-7d977309326a,name_noise,,ghi chú biên tập lọt vào tên
-d696bf29-47d5-4cdf-bf38-766daa4d754e,,Organization,"đơn vị / cơ quan quân đội (cùng thực thể: G:19913f10, G:4b392816)"
-d6c89757-be41-4ff0-ae54-8ff2096a57a6,,Event,vụ án / vụ việc có tên riêng
-d6dde42d-f4b5-4fdd-9d73-257e3fbc4e3a,,Event,đám cưới của người nổi tiếng (sự kiện) (cùng thực thể: G:27378002)
+d696bf29-47d5-4cdf-bf38-766daa4d754e,,Other,"đơn vị / cơ quan quân đội (cùng thực thể: G:19913f10, G:4b392816)"
+d6c89757-be41-4ff0-ae54-8ff2096a57a6,,Other,vụ án / vụ việc có tên riêng
+d6dde42d-f4b5-4fdd-9d73-257e3fbc4e3a,,Other,đám cưới của người nổi tiếng (sự kiện) (cùng thực thể: G:27378002)
 d703ff4a-3f05-4903-a5d1-65d19ca869a4,name_noise,,ghi chú biên tập lọt vào tên
 d842e17d-1b7c-4247-a40b-c83a19ccd786,name_noise,,ghi chú biên tập lọt vào tên
 d8628072-f0d7-4c80-a2e5-65c81740a4b6,name_description_mismatch,,mô tả là menu wiki
@@ -403,15 +320,15 @@ d88fd94a-b851-4674-9965-bef8c7cdc73a,name_noise,,ghi chú biên tập lọt vào
 d8bff5d5-66ac-471e-9fd8-0722e37d683e,name_noise,,lặp chữ 'Trường Trường'
 d8c85823-288f-4d86-ae8b-d6c843438cb4,name_noise,,ghi chú biên tập lọt vào tên
 d8e76e6e-4139-420f-881a-241a8235a1f8,name_noise,,ghi chú biên tập lọt vào tên
-d94ac897-00ed-415f-8cec-130c78178288,,Organization,đơn vị / cơ quan quân đội (cùng thực thể: G:2cb8f78e)
+d94ac897-00ed-415f-8cec-130c78178288,,Other,đơn vị / cơ quan quân đội (cùng thực thể: G:2cb8f78e)
 d95e7126-17d6-4961-82bb-0ea44b7db5da,name_noise,,ghi chú biên tập lọt vào tên
-db0a57f4-f491-464e-b9bb-aa370de5556a,,Organization,đơn vị / cơ quan quân đội (cùng thực thể: G:a6f615e4)
+db0a57f4-f491-464e-b9bb-aa370de5556a,,Other,đơn vị / cơ quan quân đội (cùng thực thể: G:a6f615e4)
 db737785-2b84-4119-8fb0-3183ca5c6c57,name_description_mismatch,,mô tả nói về Phạm Gia Túc
-dbe3c733-b456-4fbb-9e6c-44c4195e866d,,Event,đám cưới của người nổi tiếng (sự kiện) (cùng thực thể: G:0595ac98)
+dbe3c733-b456-4fbb-9e6c-44c4195e866d,,Other,đám cưới của người nổi tiếng (sự kiện) (cùng thực thể: G:0595ac98)
 dc852855-8761-44a5-a9da-e2f7f920932f,name_noise,,ghi chú biên tập lọt vào tên
-ddbf5fb0-361f-4ec5-b438-6e5230989d90,,Organization,"đơn vị / cơ quan quân đội (cùng thực thể: G:3f6ceaf2, G:d16dde7c)"
+ddbf5fb0-361f-4ec5-b438-6e5230989d90,,Other,"đơn vị / cơ quan quân đội (cùng thực thể: G:3f6ceaf2, G:d16dde7c)"
 ddccae7a-bb47-4160-9cd1-48a5947563e8,name_noise,,lặp chữ 'Trường Trường'
-de947908-6d32-4274-bbc7-158ffaa1d4ea,,Company,công ty bảo vệ
+de947908-6d32-4274-bbc7-158ffaa1d4ea,,Other,công ty bảo vệ
 df4413fc-7616-48cd-832f-65860a57b386,name_noise,,ghi chú biên tập lọt vào tên
 df4d7a32-2907-4ffd-a3c1-02a589508acb,name_noise,,lặp chữ 'Trường Trường'
 dfac97f6-e5cd-4452-9707-50a513b9cd8c,name_noise,,lặp chữ 'Trường Trường'
@@ -419,8 +336,7 @@ e01b6a5e-1e95-472f-a705-acb6c5680534,name_noise,,ghi chú biên tập lọt vào
 e05e8cb0-69fa-4b1a-8080-ddcc289f7472,name_noise,,lặp chữ 'Trường Trường'
 e0e24c09-dc21-4228-ab8c-8d25d1cada54,name_noise,,lặp chữ 'Trường Trường'
 e1038f7b-db20-48f4-956d-b5b8a120562e,name_noise,,lặp chữ 'Trường Trường'
-e1147379-4ae0-48a6-8816-8590c68389d8,,Company,công ty bảo vệ
-e1eea428-a90a-467e-ad51-3a61ee411d8a,name_description_mismatch,,mô tả nói về Phan Văn Đông
+e1147379-4ae0-48a6-8816-8590c68389d8,,Other,công ty bảo vệ
 e2046476-2ddc-4502-90dd-a5cf66b0aabd,test_record,,tên có dấu hiệu dữ liệu thử hoặc placeholder
 e205ad6f-7c8e-4f1d-ad6c-fd00b6e02eb3,name_noise,,ghi chú biên tập lọt vào tên
 e2162f51-088b-4713-b428-113e0ee56ac2,name_noise,,ghi chú biên tập lọt vào tên
@@ -428,7 +344,6 @@ e2277fc7-6ed3-4a7b-a66c-b7d2ace68a7f,test_record,,tên có dấu hiệu dữ li�
 e22d3b10-5ad3-47ae-b995-9d2623c3f172,name_noise,,lặp chữ 'Trường Trường'
 e26db8b6-4d43-4c2f-8ccc-a6f6274818f4,name_noise,,lặp chữ 'Trường Trường'
 e2a7a3fd-a47f-4051-90bd-67b4d75a835c,name_noise,,lặp chữ 'Trường Trường'; mã số lọt vào tên
-e2e2272c-fbf1-4c03-86c6-7c0a5b7cae0b,name_noise,,ghi chú biên tập lọt vào tên
 e30808f5-7142-402f-86a1-6a62b5216295,composite_name,,tên ghép công ty và người
 e45b681c-72c1-40ae-a046-24bd63c29c90,name_description_mismatch,,mô tả nói về Phan Văn Đông
 e53dec99-625a-4d37-a046-88f4132d6df3,name_noise,,ghi chú biên tập lọt vào tên
@@ -436,46 +351,43 @@ e6060ef1-9af4-49f3-8baa-899ffa397e10,name_description_mismatch,,mô tả nói v�
 e60a5e58-675e-4a47-809d-a21875e681e7,name_noise,,ghi chú biên tập lọt vào tên
 e6a9701b-4bc8-4fdf-8700-9b9adbdb7bf4,name_noise,,ghi chú biên tập lọt vào tên
 e6e41198-dca9-456e-b6bf-967d0d27cf10,name_noise,,ghi chú biên tập lọt vào tên; ký tự Cyrillic trộn trong tên Latin
-e8ae307c-3282-4cf0-a3cc-bf929bceaa3f,,Company,công ty bảo vệ
-e9f2a8ff-0155-4ebd-a133-d92547db2d08,,Organization,"đơn vị / cơ quan quân đội (cùng thực thể: G:6382d54d, G:e1bbd18e, G:f32a0689)"
+e8ae307c-3282-4cf0-a3cc-bf929bceaa3f,,Other,công ty bảo vệ
+e9f2a8ff-0155-4ebd-a133-d92547db2d08,,Other,"đơn vị / cơ quan quân đội (cùng thực thể: G:6382d54d, G:e1bbd18e, G:f32a0689)"
 eaeadf9b-62fa-41e0-902e-d39d220c0f24,name_noise,,lặp chữ 'Trường Trường'
 eb2a8cfb-f993-4d91-9dce-7bf26016a7ae,test_record,,tên có dấu hiệu dữ liệu thử hoặc placeholder
 ebbceb83-655a-472f-85bc-8a2a229e9377,name_noise,,ghi chú biên tập lọt vào tên
 ed64cf01-d65f-41b2-918f-b2931a50f4bc,name_noise,,lặp chữ 'Trường Trường'
-ed977ab8-30f4-4648-8c4b-a6cfcdac3185,,Event,vụ án / vụ việc có tên riêng
-ee0c6e55-c967-425b-afc9-40235cfaf77f,name_noise,,ghi chú biên tập lọt vào tên
+ed977ab8-30f4-4648-8c4b-a6cfcdac3185,,Other,vụ án / vụ việc có tên riêng
 eea4c707-073b-46ff-b5b3-f02e35337a68,name_noise,,ghi chú biên tập lọt vào tên
-f064a070-74e3-434e-b724-91b5f1ff4d2d,,Organization,"đơn vị / cơ quan quân đội (cùng thực thể: G:262d60c9, G:26ebc32b, G:8364fe3f)"
-f0900ef1-cf91-4fe4-a8a5-9bd54488dccc,,Company,"cơ sở kinh doanh / thương hiệu (cùng thực thể: E:9eb75c8f, E:d81518f1)"
+f064a070-74e3-434e-b724-91b5f1ff4d2d,,Other,"đơn vị / cơ quan quân đội (cùng thực thể: G:262d60c9, G:26ebc32b, G:8364fe3f)"
+f0900ef1-cf91-4fe4-a8a5-9bd54488dccc,,Other,"cơ sở kinh doanh / thương hiệu (cùng thực thể: E:9eb75c8f, E:d81518f1)"
+f1573c48-5bdc-44a4-94d1-efb7939a2ac9,name_description_mismatch,,"hồ sơ người nhưng mô tả là đảo, sông"
 f22dc66f-4ab4-4a5e-9c4b-22df5da1abdb,name_noise,,ghi chú biên tập lọt vào tên
 f244c508-353b-4b52-b6c0-321991967efc,name_noise,,lặp chữ 'Trường Trường'
 f2cfbfab-f3ec-4f76-abfc-f870a7a0b0ec,name_noise,,ghi chú biên tập lọt vào tên
-f2fe0025-64d1-4e55-85b1-06f8a013bce7,,Organization,đơn vị / cơ quan quân đội (cùng thực thể: G:b81c8922)
+f2fe0025-64d1-4e55-85b1-06f8a013bce7,,Other,đơn vị / cơ quan quân đội (cùng thực thể: G:b81c8922)
 f344936d-9d0b-4e21-b20b-d0c76f81c45f,name_noise,,lặp chữ 'Trường Trường'
 f3850422-e21a-4a1d-b5de-fbec79f14786,name_noise,,lặp chữ 'Trường Trường'
 f3d42992-883a-444e-8e91-03ced41da9cf,name_noise,,lặp chữ 'Trường Trường'
 f4e66aca-d9ee-4a1f-a559-2eb63c22d5d3,name_noise,,lặp chữ 'Trường Trường'
-f5ce1360-c4a9-4a93-9f07-da3289c975df,,Event,vụ án / vụ việc có tên riêng
+f5ce1360-c4a9-4a93-9f07-da3289c975df,,Other,vụ án / vụ việc có tên riêng
 f60e4849-7aa9-45ff-892f-c01618308318,name_noise,,lặp chữ 'Trường Trường'
-f6f36da2-6f18-4000-8168-dd2807b21cd7,,Company,công ty bảo vệ
+f6f36da2-6f18-4000-8168-dd2807b21cd7,,Other,công ty bảo vệ
 f75a2c9a-3af4-447a-ac9c-7c7d66b06e0a,name_noise,,lặp chữ 'Trường Trường'
 f7aa37d0-3444-4de3-966d-f7393568e7c6,name_noise,,ghi chú biên tập lọt vào tên
-f7df6ea4-7e95-4538-8d6e-b66b3488610b,,Organization,đơn vị / cơ quan quân đội (cùng thực thể: G:e0eddcee)
 f812c706-2a30-4877-b825-56f053abc599,name_noise,,ghi chú biên tập lọt vào tên
 f8395ddf-f4ed-4d21-90f1-5a50849e6961,name_description_mismatch,,mô tả là chữ ký thảo luận wiki
 f84d8e04-4b6e-4f0b-9e48-ce274df453dd,composite_name,,tên ghép công ty và người
-f852a16c-ab92-44f7-b3c9-f1da8bdc93c2,,Event,vụ án / vụ việc có tên riêng
-f96a1d8c-4193-4274-bcf9-3d2c9df312b4,,Organization,đơn vị / cơ quan quân đội (cùng thực thể: G:e0eddcee)
+f852a16c-ab92-44f7-b3c9-f1da8bdc93c2,,Other,vụ án / vụ việc có tên riêng
+f96a1d8c-4193-4274-bcf9-3d2c9df312b4,,Other,đơn vị / cơ quan quân đội (cùng thực thể: G:e0eddcee)
 f9a74ff1-895a-42b7-a168-9186cfd63902,name_noise,,lặp chữ 'Trường Trường'
 f9ce2099-dbcf-464f-8259-656779d5fecc,composite_name,,tên ghép công ty và người
 fa03178f-0142-4f2c-bcbc-df6ef1b834f7,name_noise,,mã số lọt vào tên
-fb0f2385-cbe7-4d11-abd6-f9eb5a50fa12,name_description_mismatch,,mô tả nói về Nguyễn Thị Huyền
 fba65112-1379-4f17-b806-7cda5fbb6ec2,name_noise,,ghi chú biên tập lọt vào tên
 fc5e6090-c31a-4eec-9bf3-791a35ed3fc6,name_noise,,lặp chữ 'Trường Trường'
 fcf200ef-cee1-44fc-b3c9-9ba53e540dbd,name_description_mismatch,,mô tả nói về Dương Trung Quốc
 fda28814-20aa-4a6a-b295-18797d15d416,name_noise,,lặp chữ 'Trường Trường'
 fdc5aa8b-dc38-4cac-a0dd-182018609b2e,name_noise,,lặp chữ 'Trường Trường'
-feac6f90-0fcb-478a-b995-317a23cfddee,name_noise,,ghi chú biên tập lọt vào tên
-ff36cb5c-e4c0-4a3e-ae01-1f035b0235d3,,Event,chương trình / chiến dịch / phong trào có tên (cùng thực thể: G:c2917f5d)
+ff36cb5c-e4c0-4a3e-ae01-1f035b0235d3,,Other,chương trình / chiến dịch / phong trào có tên (cùng thực thể: G:c2917f5d)
 ff66221a-ee5e-4612-8d03-7e32674024c8,name_noise,,ghi chú biên tập lọt vào tên
 ff7ff3e8-9f67-4b55-9d82-4a6fc5da9be2,name_noise,,lặp chữ 'Trường Trường'

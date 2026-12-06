@@ -16,6 +16,12 @@ ONTOLOGY = validate.Ontology(
 )
 
 
+PEOPLE = validate.Ontology(
+    node_types=frozenset({"Person"}),
+    relations={"friend_of": {"source": {"types": ["Person"]}, "target": {"types": ["Person"]}}},
+)
+
+
 def mention(mention_id, node_type, name="x"):
     return {"mention_id": mention_id, "name": name, "node_type": node_type}
 
@@ -40,6 +46,22 @@ class ValidateEdge(unittest.TestCase):
 
     def test_record_of_wrong_type(self):
         self.assertReason(validate.validate_edge(edge(), ONTOLOGY, {"r1": "Event"}), "source")
+
+    def test_other_means_not_classified_yet(self):
+        self.assertTrue(validate.type_allowed("Other", ["Company"]))
+        self.assertTrue(validate.type_allowed("Other", ["Person", "Company"]))
+        self.assertFalse(validate.type_allowed("Other", ["Person"]))
+        self.assertTrue(validate.type_allowed("Company", ["Company"]))
+        self.assertFalse(validate.type_allowed("Event", ["Company"]))
+
+    def test_unclassified_record_fits_a_non_person_end_only(self):
+        types = {"r1": "Person", "r2": "Other"}
+        self.assertEqual(validate.validate_edge(edge(target={"record_id": "r2"}), ONTOLOGY, types), [])
+        self.assertReason(validate.validate_edge(edge(), ONTOLOGY, {"r1": "Other"}), "source")
+
+    def test_record_with_several_people_cannot_be_an_end(self):
+        reasons = validate.validate_edge(edge(), ONTOLOGY, {}, id_map={"r1": None})
+        self.assertReason(reasons, "nhiều node")
 
     def test_unknown_record_type_is_not_checked(self):
         self.assertEqual(validate.validate_edge(edge(), ONTOLOGY, {"r1": "unknown"}), [])
@@ -100,6 +122,50 @@ class PreliminaryTypes(unittest.TestCase):
         self.assertEqual(validate.preliminary_types(records, groups), {"a": "Person", "b": "unknown"})
 
 
+class PreliminaryTypesWithRecordFlags(unittest.TestCase):
+    RECORDS = [{"id": "r1", "attrs": {"path": "B › Người nổi tiếng › Doanh nhân"}}]
+
+    def types(self, group_type, flags="", node_type=""):
+        groups = [{"level1": "Người nổi tiếng", "level2": "Doanh nhân", "node_type": group_type}]
+        rows = [{"record_id": "r1", "flags": flags, "node_type": node_type, "reason": "x"}]
+        return validate.preliminary_types(self.RECORDS, groups, rows)
+
+    def test_record_node_type_replaces_group_type(self):
+        self.assertEqual(self.types("Person", node_type="Company")["r1"], "Company")
+
+    def test_composite_name_is_a_person(self):
+        self.assertEqual(self.types("Company", flags="composite_name")["r1"], "Person")
+
+    def test_record_node_type_wins_over_composite_name(self):
+        self.assertEqual(self.types("Person", flags="composite_name", node_type="Event")["r1"], "Event")
+
+    def test_other_flags_keep_group_type(self):
+        self.assertEqual(self.types("Person", flags="name_noise")["r1"], "Person")
+
+
+class NodeEndsAndLearnedModel(unittest.TestCase):
+    ENDS = ({"node_id": "r1~p1"}, {"node_id": "r2~p1"})
+
+    def reasons(self, source, target, **kw):
+        types = {"r1~p1": "Person", "r2~p1": "Person"}
+        return validate.validate_edge(edge("friend_of", source, target, **kw), PEOPLE, types, id_map={"r1~p1": "other"})
+
+    def test_an_edge_between_two_nodes_found_by_a_model_is_valid(self):
+        self.assertEqual(self.reasons(*self.ENDS, method="model"), [])
+
+    def test_a_node_end_takes_no_second_kind_of_id(self):
+        found = self.reasons({"node_id": "r1~p1", "record_id": "r1"}, self.ENDS[1])
+        self.assertTrue(any("đúng một" in r for r in found), found)
+
+    def test_an_empty_node_id_is_rejected(self):
+        found = self.reasons({"node_id": ""}, self.ENDS[1])
+        self.assertTrue(any("node_id rỗng" in r for r in found), found)
+
+    def test_both_ends_on_one_node_is_a_self_loop(self):
+        found = self.reasons(self.ENDS[0], self.ENDS[0])
+        self.assertTrue(any("tự nối" in r for r in found), found)
+
+
 class CommandLine(unittest.TestCase):
     def run_cli(self, edges, *extra):
         with tempfile.TemporaryDirectory() as tmp:
@@ -130,6 +196,21 @@ class CommandLine(unittest.TestCase):
         bad = self.run_cli([edge(), edge("likes")])
         self.assertEqual(bad.returncode, 1, bad.stderr)
         self.assertIn("1/2", bad.stdout)
+
+    def test_record_flags_apply_to_preliminary_types(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            (tmp / "data.jsonl").write_text(
+                json.dumps({"id": "r1", "attrs": {"path": "B › g1 › g2"}}) + "\n", encoding="utf-8")
+            (tmp / "groups.csv").write_text("level1,level2,node_type\ng1,g2,Company\n", encoding="utf-8")
+            (tmp / "flags.csv").write_text(
+                "\ufeffrecord_id,flags,node_type,reason\nr1,,Person,x\n", encoding="utf-8")
+            (tmp / "empty.csv").write_text("record_id,flags,node_type,reason\n", encoding="utf-8")
+            data = ("--data", str(tmp / "data.jsonl"), "--path-groups", str(tmp / "groups.csv"))
+            without = self.run_cli([edge()], *data, "--record-flags", str(tmp / "empty.csv"))
+            with_flags = self.run_cli([edge()], *data, "--record-flags", str(tmp / "flags.csv"))
+        self.assertEqual(without.returncode, 1, without.stdout + without.stderr)
+        self.assertEqual(with_flags.returncode, 0, with_flags.stdout + with_flags.stderr)
 
 
 if __name__ == "__main__":

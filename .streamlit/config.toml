@@ -1,8 +1,9 @@
-# [graph-query] Giao diện src/ui/app.py
+# Dùng chung cho src/ui/app.py (graph-query) và UI thử của feat/entity: chỉ nghe trên máy này, không gửi thống kê.
 [server]
 headless = true
 address = "127.0.0.1"
 port = 8501
+fileWatcherType = "none"   # trình theo dõi file của streamlit vấp khi duyệt module torch (UI của feat/entity)
 
 [client]
 toolbarMode = "minimal"

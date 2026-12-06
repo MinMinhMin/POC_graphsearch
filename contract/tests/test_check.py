@@ -8,7 +8,7 @@ from pathlib import Path
 
 import yaml
 
-from contract import check
+from contract import check, ids
 from contract.make_path_groups import read_jsonl
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -169,6 +169,56 @@ class EntityLinks(Workspace):
         self.assertError("mention_map.jsonl", "vòng")
 
 
+class PersonNodes(Workspace):
+    """Nhiều node một bản ghi: node người tách ra có dạng <record_id>~p<số> (TASK_SPLIT.md mục 2.4)."""
+    RECORD = "c6eef33a-2514-4af5-b1ac-bbf6aeabfc35"        # đầu quan hệ trỏ theo record_id trong fixtures
+
+    def setUp(self):
+        super().setUp()
+        (self.dir / "graph.json").unlink()
+
+    def add_person(self, node_id=None, role="mentioned", repeat=1):
+        node_id = node_id or ids.person_node_id(self.RECORD, 1)
+        self.change_rows("nodes.jsonl", lambda rows: rows.append(
+            {"node_id": node_id, "node_type": "Person", "name": "Người được nhắc", "aliases": [],
+             "attributes": {}, "source_ids": [self.RECORD]}))
+
+        def add(rows):
+            flags = next(r for r in rows if r["record_id"] == self.RECORD)["flags"]
+            rows.extend([{"record_id": self.RECORD, "node_id": node_id, "method": "rule", "confidence": 0.9,
+                          "reason": "tách từ mô tả", "flags": flags, "role": role}] * repeat)
+        self.change_rows("id_map.jsonl", add)
+
+    def errors(self):
+        return check.check_directory(self.dir).errors
+
+    def test_extra_person_node_of_a_record_is_accepted(self):
+        self.add_person()
+        self.assertEqual(self.errors(), [])
+
+    def test_person_node_id_must_belong_to_its_record(self):
+        self.add_person("zzz~p1")
+        self.assertError("nodes.jsonl", "node_id")
+
+    def test_same_record_and_node_twice(self):
+        self.add_person(repeat=2)
+        self.assertError("id_map.jsonl", "trùng")
+
+    def test_a_record_has_at_most_one_subject(self):
+        self.add_person(role="subject")
+        self.assertError("id_map.jsonl", "subject")
+
+    def test_edge_to_a_record_without_subject_must_name_the_node(self):
+        self.add_person()
+        self.change_rows("id_map.jsonl", lambda rows: [
+            r.update(role="mentioned") for r in rows if r["record_id"] == self.RECORD])
+        self.assertError("edges.jsonl", "nhiều node")
+        self.change_rows("edges.jsonl", lambda rows: [
+            e[side].update(record_id=ids.person_node_id(self.RECORD, 1))
+            for e in rows for side in ("source", "target") if e[side].get("record_id") == self.RECORD])
+        self.assertFalse([e for e in self.errors() if "nhiều node" in e or "không tồn tại" in e])
+
+
 class EdgeLinks(Workspace):
     def test_mention_id_not_following_the_id_rule(self):
         self.change_rows("edges.jsonl", lambda rows: rows[0]["target"].update(name="Khác"))
@@ -192,6 +242,32 @@ class EdgeLinks(Workspace):
         shutil.copy(FIXTURES / "edges.jsonl", directory)
         result = check.check_directory(directory, ontology_dir=FIXTURES, data=FIXTURES / "records.jsonl")
         self.assertEqual(result.errors, [])
+
+
+class NodeEnds(Workspace):
+    """Cạnh giữa hai node người, do một mô hình học tìm ra."""
+
+    def only_edges(self, source, target):
+        directory = self.tmp / "relations"
+        directory.mkdir()
+        record = self.rows("records.jsonl")[0]
+        shutil.copy(self.dir / "id_map.jsonl", directory)
+        edge = {"relation_type": "spouse_of", "source": source, "target": target, "attributes": {},
+                "provenance": {"record_id": record["id"], "field": "canonical_name",
+                               "evidence": record["canonical_name"], "method": "model", "confidence": 0.9,
+                               "extracted_at": ""}}
+        (directory / "edges.jsonl").write_text(json.dumps(edge, ensure_ascii=False) + "\n", encoding="utf-8")
+        return check.check_directory(directory, ontology_dir=FIXTURES, data=FIXTURES / "records.jsonl").errors
+
+    def test_ends_naming_existing_nodes_are_accepted(self):
+        first, second = sorted({row["node_id"] for row in self.rows("id_map.jsonl")})[:2]
+        errors = self.only_edges({"node_id": first}, {"node_id": second})
+        self.assertEqual([e for e in errors if e.startswith("edges.jsonl")], [])
+
+    def test_a_node_end_that_does_not_exist_is_reported(self):
+        first = self.rows("id_map.jsonl")[0]["node_id"]
+        errors = self.only_edges({"node_id": first}, {"node_id": "ghost~p1"})
+        self.assertTrue(any("ghost~p1" in e and "không tồn tại" in e for e in errors), errors)
 
 
 class GraphLinks(Workspace):
@@ -231,6 +307,22 @@ class GraphLinks(Workspace):
             graph["nodes"] = [n for n in graph["nodes"] if n["node_id"] != "fx-0002"]
         self.change_graph(drop)
         self.assertError("graph.json", "fx-0002")
+
+    def unclassify(self, side):
+        """Đổi một đầu của quan hệ owns (Person -> Company) thành loại Other."""
+        self.change_yaml("node_types.yaml", lambda items: items.append({**items[0], "name": "Other"}))
+
+        def change(graph):
+            key = self.relationship(graph, "owns")[side]
+            next(n for n in graph["nodes"] if n["node_id"] == key)["node_type"] = "Other"
+        self.change_graph(change)
+        return [e for e in check.check_directory(self.dir).errors if "không được phép" in e]
+
+    def test_unclassified_node_may_be_the_company(self):
+        self.assertEqual(self.unclassify("target_id"), [])
+
+    def test_unclassified_node_may_not_be_the_person(self):
+        self.assertTrue(self.unclassify("source_id"))
 
     def test_endpoint_type_not_allowed_for_the_relation(self):
         self.change_graph(lambda g: self.relationship(g, "owns").update(relation_type="hosts"))

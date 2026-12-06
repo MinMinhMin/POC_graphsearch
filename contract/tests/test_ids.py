@@ -86,5 +86,38 @@ class RelationKey(unittest.TestCase):
         )
 
 
+class NodeEnds(unittest.TestCase):
+    def test_a_node_end_is_already_the_final_id(self):
+        self.assertEqual(ids.resolve_endpoint({"node_id": "c~p1"}, {"c~p1": "x"}, {"c~p1": "y"}), "c~p1")
+
+
+class PeopleInRecords(unittest.TestCase):
+    ROWS = [{"record_id": "a", "node_id": "a"},
+            {"record_id": "b", "node_id": "b", "role": "subject"},
+            {"record_id": "b", "node_id": "b~p1", "role": "mentioned"},
+            {"record_id": "c", "node_id": "c~p1", "role": "mentioned"},
+            {"record_id": "c", "node_id": "c~p2", "role": "mentioned"},
+            {"record_id": "d", "node_id": "d~p1", "role": "mentioned"}]
+
+    def test_person_node_id(self):
+        self.assertEqual(ids.person_node_id("r1", 2), "r1~p2")
+
+    def test_node_id_of_a_group(self):
+        self.assertTrue(ids.is_node_id_of("b", ["c", "b"]))
+        self.assertTrue(ids.is_node_id_of("b~p12", ["b"]))
+        self.assertFalse(ids.is_node_id_of("b~p0", ["b"]))
+        self.assertFalse(ids.is_node_id_of("c", ["b", "c"]))
+
+    def test_record_map_prefers_the_subject_and_marks_ambiguity(self):
+        self.assertEqual(ids.record_map(self.ROWS), {"a": "a", "b": "b", "c": None, "d": "d~p1"})
+
+    def test_ambiguous_record_endpoint(self):
+        found = ids.record_map(self.ROWS)
+        with self.assertRaisesRegex(ValueError, "nhiều node"):
+            ids.resolve_endpoint({"record_id": "c"}, found)
+        self.assertEqual(ids.resolve_endpoint({"record_id": "c~p2"}, found), "c~p2")
+        self.assertEqual(ids.resolve_endpoint({"record_id": "b"}, found), "b")
+
+
 if __name__ == "__main__":
     unittest.main()

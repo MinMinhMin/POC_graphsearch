@@ -1,5 +1,7 @@
 # Thiết kế: file cờ theo bản ghi cho `branch_B.jsonl`
 
+> **Cập nhật (04/12/2026).** Cột `node_type` của `record_flags.csv` nay chỉ còn rỗng hoặc `Other`; các giá trị `Organization`, `Company`, `Event` trong tài liệu này đã gộp vào `Other` (TASK_SPLIT.md mục 2.2, 2.12). Lý do từng dòng vẫn ở cột `reason`.
+
 Ngày: 03/12/2026. Trạng thái: **đã duyệt** (03/12/2026). Căn cứ: [báo cáo kiểm tra](../../report/branch_B_domain_audit.md).
 
 ## Mục đích

@@ -1,2 +1,2 @@
-# [relation] Thư viện riêng của nhánh.
--r ../../requirements.txt
+# [relation] Thư viện riêng của nhánh. Model lọc dùng cùng torch, transformers, gliner với feat/entity.
+-r ../entity/requirements-model.txt

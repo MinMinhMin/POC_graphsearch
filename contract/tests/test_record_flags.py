@@ -9,7 +9,7 @@ FLAGS_FILE = ROOT / "contract" / "record_flags.csv"
 DATA = ROOT / "data" / "branch_B.jsonl"
 
 FLAGS = {"name_description_mismatch", "name_noise", "test_record", "composite_name"}
-NODE_TYPES = {"", "Event", "Organization", "Company"}
+NODE_TYPES = {"", "Other"}          # bản ghi đã kiểm tay là không phải một người cụ thể
 
 
 class RecordFlagsFile(unittest.TestCase):

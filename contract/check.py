@@ -26,7 +26,7 @@ import yaml
 
 from contract import ids, merge
 from contract.make_path_groups import read_jsonl
-from contract.validate import DESCRIPTION_FIELDS, MISMATCH_FLAG
+from contract.validate import DESCRIPTION_FIELDS, MISMATCH_FLAG, type_allowed
 
 ROOT = Path(__file__).resolve().parents[1]
 SCHEMAS = Path(__file__).resolve().parent / "schemas"
@@ -192,11 +192,17 @@ class _Checker:
                 where = f"nodes.jsonl:{number}"
                 if types and node["node_type"] not in types.record_types:
                     self.error(where, f"node_type không có trong node_types.yaml: {node['node_type']}")
-                if node["node_id"] != ids.node_id(node["source_ids"]):
-                    self.error(where, "node_id phải là record_id nhỏ nhất trong source_ids")
+                if not ids.is_node_id_of(node["node_id"], node["source_ids"]):
+                    self.error(where, "node_id phải là record_id nhỏ nhất trong source_ids, hoặc node người "
+                                      "<record_id>~p<số>")
         if id_rows is None:
             return
-        self.duplicates("id_map.jsonl", [row["record_id"] for _, row in id_rows], "record_id")
+        self.duplicates("id_map.jsonl", [f"{row['record_id']} -> {row['node_id']}" for _, row in id_rows],
+                        "dòng (record_id, node_id)")
+        subjects = Counter(row["record_id"] for _, row in id_rows if row.get("role", "subject") == "subject")
+        for record_id, count in sorted(subjects.items()):
+            if count > 1:
+                self.error("id_map.jsonl", f"bản ghi {record_id} có {count} dòng subject, chỉ được một")
         if nodes is not None:
             known = {node["node_id"] for _, node in nodes}
             members = defaultdict(set)
@@ -234,15 +240,23 @@ class _Checker:
                     self.error(f"id_map.jsonl:{number}", f"thiếu cờ {flag} đã khai trong {name}")
 
     def edges(self, edges, id_rows, record_ids, records):
-        known = {row["record_id"] for _, row in id_rows} if id_rows is not None else record_ids
+        mapping = ids.record_map(row for _, row in id_rows) if id_rows is not None else {}
+        nodes_known = {row["node_id"] for _, row in id_rows} if id_rows is not None else None
+        known = set(mapping) | nodes_known if id_rows is not None else record_ids
         for number, edge in edges:
             where = f"edges.jsonl:{number}"
             provenance = edge["provenance"]
             for side in ("source", "target"):
                 endpoint = edge[side]
-                if "record_id" in endpoint:
-                    if known is not None and endpoint["record_id"] not in known:
-                        self.error(where, f"{side}: record_id không tồn tại: {endpoint['record_id']}")
+                if "node_id" in endpoint:
+                    if nodes_known is not None and endpoint["node_id"] not in nodes_known:
+                        self.error(where, f"{side}: node_id không tồn tại: {endpoint['node_id']}")
+                elif "record_id" in endpoint:
+                    key = endpoint["record_id"]
+                    if known is not None and key not in known and (id_rows is not None or key.split("~p")[0] not in known):
+                        self.error(where, f"{side}: record_id không tồn tại: {key}")
+                    elif mapping.get(key, key) is None:
+                        self.error(where, f"{side}: bản ghi {key} ứng với nhiều node người, phải ghi node_id")
                 elif endpoint["mention_id"] != ids.mention_id(
                         endpoint["node_type"], endpoint["name"], provenance["record_id"]):
                     self.error(where, f"{side}: mention_id không theo quy tắc trong ids.py")
@@ -315,7 +329,7 @@ class _Checker:
             for side, node_id in (("source", source), ("target", target)):
                 if node_id not in by_id:
                     self.error(name, f"{label}: {node_id} không có trong nodes")
-                elif relation and by_id[node_id]["node_type"] not in relation[side]["types"]:
+                elif relation and not type_allowed(by_id[node_id]["node_type"], relation[side]["types"]):
                     self.error(name, f"{label}: loại {by_id[node_id]['node_type']} không được phép ở {side}")
             if source == target:
                 self.error(name, f"{label}: tự nối chính mình")
@@ -343,7 +357,7 @@ class _Checker:
 
         if edges is None or id_rows is None or mention_rows is None:
             return
-        id_map = {row["record_id"]: row["node_id"] for _, row in id_rows}
+        id_map = ids.record_map(row for _, row in id_rows)
         mention_map = {row["mention_id"]: row["target_id"] for _, row in mention_rows}
         skipped = {_canonical(row["edge"]) for _, row in rejected_rows or []}
         for number, edge in edges:
