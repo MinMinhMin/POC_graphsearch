@@ -163,20 +163,22 @@ class EngineMockbNeo4jTest(unittest.TestCase):
         return engine.answer(question, self.store, self.ontology, mode="rules", **kwargs)
 
     def test_list_longer_than_limit_is_cut_and_says_so(self):
+        # mockb v2 (sau khi dọn bản ghi trùng, eval/graph/mockb/README.md): đội tuyển có 33 người; v1 là 57
         question = "Ai từng khoác áo đội tuyển bóng đá quốc gia Việt Nam?"
-        out = self.ask(question)
-        self.assertEqual((out["status"], len(out["result"]["rows"]), out["result"]["truncated"]), ("answered", 50, True))
-        self.assertEqual(out["result"]["params"]["limit"], 50)  # tham số hiển thị là giới hạn người dùng đặt
+        out = self.ask(question, limit=20)
+        self.assertEqual((out["status"], len(out["result"]["rows"]), out["result"]["truncated"]), ("answered", 20, True))
+        self.assertEqual(out["result"]["params"]["limit"], 20)  # tham số hiển thị là giới hạn người dùng đặt
         full = self.ask(question, limit=100)
-        self.assertEqual((len(full["result"]["rows"]), full["result"]["truncated"]), (57, False))
-        exact = self.ask(question, limit=57)  # đúng bằng số kết quả: không phải bị cắt
-        self.assertEqual((len(exact["result"]["rows"]), exact["result"]["truncated"]), (57, False))
+        self.assertEqual((len(full["result"]["rows"]), full["result"]["truncated"]), (33, False))
+        exact = self.ask(question, limit=33)  # đúng bằng số kết quả: không phải bị cắt
+        self.assertEqual((len(exact["result"]["rows"]), exact["result"]["truncated"]), (33, False))
 
-    def test_duplicate_records_still_list_every_node_with_the_same_base_name(self):
+    def test_same_base_name_lists_every_node(self):
+        # mockb v2: hai bản ghi "Lê Hồng Hạnh" trùng hẳn của v1 đã gộp thành một node (eval/graph/mockb/dedupe_mockb.py)
         out = self.ask("Lê Hồng Hạnh làm việc ở đâu?")
         names = sorted(c["name"] for c in out["candidates"])
         self.assertEqual(out["status"], "choose")
-        self.assertEqual(names, ["Lê Hồng Hạnh", "Lê Hồng Hạnh", "Lê Hồng Hạnh (luật)", "Lê Hồng Hạnh (nhà báo)"])
+        self.assertEqual(names, ["Lê Hồng Hạnh", "Lê Hồng Hạnh (luật)", "Lê Hồng Hạnh (nhà báo)"])
 
     def test_qualifier_among_duplicates_selects_without_asking(self):
         out = self.ask("Lê Hồng Hạnh (nhà báo) làm việc ở đâu?")

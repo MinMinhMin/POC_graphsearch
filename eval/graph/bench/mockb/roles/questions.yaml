@@ -9,238 +9,7 @@
 - id: R001-1
   dataset: mockb
   group: R001
-  split: dev
-  kind: answer
-  variant: dau
-  question: Ai có thành tích giải nhì tại Sao Mai 2005?
-  hops: 1
-  direction: reverse
-  start:
-  - m:1ae9ce2fb5829172
-  start_names:
-  - Sao Mai 2005
-  chain:
-  - ^participates_in
-  filters:
-  - step: 0
-    attribute: role
-    value: giải nhì
-  expected:
-  - 495763b9-1f3e-45a6-8ee1-d1450a772cb6
-  expected_names:
-  - Nguyễn Ngọc Anh
-  review: auto-generated
-  note: Sao Mai 2005 <-[participates_in]- người có role khớp "giải nhì"
-- id: R001-2
-  dataset: mockb
-  group: R001
-  split: dev
-  kind: answer
-  variant: dien_dat
-  question: Liệt kê những người đạt giải nhì tại Sao Mai 2005.
-  hops: 1
-  direction: reverse
-  start:
-  - m:1ae9ce2fb5829172
-  start_names:
-  - Sao Mai 2005
-  chain:
-  - ^participates_in
-  filters:
-  - step: 0
-    attribute: role
-    value: giải nhì
-  expected:
-  - 495763b9-1f3e-45a6-8ee1-d1450a772cb6
-  expected_names:
-  - Nguyễn Ngọc Anh
-  review: auto-generated
-  note: Sao Mai 2005 <-[participates_in]- người có role khớp "giải nhì"
-- id: R001-3
-  dataset: mockb
-  group: R001
-  split: dev
-  kind: answer
-  variant: khong_dau
-  question: ai co thanh tich giai nhi tai sao mai 2005
-  hops: 1
-  direction: reverse
-  start:
-  - m:1ae9ce2fb5829172
-  start_names:
-  - Sao Mai 2005
-  chain:
-  - ^participates_in
-  filters:
-  - step: 0
-    attribute: role
-    value: giải nhì
-  expected:
-  - 495763b9-1f3e-45a6-8ee1-d1450a772cb6
-  expected_names:
-  - Nguyễn Ngọc Anh
-  review: auto-generated
-  note: Sao Mai 2005 <-[participates_in]- người có role khớp "giải nhì"
-- id: R002-1
-  dataset: mockb
-  group: R002
-  split: dev
-  kind: answer
-  variant: dau
-  question: Ai có thành tích huy chương bạc tại SEA Games 2003?
-  hops: 1
-  direction: reverse
-  start:
-  - m:95ff69c7eda2bde2
-  start_names:
-  - SEA Games 2003
-  chain:
-  - ^participates_in
-  filters:
-  - step: 0
-    attribute: role
-    value: huy chương bạc
-  expected:
-  - 3bd75961-248b-4ed4-b8f7-c15ccd3da16d
-  - c763d225-7abd-4c44-964d-dc77609a991e
-  expected_names:
-  - Nguyễn Đình Cương
-  - Nguyễn Đình Thành (bắn súng)
-  review: auto-generated
-  note: SEA Games 2003 <-[participates_in]- người có role khớp "huy chương bạc"
-- id: R002-2
-  dataset: mockb
-  group: R002
-  split: dev
-  kind: answer
-  variant: dien_dat
-  question: Liệt kê những người đạt huy chương bạc tại SEA Games 2003.
-  hops: 1
-  direction: reverse
-  start:
-  - m:95ff69c7eda2bde2
-  start_names:
-  - SEA Games 2003
-  chain:
-  - ^participates_in
-  filters:
-  - step: 0
-    attribute: role
-    value: huy chương bạc
-  expected:
-  - 3bd75961-248b-4ed4-b8f7-c15ccd3da16d
-  - c763d225-7abd-4c44-964d-dc77609a991e
-  expected_names:
-  - Nguyễn Đình Cương
-  - Nguyễn Đình Thành (bắn súng)
-  review: auto-generated
-  note: SEA Games 2003 <-[participates_in]- người có role khớp "huy chương bạc"
-- id: R002-3
-  dataset: mockb
-  group: R002
-  split: dev
-  kind: answer
-  variant: khong_dau
-  question: ai co thanh tich huy chuong bac tai sea games 2003
-  hops: 1
-  direction: reverse
-  start:
-  - m:95ff69c7eda2bde2
-  start_names:
-  - SEA Games 2003
-  chain:
-  - ^participates_in
-  filters:
-  - step: 0
-    attribute: role
-    value: huy chương bạc
-  expected:
-  - 3bd75961-248b-4ed4-b8f7-c15ccd3da16d
-  - c763d225-7abd-4c44-964d-dc77609a991e
-  expected_names:
-  - Nguyễn Đình Cương
-  - Nguyễn Đình Thành (bắn súng)
-  review: auto-generated
-  note: SEA Games 2003 <-[participates_in]- người có role khớp "huy chương bạc"
-- id: R003-1
-  dataset: mockb
-  group: R003
   split: test
-  kind: answer
-  variant: dau
-  question: Ai có thành tích huy chương vàng tại SEA Games 2015?
-  hops: 1
-  direction: reverse
-  start:
-  - m:9b03ea2e97218b1f
-  start_names:
-  - SEA Games 2015
-  chain:
-  - ^participates_in
-  filters:
-  - step: 0
-    attribute: role
-    value: huy chương vàng
-  expected:
-  - 63f344e6-3c63-4579-a265-985b6d648760
-  expected_names:
-  - Headshot vận động viên Ánh Viên
-  review: auto-generated
-  note: SEA Games 2015 <-[participates_in]- người có role khớp "huy chương vàng"
-- id: R003-2
-  dataset: mockb
-  group: R003
-  split: test
-  kind: answer
-  variant: dien_dat
-  question: Liệt kê những người đạt huy chương vàng tại SEA Games 2015.
-  hops: 1
-  direction: reverse
-  start:
-  - m:9b03ea2e97218b1f
-  start_names:
-  - SEA Games 2015
-  chain:
-  - ^participates_in
-  filters:
-  - step: 0
-    attribute: role
-    value: huy chương vàng
-  expected:
-  - 63f344e6-3c63-4579-a265-985b6d648760
-  expected_names:
-  - Headshot vận động viên Ánh Viên
-  review: auto-generated
-  note: SEA Games 2015 <-[participates_in]- người có role khớp "huy chương vàng"
-- id: R003-3
-  dataset: mockb
-  group: R003
-  split: test
-  kind: answer
-  variant: khong_dau
-  question: ai co thanh tich huy chuong vang tai sea games 2015
-  hops: 1
-  direction: reverse
-  start:
-  - m:9b03ea2e97218b1f
-  start_names:
-  - SEA Games 2015
-  chain:
-  - ^participates_in
-  filters:
-  - step: 0
-    attribute: role
-    value: huy chương vàng
-  expected:
-  - 63f344e6-3c63-4579-a265-985b6d648760
-  expected_names:
-  - Headshot vận động viên Ánh Viên
-  review: auto-generated
-  note: SEA Games 2015 <-[participates_in]- người có role khớp "huy chương vàng"
-- id: R004-1
-  dataset: mockb
-  group: R004
-  split: dev
   kind: answer
   variant: dau
   question: Ai có thành tích huy chương vàng tại SEA Games 2019?
@@ -262,10 +31,10 @@
   - Đỗ Quốc Luật
   review: auto-generated
   note: SEA Games 2019 <-[participates_in]- người có role khớp "huy chương vàng"
-- id: R004-2
+- id: R001-2
   dataset: mockb
-  group: R004
-  split: dev
+  group: R001
+  split: test
   kind: answer
   variant: dien_dat
   question: Liệt kê những người đạt huy chương vàng tại SEA Games 2019.
@@ -287,10 +56,10 @@
   - Đỗ Quốc Luật
   review: auto-generated
   note: SEA Games 2019 <-[participates_in]- người có role khớp "huy chương vàng"
-- id: R004-3
+- id: R001-3
   dataset: mockb
-  group: R004
-  split: dev
+  group: R001
+  split: test
   kind: answer
   variant: khong_dau
   question: ai co thanh tich huy chuong vang tai sea games 2019
@@ -312,94 +81,325 @@
   - Đỗ Quốc Luật
   review: auto-generated
   note: SEA Games 2019 <-[participates_in]- người có role khớp "huy chương vàng"
+- id: R002-1
+  dataset: mockb
+  group: R002
+  split: test
+  kind: answer
+  variant: dau
+  question: Ai có thành tích huy chương vàng tại SEA Games 32?
+  hops: 1
+  direction: reverse
+  start:
+  - m:e7747064a58420af
+  start_names:
+  - SEA Games 32
+  chain:
+  - ^participates_in
+  filters:
+  - step: 0
+    attribute: role
+    value: huy chương vàng
+  expected:
+  - 063500f0-418a-4c26-9573-8774bd2e2024
+  - 66c573ea-1375-481b-a750-17d5aecfb17f
+  expected_names:
+  - Đặng Thị Linh (vật cổ điển)
+  - Phan Thế Gia Hiển
+  review: auto-generated
+  note: SEA Games 32 <-[participates_in]- người có role khớp "huy chương vàng"
+- id: R002-2
+  dataset: mockb
+  group: R002
+  split: test
+  kind: answer
+  variant: dien_dat
+  question: Liệt kê những người đạt huy chương vàng tại SEA Games 32.
+  hops: 1
+  direction: reverse
+  start:
+  - m:e7747064a58420af
+  start_names:
+  - SEA Games 32
+  chain:
+  - ^participates_in
+  filters:
+  - step: 0
+    attribute: role
+    value: huy chương vàng
+  expected:
+  - 063500f0-418a-4c26-9573-8774bd2e2024
+  - 66c573ea-1375-481b-a750-17d5aecfb17f
+  expected_names:
+  - Đặng Thị Linh (vật cổ điển)
+  - Phan Thế Gia Hiển
+  review: auto-generated
+  note: SEA Games 32 <-[participates_in]- người có role khớp "huy chương vàng"
+- id: R002-3
+  dataset: mockb
+  group: R002
+  split: test
+  kind: answer
+  variant: khong_dau
+  question: ai co thanh tich huy chuong vang tai sea games 32
+  hops: 1
+  direction: reverse
+  start:
+  - m:e7747064a58420af
+  start_names:
+  - SEA Games 32
+  chain:
+  - ^participates_in
+  filters:
+  - step: 0
+    attribute: role
+    value: huy chương vàng
+  expected:
+  - 063500f0-418a-4c26-9573-8774bd2e2024
+  - 66c573ea-1375-481b-a750-17d5aecfb17f
+  expected_names:
+  - Đặng Thị Linh (vật cổ điển)
+  - Phan Thế Gia Hiển
+  review: auto-generated
+  note: SEA Games 32 <-[participates_in]- người có role khớp "huy chương vàng"
+- id: R003-1
+  dataset: mockb
+  group: R003
+  split: dev
+  kind: answer
+  variant: dau
+  question: Ai có thành tích huy chương đồng tại SEA Games 2015?
+  hops: 1
+  direction: reverse
+  start:
+  - m:9b03ea2e97218b1f
+  start_names:
+  - SEA Games 2015
+  chain:
+  - ^participates_in
+  filters:
+  - step: 0
+    attribute: role
+    value: huy chương đồng
+  expected:
+  - 0117f34f-63fd-4c9d-ae9c-76279d24bbed
+  expected_names:
+  - Hoàng Thị Thanh (marathon)
+  review: auto-generated
+  note: SEA Games 2015 <-[participates_in]- người có role khớp "huy chương đồng"
+- id: R003-2
+  dataset: mockb
+  group: R003
+  split: dev
+  kind: answer
+  variant: dien_dat
+  question: Liệt kê những người đạt huy chương đồng tại SEA Games 2015.
+  hops: 1
+  direction: reverse
+  start:
+  - m:9b03ea2e97218b1f
+  start_names:
+  - SEA Games 2015
+  chain:
+  - ^participates_in
+  filters:
+  - step: 0
+    attribute: role
+    value: huy chương đồng
+  expected:
+  - 0117f34f-63fd-4c9d-ae9c-76279d24bbed
+  expected_names:
+  - Hoàng Thị Thanh (marathon)
+  review: auto-generated
+  note: SEA Games 2015 <-[participates_in]- người có role khớp "huy chương đồng"
+- id: R003-3
+  dataset: mockb
+  group: R003
+  split: dev
+  kind: answer
+  variant: khong_dau
+  question: ai co thanh tich huy chuong dong tai sea games 2015
+  hops: 1
+  direction: reverse
+  start:
+  - m:9b03ea2e97218b1f
+  start_names:
+  - SEA Games 2015
+  chain:
+  - ^participates_in
+  filters:
+  - step: 0
+    attribute: role
+    value: huy chương đồng
+  expected:
+  - 0117f34f-63fd-4c9d-ae9c-76279d24bbed
+  expected_names:
+  - Hoàng Thị Thanh (marathon)
+  review: auto-generated
+  note: SEA Games 2015 <-[participates_in]- người có role khớp "huy chương đồng"
+- id: R004-1
+  dataset: mockb
+  group: R004
+  split: dev
+  kind: answer
+  variant: dau
+  question: Ai có thành tích huy chương đồng tại SEA Games 31?
+  hops: 1
+  direction: reverse
+  start:
+  - m:fea8f1a9049b107c
+  start_names:
+  - SEA Games 31
+  chain:
+  - ^participates_in
+  filters:
+  - step: 0
+    attribute: role
+    value: huy chương đồng
+  expected:
+  - 029ed3ea-8765-4899-a0c7-4bbb73961d62
+  expected_names:
+  - Nguyễn Xuân Lợi
+  review: auto-generated
+  note: SEA Games 31 <-[participates_in]- người có role khớp "huy chương đồng"
+- id: R004-2
+  dataset: mockb
+  group: R004
+  split: dev
+  kind: answer
+  variant: dien_dat
+  question: Liệt kê những người đạt huy chương đồng tại SEA Games 31.
+  hops: 1
+  direction: reverse
+  start:
+  - m:fea8f1a9049b107c
+  start_names:
+  - SEA Games 31
+  chain:
+  - ^participates_in
+  filters:
+  - step: 0
+    attribute: role
+    value: huy chương đồng
+  expected:
+  - 029ed3ea-8765-4899-a0c7-4bbb73961d62
+  expected_names:
+  - Nguyễn Xuân Lợi
+  review: auto-generated
+  note: SEA Games 31 <-[participates_in]- người có role khớp "huy chương đồng"
+- id: R004-3
+  dataset: mockb
+  group: R004
+  split: dev
+  kind: answer
+  variant: khong_dau
+  question: ai co thanh tich huy chuong dong tai sea games 31
+  hops: 1
+  direction: reverse
+  start:
+  - m:fea8f1a9049b107c
+  start_names:
+  - SEA Games 31
+  chain:
+  - ^participates_in
+  filters:
+  - step: 0
+    attribute: role
+    value: huy chương đồng
+  expected:
+  - 029ed3ea-8765-4899-a0c7-4bbb73961d62
+  expected_names:
+  - Nguyễn Xuân Lợi
+  review: auto-generated
+  note: SEA Games 31 <-[participates_in]- người có role khớp "huy chương đồng"
 - id: R005-1
   dataset: mockb
   group: R005
   split: test
   kind: answer
   variant: dau
-  question: Ai có thành tích huy chương đồng tại SEA Games 29?
+  question: Ai có thành tích quán quân tại Giọng hát Việt nhí 2014?
   hops: 1
   direction: reverse
   start:
-  - m:62ca1bae9a1bcd1e
+  - m:badba2cb735c77d7
   start_names:
-  - SEA Games 29
+  - Giọng hát Việt nhí 2014
   chain:
   - ^participates_in
   filters:
   - step: 0
     attribute: role
-    value: huy chương đồng
+    value: quán quân
   expected:
-  - 029ed3ea-8765-4899-a0c7-4bbb73961d62
+  - 603c3c9d-57bc-46e8-96b4-5767a55e60af
   expected_names:
-  - Nguyễn Xuân Lợi
+  - Thiện Nhân (Giọng hát Việt nhí)
   review: auto-generated
-  note: SEA Games 29 <-[participates_in]- người có role khớp "huy chương đồng"
+  note: Giọng hát Việt nhí 2014 <-[participates_in]- người có role khớp "quán quân"
 - id: R005-2
   dataset: mockb
   group: R005
   split: test
   kind: answer
   variant: dien_dat
-  question: Liệt kê những người đạt huy chương đồng tại SEA Games 29.
+  question: Liệt kê những người đạt quán quân tại Giọng hát Việt nhí 2014.
   hops: 1
   direction: reverse
   start:
-  - m:62ca1bae9a1bcd1e
+  - m:badba2cb735c77d7
   start_names:
-  - SEA Games 29
+  - Giọng hát Việt nhí 2014
   chain:
   - ^participates_in
   filters:
   - step: 0
     attribute: role
-    value: huy chương đồng
+    value: quán quân
   expected:
-  - 029ed3ea-8765-4899-a0c7-4bbb73961d62
+  - 603c3c9d-57bc-46e8-96b4-5767a55e60af
   expected_names:
-  - Nguyễn Xuân Lợi
+  - Thiện Nhân (Giọng hát Việt nhí)
   review: auto-generated
-  note: SEA Games 29 <-[participates_in]- người có role khớp "huy chương đồng"
+  note: Giọng hát Việt nhí 2014 <-[participates_in]- người có role khớp "quán quân"
 - id: R005-3
   dataset: mockb
   group: R005
   split: test
   kind: answer
   variant: khong_dau
-  question: ai co thanh tich huy chuong dong tai sea games 29
+  question: ai co thanh tich quan quan tai giong hat viet nhi 2014
   hops: 1
   direction: reverse
   start:
-  - m:62ca1bae9a1bcd1e
+  - m:badba2cb735c77d7
   start_names:
-  - SEA Games 29
+  - Giọng hát Việt nhí 2014
   chain:
   - ^participates_in
   filters:
   - step: 0
     attribute: role
-    value: huy chương đồng
+    value: quán quân
   expected:
-  - 029ed3ea-8765-4899-a0c7-4bbb73961d62
+  - 603c3c9d-57bc-46e8-96b4-5767a55e60af
   expected_names:
-  - Nguyễn Xuân Lợi
+  - Thiện Nhân (Giọng hát Việt nhí)
   review: auto-generated
-  note: SEA Games 29 <-[participates_in]- người có role khớp "huy chương đồng"
+  note: Giọng hát Việt nhí 2014 <-[participates_in]- người có role khớp "quán quân"
 - id: R006-1
   dataset: mockb
   group: R006
   split: test
   kind: answer
   variant: dau
-  question: Ai có thành tích quán quân tại Hoa hậu Hoàn vũ Việt Nam 2019?
+  question: Ai có thành tích quán quân tại Hoa hậu Hoàn vũ Việt Nam 2015?
   hops: 1
   direction: reverse
   start:
-  - m:36c052a6ff7a47d4
+  - m:6a1c9a2b62fc8bcf
   start_names:
-  - Hoa hậu Hoàn vũ Việt Nam 2019
+  - Hoa hậu Hoàn vũ Việt Nam 2015
   chain:
   - ^participates_in
   filters:
@@ -407,24 +407,26 @@
     attribute: role
     value: quán quân
   expected:
-  - 2994734e-5796-4dc3-9099-eaa4928339ec
+  - 05a59504-8c86-4557-b998-6850d16b0579
+  - 3dc1c3e4-49df-4b38-a6a2-0930ab4a65a8
   expected_names:
-  - Hương Ly
+  - Đặng Thị Lệ Hằng (Á hậu)
+  - Lệ Hằng
   review: auto-generated
-  note: Hoa hậu Hoàn vũ Việt Nam 2019 <-[participates_in]- người có role khớp "quán quân"
+  note: Hoa hậu Hoàn vũ Việt Nam 2015 <-[participates_in]- người có role khớp "quán quân"
 - id: R006-2
   dataset: mockb
   group: R006
   split: test
   kind: answer
   variant: dien_dat
-  question: Liệt kê những người đạt quán quân tại Hoa hậu Hoàn vũ Việt Nam 2019.
+  question: Liệt kê những người đạt quán quân tại Hoa hậu Hoàn vũ Việt Nam 2015.
   hops: 1
   direction: reverse
   start:
-  - m:36c052a6ff7a47d4
+  - m:6a1c9a2b62fc8bcf
   start_names:
-  - Hoa hậu Hoàn vũ Việt Nam 2019
+  - Hoa hậu Hoàn vũ Việt Nam 2015
   chain:
   - ^participates_in
   filters:
@@ -432,24 +434,26 @@
     attribute: role
     value: quán quân
   expected:
-  - 2994734e-5796-4dc3-9099-eaa4928339ec
+  - 05a59504-8c86-4557-b998-6850d16b0579
+  - 3dc1c3e4-49df-4b38-a6a2-0930ab4a65a8
   expected_names:
-  - Hương Ly
+  - Đặng Thị Lệ Hằng (Á hậu)
+  - Lệ Hằng
   review: auto-generated
-  note: Hoa hậu Hoàn vũ Việt Nam 2019 <-[participates_in]- người có role khớp "quán quân"
+  note: Hoa hậu Hoàn vũ Việt Nam 2015 <-[participates_in]- người có role khớp "quán quân"
 - id: R006-3
   dataset: mockb
   group: R006
   split: test
   kind: answer
   variant: khong_dau
-  question: ai co thanh tich quan quan tai hoa hau hoan vu viet nam 2019
+  question: ai co thanh tich quan quan tai hoa hau hoan vu viet nam 2015
   hops: 1
   direction: reverse
   start:
-  - m:36c052a6ff7a47d4
+  - m:6a1c9a2b62fc8bcf
   start_names:
-  - Hoa hậu Hoàn vũ Việt Nam 2019
+  - Hoa hậu Hoàn vũ Việt Nam 2015
   chain:
   - ^participates_in
   filters:
@@ -457,15 +461,17 @@
     attribute: role
     value: quán quân
   expected:
-  - 2994734e-5796-4dc3-9099-eaa4928339ec
+  - 05a59504-8c86-4557-b998-6850d16b0579
+  - 3dc1c3e4-49df-4b38-a6a2-0930ab4a65a8
   expected_names:
-  - Hương Ly
+  - Đặng Thị Lệ Hằng (Á hậu)
+  - Lệ Hằng
   review: auto-generated
-  note: Hoa hậu Hoàn vũ Việt Nam 2019 <-[participates_in]- người có role khớp "quán quân"
+  note: Hoa hậu Hoàn vũ Việt Nam 2015 <-[participates_in]- người có role khớp "quán quân"
 - id: R007-1
   dataset: mockb
   group: R007
-  split: test
+  split: dev
   kind: answer
   variant: dau
   question: Ai có thành tích vô địch tại SEA Games 32?
@@ -483,12 +489,8 @@
     value: vô địch
   expected:
   - 029f5235-c939-4ab6-896b-ebe3e1105ec9
-  - 2ac37d8b-0bed-4128-9206-8728010c644b
-  - 65ddf7d7-c4b1-4cf8-966b-d91296ae5e9c
   - e9e63fbd-f470-4c15-b237-03a432a276f7
   expected_names:
-  - Đặng Hồng Sơn (boxing)
-  - Đào Hồng Sơn (bắn cung)
   - Đặng Hồng Sơn (boxing)
   - Đào Hồng Sơn (bắn cung)
   review: auto-generated
@@ -496,7 +498,7 @@
 - id: R007-2
   dataset: mockb
   group: R007
-  split: test
+  split: dev
   kind: answer
   variant: dien_dat
   question: Liệt kê những người đạt vô địch tại SEA Games 32.
@@ -514,12 +516,8 @@
     value: vô địch
   expected:
   - 029f5235-c939-4ab6-896b-ebe3e1105ec9
-  - 2ac37d8b-0bed-4128-9206-8728010c644b
-  - 65ddf7d7-c4b1-4cf8-966b-d91296ae5e9c
   - e9e63fbd-f470-4c15-b237-03a432a276f7
   expected_names:
-  - Đặng Hồng Sơn (boxing)
-  - Đào Hồng Sơn (bắn cung)
   - Đặng Hồng Sơn (boxing)
   - Đào Hồng Sơn (bắn cung)
   review: auto-generated
@@ -527,7 +525,7 @@
 - id: R007-3
   dataset: mockb
   group: R007
-  split: test
+  split: dev
   kind: answer
   variant: khong_dau
   question: ai co thanh tich vo dich tai sea games 32
@@ -545,12 +543,8 @@
     value: vô địch
   expected:
   - 029f5235-c939-4ab6-896b-ebe3e1105ec9
-  - 2ac37d8b-0bed-4128-9206-8728010c644b
-  - 65ddf7d7-c4b1-4cf8-966b-d91296ae5e9c
   - e9e63fbd-f470-4c15-b237-03a432a276f7
   expected_names:
-  - Đặng Hồng Sơn (boxing)
-  - Đào Hồng Sơn (bắn cung)
   - Đặng Hồng Sơn (boxing)
   - Đào Hồng Sơn (bắn cung)
   review: auto-generated
@@ -561,13 +555,13 @@
   split: dev
   kind: answer
   variant: dau
-  question: Ai có thành tích á quân tại Vietnam Idol 2012?
+  question: Ai có thành tích á quân tại SEA Games 21?
   hops: 1
   direction: reverse
   start:
-  - m:18503db0b99386ee
+  - m:a751cf31fde97429
   start_names:
-  - Vietnam Idol 2012
+  - SEA Games 21
   chain:
   - ^participates_in
   filters:
@@ -575,24 +569,26 @@
     attribute: role
     value: á quân
   expected:
-  - 012549ba-d667-459a-9ed0-4c10a8e0560d
+  - 1673172f-dcdb-4066-a6ea-325977416b2e
+  - 7b70a14f-1393-4f44-8404-2b44c9466ed9
   expected_names:
-  - Hoàng Quyên
+  - Bùi Thị Huệ
+  - Trần Thị Huệ (HLV cầu lông)
   review: auto-generated
-  note: Vietnam Idol 2012 <-[participates_in]- người có role khớp "á quân"
+  note: SEA Games 21 <-[participates_in]- người có role khớp "á quân"
 - id: R008-2
   dataset: mockb
   group: R008
   split: dev
   kind: answer
   variant: dien_dat
-  question: Liệt kê những người đạt á quân tại Vietnam Idol 2012.
+  question: Liệt kê những người đạt á quân tại SEA Games 21.
   hops: 1
   direction: reverse
   start:
-  - m:18503db0b99386ee
+  - m:a751cf31fde97429
   start_names:
-  - Vietnam Idol 2012
+  - SEA Games 21
   chain:
   - ^participates_in
   filters:
@@ -600,24 +596,26 @@
     attribute: role
     value: á quân
   expected:
-  - 012549ba-d667-459a-9ed0-4c10a8e0560d
+  - 1673172f-dcdb-4066-a6ea-325977416b2e
+  - 7b70a14f-1393-4f44-8404-2b44c9466ed9
   expected_names:
-  - Hoàng Quyên
+  - Bùi Thị Huệ
+  - Trần Thị Huệ (HLV cầu lông)
   review: auto-generated
-  note: Vietnam Idol 2012 <-[participates_in]- người có role khớp "á quân"
+  note: SEA Games 21 <-[participates_in]- người có role khớp "á quân"
 - id: R008-3
   dataset: mockb
   group: R008
   split: dev
   kind: answer
   variant: khong_dau
-  question: ai co thanh tich a quan tai vietnam idol 2012
+  question: ai co thanh tich a quan tai sea games 21
   hops: 1
   direction: reverse
   start:
-  - m:18503db0b99386ee
+  - m:a751cf31fde97429
   start_names:
-  - Vietnam Idol 2012
+  - SEA Games 21
   chain:
   - ^participates_in
   filters:
@@ -625,83 +623,91 @@
     attribute: role
     value: á quân
   expected:
-  - 012549ba-d667-459a-9ed0-4c10a8e0560d
+  - 1673172f-dcdb-4066-a6ea-325977416b2e
+  - 7b70a14f-1393-4f44-8404-2b44c9466ed9
   expected_names:
-  - Hoàng Quyên
+  - Bùi Thị Huệ
+  - Trần Thị Huệ (HLV cầu lông)
   review: auto-generated
-  note: Vietnam Idol 2012 <-[participates_in]- người có role khớp "á quân"
+  note: SEA Games 21 <-[participates_in]- người có role khớp "á quân"
 - id: R009-1
   dataset: mockb
   group: R009
   split: dev
   kind: answer
   variant: dau
-  question: Ai tham gia Hoa hậu Việt Nam 2022?
+  question: Ai tham gia SEA Games 2015?
   hops: 1
   direction: reverse
   start:
-  - m:a57b177f583e4c23
+  - m:9b03ea2e97218b1f
   start_names:
-  - Hoa hậu Việt Nam 2022
+  - SEA Games 2015
   chain:
   - ^participates_in
   filters: []
   expected:
-  - 02069785-151b-40d6-b3fe-394564c29e4e
-  - 5b434a6c-a780-46ef-b2d1-a4c71a147c16
+  - 0117f34f-63fd-4c9d-ae9c-76279d24bbed
+  - 055616bc-6142-4ba9-95ed-dffa2165e95b
+  - 63f344e6-3c63-4579-a265-985b6d648760
   expected_names:
-  - Ngọc Hằng (Á hậu Liên lục địa)
-  - Ngọc Hằng
+  - Hoàng Thị Thanh (marathon)
+  - Đỗ Thị Vân Anh
+  - Headshot vận động viên Ánh Viên
   review: auto-generated
-  note: 'đối chứng, không có chức vụ trong câu: Hoa hậu Việt Nam 2022 <-[participates_in]-'
+  note: 'đối chứng, không có chức vụ trong câu: SEA Games 2015 <-[participates_in]-'
 - id: R009-2
   dataset: mockb
   group: R009
   split: dev
   kind: answer
   variant: dien_dat
-  question: Liệt kê những người tham gia Hoa hậu Việt Nam 2022.
+  question: Liệt kê những người tham gia SEA Games 2015.
   hops: 1
   direction: reverse
   start:
-  - m:a57b177f583e4c23
+  - m:9b03ea2e97218b1f
   start_names:
-  - Hoa hậu Việt Nam 2022
+  - SEA Games 2015
   chain:
   - ^participates_in
   filters: []
   expected:
-  - 02069785-151b-40d6-b3fe-394564c29e4e
-  - 5b434a6c-a780-46ef-b2d1-a4c71a147c16
+  - 0117f34f-63fd-4c9d-ae9c-76279d24bbed
+  - 055616bc-6142-4ba9-95ed-dffa2165e95b
+  - 63f344e6-3c63-4579-a265-985b6d648760
   expected_names:
-  - Ngọc Hằng (Á hậu Liên lục địa)
-  - Ngọc Hằng
+  - Hoàng Thị Thanh (marathon)
+  - Đỗ Thị Vân Anh
+  - Headshot vận động viên Ánh Viên
   review: auto-generated
-  note: 'đối chứng, không có chức vụ trong câu: Hoa hậu Việt Nam 2022 <-[participates_in]-'
+  note: 'đối chứng, không có chức vụ trong câu: SEA Games 2015 <-[participates_in]-'
 - id: R009-3
   dataset: mockb
   group: R009
   split: dev
   kind: answer
   variant: khong_dau
-  question: ai tham gia hoa hau viet nam 2022
+  question: ai tham gia sea games 2015
   hops: 1
   direction: reverse
   start:
-  - m:a57b177f583e4c23
+  - m:9b03ea2e97218b1f
   start_names:
-  - Hoa hậu Việt Nam 2022
+  - SEA Games 2015
   chain:
   - ^participates_in
   filters: []
   expected:
-  - 02069785-151b-40d6-b3fe-394564c29e4e
-  - 5b434a6c-a780-46ef-b2d1-a4c71a147c16
+  - 0117f34f-63fd-4c9d-ae9c-76279d24bbed
+  - 055616bc-6142-4ba9-95ed-dffa2165e95b
+  - 63f344e6-3c63-4579-a265-985b6d648760
   expected_names:
-  - Ngọc Hằng (Á hậu Liên lục địa)
-  - Ngọc Hằng
+  - Hoàng Thị Thanh (marathon)
+  - Đỗ Thị Vân Anh
+  - Headshot vận động viên Ánh Viên
   review: auto-generated
-  note: 'đối chứng, không có chức vụ trong câu: Hoa hậu Việt Nam 2022 <-[participates_in]-'
+  note: 'đối chứng, không có chức vụ trong câu: SEA Games 2015 <-[participates_in]-'
 - id: R010-1
   dataset: mockb
   group: R010
@@ -722,20 +728,14 @@
     attribute: position
     value: huấn luyện viên
   expected:
-  - 4e1b4d22-e880-4b4b-aba9-ee35a2678ad1
-  - 585ffcff-6dc8-4cbc-8aa8-3059ff7e1936
+  - 1be70880-b1ad-4130-a5ac-3674538b7736
   - 6a2366cd-c8ee-43c5-ae9e-34d9eb622a6e
-  - 7108cb0f-200a-45da-8b11-51c41e63b608
   - 7a0bf747-6ff5-48f9-acd9-4af968651359
-  - 9f30ca2c-ace9-4043-bb6b-60790e14ed80
   - bc25c49e-49ec-43de-bf3a-1c1c92fe3643
   expected_names:
-  - Vương Tiến Dũng
-  - Hoàng Anh Tuấn (HLV)
-  - Lê Thụy Hải
-  - Lê Thụy Hải
-  - Hoàng Anh Tuấn (HLV)
   - HLV Lê Thụy Hải
+  - Lê Thụy Hải
+  - Hoàng Anh Tuấn (HLV)
   - Vương Tiến Dũng
   review: auto-generated
   note: Becamex Bình Dương <-[plays_for]- người có position khớp "huấn luyện viên"
@@ -759,20 +759,14 @@
     attribute: position
     value: huấn luyện viên
   expected:
-  - 4e1b4d22-e880-4b4b-aba9-ee35a2678ad1
-  - 585ffcff-6dc8-4cbc-8aa8-3059ff7e1936
+  - 1be70880-b1ad-4130-a5ac-3674538b7736
   - 6a2366cd-c8ee-43c5-ae9e-34d9eb622a6e
-  - 7108cb0f-200a-45da-8b11-51c41e63b608
   - 7a0bf747-6ff5-48f9-acd9-4af968651359
-  - 9f30ca2c-ace9-4043-bb6b-60790e14ed80
   - bc25c49e-49ec-43de-bf3a-1c1c92fe3643
   expected_names:
-  - Vương Tiến Dũng
-  - Hoàng Anh Tuấn (HLV)
-  - Lê Thụy Hải
-  - Lê Thụy Hải
-  - Hoàng Anh Tuấn (HLV)
   - HLV Lê Thụy Hải
+  - Lê Thụy Hải
+  - Hoàng Anh Tuấn (HLV)
   - Vương Tiến Dũng
   review: auto-generated
   note: Becamex Bình Dương <-[plays_for]- người có position khớp "huấn luyện viên"
@@ -796,20 +790,14 @@
     attribute: position
     value: huấn luyện viên
   expected:
-  - 4e1b4d22-e880-4b4b-aba9-ee35a2678ad1
-  - 585ffcff-6dc8-4cbc-8aa8-3059ff7e1936
+  - 1be70880-b1ad-4130-a5ac-3674538b7736
   - 6a2366cd-c8ee-43c5-ae9e-34d9eb622a6e
-  - 7108cb0f-200a-45da-8b11-51c41e63b608
   - 7a0bf747-6ff5-48f9-acd9-4af968651359
-  - 9f30ca2c-ace9-4043-bb6b-60790e14ed80
   - bc25c49e-49ec-43de-bf3a-1c1c92fe3643
   expected_names:
-  - Vương Tiến Dũng
-  - Hoàng Anh Tuấn (HLV)
-  - Lê Thụy Hải
-  - Lê Thụy Hải
-  - Hoàng Anh Tuấn (HLV)
   - HLV Lê Thụy Hải
+  - Lê Thụy Hải
+  - Hoàng Anh Tuấn (HLV)
   - Vương Tiến Dũng
   review: auto-generated
   note: Becamex Bình Dương <-[plays_for]- người có position khớp "huấn luyện viên"
@@ -819,13 +807,13 @@
   split: dev
   kind: answer
   variant: dau
-  question: Ai là huấn luyện viên của Thể Công – Viettel?
+  question: Ai là huấn luyện viên của Đội tuyển bóng đá quốc gia Việt Nam?
   hops: 1
   direction: reverse
   start:
-  - m:b832dd07e91c461a
+  - m:a06912c103285221
   start_names:
-  - Thể Công – Viettel
+  - Đội tuyển bóng đá quốc gia Việt Nam
   chain:
   - ^plays_for
   filters:
@@ -833,28 +821,24 @@
     attribute: position
     value: huấn luyện viên
   expected:
-  - 6a2366cd-c8ee-43c5-ae9e-34d9eb622a6e
-  - 7108cb0f-200a-45da-8b11-51c41e63b608
-  - 9f30ca2c-ace9-4043-bb6b-60790e14ed80
+  - 5029cf57-2337-4116-a1bd-770857401c06
   expected_names:
-  - Lê Thụy Hải
-  - Lê Thụy Hải
-  - HLV Lê Thụy Hải
+  - Huỳnh Quốc Anh
   review: auto-generated
-  note: Thể Công – Viettel <-[plays_for]- người có position khớp "huấn luyện viên"
+  note: Đội tuyển bóng đá quốc gia Việt Nam <-[plays_for]- người có position khớp "huấn luyện viên"
 - id: R011-2
   dataset: mockb
   group: R011
   split: dev
   kind: answer
   variant: dien_dat
-  question: Các huấn luyện viên của Thể Công – Viettel gồm những ai?
+  question: Các huấn luyện viên của Đội tuyển bóng đá quốc gia Việt Nam gồm những ai?
   hops: 1
   direction: reverse
   start:
-  - m:b832dd07e91c461a
+  - m:a06912c103285221
   start_names:
-  - Thể Công – Viettel
+  - Đội tuyển bóng đá quốc gia Việt Nam
   chain:
   - ^plays_for
   filters:
@@ -862,28 +846,24 @@
     attribute: position
     value: huấn luyện viên
   expected:
-  - 6a2366cd-c8ee-43c5-ae9e-34d9eb622a6e
-  - 7108cb0f-200a-45da-8b11-51c41e63b608
-  - 9f30ca2c-ace9-4043-bb6b-60790e14ed80
+  - 5029cf57-2337-4116-a1bd-770857401c06
   expected_names:
-  - Lê Thụy Hải
-  - Lê Thụy Hải
-  - HLV Lê Thụy Hải
+  - Huỳnh Quốc Anh
   review: auto-generated
-  note: Thể Công – Viettel <-[plays_for]- người có position khớp "huấn luyện viên"
+  note: Đội tuyển bóng đá quốc gia Việt Nam <-[plays_for]- người có position khớp "huấn luyện viên"
 - id: R011-3
   dataset: mockb
   group: R011
   split: dev
   kind: answer
   variant: khong_dau
-  question: ai la huan luyen vien cua the cong viettel
+  question: ai la huan luyen vien cua doi tuyen bong da quoc gia viet nam
   hops: 1
   direction: reverse
   start:
-  - m:b832dd07e91c461a
+  - m:a06912c103285221
   start_names:
-  - Thể Công – Viettel
+  - Đội tuyển bóng đá quốc gia Việt Nam
   chain:
   - ^plays_for
   filters:
@@ -891,28 +871,24 @@
     attribute: position
     value: huấn luyện viên
   expected:
-  - 6a2366cd-c8ee-43c5-ae9e-34d9eb622a6e
-  - 7108cb0f-200a-45da-8b11-51c41e63b608
-  - 9f30ca2c-ace9-4043-bb6b-60790e14ed80
+  - 5029cf57-2337-4116-a1bd-770857401c06
   expected_names:
-  - Lê Thụy Hải
-  - Lê Thụy Hải
-  - HLV Lê Thụy Hải
+  - Huỳnh Quốc Anh
   review: auto-generated
-  note: Thể Công – Viettel <-[plays_for]- người có position khớp "huấn luyện viên"
+  note: Đội tuyển bóng đá quốc gia Việt Nam <-[plays_for]- người có position khớp "huấn luyện viên"
 - id: R012-1
   dataset: mockb
   group: R012
   split: dev
   kind: answer
   variant: dau
-  question: Ai là hậu vệ của Hoàng Anh Gia Lai?
+  question: Ai là hậu vệ của Hồng Lĩnh Hà Tĩnh?
   hops: 1
   direction: reverse
   start:
-  - m:94dad6bdee6877a9
+  - m:da0a9b62dd9a214a
   start_names:
-  - Hoàng Anh Gia Lai
+  - Hồng Lĩnh Hà Tĩnh
   chain:
   - ^plays_for
   filters:
@@ -920,26 +896,24 @@
     attribute: position
     value: hậu vệ
   expected:
-  - 6c2204c6-b2ab-40c7-b63b-eebccdbc72f7
-  - 7cca9a58-bcae-4e8d-a36d-0d041a736aa0
+  - 7cd926f9-87e1-4dc6-9e25-3e044f5efdb6
   expected_names:
-  - Nguyễn Hữu Anh Tài
-  - Phan Du Học
+  - Vũ Viết Triều
   review: auto-generated
-  note: Hoàng Anh Gia Lai <-[plays_for]- người có position khớp "hậu vệ"
+  note: Hồng Lĩnh Hà Tĩnh <-[plays_for]- người có position khớp "hậu vệ"
 - id: R012-2
   dataset: mockb
   group: R012
   split: dev
   kind: answer
   variant: dien_dat
-  question: Các hậu vệ của Hoàng Anh Gia Lai gồm những ai?
+  question: Các hậu vệ của Hồng Lĩnh Hà Tĩnh gồm những ai?
   hops: 1
   direction: reverse
   start:
-  - m:94dad6bdee6877a9
+  - m:da0a9b62dd9a214a
   start_names:
-  - Hoàng Anh Gia Lai
+  - Hồng Lĩnh Hà Tĩnh
   chain:
   - ^plays_for
   filters:
@@ -947,26 +921,24 @@
     attribute: position
     value: hậu vệ
   expected:
-  - 6c2204c6-b2ab-40c7-b63b-eebccdbc72f7
-  - 7cca9a58-bcae-4e8d-a36d-0d041a736aa0
+  - 7cd926f9-87e1-4dc6-9e25-3e044f5efdb6
   expected_names:
-  - Nguyễn Hữu Anh Tài
-  - Phan Du Học
+  - Vũ Viết Triều
   review: auto-generated
-  note: Hoàng Anh Gia Lai <-[plays_for]- người có position khớp "hậu vệ"
+  note: Hồng Lĩnh Hà Tĩnh <-[plays_for]- người có position khớp "hậu vệ"
 - id: R012-3
   dataset: mockb
   group: R012
   split: dev
   kind: answer
   variant: khong_dau
-  question: ai la hau ve cua hoang anh gia lai
+  question: ai la hau ve cua hong linh ha tinh
   hops: 1
   direction: reverse
   start:
-  - m:94dad6bdee6877a9
+  - m:da0a9b62dd9a214a
   start_names:
-  - Hoàng Anh Gia Lai
+  - Hồng Lĩnh Hà Tĩnh
   chain:
   - ^plays_for
   filters:
@@ -974,97 +946,14 @@
     attribute: position
     value: hậu vệ
   expected:
-  - 6c2204c6-b2ab-40c7-b63b-eebccdbc72f7
-  - 7cca9a58-bcae-4e8d-a36d-0d041a736aa0
+  - 7cd926f9-87e1-4dc6-9e25-3e044f5efdb6
   expected_names:
-  - Nguyễn Hữu Anh Tài
-  - Phan Du Học
+  - Vũ Viết Triều
   review: auto-generated
-  note: Hoàng Anh Gia Lai <-[plays_for]- người có position khớp "hậu vệ"
+  note: Hồng Lĩnh Hà Tĩnh <-[plays_for]- người có position khớp "hậu vệ"
 - id: R013-1
   dataset: mockb
   group: R013
-  split: dev
-  kind: answer
-  variant: dau
-  question: Ai là hậu vệ của Hà Nội FC?
-  hops: 1
-  direction: reverse
-  start:
-  - m:831334bf3194cdab
-  start_names:
-  - Hà Nội FC
-  chain:
-  - ^plays_for
-  filters:
-  - step: 0
-    attribute: position
-    value: hậu vệ
-  expected:
-  - 3d7244e6-d8b5-4dd6-aea3-dd972001ab82
-  - 7f8812f7-6be8-45f1-acca-70d8fca5468d
-  expected_names:
-  - Nguyễn Công Nhật
-  - Nguyễn Thị Ngọc Anh (lặn)
-  review: auto-generated
-  note: Hà Nội FC <-[plays_for]- người có position khớp "hậu vệ"
-- id: R013-2
-  dataset: mockb
-  group: R013
-  split: dev
-  kind: answer
-  variant: dien_dat
-  question: Các hậu vệ của Hà Nội FC gồm những ai?
-  hops: 1
-  direction: reverse
-  start:
-  - m:831334bf3194cdab
-  start_names:
-  - Hà Nội FC
-  chain:
-  - ^plays_for
-  filters:
-  - step: 0
-    attribute: position
-    value: hậu vệ
-  expected:
-  - 3d7244e6-d8b5-4dd6-aea3-dd972001ab82
-  - 7f8812f7-6be8-45f1-acca-70d8fca5468d
-  expected_names:
-  - Nguyễn Công Nhật
-  - Nguyễn Thị Ngọc Anh (lặn)
-  review: auto-generated
-  note: Hà Nội FC <-[plays_for]- người có position khớp "hậu vệ"
-- id: R013-3
-  dataset: mockb
-  group: R013
-  split: dev
-  kind: answer
-  variant: khong_dau
-  question: ai la hau ve cua ha noi fc
-  hops: 1
-  direction: reverse
-  start:
-  - m:831334bf3194cdab
-  start_names:
-  - Hà Nội FC
-  chain:
-  - ^plays_for
-  filters:
-  - step: 0
-    attribute: position
-    value: hậu vệ
-  expected:
-  - 3d7244e6-d8b5-4dd6-aea3-dd972001ab82
-  - 7f8812f7-6be8-45f1-acca-70d8fca5468d
-  expected_names:
-  - Nguyễn Công Nhật
-  - Nguyễn Thị Ngọc Anh (lặn)
-  review: auto-generated
-  note: Hà Nội FC <-[plays_for]- người có position khớp "hậu vệ"
-- id: R014-1
-  dataset: mockb
-  group: R014
   split: test
   kind: answer
   variant: dau
@@ -1082,16 +971,14 @@
     attribute: position
     value: thủ môn
   expected:
-  - 0b639a85-86b7-4bb5-8a39-1d661f80a894
   - 2b172eb9-ab38-4fb2-b54c-fe5a491a767f
   expected_names:
   - Trần Trung Kiên
-  - Trần Trung Kiên
   review: auto-generated
   note: Hoàng Anh Gia Lai <-[plays_for]- người có position khớp "thủ môn"
-- id: R014-2
+- id: R013-2
   dataset: mockb
-  group: R014
+  group: R013
   split: test
   kind: answer
   variant: dien_dat
@@ -1109,16 +996,14 @@
     attribute: position
     value: thủ môn
   expected:
-  - 0b639a85-86b7-4bb5-8a39-1d661f80a894
   - 2b172eb9-ab38-4fb2-b54c-fe5a491a767f
   expected_names:
   - Trần Trung Kiên
-  - Trần Trung Kiên
   review: auto-generated
   note: Hoàng Anh Gia Lai <-[plays_for]- người có position khớp "thủ môn"
-- id: R014-3
+- id: R013-3
   dataset: mockb
-  group: R014
+  group: R013
   split: test
   kind: answer
   variant: khong_dau
@@ -1136,173 +1021,354 @@
     attribute: position
     value: thủ môn
   expected:
-  - 0b639a85-86b7-4bb5-8a39-1d661f80a894
   - 2b172eb9-ab38-4fb2-b54c-fe5a491a767f
   expected_names:
   - Trần Trung Kiên
-  - Trần Trung Kiên
   review: auto-generated
   note: Hoàng Anh Gia Lai <-[plays_for]- người có position khớp "thủ môn"
+- id: R014-1
+  dataset: mockb
+  group: R014
+  split: dev
+  kind: answer
+  variant: dau
+  question: Ai là tiền đạo của Becamex Bình Dương?
+  hops: 1
+  direction: reverse
+  start:
+  - m:67ae90118dc3af6a
+  start_names:
+  - Becamex Bình Dương
+  chain:
+  - ^plays_for
+  filters:
+  - step: 0
+    attribute: position
+    value: tiền đạo
+  expected:
+  - 88d7803b-be55-4cc9-b96a-62363781ee39
+  - c9f3b5c2-4185-4638-b2b3-ffd38b5e92e0
+  - cc21fa58-3049-41ae-a347-3eb446470bcd
+  expected_names:
+  - Việt Thắng
+  - Nguyễn Việt Thắng (Thủy sản)
+  - Nguyễn Việt Thắng
+  review: auto-generated
+  note: Becamex Bình Dương <-[plays_for]- người có position khớp "tiền đạo"
+- id: R014-2
+  dataset: mockb
+  group: R014
+  split: dev
+  kind: answer
+  variant: dien_dat
+  question: Các tiền đạo của Becamex Bình Dương gồm những ai?
+  hops: 1
+  direction: reverse
+  start:
+  - m:67ae90118dc3af6a
+  start_names:
+  - Becamex Bình Dương
+  chain:
+  - ^plays_for
+  filters:
+  - step: 0
+    attribute: position
+    value: tiền đạo
+  expected:
+  - 88d7803b-be55-4cc9-b96a-62363781ee39
+  - c9f3b5c2-4185-4638-b2b3-ffd38b5e92e0
+  - cc21fa58-3049-41ae-a347-3eb446470bcd
+  expected_names:
+  - Việt Thắng
+  - Nguyễn Việt Thắng (Thủy sản)
+  - Nguyễn Việt Thắng
+  review: auto-generated
+  note: Becamex Bình Dương <-[plays_for]- người có position khớp "tiền đạo"
+- id: R014-3
+  dataset: mockb
+  group: R014
+  split: dev
+  kind: answer
+  variant: khong_dau
+  question: ai la tien dao cua becamex binh duong
+  hops: 1
+  direction: reverse
+  start:
+  - m:67ae90118dc3af6a
+  start_names:
+  - Becamex Bình Dương
+  chain:
+  - ^plays_for
+  filters:
+  - step: 0
+    attribute: position
+    value: tiền đạo
+  expected:
+  - 88d7803b-be55-4cc9-b96a-62363781ee39
+  - c9f3b5c2-4185-4638-b2b3-ffd38b5e92e0
+  - cc21fa58-3049-41ae-a347-3eb446470bcd
+  expected_names:
+  - Việt Thắng
+  - Nguyễn Việt Thắng (Thủy sản)
+  - Nguyễn Việt Thắng
+  review: auto-generated
+  note: Becamex Bình Dương <-[plays_for]- người có position khớp "tiền đạo"
 - id: R015-1
   dataset: mockb
   group: R015
   split: test
   kind: answer
   variant: dau
-  question: Ai là tiền vệ của Hồng Lĩnh Hà Tĩnh?
+  question: Ai là tiền đạo của Hà Nội FC?
   hops: 1
   direction: reverse
   start:
-  - m:da0a9b62dd9a214a
+  - m:831334bf3194cdab
   start_names:
-  - Hồng Lĩnh Hà Tĩnh
+  - Hà Nội FC
   chain:
   - ^plays_for
   filters:
   - step: 0
     attribute: position
-    value: tiền vệ
+    value: tiền đạo
   expected:
-  - 2dc26f9d-1f9e-484d-a68c-ae90bea8e992
-  - 311f8029-2d4a-4714-87a2-16d97b4abd1b
-  - 59a7ce16-d3da-45ee-b796-421a1057b06f
-  - 7367bd4f-c9ba-4892-b1a6-c0ea1fffb720
-  - 7bf196af-3058-4022-9510-5570d5631b5f
+  - 165e08a0-ced4-4fea-bdb1-a116a4d8d384
+  - 40b3c9a5-f02e-4c68-86a6-3646b72d69b8
+  - 55f34a99-dac8-405b-a9fb-1dca081c54c8
+  - ce491f80-0dde-4757-9447-0e684a6aefbd
   expected_names:
-  - Nguyễn Đức Việt (cầu thủ)
-  - Nguyễn Trọng Hoàng
-  - Đinh Thanh Trung
-  - Đinh Thanh Trung
-  - Nguyễn Trọng Hoàng
+  - Nguyễn Hải Yến (dancesport)
+  - Thạch Bảo Khanh
+  - Phạm Hải Yến
+  - Nguyễn Văn Quyết
   review: auto-generated
-  note: Hồng Lĩnh Hà Tĩnh <-[plays_for]- người có position khớp "tiền vệ"
+  note: Hà Nội FC <-[plays_for]- người có position khớp "tiền đạo"
 - id: R015-2
   dataset: mockb
   group: R015
   split: test
   kind: answer
   variant: dien_dat
-  question: Các tiền vệ của Hồng Lĩnh Hà Tĩnh gồm những ai?
+  question: Các tiền đạo của Hà Nội FC gồm những ai?
   hops: 1
   direction: reverse
   start:
-  - m:da0a9b62dd9a214a
+  - m:831334bf3194cdab
   start_names:
-  - Hồng Lĩnh Hà Tĩnh
+  - Hà Nội FC
   chain:
   - ^plays_for
   filters:
   - step: 0
     attribute: position
-    value: tiền vệ
+    value: tiền đạo
   expected:
-  - 2dc26f9d-1f9e-484d-a68c-ae90bea8e992
-  - 311f8029-2d4a-4714-87a2-16d97b4abd1b
-  - 59a7ce16-d3da-45ee-b796-421a1057b06f
-  - 7367bd4f-c9ba-4892-b1a6-c0ea1fffb720
-  - 7bf196af-3058-4022-9510-5570d5631b5f
+  - 165e08a0-ced4-4fea-bdb1-a116a4d8d384
+  - 40b3c9a5-f02e-4c68-86a6-3646b72d69b8
+  - 55f34a99-dac8-405b-a9fb-1dca081c54c8
+  - ce491f80-0dde-4757-9447-0e684a6aefbd
   expected_names:
-  - Nguyễn Đức Việt (cầu thủ)
-  - Nguyễn Trọng Hoàng
-  - Đinh Thanh Trung
-  - Đinh Thanh Trung
-  - Nguyễn Trọng Hoàng
+  - Nguyễn Hải Yến (dancesport)
+  - Thạch Bảo Khanh
+  - Phạm Hải Yến
+  - Nguyễn Văn Quyết
   review: auto-generated
-  note: Hồng Lĩnh Hà Tĩnh <-[plays_for]- người có position khớp "tiền vệ"
+  note: Hà Nội FC <-[plays_for]- người có position khớp "tiền đạo"
 - id: R015-3
   dataset: mockb
   group: R015
   split: test
   kind: answer
   variant: khong_dau
-  question: ai la tien ve cua hong linh ha tinh
+  question: ai la tien dao cua ha noi fc
   hops: 1
   direction: reverse
   start:
-  - m:da0a9b62dd9a214a
+  - m:831334bf3194cdab
   start_names:
-  - Hồng Lĩnh Hà Tĩnh
+  - Hà Nội FC
   chain:
   - ^plays_for
   filters:
   - step: 0
     attribute: position
-    value: tiền vệ
+    value: tiền đạo
   expected:
-  - 2dc26f9d-1f9e-484d-a68c-ae90bea8e992
-  - 311f8029-2d4a-4714-87a2-16d97b4abd1b
-  - 59a7ce16-d3da-45ee-b796-421a1057b06f
-  - 7367bd4f-c9ba-4892-b1a6-c0ea1fffb720
-  - 7bf196af-3058-4022-9510-5570d5631b5f
+  - 165e08a0-ced4-4fea-bdb1-a116a4d8d384
+  - 40b3c9a5-f02e-4c68-86a6-3646b72d69b8
+  - 55f34a99-dac8-405b-a9fb-1dca081c54c8
+  - ce491f80-0dde-4757-9447-0e684a6aefbd
   expected_names:
-  - Nguyễn Đức Việt (cầu thủ)
-  - Nguyễn Trọng Hoàng
-  - Đinh Thanh Trung
-  - Đinh Thanh Trung
-  - Nguyễn Trọng Hoàng
+  - Nguyễn Hải Yến (dancesport)
+  - Thạch Bảo Khanh
+  - Phạm Hải Yến
+  - Nguyễn Văn Quyết
   review: auto-generated
-  note: Hồng Lĩnh Hà Tĩnh <-[plays_for]- người có position khớp "tiền vệ"
+  note: Hà Nội FC <-[plays_for]- người có position khớp "tiền đạo"
 - id: R016-1
   dataset: mockb
   group: R016
-  split: dev
+  split: test
   kind: answer
   variant: dau
-  question: Ai là tiền đạo của Công an Hà Nội?
+  question: Ai là trung vệ của Hà Nội FC?
   hops: 1
   direction: reverse
   start:
-  - m:af4ceeb74873c56b
+  - m:831334bf3194cdab
   start_names:
-  - Công an Hà Nội
+  - Hà Nội FC
   chain:
   - ^plays_for
   filters:
   - step: 0
     attribute: position
-    value: tiền đạo
+    value: trung vệ
   expected:
-  - 381b03e5-1598-4262-ad90-366545d6c917
-  - 75145075-f53d-46e4-b24e-1bca6afff7f9
+  - 15f5cb6d-2ec0-4b46-b71c-3ad60fb9feb7
+  - f766443a-9777-43d5-b708-09e1046f1ff3
   expected_names:
-  - Nguyễn Đình Bắc
-  - Đinh Thanh Bình
+  - Trung vệ Đỗ Duy Mạnh
+  - Đỗ Duy Mạnh
   review: auto-generated
-  note: Công an Hà Nội <-[plays_for]- người có position khớp "tiền đạo"
+  note: Hà Nội FC <-[plays_for]- người có position khớp "trung vệ"
 - id: R016-2
   dataset: mockb
   group: R016
-  split: dev
+  split: test
   kind: answer
   variant: dien_dat
-  question: Các tiền đạo của Công an Hà Nội gồm những ai?
+  question: Các trung vệ của Hà Nội FC gồm những ai?
   hops: 1
   direction: reverse
   start:
-  - m:af4ceeb74873c56b
+  - m:831334bf3194cdab
   start_names:
-  - Công an Hà Nội
+  - Hà Nội FC
   chain:
   - ^plays_for
   filters:
   - step: 0
     attribute: position
-    value: tiền đạo
+    value: trung vệ
   expected:
-  - 381b03e5-1598-4262-ad90-366545d6c917
-  - 75145075-f53d-46e4-b24e-1bca6afff7f9
+  - 15f5cb6d-2ec0-4b46-b71c-3ad60fb9feb7
+  - f766443a-9777-43d5-b708-09e1046f1ff3
   expected_names:
-  - Nguyễn Đình Bắc
-  - Đinh Thanh Bình
+  - Trung vệ Đỗ Duy Mạnh
+  - Đỗ Duy Mạnh
   review: auto-generated
-  note: Công an Hà Nội <-[plays_for]- người có position khớp "tiền đạo"
+  note: Hà Nội FC <-[plays_for]- người có position khớp "trung vệ"
 - id: R016-3
   dataset: mockb
   group: R016
-  split: dev
+  split: test
   kind: answer
   variant: khong_dau
-  question: ai la tien dao cua cong an ha noi
+  question: ai la trung ve cua ha noi fc
+  hops: 1
+  direction: reverse
+  start:
+  - m:831334bf3194cdab
+  start_names:
+  - Hà Nội FC
+  chain:
+  - ^plays_for
+  filters:
+  - step: 0
+    attribute: position
+    value: trung vệ
+  expected:
+  - 15f5cb6d-2ec0-4b46-b71c-3ad60fb9feb7
+  - f766443a-9777-43d5-b708-09e1046f1ff3
+  expected_names:
+  - Trung vệ Đỗ Duy Mạnh
+  - Đỗ Duy Mạnh
+  review: auto-generated
+  note: Hà Nội FC <-[plays_for]- người có position khớp "trung vệ"
+- id: R017-1
+  dataset: mockb
+  group: R017
+  split: test
+  kind: answer
+  variant: dau
+  question: Ai là trung vệ của Hải Phòng FC?
+  hops: 1
+  direction: reverse
+  start:
+  - m:2835caf683fb3498
+  start_names:
+  - Hải Phòng FC
+  chain:
+  - ^plays_for
+  filters:
+  - step: 0
+    attribute: position
+    value: trung vệ
+  expected:
+  - 32cf605c-eec4-4ec5-bca9-d1799c9513cf
+  expected_names:
+  - Phạm Mạnh Hùng (trung vệ)
+  review: auto-generated
+  note: Hải Phòng FC <-[plays_for]- người có position khớp "trung vệ"
+- id: R017-2
+  dataset: mockb
+  group: R017
+  split: test
+  kind: answer
+  variant: dien_dat
+  question: Các trung vệ của Hải Phòng FC gồm những ai?
+  hops: 1
+  direction: reverse
+  start:
+  - m:2835caf683fb3498
+  start_names:
+  - Hải Phòng FC
+  chain:
+  - ^plays_for
+  filters:
+  - step: 0
+    attribute: position
+    value: trung vệ
+  expected:
+  - 32cf605c-eec4-4ec5-bca9-d1799c9513cf
+  expected_names:
+  - Phạm Mạnh Hùng (trung vệ)
+  review: auto-generated
+  note: Hải Phòng FC <-[plays_for]- người có position khớp "trung vệ"
+- id: R017-3
+  dataset: mockb
+  group: R017
+  split: test
+  kind: answer
+  variant: khong_dau
+  question: ai la trung ve cua hai phong fc
+  hops: 1
+  direction: reverse
+  start:
+  - m:2835caf683fb3498
+  start_names:
+  - Hải Phòng FC
+  chain:
+  - ^plays_for
+  filters:
+  - step: 0
+    attribute: position
+    value: trung vệ
+  expected:
+  - 32cf605c-eec4-4ec5-bca9-d1799c9513cf
+  expected_names:
+  - Phạm Mạnh Hùng (trung vệ)
+  review: auto-generated
+  note: Hải Phòng FC <-[plays_for]- người có position khớp "trung vệ"
+- id: R018-1
+  dataset: mockb
+  group: R018
+  split: dev
+  kind: answer
+  variant: dau
+  question: Ai thi đấu cho Công an Hà Nội?
   hops: 1
   direction: reverse
   start:
@@ -1311,469 +1377,331 @@
   - Công an Hà Nội
   chain:
   - ^plays_for
-  filters:
-  - step: 0
-    attribute: position
-    value: tiền đạo
-  expected:
-  - 381b03e5-1598-4262-ad90-366545d6c917
-  - 75145075-f53d-46e4-b24e-1bca6afff7f9
-  expected_names:
-  - Nguyễn Đình Bắc
-  - Đinh Thanh Bình
-  review: auto-generated
-  note: Công an Hà Nội <-[plays_for]- người có position khớp "tiền đạo"
-- id: R017-1
-  dataset: mockb
-  group: R017
-  split: dev
-  kind: answer
-  variant: dau
-  question: Ai là tiền đạo của Đội tuyển bóng đá quốc gia Việt Nam?
-  hops: 1
-  direction: reverse
-  start:
-  - m:a06912c103285221
-  start_names:
-  - Đội tuyển bóng đá quốc gia Việt Nam
-  chain:
-  - ^plays_for
-  filters:
-  - step: 0
-    attribute: position
-    value: tiền đạo
-  expected:
-  - 110fa4ba-4cd2-4ec4-adec-fe01325740df
-  - 4f5dde77-0592-4339-9b91-9652d0b7c17c
-  - 6b6a516d-5a80-4ff1-8439-7255191e5a41
-  - 7549961a-d64c-4824-b176-32d9e225d547
-  - 89fbcc72-3596-4b40-865c-461bf4b47091
-  - 9d902387-81ea-4249-a2ea-be6ee248afca
-  - a9b75572-63c9-4145-9d1f-259b3909ecd1
-  - c05c3f40-5d05-4b8c-8994-8c03853a59b4
-  - d8c590c0-673a-4770-a81a-fb3873c0371e
-  - def4a191-0bb8-4028-982f-cc3bca218ae8
-  - e07708b3-8dac-4afc-a3ab-320bdb331bbb
-  expected_names:
-  - Phạm Văn Quyến
-  - Việt Hoàng (HLV Liên Quân)
-  - Phạm Văn Quyến
-  - Trương Việt Hoàng
-  - Nguyễn Văn Quyến
-  - Thế Anh (Ba Đẻn)
-  - Nguyễn Thế Anh
-  - Ba Đẻn (Nguyễn Thế Anh)
-  - Trương Việt Hoàng
-  - Nguyễn Văn Quyến
-  - Nguyễn Thế Anh
-  review: auto-generated
-  note: Đội tuyển bóng đá quốc gia Việt Nam <-[plays_for]- người có position khớp "tiền đạo"
-- id: R017-2
-  dataset: mockb
-  group: R017
-  split: dev
-  kind: answer
-  variant: dien_dat
-  question: Các tiền đạo của Đội tuyển bóng đá quốc gia Việt Nam gồm những ai?
-  hops: 1
-  direction: reverse
-  start:
-  - m:a06912c103285221
-  start_names:
-  - Đội tuyển bóng đá quốc gia Việt Nam
-  chain:
-  - ^plays_for
-  filters:
-  - step: 0
-    attribute: position
-    value: tiền đạo
-  expected:
-  - 110fa4ba-4cd2-4ec4-adec-fe01325740df
-  - 4f5dde77-0592-4339-9b91-9652d0b7c17c
-  - 6b6a516d-5a80-4ff1-8439-7255191e5a41
-  - 7549961a-d64c-4824-b176-32d9e225d547
-  - 89fbcc72-3596-4b40-865c-461bf4b47091
-  - 9d902387-81ea-4249-a2ea-be6ee248afca
-  - a9b75572-63c9-4145-9d1f-259b3909ecd1
-  - c05c3f40-5d05-4b8c-8994-8c03853a59b4
-  - d8c590c0-673a-4770-a81a-fb3873c0371e
-  - def4a191-0bb8-4028-982f-cc3bca218ae8
-  - e07708b3-8dac-4afc-a3ab-320bdb331bbb
-  expected_names:
-  - Phạm Văn Quyến
-  - Việt Hoàng (HLV Liên Quân)
-  - Phạm Văn Quyến
-  - Trương Việt Hoàng
-  - Nguyễn Văn Quyến
-  - Thế Anh (Ba Đẻn)
-  - Nguyễn Thế Anh
-  - Ba Đẻn (Nguyễn Thế Anh)
-  - Trương Việt Hoàng
-  - Nguyễn Văn Quyến
-  - Nguyễn Thế Anh
-  review: auto-generated
-  note: Đội tuyển bóng đá quốc gia Việt Nam <-[plays_for]- người có position khớp "tiền đạo"
-- id: R017-3
-  dataset: mockb
-  group: R017
-  split: dev
-  kind: answer
-  variant: khong_dau
-  question: ai la tien dao cua doi tuyen bong da quoc gia viet nam
-  hops: 1
-  direction: reverse
-  start:
-  - m:a06912c103285221
-  start_names:
-  - Đội tuyển bóng đá quốc gia Việt Nam
-  chain:
-  - ^plays_for
-  filters:
-  - step: 0
-    attribute: position
-    value: tiền đạo
-  expected:
-  - 110fa4ba-4cd2-4ec4-adec-fe01325740df
-  - 4f5dde77-0592-4339-9b91-9652d0b7c17c
-  - 6b6a516d-5a80-4ff1-8439-7255191e5a41
-  - 7549961a-d64c-4824-b176-32d9e225d547
-  - 89fbcc72-3596-4b40-865c-461bf4b47091
-  - 9d902387-81ea-4249-a2ea-be6ee248afca
-  - a9b75572-63c9-4145-9d1f-259b3909ecd1
-  - c05c3f40-5d05-4b8c-8994-8c03853a59b4
-  - d8c590c0-673a-4770-a81a-fb3873c0371e
-  - def4a191-0bb8-4028-982f-cc3bca218ae8
-  - e07708b3-8dac-4afc-a3ab-320bdb331bbb
-  expected_names:
-  - Phạm Văn Quyến
-  - Việt Hoàng (HLV Liên Quân)
-  - Phạm Văn Quyến
-  - Trương Việt Hoàng
-  - Nguyễn Văn Quyến
-  - Thế Anh (Ba Đẻn)
-  - Nguyễn Thế Anh
-  - Ba Đẻn (Nguyễn Thế Anh)
-  - Trương Việt Hoàng
-  - Nguyễn Văn Quyến
-  - Nguyễn Thế Anh
-  review: auto-generated
-  note: Đội tuyển bóng đá quốc gia Việt Nam <-[plays_for]- người có position khớp "tiền đạo"
-- id: R018-1
-  dataset: mockb
-  group: R018
-  split: test
-  kind: answer
-  variant: dau
-  question: Ai thi đấu cho Hải Phòng FC?
-  hops: 1
-  direction: reverse
-  start:
-  - m:2835caf683fb3498
-  start_names:
-  - Hải Phòng FC
-  chain:
-  - ^plays_for
   filters: []
   expected:
-  - 0d51f544-f6d9-424b-ac76-1d96223019f4
-  - 17bb8997-c58c-4ba0-bda4-04111c13299c
-  - 1e4a3d70-5e7d-4bcd-9838-855be080ee51
-  - 32cf605c-eec4-4ec5-bca9-d1799c9513cf
-  - 4e9c09a7-f27f-4319-9423-8d3fa92a1e98
-  - 555bef05-f8fd-4ed6-8d6d-1d0494745937
-  - 569ccb95-c411-453d-8342-87ad4a219f97
-  - 6c8401f5-9b6d-4e62-8fa9-84cddee859b9
-  - 6d54b396-4e71-4725-8ecf-088e3abbfe15
-  - 72bcbb6d-fc47-4739-a38c-9f05417927a4
-  - 7c402a95-6aed-4084-b7fd-882f78708284
-  - ad5c862a-8761-41e3-95bc-b3c89f0a26f2
-  - b7d44d4f-8abc-443e-8894-1995f87f6090
-  - f3764eee-f5a6-4b7e-abf6-e42af9b6f3c0
+  - 055064e2-e52f-4469-85d1-9cbf3b2d045a
+  - 12249cce-e5d9-4831-b65e-d12994730015
+  - 187edb73-9884-4cdc-97dc-b55cf1e645a8
+  - 1ccce7d6-80dc-4ddf-8b60-1ef1aaff7f9f
+  - 203de424-a7ec-4b93-b158-7894392c1cc6
+  - 25733698-2350-49b6-bfda-29ef792d27bd
+  - 3a8cf8dc-0524-4c08-ab27-bb3c171568c5
+  - 5fdc2df2-88be-47d0-a8e7-42cd394ef179
+  - 6cea8a3f-be09-4a6c-bcab-903cab1483f6
+  - 6e006934-f190-4661-823e-9c2abf4fd88d
+  - 6f8787e0-8929-4e08-b969-412fcb5a0c3a
+  - b461a89a-2542-4a92-9f3b-898e555d7df3
+  - b4ab8432-4b9e-433d-91b9-69e61cbe5b86
+  - dbf3cd24-4b71-485e-8033-571f7d90ed70
+  - e0fc2867-b1dd-4745-aab7-12e5e3d8b416
+  - e9735c06-455d-472f-9bc0-7f60e4194aef
+  - fa104ee9-7989-4a5e-a3fc-1149c4df3a1f
   expected_names:
-  - Âu Văn Hoàn
-  - Nguyễn Thái Học (cầu thủ)
-  - Phạm Mạnh Hùng (trung vệ)
-  - Phạm Mạnh Hùng (trung vệ)
-  - Triệu Việt Hưng
-  - Nguyễn Xuân Nam
-  - Đặng Văn Tới
-  - Lương Hoàng Nam
-  - Nguyễn Đình Triệu
-  - Hồ Minh Dĩ
-  - Triệu Việt Hưng
-  - Đặng Văn Tới
-  - Nguyễn Đình Triệu
-  - Âu Văn Hoàn
+  - Phạm Văn Luân
+  - Cao Pendant Quang Vinh
+  - Văn Hậu (Đoàn Văn Hậu)
+  - Hà Văn Phương
+  - Bùi Hoàng Việt Anh
+  - Bùi Xuân Thịnh
+  - Quang Hải
+  - Nguyễn Quang Hải
+  - Jason Quang Vinh Pendant
+  - Vũ Minh Hiếu
+  - Nguyễn Filip
+  - Vũ Văn Thanh
+  - Lê Văn Đô
+  - Phạm Minh Phúc
+  - Nguyễn Đình Bắc
+  - Lê Phạm Thành Long
+  - Đinh Thanh Bình
   review: auto-generated
-  note: 'đối chứng, không có chức vụ trong câu: Hải Phòng FC <-[plays_for]-'
+  note: 'đối chứng, không có chức vụ trong câu: Công an Hà Nội <-[plays_for]-'
 - id: R018-2
   dataset: mockb
   group: R018
-  split: test
+  split: dev
   kind: answer
   variant: dien_dat
-  question: Những cầu thủ nào thi đấu cho Hải Phòng FC?
+  question: Những cầu thủ nào thi đấu cho Công an Hà Nội?
   hops: 1
   direction: reverse
   start:
-  - m:2835caf683fb3498
+  - m:af4ceeb74873c56b
   start_names:
-  - Hải Phòng FC
+  - Công an Hà Nội
   chain:
   - ^plays_for
   filters: []
   expected:
-  - 0d51f544-f6d9-424b-ac76-1d96223019f4
-  - 17bb8997-c58c-4ba0-bda4-04111c13299c
-  - 1e4a3d70-5e7d-4bcd-9838-855be080ee51
-  - 32cf605c-eec4-4ec5-bca9-d1799c9513cf
-  - 4e9c09a7-f27f-4319-9423-8d3fa92a1e98
-  - 555bef05-f8fd-4ed6-8d6d-1d0494745937
-  - 569ccb95-c411-453d-8342-87ad4a219f97
-  - 6c8401f5-9b6d-4e62-8fa9-84cddee859b9
-  - 6d54b396-4e71-4725-8ecf-088e3abbfe15
-  - 72bcbb6d-fc47-4739-a38c-9f05417927a4
-  - 7c402a95-6aed-4084-b7fd-882f78708284
-  - ad5c862a-8761-41e3-95bc-b3c89f0a26f2
-  - b7d44d4f-8abc-443e-8894-1995f87f6090
-  - f3764eee-f5a6-4b7e-abf6-e42af9b6f3c0
+  - 055064e2-e52f-4469-85d1-9cbf3b2d045a
+  - 12249cce-e5d9-4831-b65e-d12994730015
+  - 187edb73-9884-4cdc-97dc-b55cf1e645a8
+  - 1ccce7d6-80dc-4ddf-8b60-1ef1aaff7f9f
+  - 203de424-a7ec-4b93-b158-7894392c1cc6
+  - 25733698-2350-49b6-bfda-29ef792d27bd
+  - 3a8cf8dc-0524-4c08-ab27-bb3c171568c5
+  - 5fdc2df2-88be-47d0-a8e7-42cd394ef179
+  - 6cea8a3f-be09-4a6c-bcab-903cab1483f6
+  - 6e006934-f190-4661-823e-9c2abf4fd88d
+  - 6f8787e0-8929-4e08-b969-412fcb5a0c3a
+  - b461a89a-2542-4a92-9f3b-898e555d7df3
+  - b4ab8432-4b9e-433d-91b9-69e61cbe5b86
+  - dbf3cd24-4b71-485e-8033-571f7d90ed70
+  - e0fc2867-b1dd-4745-aab7-12e5e3d8b416
+  - e9735c06-455d-472f-9bc0-7f60e4194aef
+  - fa104ee9-7989-4a5e-a3fc-1149c4df3a1f
   expected_names:
-  - Âu Văn Hoàn
-  - Nguyễn Thái Học (cầu thủ)
-  - Phạm Mạnh Hùng (trung vệ)
-  - Phạm Mạnh Hùng (trung vệ)
-  - Triệu Việt Hưng
-  - Nguyễn Xuân Nam
-  - Đặng Văn Tới
-  - Lương Hoàng Nam
-  - Nguyễn Đình Triệu
-  - Hồ Minh Dĩ
-  - Triệu Việt Hưng
-  - Đặng Văn Tới
-  - Nguyễn Đình Triệu
-  - Âu Văn Hoàn
+  - Phạm Văn Luân
+  - Cao Pendant Quang Vinh
+  - Văn Hậu (Đoàn Văn Hậu)
+  - Hà Văn Phương
+  - Bùi Hoàng Việt Anh
+  - Bùi Xuân Thịnh
+  - Quang Hải
+  - Nguyễn Quang Hải
+  - Jason Quang Vinh Pendant
+  - Vũ Minh Hiếu
+  - Nguyễn Filip
+  - Vũ Văn Thanh
+  - Lê Văn Đô
+  - Phạm Minh Phúc
+  - Nguyễn Đình Bắc
+  - Lê Phạm Thành Long
+  - Đinh Thanh Bình
   review: auto-generated
-  note: 'đối chứng, không có chức vụ trong câu: Hải Phòng FC <-[plays_for]-'
+  note: 'đối chứng, không có chức vụ trong câu: Công an Hà Nội <-[plays_for]-'
 - id: R018-3
   dataset: mockb
   group: R018
-  split: test
+  split: dev
   kind: answer
   variant: khong_dau
-  question: ai thi dau cho hai phong fc
+  question: ai thi dau cho cong an ha noi
   hops: 1
   direction: reverse
   start:
-  - m:2835caf683fb3498
+  - m:af4ceeb74873c56b
   start_names:
-  - Hải Phòng FC
+  - Công an Hà Nội
   chain:
   - ^plays_for
   filters: []
   expected:
-  - 0d51f544-f6d9-424b-ac76-1d96223019f4
-  - 17bb8997-c58c-4ba0-bda4-04111c13299c
-  - 1e4a3d70-5e7d-4bcd-9838-855be080ee51
-  - 32cf605c-eec4-4ec5-bca9-d1799c9513cf
-  - 4e9c09a7-f27f-4319-9423-8d3fa92a1e98
-  - 555bef05-f8fd-4ed6-8d6d-1d0494745937
-  - 569ccb95-c411-453d-8342-87ad4a219f97
-  - 6c8401f5-9b6d-4e62-8fa9-84cddee859b9
-  - 6d54b396-4e71-4725-8ecf-088e3abbfe15
-  - 72bcbb6d-fc47-4739-a38c-9f05417927a4
-  - 7c402a95-6aed-4084-b7fd-882f78708284
-  - ad5c862a-8761-41e3-95bc-b3c89f0a26f2
-  - b7d44d4f-8abc-443e-8894-1995f87f6090
-  - f3764eee-f5a6-4b7e-abf6-e42af9b6f3c0
+  - 055064e2-e52f-4469-85d1-9cbf3b2d045a
+  - 12249cce-e5d9-4831-b65e-d12994730015
+  - 187edb73-9884-4cdc-97dc-b55cf1e645a8
+  - 1ccce7d6-80dc-4ddf-8b60-1ef1aaff7f9f
+  - 203de424-a7ec-4b93-b158-7894392c1cc6
+  - 25733698-2350-49b6-bfda-29ef792d27bd
+  - 3a8cf8dc-0524-4c08-ab27-bb3c171568c5
+  - 5fdc2df2-88be-47d0-a8e7-42cd394ef179
+  - 6cea8a3f-be09-4a6c-bcab-903cab1483f6
+  - 6e006934-f190-4661-823e-9c2abf4fd88d
+  - 6f8787e0-8929-4e08-b969-412fcb5a0c3a
+  - b461a89a-2542-4a92-9f3b-898e555d7df3
+  - b4ab8432-4b9e-433d-91b9-69e61cbe5b86
+  - dbf3cd24-4b71-485e-8033-571f7d90ed70
+  - e0fc2867-b1dd-4745-aab7-12e5e3d8b416
+  - e9735c06-455d-472f-9bc0-7f60e4194aef
+  - fa104ee9-7989-4a5e-a3fc-1149c4df3a1f
   expected_names:
-  - Âu Văn Hoàn
-  - Nguyễn Thái Học (cầu thủ)
-  - Phạm Mạnh Hùng (trung vệ)
-  - Phạm Mạnh Hùng (trung vệ)
-  - Triệu Việt Hưng
-  - Nguyễn Xuân Nam
-  - Đặng Văn Tới
-  - Lương Hoàng Nam
-  - Nguyễn Đình Triệu
-  - Hồ Minh Dĩ
-  - Triệu Việt Hưng
-  - Đặng Văn Tới
-  - Nguyễn Đình Triệu
-  - Âu Văn Hoàn
+  - Phạm Văn Luân
+  - Cao Pendant Quang Vinh
+  - Văn Hậu (Đoàn Văn Hậu)
+  - Hà Văn Phương
+  - Bùi Hoàng Việt Anh
+  - Bùi Xuân Thịnh
+  - Quang Hải
+  - Nguyễn Quang Hải
+  - Jason Quang Vinh Pendant
+  - Vũ Minh Hiếu
+  - Nguyễn Filip
+  - Vũ Văn Thanh
+  - Lê Văn Đô
+  - Phạm Minh Phúc
+  - Nguyễn Đình Bắc
+  - Lê Phạm Thành Long
+  - Đinh Thanh Bình
   review: auto-generated
-  note: 'đối chứng, không có chức vụ trong câu: Hải Phòng FC <-[plays_for]-'
+  note: 'đối chứng, không có chức vụ trong câu: Công an Hà Nội <-[plays_for]-'
 - id: R019-1
   dataset: mockb
   group: R019
-  split: test
+  split: dev
   kind: answer
   variant: dau
-  question: Ai thi đấu cho Sông Lam Nghệ An?
+  question: Ai thi đấu cho Hoàng Anh Gia Lai?
   hops: 1
   direction: reverse
   start:
-  - m:90f14896d3a7552a
+  - m:94dad6bdee6877a9
   start_names:
-  - Sông Lam Nghệ An
+  - Hoàng Anh Gia Lai
   chain:
   - ^plays_for
   filters: []
   expected:
-  - 0b9d6989-461f-464f-9a52-dbf03ce64370
-  - 110fa4ba-4cd2-4ec4-adec-fe01325740df
-  - 44474dc9-2554-4fae-84e2-44281d488246
-  - 4606ee97-5808-4841-aca3-a908d0f1e18f
-  - 58be935d-8817-42a6-bb87-b37a6e31a251
-  - 65c99dfa-fe61-4440-ae4c-35ea69bf7bb4
-  - 6ad123b7-788e-42ce-a41c-74d338dae935
-  - 6b5aed53-2214-413f-9f3f-931e552b73f1
-  - 6b6a516d-5a80-4ff1-8439-7255191e5a41
-  - 72230e08-cefa-40bd-a7a4-eca394328ee8
-  - 77c89c6e-524f-42f7-8c41-8c8c2c439d03
-  - 89fbcc72-3596-4b40-865c-461bf4b47091
-  - 91e2b7a9-a737-4259-b593-3669f75c9c30
-  - a9d69b5b-724c-475b-8173-effb84401321
-  - b587fe02-c9b9-4348-b545-0965f8f4ef4a
-  - ded72fa8-3bb6-4732-9e18-00e0a1c07ae1
-  - def4a191-0bb8-4028-982f-cc3bca218ae8
-  - ff478b9d-53a6-40b2-bc44-2a56031bdbf5
+  - 1a151066-b611-4dca-80c2-15cc60b849d5
+  - 1ce32acb-2cbd-475e-a0d9-cc2df76f3d53
+  - 2b172eb9-ab38-4fb2-b54c-fe5a491a767f
+  - 36f80d09-5cdb-4774-a324-b2ece152850f
+  - 3c26df0d-5793-4eb7-a12d-2c34f493393b
+  - 4d255a57-f092-4f57-8a7d-04b4663392cd
+  - 59e79f34-ea2f-4786-ad02-a17d58aa6a07
+  - 666deaef-76b6-4c46-8bc0-50a8d195da2f
+  - 77668ce6-d8dc-4a51-9930-ee7fd368ef0c
+  - 7cca9a58-bcae-4e8d-a36d-0d041a736aa0
+  - 7f905e04-5416-4443-8327-a0f2a0078b68
+  - 832b958f-d6a0-4233-b96b-8f1b47e50a3c
+  - 88d7803b-be55-4cc9-b96a-62363781ee39
+  - b0dfed41-e02c-4926-b6ae-b3b743c15c72
+  - bc7acf1d-ee7f-4128-ae91-e96fc39f30ca
+  - c9f3b5c2-4185-4638-b2b3-ffd38b5e92e0
+  - cc21fa58-3049-41ae-a347-3eb446470bcd
+  - d750715a-d31b-40ec-afef-f9d2c927df67
+  - db2a7d69-40dd-426d-a4b0-1dd7e3008171
   expected_names:
-  - HLV Nguyễn Hữu Thắng
-  - Phạm Văn Quyến
-  - Hồ Khắc Ngọc
-  - Lê Nguyên Hoàng
-  - Hồ Văn Cường (cầu thủ)
-  - Hồ Văn Cường (cầu thủ)
-  - Nguyễn Hữu Thắng
-  - Võ Văn Hạnh
-  - Phạm Văn Quyến
-  - Đinh Xuân Tiến
-  - Hồ Khắc Ngọc
-  - Nguyễn Văn Quyến
-  - Đinh Xuân Tiến
-  - Văn Sỹ Hùng
-  - Vũ Quang Nam
-  - Văn Sỹ Hùng
-  - Nguyễn Văn Quyến
-  - Vũ Quang Nam
+  - Ryan Ha
+  - Phạm Văn Toàn
+  - Trần Trung Kiên
+  - Tiền vệ Nguyễn Tuấn Anh
+  - Trần Bảo Toàn
+  - Phùng Văn Nhiên
+  - Huỳnh Tấn Tài
+  - Nguyễn Văn Triệu (cầu thủ)
+  - HLV Vũ Tiến Thành
+  - Phan Du Học
+  - Trần Gia Bảo
+  - Lương Xuân Trường
+  - Việt Thắng
+  - Trần Thanh Sơn
+  - Trần Hữu Đông Triều
+  - Nguyễn Việt Thắng (Thủy sản)
+  - Nguyễn Việt Thắng
+  - Nguyễn Hữu Anh Tài
+  - Vũ Tiến Thành
   review: auto-generated
-  note: 'đối chứng, không có chức vụ trong câu: Sông Lam Nghệ An <-[plays_for]-'
+  note: 'đối chứng, không có chức vụ trong câu: Hoàng Anh Gia Lai <-[plays_for]-'
 - id: R019-2
   dataset: mockb
   group: R019
-  split: test
+  split: dev
   kind: answer
   variant: dien_dat
-  question: Những cầu thủ nào thi đấu cho Sông Lam Nghệ An?
+  question: Những cầu thủ nào thi đấu cho Hoàng Anh Gia Lai?
   hops: 1
   direction: reverse
   start:
-  - m:90f14896d3a7552a
+  - m:94dad6bdee6877a9
   start_names:
-  - Sông Lam Nghệ An
+  - Hoàng Anh Gia Lai
   chain:
   - ^plays_for
   filters: []
   expected:
-  - 0b9d6989-461f-464f-9a52-dbf03ce64370
-  - 110fa4ba-4cd2-4ec4-adec-fe01325740df
-  - 44474dc9-2554-4fae-84e2-44281d488246
-  - 4606ee97-5808-4841-aca3-a908d0f1e18f
-  - 58be935d-8817-42a6-bb87-b37a6e31a251
-  - 65c99dfa-fe61-4440-ae4c-35ea69bf7bb4
-  - 6ad123b7-788e-42ce-a41c-74d338dae935
-  - 6b5aed53-2214-413f-9f3f-931e552b73f1
-  - 6b6a516d-5a80-4ff1-8439-7255191e5a41
-  - 72230e08-cefa-40bd-a7a4-eca394328ee8
-  - 77c89c6e-524f-42f7-8c41-8c8c2c439d03
-  - 89fbcc72-3596-4b40-865c-461bf4b47091
-  - 91e2b7a9-a737-4259-b593-3669f75c9c30
-  - a9d69b5b-724c-475b-8173-effb84401321
-  - b587fe02-c9b9-4348-b545-0965f8f4ef4a
-  - ded72fa8-3bb6-4732-9e18-00e0a1c07ae1
-  - def4a191-0bb8-4028-982f-cc3bca218ae8
-  - ff478b9d-53a6-40b2-bc44-2a56031bdbf5
+  - 1a151066-b611-4dca-80c2-15cc60b849d5
+  - 1ce32acb-2cbd-475e-a0d9-cc2df76f3d53
+  - 2b172eb9-ab38-4fb2-b54c-fe5a491a767f
+  - 36f80d09-5cdb-4774-a324-b2ece152850f
+  - 3c26df0d-5793-4eb7-a12d-2c34f493393b
+  - 4d255a57-f092-4f57-8a7d-04b4663392cd
+  - 59e79f34-ea2f-4786-ad02-a17d58aa6a07
+  - 666deaef-76b6-4c46-8bc0-50a8d195da2f
+  - 77668ce6-d8dc-4a51-9930-ee7fd368ef0c
+  - 7cca9a58-bcae-4e8d-a36d-0d041a736aa0
+  - 7f905e04-5416-4443-8327-a0f2a0078b68
+  - 832b958f-d6a0-4233-b96b-8f1b47e50a3c
+  - 88d7803b-be55-4cc9-b96a-62363781ee39
+  - b0dfed41-e02c-4926-b6ae-b3b743c15c72
+  - bc7acf1d-ee7f-4128-ae91-e96fc39f30ca
+  - c9f3b5c2-4185-4638-b2b3-ffd38b5e92e0
+  - cc21fa58-3049-41ae-a347-3eb446470bcd
+  - d750715a-d31b-40ec-afef-f9d2c927df67
+  - db2a7d69-40dd-426d-a4b0-1dd7e3008171
   expected_names:
-  - HLV Nguyễn Hữu Thắng
-  - Phạm Văn Quyến
-  - Hồ Khắc Ngọc
-  - Lê Nguyên Hoàng
-  - Hồ Văn Cường (cầu thủ)
-  - Hồ Văn Cường (cầu thủ)
-  - Nguyễn Hữu Thắng
-  - Võ Văn Hạnh
-  - Phạm Văn Quyến
-  - Đinh Xuân Tiến
-  - Hồ Khắc Ngọc
-  - Nguyễn Văn Quyến
-  - Đinh Xuân Tiến
-  - Văn Sỹ Hùng
-  - Vũ Quang Nam
-  - Văn Sỹ Hùng
-  - Nguyễn Văn Quyến
-  - Vũ Quang Nam
+  - Ryan Ha
+  - Phạm Văn Toàn
+  - Trần Trung Kiên
+  - Tiền vệ Nguyễn Tuấn Anh
+  - Trần Bảo Toàn
+  - Phùng Văn Nhiên
+  - Huỳnh Tấn Tài
+  - Nguyễn Văn Triệu (cầu thủ)
+  - HLV Vũ Tiến Thành
+  - Phan Du Học
+  - Trần Gia Bảo
+  - Lương Xuân Trường
+  - Việt Thắng
+  - Trần Thanh Sơn
+  - Trần Hữu Đông Triều
+  - Nguyễn Việt Thắng (Thủy sản)
+  - Nguyễn Việt Thắng
+  - Nguyễn Hữu Anh Tài
+  - Vũ Tiến Thành
   review: auto-generated
-  note: 'đối chứng, không có chức vụ trong câu: Sông Lam Nghệ An <-[plays_for]-'
+  note: 'đối chứng, không có chức vụ trong câu: Hoàng Anh Gia Lai <-[plays_for]-'
 - id: R019-3
   dataset: mockb
   group: R019
-  split: test
+  split: dev
   kind: answer
   variant: khong_dau
-  question: ai thi dau cho song lam nghe an
+  question: ai thi dau cho hoang anh gia lai
   hops: 1
   direction: reverse
   start:
-  - m:90f14896d3a7552a
+  - m:94dad6bdee6877a9
   start_names:
-  - Sông Lam Nghệ An
+  - Hoàng Anh Gia Lai
   chain:
   - ^plays_for
   filters: []
   expected:
-  - 0b9d6989-461f-464f-9a52-dbf03ce64370
-  - 110fa4ba-4cd2-4ec4-adec-fe01325740df
-  - 44474dc9-2554-4fae-84e2-44281d488246
-  - 4606ee97-5808-4841-aca3-a908d0f1e18f
-  - 58be935d-8817-42a6-bb87-b37a6e31a251
-  - 65c99dfa-fe61-4440-ae4c-35ea69bf7bb4
-  - 6ad123b7-788e-42ce-a41c-74d338dae935
-  - 6b5aed53-2214-413f-9f3f-931e552b73f1
-  - 6b6a516d-5a80-4ff1-8439-7255191e5a41
-  - 72230e08-cefa-40bd-a7a4-eca394328ee8
-  - 77c89c6e-524f-42f7-8c41-8c8c2c439d03
-  - 89fbcc72-3596-4b40-865c-461bf4b47091
-  - 91e2b7a9-a737-4259-b593-3669f75c9c30
-  - a9d69b5b-724c-475b-8173-effb84401321
-  - b587fe02-c9b9-4348-b545-0965f8f4ef4a
-  - ded72fa8-3bb6-4732-9e18-00e0a1c07ae1
-  - def4a191-0bb8-4028-982f-cc3bca218ae8
-  - ff478b9d-53a6-40b2-bc44-2a56031bdbf5
+  - 1a151066-b611-4dca-80c2-15cc60b849d5
+  - 1ce32acb-2cbd-475e-a0d9-cc2df76f3d53
+  - 2b172eb9-ab38-4fb2-b54c-fe5a491a767f
+  - 36f80d09-5cdb-4774-a324-b2ece152850f
+  - 3c26df0d-5793-4eb7-a12d-2c34f493393b
+  - 4d255a57-f092-4f57-8a7d-04b4663392cd
+  - 59e79f34-ea2f-4786-ad02-a17d58aa6a07
+  - 666deaef-76b6-4c46-8bc0-50a8d195da2f
+  - 77668ce6-d8dc-4a51-9930-ee7fd368ef0c
+  - 7cca9a58-bcae-4e8d-a36d-0d041a736aa0
+  - 7f905e04-5416-4443-8327-a0f2a0078b68
+  - 832b958f-d6a0-4233-b96b-8f1b47e50a3c
+  - 88d7803b-be55-4cc9-b96a-62363781ee39
+  - b0dfed41-e02c-4926-b6ae-b3b743c15c72
+  - bc7acf1d-ee7f-4128-ae91-e96fc39f30ca
+  - c9f3b5c2-4185-4638-b2b3-ffd38b5e92e0
+  - cc21fa58-3049-41ae-a347-3eb446470bcd
+  - d750715a-d31b-40ec-afef-f9d2c927df67
+  - db2a7d69-40dd-426d-a4b0-1dd7e3008171
   expected_names:
-  - HLV Nguyễn Hữu Thắng
-  - Phạm Văn Quyến
-  - Hồ Khắc Ngọc
-  - Lê Nguyên Hoàng
-  - Hồ Văn Cường (cầu thủ)
-  - Hồ Văn Cường (cầu thủ)
-  - Nguyễn Hữu Thắng
-  - Võ Văn Hạnh
-  - Phạm Văn Quyến
-  - Đinh Xuân Tiến
-  - Hồ Khắc Ngọc
-  - Nguyễn Văn Quyến
-  - Đinh Xuân Tiến
-  - Văn Sỹ Hùng
-  - Vũ Quang Nam
-  - Văn Sỹ Hùng
-  - Nguyễn Văn Quyến
-  - Vũ Quang Nam
+  - Ryan Ha
+  - Phạm Văn Toàn
+  - Trần Trung Kiên
+  - Tiền vệ Nguyễn Tuấn Anh
+  - Trần Bảo Toàn
+  - Phùng Văn Nhiên
+  - Huỳnh Tấn Tài
+  - Nguyễn Văn Triệu (cầu thủ)
+  - HLV Vũ Tiến Thành
+  - Phan Du Học
+  - Trần Gia Bảo
+  - Lương Xuân Trường
+  - Việt Thắng
+  - Trần Thanh Sơn
+  - Trần Hữu Đông Triều
+  - Nguyễn Việt Thắng (Thủy sản)
+  - Nguyễn Việt Thắng
+  - Nguyễn Hữu Anh Tài
+  - Vũ Tiến Thành
   review: auto-generated
-  note: 'đối chứng, không có chức vụ trong câu: Sông Lam Nghệ An <-[plays_for]-'
+  note: 'đối chứng, không có chức vụ trong câu: Hoàng Anh Gia Lai <-[plays_for]-'
 - id: R020-1
   dataset: mockb
   group: R020
-  split: test
+  split: dev
   kind: answer
   variant: dau
   question: Ai là chủ tịch của Tập đoàn Dầu khí Việt Nam?
@@ -1793,18 +1721,16 @@
   - 0ad24de7-d544-4b24-b432-22278fcf4e84
   - 4428ad3f-227e-4563-9b26-c6202cee7658
   - cfefc784-d95d-4ab1-a173-802cd220d62e
-  - dc76eab9-ddc1-424a-9c48-4e07694077d6
   expected_names:
   - Bùi Minh Tiến - TGĐ PVGAS
   - Nguyễn Quốc Khánh - CEO Garena Việt Nam
-  - Hoàng Quốc Vượng - Chủ tịch PVN
   - Hoàng Quốc Vượng - Chủ tịch PVN
   review: auto-generated
   note: Tập đoàn Dầu khí Việt Nam <-[works_for]- người có role khớp "chủ tịch"
 - id: R020-2
   dataset: mockb
   group: R020
-  split: test
+  split: dev
   kind: answer
   variant: dien_dat
   question: Liệt kê những người làm chủ tịch tại Tập đoàn Dầu khí Việt Nam.
@@ -1824,18 +1750,16 @@
   - 0ad24de7-d544-4b24-b432-22278fcf4e84
   - 4428ad3f-227e-4563-9b26-c6202cee7658
   - cfefc784-d95d-4ab1-a173-802cd220d62e
-  - dc76eab9-ddc1-424a-9c48-4e07694077d6
   expected_names:
   - Bùi Minh Tiến - TGĐ PVGAS
   - Nguyễn Quốc Khánh - CEO Garena Việt Nam
-  - Hoàng Quốc Vượng - Chủ tịch PVN
   - Hoàng Quốc Vượng - Chủ tịch PVN
   review: auto-generated
   note: Tập đoàn Dầu khí Việt Nam <-[works_for]- người có role khớp "chủ tịch"
 - id: R020-3
   dataset: mockb
   group: R020
-  split: test
+  split: dev
   kind: answer
   variant: khong_dau
   question: ai la chu tich cua tap doan dau khi viet nam
@@ -1855,18 +1779,16 @@
   - 0ad24de7-d544-4b24-b432-22278fcf4e84
   - 4428ad3f-227e-4563-9b26-c6202cee7658
   - cfefc784-d95d-4ab1-a173-802cd220d62e
-  - dc76eab9-ddc1-424a-9c48-4e07694077d6
   expected_names:
   - Bùi Minh Tiến - TGĐ PVGAS
   - Nguyễn Quốc Khánh - CEO Garena Việt Nam
-  - Hoàng Quốc Vượng - Chủ tịch PVN
   - Hoàng Quốc Vượng - Chủ tịch PVN
   review: auto-generated
   note: Tập đoàn Dầu khí Việt Nam <-[works_for]- người có role khớp "chủ tịch"
 - id: R021-1
   dataset: mockb
   group: R021
-  split: dev
+  split: test
   kind: answer
   variant: dau
   question: Ai là chủ tịch của Vietcombank?
@@ -1883,17 +1805,15 @@
     attribute: role
     value: chủ tịch
   expected:
-  - 4626c2e0-3b84-4be1-89ce-9bcec92bd929
   - 624ca423-dd85-42ff-a52a-20753f4ee608
   expected_names:
-  - Phạm Quang Dũng - Chủ tịch Vietcombank
   - Phạm Quang Dũng - Chủ tịch Vietcombank
   review: auto-generated
   note: Vietcombank <-[works_for]- người có role khớp "chủ tịch"
 - id: R021-2
   dataset: mockb
   group: R021
-  split: dev
+  split: test
   kind: answer
   variant: dien_dat
   question: Liệt kê những người làm chủ tịch tại Vietcombank.
@@ -1910,17 +1830,15 @@
     attribute: role
     value: chủ tịch
   expected:
-  - 4626c2e0-3b84-4be1-89ce-9bcec92bd929
   - 624ca423-dd85-42ff-a52a-20753f4ee608
   expected_names:
-  - Phạm Quang Dũng - Chủ tịch Vietcombank
   - Phạm Quang Dũng - Chủ tịch Vietcombank
   review: auto-generated
   note: Vietcombank <-[works_for]- người có role khớp "chủ tịch"
 - id: R021-3
   dataset: mockb
   group: R021
-  split: dev
+  split: test
   kind: answer
   variant: khong_dau
   question: ai la chu tich cua vietcombank
@@ -1937,10 +1855,8 @@
     attribute: role
     value: chủ tịch
   expected:
-  - 4626c2e0-3b84-4be1-89ce-9bcec92bd929
   - 624ca423-dd85-42ff-a52a-20753f4ee608
   expected_names:
-  - Phạm Quang Dũng - Chủ tịch Vietcombank
   - Phạm Quang Dũng - Chủ tịch Vietcombank
   review: auto-generated
   note: Vietcombank <-[works_for]- người có role khớp "chủ tịch"
@@ -1964,10 +1880,8 @@
     attribute: role
     value: chủ tịch hội đồng quản trị
   expected:
-  - 4626c2e0-3b84-4be1-89ce-9bcec92bd929
   - 624ca423-dd85-42ff-a52a-20753f4ee608
   expected_names:
-  - Phạm Quang Dũng - Chủ tịch Vietcombank
   - Phạm Quang Dũng - Chủ tịch Vietcombank
   review: auto-generated
   note: Vietcombank <-[works_for]- người có role khớp "chủ tịch hội đồng quản trị"
@@ -1991,10 +1905,8 @@
     attribute: role
     value: chủ tịch hội đồng quản trị
   expected:
-  - 4626c2e0-3b84-4be1-89ce-9bcec92bd929
   - 624ca423-dd85-42ff-a52a-20753f4ee608
   expected_names:
-  - Phạm Quang Dũng - Chủ tịch Vietcombank
   - Phạm Quang Dũng - Chủ tịch Vietcombank
   review: auto-generated
   note: Vietcombank <-[works_for]- người có role khớp "chủ tịch hội đồng quản trị"
@@ -2018,10 +1930,8 @@
     attribute: role
     value: chủ tịch hội đồng quản trị
   expected:
-  - 4626c2e0-3b84-4be1-89ce-9bcec92bd929
   - 624ca423-dd85-42ff-a52a-20753f4ee608
   expected_names:
-  - Phạm Quang Dũng - Chủ tịch Vietcombank
   - Phạm Quang Dũng - Chủ tịch Vietcombank
   review: auto-generated
   note: Vietcombank <-[works_for]- người có role khớp "chủ tịch hội đồng quản trị"
@@ -2120,14 +2030,14 @@
     attribute: role
     value: chủ tịch
   expected:
-  - 40546c50-6c7e-4fd0-aa79-e3ec7740ea0f
+  - 72275af8-4149-4b05-adaf-549d8754de88
+  - 9a5d2412-a93c-4c50-b57f-0263e8a83d78
   - d9b6ae42-cd63-4e8d-b021-f580edc053e7
-  - dfabb2f8-e25c-4a78-b36a-8759c59b7e92
   - e10194a6-2770-4055-97b4-072c21bc1162
   expected_names:
   - Phạm Nhật Vượng
-  - Phạm Thiếu Hoa — Chủ tịch HĐQT Vinhomes (kiêm Tổng giám đốc VinSpeed từ 10/2025)
   - Phạm Nhật Minh Hoàng
+  - Phạm Thiếu Hoa — Chủ tịch HĐQT Vinhomes (kiêm Tổng giám đốc VinSpeed từ 10/2025)
   - Phạm Nhật Quân Anh
   review: auto-generated
   note: 'câu người dùng đã báo: Vingroup <-[works_for]- người có role khớp "chủ tịch"'
@@ -2151,21 +2061,21 @@
     attribute: role
     value: chủ tịch
   expected:
-  - 40546c50-6c7e-4fd0-aa79-e3ec7740ea0f
+  - 72275af8-4149-4b05-adaf-549d8754de88
+  - 9a5d2412-a93c-4c50-b57f-0263e8a83d78
   - d9b6ae42-cd63-4e8d-b021-f580edc053e7
-  - dfabb2f8-e25c-4a78-b36a-8759c59b7e92
   - e10194a6-2770-4055-97b4-072c21bc1162
   expected_names:
   - Phạm Nhật Vượng
-  - Phạm Thiếu Hoa — Chủ tịch HĐQT Vinhomes (kiêm Tổng giám đốc VinSpeed từ 10/2025)
   - Phạm Nhật Minh Hoàng
+  - Phạm Thiếu Hoa — Chủ tịch HĐQT Vinhomes (kiêm Tổng giám đốc VinSpeed từ 10/2025)
   - Phạm Nhật Quân Anh
   review: auto-generated
   note: 'câu người dùng đã báo: Vingroup <-[works_for]- người có role khớp "chủ tịch"'
 - id: R025-1
   dataset: mockb
   group: R025
-  split: dev
+  split: test
   kind: answer
   variant: dau
   question: Ai là giám đốc của Vinhomes?
@@ -2182,7 +2092,7 @@
     attribute: role
     value: giám đốc
   expected:
-  - 291d6a7e-3581-4cdb-8d99-fe971c50c5ad
+  - 8d2b2e02-196e-4196-87c8-1f864c6b3a94
   expected_names:
   - Phạm Thanh Thúy
   review: auto-generated
@@ -2190,7 +2100,7 @@
 - id: R025-2
   dataset: mockb
   group: R025
-  split: dev
+  split: test
   kind: answer
   variant: dien_dat
   question: Liệt kê những người làm giám đốc tại Vinhomes.
@@ -2207,7 +2117,7 @@
     attribute: role
     value: giám đốc
   expected:
-  - 291d6a7e-3581-4cdb-8d99-fe971c50c5ad
+  - 8d2b2e02-196e-4196-87c8-1f864c6b3a94
   expected_names:
   - Phạm Thanh Thúy
   review: auto-generated
@@ -2215,7 +2125,7 @@
 - id: R025-3
   dataset: mockb
   group: R025
-  split: dev
+  split: test
   kind: answer
   variant: khong_dau
   question: ai la giam doc cua vinhomes
@@ -2232,7 +2142,7 @@
     attribute: role
     value: giám đốc
   expected:
-  - 291d6a7e-3581-4cdb-8d99-fe971c50c5ad
+  - 8d2b2e02-196e-4196-87c8-1f864c6b3a94
   expected_names:
   - Phạm Thanh Thúy
   review: auto-generated
@@ -2315,7 +2225,7 @@
 - id: R027-1
   dataset: mockb
   group: R027
-  split: dev
+  split: test
   kind: answer
   variant: dau
   question: Ai là giám đốc điều hành của Vinamilk?
@@ -2333,16 +2243,14 @@
     value: giám đốc điều hành
   expected:
   - 32ea81f1-cbab-4b37-bda7-b9523ab67b96
-  - 5fcdab7b-20c5-4d8a-8e03-3d69de3ce385
   expected_names:
-  - Bùi Thị Hương
   - Bùi Thị Hương
   review: auto-generated
   note: Vinamilk <-[works_for]- người có role khớp "giám đốc điều hành"
 - id: R027-2
   dataset: mockb
   group: R027
-  split: dev
+  split: test
   kind: answer
   variant: dien_dat
   question: Liệt kê những người làm giám đốc điều hành tại Vinamilk.
@@ -2360,16 +2268,14 @@
     value: giám đốc điều hành
   expected:
   - 32ea81f1-cbab-4b37-bda7-b9523ab67b96
-  - 5fcdab7b-20c5-4d8a-8e03-3d69de3ce385
   expected_names:
-  - Bùi Thị Hương
   - Bùi Thị Hương
   review: auto-generated
   note: Vinamilk <-[works_for]- người có role khớp "giám đốc điều hành"
 - id: R027-3
   dataset: mockb
   group: R027
-  split: dev
+  split: test
   kind: answer
   variant: khong_dau
   question: ai la giam doc dieu hanh cua vinamilk
@@ -2387,9 +2293,7 @@
     value: giám đốc điều hành
   expected:
   - 32ea81f1-cbab-4b37-bda7-b9523ab67b96
-  - 5fcdab7b-20c5-4d8a-8e03-3d69de3ce385
   expected_names:
-  - Bùi Thị Hương
   - Bùi Thị Hương
   review: auto-generated
   note: Vinamilk <-[works_for]- người có role khớp "giám đốc điều hành"
@@ -2546,7 +2450,7 @@
 - id: R030-1
   dataset: mockb
   group: R030
-  split: test
+  split: dev
   kind: answer
   variant: dau
   question: Ai là thành viên hội đồng quản trị của VinFast?
@@ -2571,7 +2475,7 @@
 - id: R030-2
   dataset: mockb
   group: R030
-  split: test
+  split: dev
   kind: answer
   variant: dien_dat
   question: Liệt kê những người làm thành viên hội đồng quản trị tại VinFast.
@@ -2596,7 +2500,7 @@
 - id: R030-3
   dataset: mockb
   group: R030
-  split: test
+  split: dev
   kind: answer
   variant: khong_dau
   question: ai la thanh vien hoi dong quan tri cua vinfast
@@ -2621,7 +2525,7 @@
 - id: R031-1
   dataset: mockb
   group: R031
-  split: dev
+  split: test
   kind: answer
   variant: dau
   question: Ai là tổng giám đốc của Google?
@@ -2638,17 +2542,15 @@
     attribute: role
     value: tổng giám đốc
   expected:
-  - 312ddce2-fdc6-461d-a2a1-7525e25561dc
   - de2e6f2e-a5aa-45c3-84ae-800115db1062
   expected_names:
-  - Bùi Hải Hưng (VinAI)
   - Bùi Hải Hưng (VinAI)
   review: auto-generated
   note: Google <-[works_for]- người có role khớp "tổng giám đốc"
 - id: R031-2
   dataset: mockb
   group: R031
-  split: dev
+  split: test
   kind: answer
   variant: dien_dat
   question: Liệt kê những người làm tổng giám đốc tại Google.
@@ -2665,17 +2567,15 @@
     attribute: role
     value: tổng giám đốc
   expected:
-  - 312ddce2-fdc6-461d-a2a1-7525e25561dc
   - de2e6f2e-a5aa-45c3-84ae-800115db1062
   expected_names:
-  - Bùi Hải Hưng (VinAI)
   - Bùi Hải Hưng (VinAI)
   review: auto-generated
   note: Google <-[works_for]- người có role khớp "tổng giám đốc"
 - id: R031-3
   dataset: mockb
   group: R031
-  split: dev
+  split: test
   kind: answer
   variant: khong_dau
   question: ai la tong giam doc cua google
@@ -2692,10 +2592,8 @@
     attribute: role
     value: tổng giám đốc
   expected:
-  - 312ddce2-fdc6-461d-a2a1-7525e25561dc
   - de2e6f2e-a5aa-45c3-84ae-800115db1062
   expected_names:
-  - Bùi Hải Hưng (VinAI)
   - Bùi Hải Hưng (VinAI)
   review: auto-generated
   note: Google <-[works_for]- người có role khớp "tổng giám đốc"
@@ -2721,9 +2619,7 @@
   expected:
   - 72e33fb6-63ce-4329-8333-5c1dab272545
   - dea02486-9142-4b12-bf04-2616ae3bd620
-  - e23630af-d1fc-43fc-8261-28ff3610fd53
   expected_names:
-  - Lê Thị Thu Thủy
   - Lê Thị Thu Thủy
   - Lê Thị Thu Thủy
   review: auto-generated
@@ -2750,9 +2646,7 @@
   expected:
   - 72e33fb6-63ce-4329-8333-5c1dab272545
   - dea02486-9142-4b12-bf04-2616ae3bd620
-  - e23630af-d1fc-43fc-8261-28ff3610fd53
   expected_names:
-  - Lê Thị Thu Thủy
   - Lê Thị Thu Thủy
   - Lê Thị Thu Thủy
   review: auto-generated
@@ -2779,9 +2673,7 @@
   expected:
   - 72e33fb6-63ce-4329-8333-5c1dab272545
   - dea02486-9142-4b12-bf04-2616ae3bd620
-  - e23630af-d1fc-43fc-8261-28ff3610fd53
   expected_names:
-  - Lê Thị Thu Thủy
   - Lê Thị Thu Thủy
   - Lê Thị Thu Thủy
   review: auto-generated
@@ -2789,7 +2681,7 @@
 - id: R033-1
   dataset: mockb
   group: R033
-  split: test
+  split: dev
   kind: answer
   variant: dau
   question: Ai là tổng giám đốc của Vingroup?
@@ -2806,13 +2698,9 @@
     attribute: role
     value: tổng giám đốc
   expected:
-  - 312ddce2-fdc6-461d-a2a1-7525e25561dc
-  - 8f03b8df-6ee6-4f1d-ad4b-53d901cbf028
   - de2e6f2e-a5aa-45c3-84ae-800115db1062
   - f47058b1-63a4-4576-97db-8a88fb7c44a1
   expected_names:
-  - Bùi Hải Hưng (VinAI)
-  - Trương Quốc Hùng (VinBrain)
   - Bùi Hải Hưng (VinAI)
   - Trương Quốc Hùng (VinBrain)
   review: auto-generated
@@ -2820,7 +2708,7 @@
 - id: R033-2
   dataset: mockb
   group: R033
-  split: test
+  split: dev
   kind: answer
   variant: dien_dat
   question: Liệt kê những người làm tổng giám đốc tại Vingroup.
@@ -2837,13 +2725,9 @@
     attribute: role
     value: tổng giám đốc
   expected:
-  - 312ddce2-fdc6-461d-a2a1-7525e25561dc
-  - 8f03b8df-6ee6-4f1d-ad4b-53d901cbf028
   - de2e6f2e-a5aa-45c3-84ae-800115db1062
   - f47058b1-63a4-4576-97db-8a88fb7c44a1
   expected_names:
-  - Bùi Hải Hưng (VinAI)
-  - Trương Quốc Hùng (VinBrain)
   - Bùi Hải Hưng (VinAI)
   - Trương Quốc Hùng (VinBrain)
   review: auto-generated
@@ -2851,7 +2735,7 @@
 - id: R033-3
   dataset: mockb
   group: R033
-  split: test
+  split: dev
   kind: answer
   variant: khong_dau
   question: ai la tong giam doc cua vingroup
@@ -2868,13 +2752,9 @@
     attribute: role
     value: tổng giám đốc
   expected:
-  - 312ddce2-fdc6-461d-a2a1-7525e25561dc
-  - 8f03b8df-6ee6-4f1d-ad4b-53d901cbf028
   - de2e6f2e-a5aa-45c3-84ae-800115db1062
   - f47058b1-63a4-4576-97db-8a88fb7c44a1
   expected_names:
-  - Bùi Hải Hưng (VinAI)
-  - Trương Quốc Hùng (VinBrain)
   - Bùi Hải Hưng (VinAI)
   - Trương Quốc Hùng (VinBrain)
   review: auto-generated
@@ -2957,243 +2837,213 @@
 - id: R035-1
   dataset: mockb
   group: R035
-  split: test
+  split: dev
   kind: answer
   variant: dau
-  question: Ai làm việc ở Google?
+  question: Ai làm việc ở Microsoft?
   hops: 1
   direction: reverse
   start:
-  - m:095b4732ed7fef84
+  - m:753d8e5f7a4dcb67
   start_names:
-  - Google
+  - Microsoft
   chain:
   - ^works_for
   filters: []
   expected:
-  - 06671893-1433-417b-bc05-410425d5deb9
-  - 19dc2628-f640-4800-92b7-7e5869ebf4ce
-  - 312ddce2-fdc6-461d-a2a1-7525e25561dc
-  - 3e7fb4eb-1921-41e6-bd99-3504dbed7c58
-  - de2e6f2e-a5aa-45c3-84ae-800115db1062
-  - f7008e5e-8e41-4e9b-b1e9-5ec06dd70613
+  - 819eacfd-5398-45ba-ba3b-29888733567c
+  - f47058b1-63a4-4576-97db-8a88fb7c44a1
   expected_names:
-  - TS Bùi Hải Hưng — nhà sáng lập & Tổng giám đốc VinAI (2019–2025, gia nhập Qualcomm sau thương vụ MovianAI)
-  - Bùi Hải Hưng (AI, VinAI)
-  - Bùi Hải Hưng (VinAI)
-  - Lê Viết Quốc
-  - Bùi Hải Hưng (VinAI)
-  - Bùi Hải Hưng
+  - Vũ Minh Trí (cựu Microsoft VN/Asanzo)
+  - Trương Quốc Hùng (VinBrain)
   review: auto-generated
-  note: 'đối chứng, không có chức vụ trong câu: Google <-[works_for]-'
+  note: 'đối chứng, không có chức vụ trong câu: Microsoft <-[works_for]-'
 - id: R035-2
   dataset: mockb
   group: R035
-  split: test
+  split: dev
   kind: answer
   variant: dien_dat
-  question: Liệt kê những người làm việc tại Google.
+  question: Liệt kê những người làm việc tại Microsoft.
   hops: 1
   direction: reverse
   start:
-  - m:095b4732ed7fef84
+  - m:753d8e5f7a4dcb67
   start_names:
-  - Google
+  - Microsoft
   chain:
   - ^works_for
   filters: []
   expected:
-  - 06671893-1433-417b-bc05-410425d5deb9
-  - 19dc2628-f640-4800-92b7-7e5869ebf4ce
-  - 312ddce2-fdc6-461d-a2a1-7525e25561dc
-  - 3e7fb4eb-1921-41e6-bd99-3504dbed7c58
-  - de2e6f2e-a5aa-45c3-84ae-800115db1062
-  - f7008e5e-8e41-4e9b-b1e9-5ec06dd70613
+  - 819eacfd-5398-45ba-ba3b-29888733567c
+  - f47058b1-63a4-4576-97db-8a88fb7c44a1
   expected_names:
-  - TS Bùi Hải Hưng — nhà sáng lập & Tổng giám đốc VinAI (2019–2025, gia nhập Qualcomm sau thương vụ MovianAI)
-  - Bùi Hải Hưng (AI, VinAI)
-  - Bùi Hải Hưng (VinAI)
-  - Lê Viết Quốc
-  - Bùi Hải Hưng (VinAI)
-  - Bùi Hải Hưng
+  - Vũ Minh Trí (cựu Microsoft VN/Asanzo)
+  - Trương Quốc Hùng (VinBrain)
   review: auto-generated
-  note: 'đối chứng, không có chức vụ trong câu: Google <-[works_for]-'
+  note: 'đối chứng, không có chức vụ trong câu: Microsoft <-[works_for]-'
 - id: R035-3
   dataset: mockb
   group: R035
-  split: test
+  split: dev
   kind: answer
   variant: khong_dau
-  question: ai lam viec o google
+  question: ai lam viec o microsoft
   hops: 1
   direction: reverse
   start:
-  - m:095b4732ed7fef84
+  - m:753d8e5f7a4dcb67
   start_names:
-  - Google
+  - Microsoft
   chain:
   - ^works_for
   filters: []
   expected:
-  - 06671893-1433-417b-bc05-410425d5deb9
-  - 19dc2628-f640-4800-92b7-7e5869ebf4ce
-  - 312ddce2-fdc6-461d-a2a1-7525e25561dc
-  - 3e7fb4eb-1921-41e6-bd99-3504dbed7c58
-  - de2e6f2e-a5aa-45c3-84ae-800115db1062
-  - f7008e5e-8e41-4e9b-b1e9-5ec06dd70613
+  - 819eacfd-5398-45ba-ba3b-29888733567c
+  - f47058b1-63a4-4576-97db-8a88fb7c44a1
   expected_names:
-  - TS Bùi Hải Hưng — nhà sáng lập & Tổng giám đốc VinAI (2019–2025, gia nhập Qualcomm sau thương vụ MovianAI)
-  - Bùi Hải Hưng (AI, VinAI)
-  - Bùi Hải Hưng (VinAI)
-  - Lê Viết Quốc
-  - Bùi Hải Hưng (VinAI)
-  - Bùi Hải Hưng
+  - Vũ Minh Trí (cựu Microsoft VN/Asanzo)
+  - Trương Quốc Hùng (VinBrain)
   review: auto-generated
-  note: 'đối chứng, không có chức vụ trong câu: Google <-[works_for]-'
+  note: 'đối chứng, không có chức vụ trong câu: Microsoft <-[works_for]-'
 - id: R036-1
   dataset: mockb
   group: R036
-  split: dev
+  split: test
   kind: answer
   variant: dau
-  question: Ai làm việc ở Đại học Huế?
+  question: Ai làm việc ở Sunhouse?
   hops: 1
   direction: reverse
   start:
-  - m:66665d3b36c918d8
+  - m:f1b43af3d064b388
   start_names:
-  - Đại học Huế
+  - Sunhouse
   chain:
   - ^works_for
   filters: []
   expected:
-  - 05edd489-2cc2-4e10-87ef-7292a2e80b88
-  - 4f0a98a3-659f-4bd2-a0fe-45427f31da60
+  - 5d8f995c-87d8-46c7-8b76-27dfc7cd22c9
+  - e225a3b8-fe74-43ac-b3f6-f792ab10051d
   expected_names:
-  - Phan Văn Dật (học giả, văn học)
-  - Nguyễn Văn Toàn (đại biểu Quốc hội)
+  - Shark Nguyễn Xuân Phú (Sunhouse)
+  - Shark Phú - Nguyễn Xuân Phú (Sunhouse)
   review: auto-generated
-  note: 'đối chứng, không có chức vụ trong câu: Đại học Huế <-[works_for]-'
+  note: 'đối chứng, không có chức vụ trong câu: Sunhouse <-[works_for]-'
 - id: R036-2
   dataset: mockb
   group: R036
-  split: dev
+  split: test
   kind: answer
   variant: dien_dat
-  question: Liệt kê những người làm việc tại Đại học Huế.
+  question: Liệt kê những người làm việc tại Sunhouse.
   hops: 1
   direction: reverse
   start:
-  - m:66665d3b36c918d8
+  - m:f1b43af3d064b388
   start_names:
-  - Đại học Huế
+  - Sunhouse
   chain:
   - ^works_for
   filters: []
   expected:
-  - 05edd489-2cc2-4e10-87ef-7292a2e80b88
-  - 4f0a98a3-659f-4bd2-a0fe-45427f31da60
+  - 5d8f995c-87d8-46c7-8b76-27dfc7cd22c9
+  - e225a3b8-fe74-43ac-b3f6-f792ab10051d
   expected_names:
-  - Phan Văn Dật (học giả, văn học)
-  - Nguyễn Văn Toàn (đại biểu Quốc hội)
+  - Shark Nguyễn Xuân Phú (Sunhouse)
+  - Shark Phú - Nguyễn Xuân Phú (Sunhouse)
   review: auto-generated
-  note: 'đối chứng, không có chức vụ trong câu: Đại học Huế <-[works_for]-'
+  note: 'đối chứng, không có chức vụ trong câu: Sunhouse <-[works_for]-'
 - id: R036-3
   dataset: mockb
   group: R036
-  split: dev
+  split: test
   kind: answer
   variant: khong_dau
-  question: ai lam viec o dai hoc hue
+  question: ai lam viec o sunhouse
   hops: 1
   direction: reverse
   start:
-  - m:66665d3b36c918d8
+  - m:f1b43af3d064b388
   start_names:
-  - Đại học Huế
+  - Sunhouse
   chain:
   - ^works_for
   filters: []
   expected:
-  - 05edd489-2cc2-4e10-87ef-7292a2e80b88
-  - 4f0a98a3-659f-4bd2-a0fe-45427f31da60
+  - 5d8f995c-87d8-46c7-8b76-27dfc7cd22c9
+  - e225a3b8-fe74-43ac-b3f6-f792ab10051d
   expected_names:
-  - Phan Văn Dật (học giả, văn học)
-  - Nguyễn Văn Toàn (đại biểu Quốc hội)
+  - Shark Nguyễn Xuân Phú (Sunhouse)
+  - Shark Phú - Nguyễn Xuân Phú (Sunhouse)
   review: auto-generated
-  note: 'đối chứng, không có chức vụ trong câu: Đại học Huế <-[works_for]-'
+  note: 'đối chứng, không có chức vụ trong câu: Sunhouse <-[works_for]-'
 - id: R037-1
   dataset: mockb
   group: R037
-  split: test
+  split: dev
   kind: answer
   variant: dau
-  question: Ai làm việc ở Đại học Sân khấu Điện ảnh Hà Nội?
+  question: Ai làm việc ở Đại học Ngoại thương?
   hops: 1
   direction: reverse
   start:
-  - m:fe251810efc00f34
+  - m:448f17922f372541
   start_names:
-  - Đại học Sân khấu Điện ảnh Hà Nội
+  - Đại học Ngoại thương
   chain:
   - ^works_for
   filters: []
   expected:
-  - 09d3272b-6c39-4b37-bb18-e6d8e11b646c
-  - 488bf724-5e40-4753-9664-165b044837d4
+  - 7e859b0f-1871-4f4b-8368-4f8d3d2f344d
   expected_names:
-  - Hoàng Châu Ký
-  - Đình Quang (GS sân khấu)
+  - Trần Quốc Trung (GS)
   review: auto-generated
-  note: 'đối chứng, không có chức vụ trong câu: Đại học Sân khấu Điện ảnh Hà Nội <-[works_for]-'
+  note: 'đối chứng, không có chức vụ trong câu: Đại học Ngoại thương <-[works_for]-'
 - id: R037-2
   dataset: mockb
   group: R037
-  split: test
+  split: dev
   kind: answer
   variant: dien_dat
-  question: Liệt kê những người làm việc tại Đại học Sân khấu Điện ảnh Hà Nội.
+  question: Liệt kê những người làm việc tại Đại học Ngoại thương.
   hops: 1
   direction: reverse
   start:
-  - m:fe251810efc00f34
+  - m:448f17922f372541
   start_names:
-  - Đại học Sân khấu Điện ảnh Hà Nội
+  - Đại học Ngoại thương
   chain:
   - ^works_for
   filters: []
   expected:
-  - 09d3272b-6c39-4b37-bb18-e6d8e11b646c
-  - 488bf724-5e40-4753-9664-165b044837d4
+  - 7e859b0f-1871-4f4b-8368-4f8d3d2f344d
   expected_names:
-  - Hoàng Châu Ký
-  - Đình Quang (GS sân khấu)
+  - Trần Quốc Trung (GS)
   review: auto-generated
-  note: 'đối chứng, không có chức vụ trong câu: Đại học Sân khấu Điện ảnh Hà Nội <-[works_for]-'
+  note: 'đối chứng, không có chức vụ trong câu: Đại học Ngoại thương <-[works_for]-'
 - id: R037-3
   dataset: mockb
   group: R037
-  split: test
+  split: dev
   kind: answer
   variant: khong_dau
-  question: ai lam viec o dai hoc san khau dien anh ha noi
+  question: ai lam viec o dai hoc ngoai thuong
   hops: 1
   direction: reverse
   start:
-  - m:fe251810efc00f34
+  - m:448f17922f372541
   start_names:
-  - Đại học Sân khấu Điện ảnh Hà Nội
+  - Đại học Ngoại thương
   chain:
   - ^works_for
   filters: []
   expected:
-  - 09d3272b-6c39-4b37-bb18-e6d8e11b646c
-  - 488bf724-5e40-4753-9664-165b044837d4
+  - 7e859b0f-1871-4f4b-8368-4f8d3d2f344d
   expected_names:
-  - Hoàng Châu Ký
-  - Đình Quang (GS sân khấu)
+  - Trần Quốc Trung (GS)
   review: auto-generated
-  note: 'đối chứng, không có chức vụ trong câu: Đại học Sân khấu Điện ảnh Hà Nội <-[works_for]-'
+  note: 'đối chứng, không có chức vụ trong câu: Đại học Ngoại thương <-[works_for]-'
 - id: R038-1
   dataset: mockb
   group: R038
@@ -3214,14 +3064,14 @@
     attribute: role
     value: chủ tịch
   expected:
-  - 40546c50-6c7e-4fd0-aa79-e3ec7740ea0f
+  - 72275af8-4149-4b05-adaf-549d8754de88
+  - 9a5d2412-a93c-4c50-b57f-0263e8a83d78
   - d9b6ae42-cd63-4e8d-b021-f580edc053e7
-  - dfabb2f8-e25c-4a78-b36a-8759c59b7e92
   - e10194a6-2770-4055-97b4-072c21bc1162
   expected_names:
   - Phạm Nhật Vượng
-  - Phạm Thiếu Hoa — Chủ tịch HĐQT Vinhomes (kiêm Tổng giám đốc VinSpeed từ 10/2025)
   - Phạm Nhật Minh Hoàng
+  - Phạm Thiếu Hoa — Chủ tịch HĐQT Vinhomes (kiêm Tổng giám đốc VinSpeed từ 10/2025)
   - Phạm Nhật Quân Anh
   review: auto-generated
   note: 'câu người dùng đã báo: Vingroup <-[works_for]- người có role khớp "chủ tịch"'
@@ -3245,14 +3095,14 @@
     attribute: role
     value: chủ tịch
   expected:
-  - 40546c50-6c7e-4fd0-aa79-e3ec7740ea0f
+  - 72275af8-4149-4b05-adaf-549d8754de88
+  - 9a5d2412-a93c-4c50-b57f-0263e8a83d78
   - d9b6ae42-cd63-4e8d-b021-f580edc053e7
-  - dfabb2f8-e25c-4a78-b36a-8759c59b7e92
   - e10194a6-2770-4055-97b4-072c21bc1162
   expected_names:
   - Phạm Nhật Vượng
-  - Phạm Thiếu Hoa — Chủ tịch HĐQT Vinhomes (kiêm Tổng giám đốc VinSpeed từ 10/2025)
   - Phạm Nhật Minh Hoàng
+  - Phạm Thiếu Hoa — Chủ tịch HĐQT Vinhomes (kiêm Tổng giám đốc VinSpeed từ 10/2025)
   - Phạm Nhật Quân Anh
   review: auto-generated
   note: 'câu người dùng đã báo: Vingroup <-[works_for]- người có role khớp "chủ tịch"'
@@ -3262,163 +3112,163 @@
   split: dev
   kind: answer
   variant: dau
-  question: Lê Viết Quốc là đồng sáng lập của đơn vị nào?
+  question: HLV Troussier huấn luyện U23 VN là huấn luyện viên của đơn vị nào?
   hops: 1
   direction: forward
   start:
-  - 3e7fb4eb-1921-41e6-bd99-3504dbed7c58
+  - fc1c0116-5b77-4ff3-833f-4055b98bde9b
   start_names:
-  - Lê Viết Quốc
+  - HLV Troussier huấn luyện U23 VN
   chain:
   - works_for
   filters:
   - step: 0
     attribute: role
-    value: đồng sáng lập
+    value: huấn luyện viên
   expected:
-  - m:095b4732ed7fef84
+  - m:a87fb4c1e80b691b
   expected_names:
-  - Google
+  - Đội tuyển U23 Việt Nam
   review: auto-generated
-  note: Lê Viết Quốc -[works_for]-> nơi có role khớp "đồng sáng lập"
+  note: HLV Troussier huấn luyện U23 VN -[works_for]-> nơi có role khớp "huấn luyện viên"
 - id: R039-2
   dataset: mockb
   group: R039
   split: dev
   kind: answer
   variant: dien_dat
-  question: Nêu các tổ chức mà Lê Viết Quốc giữ chức đồng sáng lập.
+  question: Nêu các tổ chức mà HLV Troussier huấn luyện U23 VN giữ chức huấn luyện viên.
   hops: 1
   direction: forward
   start:
-  - 3e7fb4eb-1921-41e6-bd99-3504dbed7c58
+  - fc1c0116-5b77-4ff3-833f-4055b98bde9b
   start_names:
-  - Lê Viết Quốc
+  - HLV Troussier huấn luyện U23 VN
   chain:
   - works_for
   filters:
   - step: 0
     attribute: role
-    value: đồng sáng lập
+    value: huấn luyện viên
   expected:
-  - m:095b4732ed7fef84
+  - m:a87fb4c1e80b691b
   expected_names:
-  - Google
+  - Đội tuyển U23 Việt Nam
   review: auto-generated
-  note: Lê Viết Quốc -[works_for]-> nơi có role khớp "đồng sáng lập"
+  note: HLV Troussier huấn luyện U23 VN -[works_for]-> nơi có role khớp "huấn luyện viên"
 - id: R039-3
   dataset: mockb
   group: R039
   split: dev
   kind: answer
   variant: khong_dau
-  question: le viet quoc la dong sang lap cua don vi nao
+  question: hlv troussier huan luyen u23 vn la huan luyen vien cua don vi nao
   hops: 1
   direction: forward
   start:
-  - 3e7fb4eb-1921-41e6-bd99-3504dbed7c58
+  - fc1c0116-5b77-4ff3-833f-4055b98bde9b
   start_names:
-  - Lê Viết Quốc
+  - HLV Troussier huấn luyện U23 VN
   chain:
   - works_for
   filters:
   - step: 0
     attribute: role
-    value: đồng sáng lập
+    value: huấn luyện viên
   expected:
-  - m:095b4732ed7fef84
+  - m:a87fb4c1e80b691b
   expected_names:
-  - Google
+  - Đội tuyển U23 Việt Nam
   review: auto-generated
-  note: Lê Viết Quốc -[works_for]-> nơi có role khớp "đồng sáng lập"
+  note: HLV Troussier huấn luyện U23 VN -[works_for]-> nơi có role khớp "huấn luyện viên"
 - id: R040-1
   dataset: mockb
   group: R040
   split: test
   kind: answer
   variant: dau
-  question: Nguyễn Hữu Tú là hiệu trưởng của đơn vị nào?
+  question: Lê Hồng Minh - Sáng lập VNG VinaGame là nhà sáng lập của đơn vị nào?
   hops: 1
   direction: forward
   start:
-  - 6ad7fd72-1581-4107-8eac-3ecfde01d768
+  - 3c3c9923-56e7-4465-bb8c-f9246f05df02
   start_names:
-  - Nguyễn Hữu Tú
+  - Lê Hồng Minh - Sáng lập VNG VinaGame
   chain:
   - works_for
   filters:
   - step: 0
     attribute: role
-    value: hiệu trưởng
+    value: nhà sáng lập
   expected:
-  - m:c47b925ff006ae44
+  - m:98c2c7edc2378e70
   expected_names:
-  - Đại học Y Hà Nội
+  - VNG
   review: auto-generated
-  note: Nguyễn Hữu Tú -[works_for]-> nơi có role khớp "hiệu trưởng"
+  note: Lê Hồng Minh - Sáng lập VNG VinaGame -[works_for]-> nơi có role khớp "nhà sáng lập"
 - id: R040-2
   dataset: mockb
   group: R040
   split: test
   kind: answer
   variant: dien_dat
-  question: Nêu các tổ chức mà Nguyễn Hữu Tú giữ chức hiệu trưởng.
+  question: Nêu các tổ chức mà Lê Hồng Minh - Sáng lập VNG VinaGame giữ chức nhà sáng lập.
   hops: 1
   direction: forward
   start:
-  - 6ad7fd72-1581-4107-8eac-3ecfde01d768
+  - 3c3c9923-56e7-4465-bb8c-f9246f05df02
   start_names:
-  - Nguyễn Hữu Tú
+  - Lê Hồng Minh - Sáng lập VNG VinaGame
   chain:
   - works_for
   filters:
   - step: 0
     attribute: role
-    value: hiệu trưởng
+    value: nhà sáng lập
   expected:
-  - m:c47b925ff006ae44
+  - m:98c2c7edc2378e70
   expected_names:
-  - Đại học Y Hà Nội
+  - VNG
   review: auto-generated
-  note: Nguyễn Hữu Tú -[works_for]-> nơi có role khớp "hiệu trưởng"
+  note: Lê Hồng Minh - Sáng lập VNG VinaGame -[works_for]-> nơi có role khớp "nhà sáng lập"
 - id: R040-3
   dataset: mockb
   group: R040
   split: test
   kind: answer
   variant: khong_dau
-  question: nguyen huu tu la hieu truong cua don vi nao
+  question: le hong minh sang lap vng vinagame la nha sang lap cua don vi nao
   hops: 1
   direction: forward
   start:
-  - 6ad7fd72-1581-4107-8eac-3ecfde01d768
+  - 3c3c9923-56e7-4465-bb8c-f9246f05df02
   start_names:
-  - Nguyễn Hữu Tú
+  - Lê Hồng Minh - Sáng lập VNG VinaGame
   chain:
   - works_for
   filters:
   - step: 0
     attribute: role
-    value: hiệu trưởng
+    value: nhà sáng lập
   expected:
-  - m:c47b925ff006ae44
+  - m:98c2c7edc2378e70
   expected_names:
-  - Đại học Y Hà Nội
+  - VNG
   review: auto-generated
-  note: Nguyễn Hữu Tú -[works_for]-> nơi có role khớp "hiệu trưởng"
+  note: Lê Hồng Minh - Sáng lập VNG VinaGame -[works_for]-> nơi có role khớp "nhà sáng lập"
 - id: R041-1
   dataset: mockb
   group: R041
   split: test
   kind: answer
   variant: dau
-  question: Nguyễn Xuân Khoát là chủ tịch của đơn vị nào?
+  question: Nguyễn Công Hoan là chủ tịch của đơn vị nào?
   hops: 1
   direction: forward
   start:
-  - 252bd9ea-42ad-4b7f-ac79-b3e3efb21317
+  - 5d89bc80-d9ca-4d19-a825-268949408b34
   start_names:
-  - Nguyễn Xuân Khoát
+  - Nguyễn Công Hoan
   chain:
   - works_for
   filters:
@@ -3426,24 +3276,24 @@
     attribute: role
     value: chủ tịch
   expected:
-  - m:78b697e7132340a6
+  - m:cc0edc47e9df30b6
   expected_names:
-  - Hội Nhạc sĩ Việt Nam
+  - Hội Nhà văn Việt Nam
   review: auto-generated
-  note: Nguyễn Xuân Khoát -[works_for]-> nơi có role khớp "chủ tịch"
+  note: Nguyễn Công Hoan -[works_for]-> nơi có role khớp "chủ tịch"
 - id: R041-2
   dataset: mockb
   group: R041
   split: test
   kind: answer
   variant: dien_dat
-  question: Nêu các tổ chức mà Nguyễn Xuân Khoát giữ chức chủ tịch.
+  question: Nêu các tổ chức mà Nguyễn Công Hoan giữ chức chủ tịch.
   hops: 1
   direction: forward
   start:
-  - 252bd9ea-42ad-4b7f-ac79-b3e3efb21317
+  - 5d89bc80-d9ca-4d19-a825-268949408b34
   start_names:
-  - Nguyễn Xuân Khoát
+  - Nguyễn Công Hoan
   chain:
   - works_for
   filters:
@@ -3451,24 +3301,24 @@
     attribute: role
     value: chủ tịch
   expected:
-  - m:78b697e7132340a6
+  - m:cc0edc47e9df30b6
   expected_names:
-  - Hội Nhạc sĩ Việt Nam
+  - Hội Nhà văn Việt Nam
   review: auto-generated
-  note: Nguyễn Xuân Khoát -[works_for]-> nơi có role khớp "chủ tịch"
+  note: Nguyễn Công Hoan -[works_for]-> nơi có role khớp "chủ tịch"
 - id: R041-3
   dataset: mockb
   group: R041
   split: test
   kind: answer
   variant: khong_dau
-  question: nguyen xuan khoat la chu tich cua don vi nao
+  question: nguyen cong hoan la chu tich cua don vi nao
   hops: 1
   direction: forward
   start:
-  - 252bd9ea-42ad-4b7f-ac79-b3e3efb21317
+  - 5d89bc80-d9ca-4d19-a825-268949408b34
   start_names:
-  - Nguyễn Xuân Khoát
+  - Nguyễn Công Hoan
   chain:
   - works_for
   filters:
@@ -3476,24 +3326,24 @@
     attribute: role
     value: chủ tịch
   expected:
-  - m:78b697e7132340a6
+  - m:cc0edc47e9df30b6
   expected_names:
-  - Hội Nhạc sĩ Việt Nam
+  - Hội Nhà văn Việt Nam
   review: auto-generated
-  note: Nguyễn Xuân Khoát -[works_for]-> nơi có role khớp "chủ tịch"
+  note: Nguyễn Công Hoan -[works_for]-> nơi có role khớp "chủ tịch"
 - id: R042-1
   dataset: mockb
   group: R042
-  split: test
+  split: dev
   kind: answer
   variant: dau
-  question: Phạm Thế Long là giám đốc của đơn vị nào?
+  question: Nhạc sĩ Nguyễn Văn Thương là giám đốc của đơn vị nào?
   hops: 1
   direction: forward
   start:
-  - 3b6a3bb2-2d85-4d04-b31f-621e30706d9a
+  - 50310fba-d1fe-4e6d-8fcf-b0c6ce9febd9
   start_names:
-  - Phạm Thế Long
+  - Nhạc sĩ Nguyễn Văn Thương
   chain:
   - works_for
   filters:
@@ -3501,24 +3351,24 @@
     attribute: role
     value: giám đốc
   expected:
-  - m:53dcfa4b198179d5
+  - m:0fd91eb6543ee0c0
   expected_names:
-  - Học viện Kỹ thuật Quân sự
+  - Học viện Âm nhạc Quốc gia Việt Nam
   review: auto-generated
-  note: Phạm Thế Long -[works_for]-> nơi có role khớp "giám đốc"
+  note: Nhạc sĩ Nguyễn Văn Thương -[works_for]-> nơi có role khớp "giám đốc"
 - id: R042-2
   dataset: mockb
   group: R042
-  split: test
+  split: dev
   kind: answer
   variant: dien_dat
-  question: Nêu các tổ chức mà Phạm Thế Long giữ chức giám đốc.
+  question: Nêu các tổ chức mà Nhạc sĩ Nguyễn Văn Thương giữ chức giám đốc.
   hops: 1
   direction: forward
   start:
-  - 3b6a3bb2-2d85-4d04-b31f-621e30706d9a
+  - 50310fba-d1fe-4e6d-8fcf-b0c6ce9febd9
   start_names:
-  - Phạm Thế Long
+  - Nhạc sĩ Nguyễn Văn Thương
   chain:
   - works_for
   filters:
@@ -3526,24 +3376,24 @@
     attribute: role
     value: giám đốc
   expected:
-  - m:53dcfa4b198179d5
+  - m:0fd91eb6543ee0c0
   expected_names:
-  - Học viện Kỹ thuật Quân sự
+  - Học viện Âm nhạc Quốc gia Việt Nam
   review: auto-generated
-  note: Phạm Thế Long -[works_for]-> nơi có role khớp "giám đốc"
+  note: Nhạc sĩ Nguyễn Văn Thương -[works_for]-> nơi có role khớp "giám đốc"
 - id: R042-3
   dataset: mockb
   group: R042
-  split: test
+  split: dev
   kind: answer
   variant: khong_dau
-  question: pham the long la giam doc cua don vi nao
+  question: nhac si nguyen van thuong la giam doc cua don vi nao
   hops: 1
   direction: forward
   start:
-  - 3b6a3bb2-2d85-4d04-b31f-621e30706d9a
+  - 50310fba-d1fe-4e6d-8fcf-b0c6ce9febd9
   start_names:
-  - Phạm Thế Long
+  - Nhạc sĩ Nguyễn Văn Thương
   chain:
   - works_for
   filters:
@@ -3551,362 +3401,362 @@
     attribute: role
     value: giám đốc
   expected:
-  - m:53dcfa4b198179d5
+  - m:0fd91eb6543ee0c0
   expected_names:
-  - Học viện Kỹ thuật Quân sự
+  - Học viện Âm nhạc Quốc gia Việt Nam
   review: auto-generated
-  note: Phạm Thế Long -[works_for]-> nơi có role khớp "giám đốc"
+  note: Nhạc sĩ Nguyễn Văn Thương -[works_for]-> nơi có role khớp "giám đốc"
 - id: R043-1
   dataset: mockb
   group: R043
-  split: dev
+  split: test
   kind: answer
   variant: dau
-  question: Trần Đình Sử là giảng viên của đơn vị nào?
+  question: Phạm Nhật Quân Anh là chủ tịch hội đồng quản trị của đơn vị nào?
   hops: 1
   direction: forward
   start:
-  - 3588f7e4-6909-4001-84a2-6ffb9ebbf5e2
+  - e10194a6-2770-4055-97b4-072c21bc1162
   start_names:
-  - Trần Đình Sử
+  - Phạm Nhật Quân Anh
   chain:
   - works_for
   filters:
   - step: 0
     attribute: role
-    value: giảng viên
+    value: chủ tịch hội đồng quản trị
   expected:
-  - m:511dff6f371a1634
+  - m:5ca66772984ce325
   expected_names:
-  - Đại học Sư phạm Hà Nội
+  - VinFast
   review: auto-generated
-  note: Trần Đình Sử -[works_for]-> nơi có role khớp "giảng viên"
+  note: Phạm Nhật Quân Anh -[works_for]-> nơi có role khớp "chủ tịch hội đồng quản trị"
 - id: R043-2
   dataset: mockb
   group: R043
-  split: dev
+  split: test
   kind: answer
   variant: dien_dat
-  question: Nêu các tổ chức mà Trần Đình Sử giữ chức giảng viên.
+  question: Nêu các tổ chức mà Phạm Nhật Quân Anh giữ chức chủ tịch hội đồng quản trị.
   hops: 1
   direction: forward
   start:
-  - 3588f7e4-6909-4001-84a2-6ffb9ebbf5e2
+  - e10194a6-2770-4055-97b4-072c21bc1162
   start_names:
-  - Trần Đình Sử
+  - Phạm Nhật Quân Anh
   chain:
   - works_for
   filters:
   - step: 0
     attribute: role
-    value: giảng viên
+    value: chủ tịch hội đồng quản trị
   expected:
-  - m:511dff6f371a1634
+  - m:5ca66772984ce325
   expected_names:
-  - Đại học Sư phạm Hà Nội
+  - VinFast
   review: auto-generated
-  note: Trần Đình Sử -[works_for]-> nơi có role khớp "giảng viên"
+  note: Phạm Nhật Quân Anh -[works_for]-> nơi có role khớp "chủ tịch hội đồng quản trị"
 - id: R043-3
   dataset: mockb
   group: R043
-  split: dev
+  split: test
   kind: answer
   variant: khong_dau
-  question: tran dinh su la giang vien cua don vi nao
+  question: pham nhat quan anh la chu tich hoi dong quan tri cua don vi nao
   hops: 1
   direction: forward
   start:
-  - 3588f7e4-6909-4001-84a2-6ffb9ebbf5e2
+  - e10194a6-2770-4055-97b4-072c21bc1162
   start_names:
-  - Trần Đình Sử
+  - Phạm Nhật Quân Anh
   chain:
   - works_for
   filters:
   - step: 0
     attribute: role
-    value: giảng viên
+    value: chủ tịch hội đồng quản trị
   expected:
-  - m:511dff6f371a1634
+  - m:5ca66772984ce325
   expected_names:
-  - Đại học Sư phạm Hà Nội
+  - VinFast
   review: auto-generated
-  note: Trần Đình Sử -[works_for]-> nơi có role khớp "giảng viên"
+  note: Phạm Nhật Quân Anh -[works_for]-> nơi có role khớp "chủ tịch hội đồng quản trị"
 - id: R044-1
   dataset: mockb
   group: R044
   split: test
   kind: empty
   variant: dau
-  question: Ai có thành tích huy chương bạc tại Sao Mai 2011?
+  question: Ai có thành tích huy chương vàng tại SEA Games 1997?
   hops: 1
   direction: reverse
   start:
-  - m:2d6e995a3700bfe3
+  - m:c9d673784f23be67
   start_names:
-  - Sao Mai 2011
+  - SEA Games 1997
   chain:
   - ^participates_in
   filters:
   - step: 0
     attribute: role
-    value: huy chương bạc
+    value: huy chương vàng
   expected: []
   expected_names: []
   review: auto-generated
-  note: Sao Mai 2011 có cạnh participates_in nhưng không cạnh nào có role khớp "huy chương bạc"
+  note: SEA Games 1997 có cạnh participates_in nhưng không cạnh nào có role khớp "huy chương vàng"
 - id: R044-2
   dataset: mockb
   group: R044
   split: test
   kind: empty
   variant: dien_dat
-  question: Liệt kê những người đạt huy chương bạc tại Sao Mai 2011.
+  question: Liệt kê những người đạt huy chương vàng tại SEA Games 1997.
   hops: 1
   direction: reverse
   start:
-  - m:2d6e995a3700bfe3
+  - m:c9d673784f23be67
   start_names:
-  - Sao Mai 2011
+  - SEA Games 1997
   chain:
   - ^participates_in
   filters:
   - step: 0
     attribute: role
-    value: huy chương bạc
+    value: huy chương vàng
   expected: []
   expected_names: []
   review: auto-generated
-  note: Sao Mai 2011 có cạnh participates_in nhưng không cạnh nào có role khớp "huy chương bạc"
+  note: SEA Games 1997 có cạnh participates_in nhưng không cạnh nào có role khớp "huy chương vàng"
 - id: R044-3
   dataset: mockb
   group: R044
   split: test
   kind: empty
   variant: khong_dau
-  question: ai co thanh tich huy chuong bac tai sao mai 2011
+  question: ai co thanh tich huy chuong vang tai sea games 1997
   hops: 1
   direction: reverse
   start:
-  - m:2d6e995a3700bfe3
+  - m:c9d673784f23be67
   start_names:
-  - Sao Mai 2011
+  - SEA Games 1997
   chain:
   - ^participates_in
   filters:
   - step: 0
     attribute: role
-    value: huy chương bạc
+    value: huy chương vàng
   expected: []
   expected_names: []
   review: auto-generated
-  note: Sao Mai 2011 có cạnh participates_in nhưng không cạnh nào có role khớp "huy chương bạc"
+  note: SEA Games 1997 có cạnh participates_in nhưng không cạnh nào có role khớp "huy chương vàng"
 - id: R045-1
   dataset: mockb
   group: R045
   split: dev
   kind: empty
   variant: dau
-  question: Ai có thành tích huy chương đồng tại SEA Games 26?
+  question: Ai có thành tích vô địch tại Hoa hậu Hoàn vũ Việt Nam 2015?
   hops: 1
   direction: reverse
   start:
-  - m:2fa6eba721d2954b
+  - m:6a1c9a2b62fc8bcf
   start_names:
-  - SEA Games 26
+  - Hoa hậu Hoàn vũ Việt Nam 2015
   chain:
   - ^participates_in
   filters:
   - step: 0
     attribute: role
-    value: huy chương đồng
+    value: vô địch
   expected: []
   expected_names: []
   review: auto-generated
-  note: SEA Games 26 có cạnh participates_in nhưng không cạnh nào có role khớp "huy chương đồng"
+  note: Hoa hậu Hoàn vũ Việt Nam 2015 có cạnh participates_in nhưng không cạnh nào có role khớp "vô địch"
 - id: R045-2
   dataset: mockb
   group: R045
   split: dev
   kind: empty
   variant: dien_dat
-  question: Liệt kê những người đạt huy chương đồng tại SEA Games 26.
+  question: Liệt kê những người đạt vô địch tại Hoa hậu Hoàn vũ Việt Nam 2015.
   hops: 1
   direction: reverse
   start:
-  - m:2fa6eba721d2954b
+  - m:6a1c9a2b62fc8bcf
   start_names:
-  - SEA Games 26
+  - Hoa hậu Hoàn vũ Việt Nam 2015
   chain:
   - ^participates_in
   filters:
   - step: 0
     attribute: role
-    value: huy chương đồng
+    value: vô địch
   expected: []
   expected_names: []
   review: auto-generated
-  note: SEA Games 26 có cạnh participates_in nhưng không cạnh nào có role khớp "huy chương đồng"
+  note: Hoa hậu Hoàn vũ Việt Nam 2015 có cạnh participates_in nhưng không cạnh nào có role khớp "vô địch"
 - id: R045-3
   dataset: mockb
   group: R045
   split: dev
   kind: empty
   variant: khong_dau
-  question: ai co thanh tich huy chuong dong tai sea games 26
+  question: ai co thanh tich vo dich tai hoa hau hoan vu viet nam 2015
   hops: 1
   direction: reverse
   start:
-  - m:2fa6eba721d2954b
+  - m:6a1c9a2b62fc8bcf
   start_names:
-  - SEA Games 26
+  - Hoa hậu Hoàn vũ Việt Nam 2015
   chain:
   - ^participates_in
   filters:
   - step: 0
     attribute: role
-    value: huy chương đồng
+    value: vô địch
   expected: []
   expected_names: []
   review: auto-generated
-  note: SEA Games 26 có cạnh participates_in nhưng không cạnh nào có role khớp "huy chương đồng"
+  note: Hoa hậu Hoàn vũ Việt Nam 2015 có cạnh participates_in nhưng không cạnh nào có role khớp "vô địch"
 - id: R046-1
   dataset: mockb
   group: R046
-  split: test
+  split: dev
   kind: empty
   variant: dau
-  question: Ai là thủ môn của Thể Công – Viettel?
+  question: Ai là huấn luyện viên của Khánh Hòa FC?
   hops: 1
   direction: reverse
   start:
-  - m:b832dd07e91c461a
+  - m:94b20973d0c06253
   start_names:
-  - Thể Công – Viettel
+  - Khánh Hòa FC
   chain:
   - ^plays_for
   filters:
   - step: 0
     attribute: position
-    value: thủ môn
+    value: huấn luyện viên
   expected: []
   expected_names: []
   review: auto-generated
-  note: Thể Công – Viettel có cạnh plays_for nhưng không cạnh nào có position khớp "thủ môn"
+  note: Khánh Hòa FC có cạnh plays_for nhưng không cạnh nào có position khớp "huấn luyện viên"
 - id: R046-2
   dataset: mockb
   group: R046
-  split: test
+  split: dev
   kind: empty
   variant: dien_dat
-  question: Các thủ môn của Thể Công – Viettel gồm những ai?
+  question: Các huấn luyện viên của Khánh Hòa FC gồm những ai?
   hops: 1
   direction: reverse
   start:
-  - m:b832dd07e91c461a
+  - m:94b20973d0c06253
   start_names:
-  - Thể Công – Viettel
+  - Khánh Hòa FC
   chain:
   - ^plays_for
   filters:
   - step: 0
     attribute: position
-    value: thủ môn
+    value: huấn luyện viên
   expected: []
   expected_names: []
   review: auto-generated
-  note: Thể Công – Viettel có cạnh plays_for nhưng không cạnh nào có position khớp "thủ môn"
+  note: Khánh Hòa FC có cạnh plays_for nhưng không cạnh nào có position khớp "huấn luyện viên"
 - id: R046-3
   dataset: mockb
   group: R046
-  split: test
+  split: dev
   kind: empty
   variant: khong_dau
-  question: ai la thu mon cua the cong viettel
+  question: ai la huan luyen vien cua khanh hoa fc
   hops: 1
   direction: reverse
   start:
-  - m:b832dd07e91c461a
+  - m:94b20973d0c06253
   start_names:
-  - Thể Công – Viettel
+  - Khánh Hòa FC
   chain:
   - ^plays_for
   filters:
   - step: 0
     attribute: position
-    value: thủ môn
+    value: huấn luyện viên
   expected: []
   expected_names: []
   review: auto-generated
-  note: Thể Công – Viettel có cạnh plays_for nhưng không cạnh nào có position khớp "thủ môn"
+  note: Khánh Hòa FC có cạnh plays_for nhưng không cạnh nào có position khớp "huấn luyện viên"
 - id: R047-1
   dataset: mockb
   group: R047
-  split: dev
+  split: test
   kind: empty
   variant: dau
-  question: Ai là tiền vệ của Nam Định FC?
+  question: Ai là tiền đạo của Sông Lam Nghệ An?
   hops: 1
   direction: reverse
   start:
-  - m:5a38947630320279
+  - m:90f14896d3a7552a
   start_names:
-  - Nam Định FC
+  - Sông Lam Nghệ An
   chain:
   - ^plays_for
   filters:
   - step: 0
     attribute: position
-    value: tiền vệ
+    value: tiền đạo
   expected: []
   expected_names: []
   review: auto-generated
-  note: Nam Định FC có cạnh plays_for nhưng không cạnh nào có position khớp "tiền vệ"
+  note: Sông Lam Nghệ An có cạnh plays_for nhưng không cạnh nào có position khớp "tiền đạo"
 - id: R047-2
   dataset: mockb
   group: R047
-  split: dev
+  split: test
   kind: empty
   variant: dien_dat
-  question: Các tiền vệ của Nam Định FC gồm những ai?
+  question: Các tiền đạo của Sông Lam Nghệ An gồm những ai?
   hops: 1
   direction: reverse
   start:
-  - m:5a38947630320279
+  - m:90f14896d3a7552a
   start_names:
-  - Nam Định FC
+  - Sông Lam Nghệ An
   chain:
   - ^plays_for
   filters:
   - step: 0
     attribute: position
-    value: tiền vệ
+    value: tiền đạo
   expected: []
   expected_names: []
   review: auto-generated
-  note: Nam Định FC có cạnh plays_for nhưng không cạnh nào có position khớp "tiền vệ"
+  note: Sông Lam Nghệ An có cạnh plays_for nhưng không cạnh nào có position khớp "tiền đạo"
 - id: R047-3
   dataset: mockb
   group: R047
-  split: dev
+  split: test
   kind: empty
   variant: khong_dau
-  question: ai la tien ve cua nam dinh fc
+  question: ai la tien dao cua song lam nghe an
   hops: 1
   direction: reverse
   start:
-  - m:5a38947630320279
+  - m:90f14896d3a7552a
   start_names:
-  - Nam Định FC
+  - Sông Lam Nghệ An
   chain:
   - ^plays_for
   filters:
   - step: 0
     attribute: position
-    value: tiền vệ
+    value: tiền đạo
   expected: []
   expected_names: []
   review: auto-generated
-  note: Nam Định FC có cạnh plays_for nhưng không cạnh nào có position khớp "tiền vệ"
+  note: Sông Lam Nghệ An có cạnh plays_for nhưng không cạnh nào có position khớp "tiền đạo"
 - id: R048-1
   dataset: mockb
   group: R048

@@ -57,7 +57,8 @@ SPEC = [
         ("dau", "Những ai đã tham gia SEA Games 31?"),
         ("khong_dau", "ai tham du sea games 31"),
         ("dien_dat", "Có những vận động viên nào góp mặt tại SEA Games 31?")]),
-    dict(group="M12", kind="answer", start=[TUYEN], chain=["^plays_for"], variants=[
+    # limit=25: v2 của mockb (đã gộp bản trùng) không còn hub nào vượt 50 người; đặt giới hạn thấp để vẫn kiểm việc báo "bị cắt".
+    dict(group="M12", kind="answer", start=[TUYEN], chain=["^plays_for"], limit=25, variants=[
         ("dau", "Ai từng khoác áo đội tuyển bóng đá quốc gia Việt Nam?"),
         ("khong_dau", "ai tung khoac ao doi tuyen bong da quoc gia viet nam")]),
     dict(group="M13", kind="answer", start=["Đại học Quốc gia Hà Nội"], chain=["^studied_at"], variants=[

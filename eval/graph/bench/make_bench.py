@@ -346,6 +346,8 @@ def build_questions(dataset="silver"):
             "forward" if directions == {False} else "mixed"
         for i, (style, text) in enumerate(spec["variants"], 1):
             extra = {}
+            if spec.get("limit"):
+                extra["limit"] = spec["limit"]
             if kind == "attribute" or spec.get("attribute"):
                 extra["attribute"] = spec["attribute"]
                 if kind == "attribute":
@@ -386,7 +388,8 @@ EXTRA_KINDS = " | attribute | overview"
 EXTRA_SPLITS = " | fresh (viết sau khi chỉnh luật xong, chạy một lần)"
 EXTRA_HELP = """
 # attribute: hỏi thuộc tính của node. expected_value là giá trị graph đang lưu; null nghĩa là graph không có,
-#   hệ thống phải trả no_info (không đoán). overview: chỉ nêu thực thể, trả các quan hệ quanh node (chain rỗng)."""
+#   hệ thống phải trả no_info (không đoán). overview: chỉ nêu thực thể, trả các quan hệ quanh node (chain rỗng).
+# limit (tùy chọn): số dòng tối đa engine được trả cho câu này (mặc định 50); đáp án dài hơn limit thì engine phải báo bị cắt."""
 
 
 def render(questions, dataset="silver"):

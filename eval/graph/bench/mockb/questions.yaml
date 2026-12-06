@@ -9,6 +9,7 @@
 # expected: node_id cuối chuỗi, khớp một-một (thiếu hay thừa một node đều sai).
 # attribute: hỏi thuộc tính của node. expected_value là giá trị graph đang lưu; null nghĩa là graph không có,
 #   hệ thống phải trả no_info (không đoán). overview: chỉ nêu thực thể, trả các quan hệ quanh node (chain rỗng).
+# limit (tùy chọn): số dòng tối đa engine được trả cho câu này (mặc định 50); đáp án dài hơn limit thì engine phải báo bị cắt.
 - id: M01-1
   dataset: mockb
   group: M01
@@ -364,45 +365,33 @@
   - 0517da3c-4bb6-4ab6-9eaf-7754ecde1cd3
   - 061d6aaa-2af9-4e8c-91d3-11f4f6a53d12
   - 18e7e668-e5c6-4386-9bd6-04a93b4ac4e6
-  - 2051f923-9949-4df3-a5c4-59498f23db76
-  - 205f548e-3a59-45ed-9e66-690849dd01e8
   - 2b3af241-98c4-44f4-a72e-769cfd0e44b2
-  - 30dd68b1-ca57-4929-9828-6c5f625c13ba
   - 3422a829-0c85-4e05-9d91-b100c2e1c8c3
   - 45035d7c-7770-484c-9023-e8295aa0bb71
-  - 453051f3-b3e5-42ae-960a-03ae980b14a3
-  - 459205e1-21de-4ca9-8165-193f53efeba1
-  - 46e2c4ce-b6d8-4893-9e52-e5f8d3b40b15
-  - 5381ee78-5325-4075-8130-1cfd63d88e7f
   - 70600aae-03e8-468e-a2e2-531dca70cf13
-  - 7bd5784c-3b7e-459a-8ec1-74ccee32ae54
-  - 8a1db7dd-5884-47da-80d9-df3a228ef44d
   - a6e0641d-043a-4073-8484-ed17bf9640be
-  - b821b6a4-342b-415a-8bf7-b3c9def3c4dd
+  - ae1af54f-a8b6-4caa-8e31-b4c7321e8953
   - b8cef295-a72f-432c-948c-979db37627ca
+  - bc54d7fa-40cc-40fb-838b-a80dba5c3364
+  - bf75eaef-6d09-4d4f-ac1c-fc462d1b3208
   - c66e01ed-c026-4023-baed-bacac20123a9
+  - df661a33-db94-41f2-a66b-67cd9559bae7
   - eebe06c9-859d-4763-a9b0-f39d517494b8
   expected_names:
   - Hoàng Nam Tiến (FPT Telecom/FPT)
   - Phạm Hùng Quý
   - Hoàng Nam Tiến (FPT)
-  - Đỗ Cao Bảo (FPT)
-  - Trương Đình Anh
   - Chân dung doanh nhân Trương Gia Bình (FPT)
-  - Vũ Anh Tú (FPT CTO)
   - Bùi Quang Ngọc (FPT)
   - Chân dung studio Trương Gia Bình FPT
-  - Chân dung doanh nhân Trương Gia Bình (FPT)
-  - Founders FPT Trương Gia Bình - Lê Quang Tiến
-  - Trương Gia Bình
-  - Headshot doanh nhân Trương Gia Bình FPT
   - Đỗ Cao Bảo (FPT)
-  - Chân dung studio Trương Gia Bình FPT
-  - Nguyễn Khắc Thành (FPT/ĐH FPT)
   - Nguyễn Thành Nam
-  - Hoàng Nam Tiến (FPT)
+  - Headshot doanh nhân Trương Gia Bình FPT
   - Nguyễn Khắc Thành (FPT/ĐH FPT)
+  - Trương Đình Anh
+  - Founders FPT Trương Gia Bình - Lê Quang Tiến
   - Nguyễn Thành Nam - Cựu CEO FPT, FUNiX
+  - Vũ Anh Tú (FPT CTO)
   - Trương Gia Bình
   review: claude-mock
   note: ''
@@ -424,23 +413,17 @@
   - Hoàng Nam Tiến (FPT Telecom/FPT)
   - Phạm Hùng Quý
   - Hoàng Nam Tiến (FPT)
-  - Đỗ Cao Bảo (FPT)
-  - Trương Đình Anh
   - Chân dung doanh nhân Trương Gia Bình (FPT)
-  - Vũ Anh Tú (FPT CTO)
   - Bùi Quang Ngọc (FPT)
   - Chân dung studio Trương Gia Bình FPT
-  - Chân dung doanh nhân Trương Gia Bình (FPT)
-  - Founders FPT Trương Gia Bình - Lê Quang Tiến
-  - Trương Gia Bình
-  - Headshot doanh nhân Trương Gia Bình FPT
   - Đỗ Cao Bảo (FPT)
-  - Chân dung studio Trương Gia Bình FPT
-  - Nguyễn Khắc Thành (FPT/ĐH FPT)
   - Nguyễn Thành Nam
-  - Hoàng Nam Tiến (FPT)
+  - Headshot doanh nhân Trương Gia Bình FPT
   - Nguyễn Khắc Thành (FPT/ĐH FPT)
+  - Trương Đình Anh
+  - Founders FPT Trương Gia Bình - Lê Quang Tiến
   - Nguyễn Thành Nam - Cựu CEO FPT, FUNiX
+  - Vũ Anh Tú (FPT CTO)
   - Trương Gia Bình
   review: claude-mock
   note: ''
@@ -462,23 +445,17 @@
   - Hoàng Nam Tiến (FPT Telecom/FPT)
   - Phạm Hùng Quý
   - Hoàng Nam Tiến (FPT)
-  - Đỗ Cao Bảo (FPT)
-  - Trương Đình Anh
   - Chân dung doanh nhân Trương Gia Bình (FPT)
-  - Vũ Anh Tú (FPT CTO)
   - Bùi Quang Ngọc (FPT)
   - Chân dung studio Trương Gia Bình FPT
-  - Chân dung doanh nhân Trương Gia Bình (FPT)
-  - Founders FPT Trương Gia Bình - Lê Quang Tiến
-  - Trương Gia Bình
-  - Headshot doanh nhân Trương Gia Bình FPT
   - Đỗ Cao Bảo (FPT)
-  - Chân dung studio Trương Gia Bình FPT
-  - Nguyễn Khắc Thành (FPT/ĐH FPT)
   - Nguyễn Thành Nam
-  - Hoàng Nam Tiến (FPT)
+  - Headshot doanh nhân Trương Gia Bình FPT
   - Nguyễn Khắc Thành (FPT/ĐH FPT)
+  - Trương Đình Anh
+  - Founders FPT Trương Gia Bình - Lê Quang Tiến
   - Nguyễn Thành Nam - Cựu CEO FPT, FUNiX
+  - Vũ Anh Tú (FPT CTO)
   - Trương Gia Bình
   review: claude-mock
   note: ''
@@ -498,56 +475,38 @@
   chain: &id029
   - ^plays_for
   expected: &id030
-  - 0978ee72-fa36-4ef4-8a1f-d0c8c0ac6a7b
   - 1132f50c-0e75-46b3-8abf-88f0c3fcdbcf
-  - 13cac3e0-0f9f-4764-975d-4df89e3a4ea0
   - 15f5cb6d-2ec0-4b46-b71c-3ad60fb9feb7
   - 165e08a0-ced4-4fea-bdb1-a116a4d8d384
   - 1bceff96-5e26-4b6d-a2f5-f2def1e0dc5e
-  - 2833a472-ba2c-40de-99be-e02466b5d93e
-  - 32a2795c-ac40-4f09-80a1-7558ec6e7c51
-  - 3a6713fd-5c15-4a0a-8011-fdb6885eecc8
   - 3cf161c8-7201-4bca-aa2b-25fe527e0c2f
   - 3d7244e6-d8b5-4dd6-aea3-dd972001ab82
   - 40b3c9a5-f02e-4c68-86a6-3646b72d69b8
-  - 4946d76c-79d3-41cd-9652-f8b61dda62c7
+  - 55f34a99-dac8-405b-a9fb-1dca081c54c8
   - 569ccb95-c411-453d-8342-87ad4a219f97
   - 6f1a73bf-ef0c-44c3-b65f-b4f9a684edfe
-  - 74807dcd-2b0e-44f6-806b-64a10645a7af
-  - 7d8cd111-c951-4fac-bd48-de588bfd3e50
   - 7f8812f7-6be8-45f1-acca-70d8fca5468d
-  - ad5c862a-8761-41e3-95bc-b3c89f0a26f2
+  - ab086f0b-60fb-4b8f-a3fd-fe785d74aee7
   - bce57c2b-5130-4690-a1e7-cef142745af5
   - ce491f80-0dde-4757-9447-0e684a6aefbd
   - cf8ad390-de74-44d5-bcbc-158582e1c7df
-  - e1898519-51d7-4967-9afb-a392c0a32332
-  - ec9cb89f-102b-433f-88a1-6453b7c22cde
   - f766443a-9777-43d5-b708-09e1046f1ff3
   expected_names:
-  - Đỗ Hoàng Hên
   - Đỗ Hùng Dũng
-  - Phạm Hải Yến
   - Trung vệ Đỗ Duy Mạnh
   - Nguyễn Hải Yến (dancesport)
   - Phạm Xuân Mạnh
-  - Đỗ Hùng Dũng
-  - Trung vệ Đỗ Duy Mạnh
-  - Nguyễn Văn Trường
   - Thái Thị Thảo
   - Nguyễn Công Nhật
   - Thạch Bảo Khanh
-  - Thạch Bảo Khanh
+  - Phạm Hải Yến
   - Đặng Văn Tới
-  - Thành Lương
-  - Thái Thị Thảo
   - Thành Lương
   - Nguyễn Thị Ngọc Anh (lặn)
-  - Đặng Văn Tới
+  - Đỗ Hoàng Hên
   - Phạm Thành Lương
   - Nguyễn Văn Quyết
   - Nguyễn Văn Trường
-  - Đỗ Duy Mạnh
-  - Phạm Thành Lương
   - Đỗ Duy Mạnh
   review: claude-mock
   note: ''
@@ -566,30 +525,21 @@
   chain: *id029
   expected: *id030
   expected_names:
-  - Đỗ Hoàng Hên
   - Đỗ Hùng Dũng
-  - Phạm Hải Yến
   - Trung vệ Đỗ Duy Mạnh
   - Nguyễn Hải Yến (dancesport)
   - Phạm Xuân Mạnh
-  - Đỗ Hùng Dũng
-  - Trung vệ Đỗ Duy Mạnh
-  - Nguyễn Văn Trường
   - Thái Thị Thảo
   - Nguyễn Công Nhật
   - Thạch Bảo Khanh
-  - Thạch Bảo Khanh
+  - Phạm Hải Yến
   - Đặng Văn Tới
-  - Thành Lương
-  - Thái Thị Thảo
   - Thành Lương
   - Nguyễn Thị Ngọc Anh (lặn)
-  - Đặng Văn Tới
+  - Đỗ Hoàng Hên
   - Phạm Thành Lương
   - Nguyễn Văn Quyết
   - Nguyễn Văn Trường
-  - Đỗ Duy Mạnh
-  - Phạm Thành Lương
   - Đỗ Duy Mạnh
   review: claude-mock
   note: ''
@@ -608,30 +558,21 @@
   chain: *id029
   expected: *id030
   expected_names:
-  - Đỗ Hoàng Hên
   - Đỗ Hùng Dũng
-  - Phạm Hải Yến
   - Trung vệ Đỗ Duy Mạnh
   - Nguyễn Hải Yến (dancesport)
   - Phạm Xuân Mạnh
-  - Đỗ Hùng Dũng
-  - Trung vệ Đỗ Duy Mạnh
-  - Nguyễn Văn Trường
   - Thái Thị Thảo
   - Nguyễn Công Nhật
   - Thạch Bảo Khanh
-  - Thạch Bảo Khanh
+  - Phạm Hải Yến
   - Đặng Văn Tới
-  - Thành Lương
-  - Thái Thị Thảo
   - Thành Lương
   - Nguyễn Thị Ngọc Anh (lặn)
-  - Đặng Văn Tới
+  - Đỗ Hoàng Hên
   - Phạm Thành Lương
   - Nguyễn Văn Quyết
   - Nguyễn Văn Trường
-  - Đỗ Duy Mạnh
-  - Phạm Thành Lương
   - Đỗ Duy Mạnh
   review: claude-mock
   note: ''
@@ -655,18 +596,12 @@
   - 029ed3ea-8765-4899-a0c7-4bbb73961d62
   - 029f5235-c939-4ab6-896b-ebe3e1105ec9
   - 063500f0-418a-4c26-9573-8774bd2e2024
-  - 0b929563-40f1-483c-983c-28d338aa8d80
   - 0e7ee213-263e-45cb-b53f-b061bd94f88f
-  - 2ac37d8b-0bed-4128-9206-8728010c644b
   - 382100f5-30ff-451d-964b-73e33793087f
-  - 4314041e-3312-4599-8767-0f37b197243d
-  - 4742b70a-18a8-4c39-8733-fef0617eb0c9
-  - 571b8263-bad1-4ef0-b2a9-5d2ec3ac99f1
-  - 641e1804-f19a-4fc6-afeb-79079633d9b2
-  - 65ddf7d7-c4b1-4cf8-966b-d91296ae5e9c
   - 66aa4aa3-548f-44df-8e10-6fb6d9141d5f
   - 66c573ea-1375-481b-a750-17d5aecfb17f
-  - 99965408-6ba4-4ed8-8bda-74e849f4ff4b
+  - d6383b07-019f-4e0e-b8cc-4af5ac38a186
+  - d912e8b6-cfcc-4357-8f0c-6f47269d7080
   - e20c0e91-9b92-4a1f-a68c-96b6b2a9b575
   - e9e63fbd-f470-4c15-b237-03a432a276f7
   expected_names:
@@ -674,18 +609,12 @@
   - Nguyễn Xuân Lợi
   - Đặng Hồng Sơn (boxing)
   - Đặng Thị Linh (vật cổ điển)
-  - Nguyễn Linh Na
-  - Lê Phương Thảo (bắn cung)
-  - Đào Hồng Sơn (bắn cung)
-  - Nguyễn Đức Tuân
-  - Zeref (Liên Quân - Saigon Phantom)
-  - Đức Bảo
   - Lê Phương Thảo (bắn cung)
   - Nguyễn Đức Tuân
-  - Đặng Hồng Sơn (boxing)
   - Đức Bảo
   - Phan Thế Gia Hiển
-  - Bạc Thị Khiêm
+  - Zeref (Liên Quân - Saigon Phantom)
+  - Nguyễn Linh Na
   - Bạc Thị Khiêm
   - Đào Hồng Sơn (bắn cung)
   review: claude-mock
@@ -709,18 +638,12 @@
   - Nguyễn Xuân Lợi
   - Đặng Hồng Sơn (boxing)
   - Đặng Thị Linh (vật cổ điển)
-  - Nguyễn Linh Na
-  - Lê Phương Thảo (bắn cung)
-  - Đào Hồng Sơn (bắn cung)
-  - Nguyễn Đức Tuân
-  - Zeref (Liên Quân - Saigon Phantom)
-  - Đức Bảo
   - Lê Phương Thảo (bắn cung)
   - Nguyễn Đức Tuân
-  - Đặng Hồng Sơn (boxing)
   - Đức Bảo
   - Phan Thế Gia Hiển
-  - Bạc Thị Khiêm
+  - Zeref (Liên Quân - Saigon Phantom)
+  - Nguyễn Linh Na
   - Bạc Thị Khiêm
   - Đào Hồng Sơn (bắn cung)
   review: claude-mock
@@ -744,18 +667,12 @@
   - Nguyễn Xuân Lợi
   - Đặng Hồng Sơn (boxing)
   - Đặng Thị Linh (vật cổ điển)
-  - Nguyễn Linh Na
-  - Lê Phương Thảo (bắn cung)
-  - Đào Hồng Sơn (bắn cung)
-  - Nguyễn Đức Tuân
-  - Zeref (Liên Quân - Saigon Phantom)
-  - Đức Bảo
   - Lê Phương Thảo (bắn cung)
   - Nguyễn Đức Tuân
-  - Đặng Hồng Sơn (boxing)
   - Đức Bảo
   - Phan Thế Gia Hiển
-  - Bạc Thị Khiêm
+  - Zeref (Liên Quân - Saigon Phantom)
+  - Nguyễn Linh Na
   - Bạc Thị Khiêm
   - Đào Hồng Sơn (bắn cung)
   review: claude-mock
@@ -776,19 +693,12 @@
   chain: &id035
   - ^plays_for
   expected: &id036
-  - 0d51f544-f6d9-424b-ac76-1d96223019f4
+  - 05153378-aadd-4f73-8c9b-02ed560e336f
+  - 099d7818-129a-4942-919b-8f2865a73cc9
   - 0e1cd635-86d3-4a74-88e4-5c41f30240e3
-  - 110fa4ba-4cd2-4ec4-adec-fe01325740df
   - 15f5cb6d-2ec0-4b46-b71c-3ad60fb9feb7
-  - 189e5849-7b39-45ac-b524-98a05b4a4d5e
-  - 25446bbb-9dfc-461c-ae10-62de20722180
-  - 2e8a2093-8d80-4360-9b9e-3224d481f9af
-  - 324e1f9c-292f-424f-91aa-136ea5585f3a
-  - 32a2795c-ac40-4f09-80a1-7558ec6e7c51
-  - 3a6713fd-5c15-4a0a-8011-fdb6885eecc8
   - 3cf161c8-7201-4bca-aa2b-25fe527e0c2f
   - 4d255a57-f092-4f57-8a7d-04b4663392cd
-  - 4e1b4d22-e880-4b4b-aba9-ee35a2678ad1
   - 4f5dde77-0592-4339-9b91-9652d0b7c17c
   - 5029cf57-2337-4116-a1bd-770857401c06
   - 50b9a789-019b-4137-b598-59ebc52bdc2a
@@ -796,57 +706,33 @@
   - 5eeeae9c-c7c8-4e42-9161-b17435469e58
   - 60e5ef0f-09bf-44d8-8111-d82d149994c6
   - 6b6a516d-5a80-4ff1-8439-7255191e5a41
-  - 6c6b3b6d-c907-49a5-a3d8-dbfde3e239b4
-  - 6d54b396-4e71-4725-8ecf-088e3abbfe15
   - 6e006934-f190-4661-823e-9c2abf4fd88d
   - 7188e66d-8e73-4584-bac2-6f434e59ba40
   - 739d6d53-ea4c-48a8-8b40-160d97774b73
-  - 74807dcd-2b0e-44f6-806b-64a10645a7af
   - 7549961a-d64c-4824-b176-32d9e225d547
   - 781717bd-9a76-427c-8599-98fcc510e817
-  - 7bae180e-fb57-4739-85fc-4dcd1c278e7c
   - 7f8812f7-6be8-45f1-acca-70d8fca5468d
-  - 846d05bb-822a-407a-bb03-dd0e9b40e27f
   - 89fbcc72-3596-4b40-865c-461bf4b47091
   - 8b09d1a7-d25f-4c86-996f-6d1ada2ef9bf
   - 8c679ba1-0fca-4f48-bd31-a22ea11c9166
-  - 92a158e8-b708-4022-b3f3-e5dc86f4c81a
   - 9d902387-81ea-4249-a2ea-be6ee248afca
-  - a416760d-d34b-453d-9c6a-d764edb79221
   - a4234c32-00d7-40e8-9437-94d78b51f765
-  - a9b75572-63c9-4145-9d1f-259b3909ecd1
-  - a9d69b5b-724c-475b-8173-effb84401321
-  - ad6d762e-b5c9-4938-a6a6-db9435b4ca44
-  - b306fffe-267f-42e7-bc34-a78731313979
-  - b4337f03-ae94-4ef7-969c-1c5e48cd570f
   - b7d44d4f-8abc-443e-8894-1995f87f6090
-  - ba260ba0-069a-4e0d-a44e-1dc343ffe413
   - bc25c49e-49ec-43de-bf3a-1c1c92fe3643
-  - c01f8c13-49b9-411c-a5e3-02350a0a52fe
   - c05c3f40-5d05-4b8c-8994-8c03853a59b4
   - cf8ad390-de74-44d5-bcbc-158582e1c7df
-  - d8c590c0-673a-4770-a81a-fb3873c0371e
   - ded72fa8-3bb6-4732-9e18-00e0a1c07ae1
-  - def4a191-0bb8-4028-982f-cc3bca218ae8
   - e07708b3-8dac-4afc-a3ab-320bdb331bbb
-  - e1898519-51d7-4967-9afb-a392c0a32332
   - f3764eee-f5a6-4b7e-abf6-e42af9b6f3c0
   - f6903653-12d4-42b2-9dbb-263af6f3b9ff
   - f766443a-9777-43d5-b708-09e1046f1ff3
   expected_names:
-  - Âu Văn Hoàn
-  - Huỳnh Quang Thanh
-  - Phạm Văn Quyến
-  - Trung vệ Đỗ Duy Mạnh
-  - Huỳnh Quốc Anh
-  - Nguyễn Văn Sỹ
+  - Nguyễn Mạnh Cường
   - Lê Phước Tứ
-  - Phùng Văn Nhiên
+  - Huỳnh Quang Thanh
   - Trung vệ Đỗ Duy Mạnh
-  - Nguyễn Văn Trường
   - Thái Thị Thảo
   - Phùng Văn Nhiên
-  - Vương Tiến Dũng
   - Việt Hoàng (HLV Liên Quân)
   - Huỳnh Quốc Anh
   - Headshot cầu thủ Văn Hậu
@@ -854,45 +740,29 @@
   - Trần Duy Khôi
   - Nguyễn Hồng Ân (bóng rổ)
   - Phạm Văn Quyến
-  - Phạm Như Thuần
-  - Nguyễn Đình Triệu
   - Vũ Minh Hiếu
   - Đoàn Việt Cường
   - Đỗ Mạnh Dũng (bóng rổ)
-  - Thái Thị Thảo
   - Trương Việt Hoàng
   - Trần Duy Linh (bơi lội)
-  - Đoàn Việt Cường
   - Nguyễn Thị Ngọc Anh (lặn)
-  - Nguyễn Văn Biển
   - Nguyễn Văn Quyến
   - Nguyễn Văn Biển
   - Nguyễn Phúc Nguyên Chương
-  - Huỳnh Quang Thanh
   - Thế Anh (Ba Đẻn)
-  - Nguyễn Phúc Nguyên Chương
   - Triệu Quang Hà
-  - Nguyễn Thế Anh
-  - Văn Sỹ Hùng
-  - Nguyễn Mạnh Cường
-  - Triệu Quang Hà
-  - Trần Duy Linh (bơi lội)
   - Nguyễn Đình Triệu
-  - Trần Duy Khôi
   - Vương Tiến Dũng
-  - Vũ Minh Hiếu
   - Ba Đẻn (Nguyễn Thế Anh)
   - Nguyễn Văn Trường
-  - Trương Việt Hoàng
   - Văn Sỹ Hùng
-  - Nguyễn Văn Quyến
   - Nguyễn Thế Anh
-  - Đỗ Duy Mạnh
   - Âu Văn Hoàn
   - Phạm Như Thuần
   - Đỗ Duy Mạnh
   review: claude-mock
   note: ''
+  limit: 25
 - id: M12-2
   dataset: mockb
   group: M12
@@ -908,19 +778,12 @@
   chain: *id035
   expected: *id036
   expected_names:
-  - Âu Văn Hoàn
-  - Huỳnh Quang Thanh
-  - Phạm Văn Quyến
-  - Trung vệ Đỗ Duy Mạnh
-  - Huỳnh Quốc Anh
-  - Nguyễn Văn Sỹ
+  - Nguyễn Mạnh Cường
   - Lê Phước Tứ
-  - Phùng Văn Nhiên
+  - Huỳnh Quang Thanh
   - Trung vệ Đỗ Duy Mạnh
-  - Nguyễn Văn Trường
   - Thái Thị Thảo
   - Phùng Văn Nhiên
-  - Vương Tiến Dũng
   - Việt Hoàng (HLV Liên Quân)
   - Huỳnh Quốc Anh
   - Headshot cầu thủ Văn Hậu
@@ -928,45 +791,29 @@
   - Trần Duy Khôi
   - Nguyễn Hồng Ân (bóng rổ)
   - Phạm Văn Quyến
-  - Phạm Như Thuần
-  - Nguyễn Đình Triệu
   - Vũ Minh Hiếu
   - Đoàn Việt Cường
   - Đỗ Mạnh Dũng (bóng rổ)
-  - Thái Thị Thảo
   - Trương Việt Hoàng
   - Trần Duy Linh (bơi lội)
-  - Đoàn Việt Cường
   - Nguyễn Thị Ngọc Anh (lặn)
-  - Nguyễn Văn Biển
   - Nguyễn Văn Quyến
   - Nguyễn Văn Biển
   - Nguyễn Phúc Nguyên Chương
-  - Huỳnh Quang Thanh
   - Thế Anh (Ba Đẻn)
-  - Nguyễn Phúc Nguyên Chương
   - Triệu Quang Hà
-  - Nguyễn Thế Anh
-  - Văn Sỹ Hùng
-  - Nguyễn Mạnh Cường
-  - Triệu Quang Hà
-  - Trần Duy Linh (bơi lội)
   - Nguyễn Đình Triệu
-  - Trần Duy Khôi
   - Vương Tiến Dũng
-  - Vũ Minh Hiếu
   - Ba Đẻn (Nguyễn Thế Anh)
   - Nguyễn Văn Trường
-  - Trương Việt Hoàng
   - Văn Sỹ Hùng
-  - Nguyễn Văn Quyến
   - Nguyễn Thế Anh
-  - Đỗ Duy Mạnh
   - Âu Văn Hoàn
   - Phạm Như Thuần
   - Đỗ Duy Mạnh
   review: claude-mock
   note: ''
+  limit: 25
 - id: M13-1
   dataset: mockb
   group: M13
@@ -985,15 +832,11 @@
   expected: &id039
   - 07ce7239-127c-4d07-b98c-70cec137a429
   - 4530227e-46e9-4235-befa-70cf3a53535c
-  - 4d217413-1180-4e19-9040-86d8d033fa53
   - d119f6b2-2923-4c84-bf32-1aba06b3a76f
-  - fdae62e3-6539-4975-8f23-a6bacf23c4d6
   expected_names:
   - Nguyễn Thành Khánh (nhà báo)
   - Dương Thị Hoàn
   - Nguyễn Hữu Việt Hưng
-  - Nguyễn Hữu Việt Hưng
-  - Dương Thị Hoàn
   review: claude-mock
   note: ''
 - id: M13-2
@@ -1014,8 +857,6 @@
   - Nguyễn Thành Khánh (nhà báo)
   - Dương Thị Hoàn
   - Nguyễn Hữu Việt Hưng
-  - Nguyễn Hữu Việt Hưng
-  - Dương Thị Hoàn
   review: claude-mock
   note: ''
 - id: M14-1
@@ -1083,42 +924,32 @@
   - ^participates_in
   expected: &id045
   - 0394c6e9-278b-4969-ab1e-95a9e3d596f5
-  - 09dbcb8e-2472-452f-82d0-b38a2d888893
   - 0b674423-15c4-40e7-bded-e46caa5a39e4
-  - 1e200bd9-6a3c-4524-87dc-c076bda09625
   - 21696ed5-e4d4-472b-aa0f-2ec45dfb4738
-  - 2636c44d-39ed-443d-b39c-723b61535d3b
   - 3223e296-e227-46ef-a1fe-2887413546c8
-  - 3713f3b1-0a47-46f7-8ca9-ac9436d1b0b9
   - 47781b73-cfba-4a10-8c3e-0a07a8968890
   - 49dbd86a-df78-4f38-a8b8-648c3fb9f46b
-  - 4fc0f721-20d1-468f-bb83-7bb0f41bf2b5
-  - 54be9123-49f7-40d2-bfd5-116065fed93b
   - 5de98db4-5d2c-4139-aa6d-d74c051c9596
   - 63d9bebf-a166-47bb-91f6-d4953dabd9ef
   - 6a972f2e-8f24-42bd-86de-38474a3c41d3
   - 6aa2d665-c6e6-44a8-82a4-0e1767fb52b4
   - 6f6e98ad-1f7f-46a1-b6bd-218e25c00da5
-  - 7df3eac0-59ec-4547-bf30-af5177157e97
-  - 7eaab3fd-b1d2-4e98-a142-b867eb1ce552
+  - 8728d072-c073-4d2a-9c37-798c98413baa
+  - 9837f9b9-29f7-443a-9995-0fcec81424a4
+  - bf875623-f3d7-4536-a00d-4aefd4e5c0e5
   expected_names:
   - Bích Phương
-  - Bích Phương
   - Văn Mai Hương
-  - Ya Suy
   - Văn Mai Hương (Idol Á quân)
-  - Trọng Hiếu
   - Quốc Thiên
-  - Hồ Văn Cường (quán quân Vietnam Idol Kids 2016)
   - Phương Vy Idol
   - Hà An Huy
-  - Quốc Thiên
-  - Văn Mai Hương (Idol Á quân)
   - Uyên Linh
   - Trọng Hiếu
   - Thanh Duy
   - Hồ Văn Cường (quán quân Vietnam Idol Kids 2016)
   - Phương Vy
+  - Ya Suy
   - Lamoon
   - Hà Nhi (ballad)
   review: claude-mock
@@ -1139,22 +970,17 @@
   expected: *id045
   expected_names:
   - Bích Phương
-  - Bích Phương
   - Văn Mai Hương
-  - Ya Suy
   - Văn Mai Hương (Idol Á quân)
-  - Trọng Hiếu
   - Quốc Thiên
-  - Hồ Văn Cường (quán quân Vietnam Idol Kids 2016)
   - Phương Vy Idol
   - Hà An Huy
-  - Quốc Thiên
-  - Văn Mai Hương (Idol Á quân)
   - Uyên Linh
   - Trọng Hiếu
   - Thanh Duy
   - Hồ Văn Cường (quán quân Vietnam Idol Kids 2016)
   - Phương Vy
+  - Ya Suy
   - Lamoon
   - Hà Nhi (ballad)
   review: claude-mock
@@ -1175,7 +1001,6 @@
   chain: &id047
   - ^works_for
   expected: &id048
-  - 08896a3d-7bd9-4130-82cf-8dd90a529071
   - 23f69853-b893-438a-b08c-75fad3b6bbac
   - 57caea01-f3c3-479f-9432-d29e807ce1cd
   - 5e219911-5cc5-40ca-802f-ef895564f90c
@@ -1183,7 +1008,6 @@
   - 9f6ed277-9669-4400-999e-17272212c4e2
   - c516542d-cb89-4c64-9ce6-a7e959f7fca8
   expected_names:
-  - Đào Văn Long
   - Nguyễn Năng An
   - Nguyễn Quang Tuấn
   - Trần Hữu Tước
@@ -1207,7 +1031,6 @@
   chain: *id047
   expected: *id048
   expected_names:
-  - Đào Văn Long
   - Nguyễn Năng An
   - Nguyễn Quang Tuấn
   - Trần Hữu Tước
@@ -1280,44 +1103,32 @@
   expected: &id054
   - 0517da3c-4bb6-4ab6-9eaf-7754ecde1cd3
   - 18e7e668-e5c6-4386-9bd6-04a93b4ac4e6
-  - 2051f923-9949-4df3-a5c4-59498f23db76
-  - 205f548e-3a59-45ed-9e66-690849dd01e8
   - 2b3af241-98c4-44f4-a72e-769cfd0e44b2
-  - 30dd68b1-ca57-4929-9828-6c5f625c13ba
   - 3422a829-0c85-4e05-9d91-b100c2e1c8c3
   - 45035d7c-7770-484c-9023-e8295aa0bb71
-  - 453051f3-b3e5-42ae-960a-03ae980b14a3
-  - 459205e1-21de-4ca9-8165-193f53efeba1
-  - 46e2c4ce-b6d8-4893-9e52-e5f8d3b40b15
-  - 5381ee78-5325-4075-8130-1cfd63d88e7f
   - 70600aae-03e8-468e-a2e2-531dca70cf13
-  - 7bd5784c-3b7e-459a-8ec1-74ccee32ae54
-  - 8a1db7dd-5884-47da-80d9-df3a228ef44d
   - a6e0641d-043a-4073-8484-ed17bf9640be
-  - b821b6a4-342b-415a-8bf7-b3c9def3c4dd
+  - ae1af54f-a8b6-4caa-8e31-b4c7321e8953
   - b8cef295-a72f-432c-948c-979db37627ca
+  - bc54d7fa-40cc-40fb-838b-a80dba5c3364
+  - bf75eaef-6d09-4d4f-ac1c-fc462d1b3208
   - c66e01ed-c026-4023-baed-bacac20123a9
+  - df661a33-db94-41f2-a66b-67cd9559bae7
   - eebe06c9-859d-4763-a9b0-f39d517494b8
   expected_names:
   - Hoàng Nam Tiến (FPT Telecom/FPT)
   - Hoàng Nam Tiến (FPT)
-  - Đỗ Cao Bảo (FPT)
-  - Trương Đình Anh
   - Chân dung doanh nhân Trương Gia Bình (FPT)
-  - Vũ Anh Tú (FPT CTO)
   - Bùi Quang Ngọc (FPT)
   - Chân dung studio Trương Gia Bình FPT
-  - Chân dung doanh nhân Trương Gia Bình (FPT)
-  - Founders FPT Trương Gia Bình - Lê Quang Tiến
-  - Trương Gia Bình
-  - Headshot doanh nhân Trương Gia Bình FPT
   - Đỗ Cao Bảo (FPT)
-  - Chân dung studio Trương Gia Bình FPT
-  - Nguyễn Khắc Thành (FPT/ĐH FPT)
   - Nguyễn Thành Nam
-  - Hoàng Nam Tiến (FPT)
+  - Headshot doanh nhân Trương Gia Bình FPT
   - Nguyễn Khắc Thành (FPT/ĐH FPT)
+  - Trương Đình Anh
+  - Founders FPT Trương Gia Bình - Lê Quang Tiến
   - Nguyễn Thành Nam - Cựu CEO FPT, FUNiX
+  - Vũ Anh Tú (FPT CTO)
   - Trương Gia Bình
   review: claude-mock
   note: ''
@@ -1338,23 +1149,17 @@
   expected_names:
   - Hoàng Nam Tiến (FPT Telecom/FPT)
   - Hoàng Nam Tiến (FPT)
-  - Đỗ Cao Bảo (FPT)
-  - Trương Đình Anh
   - Chân dung doanh nhân Trương Gia Bình (FPT)
-  - Vũ Anh Tú (FPT CTO)
   - Bùi Quang Ngọc (FPT)
   - Chân dung studio Trương Gia Bình FPT
-  - Chân dung doanh nhân Trương Gia Bình (FPT)
-  - Founders FPT Trương Gia Bình - Lê Quang Tiến
-  - Trương Gia Bình
-  - Headshot doanh nhân Trương Gia Bình FPT
   - Đỗ Cao Bảo (FPT)
-  - Chân dung studio Trương Gia Bình FPT
-  - Nguyễn Khắc Thành (FPT/ĐH FPT)
   - Nguyễn Thành Nam
-  - Hoàng Nam Tiến (FPT)
+  - Headshot doanh nhân Trương Gia Bình FPT
   - Nguyễn Khắc Thành (FPT/ĐH FPT)
+  - Trương Đình Anh
+  - Founders FPT Trương Gia Bình - Lê Quang Tiến
   - Nguyễn Thành Nam - Cựu CEO FPT, FUNiX
+  - Vũ Anh Tú (FPT CTO)
   - Trương Gia Bình
   review: claude-mock
   note: ''
@@ -1377,84 +1182,62 @@
   expected: &id057
   - 02708c35-6f13-4e71-b572-2979367eb82b
   - 06ccb999-25a1-4a6e-9e94-dc1144282aa0
-  - 0978ee72-fa36-4ef4-8a1f-d0c8c0ac6a7b
   - 1132f50c-0e75-46b3-8abf-88f0c3fcdbcf
-  - 13cac3e0-0f9f-4764-975d-4df89e3a4ea0
   - 15f5cb6d-2ec0-4b46-b71c-3ad60fb9feb7
   - 165e08a0-ced4-4fea-bdb1-a116a4d8d384
-  - 1727ebd3-dc47-47f7-81e3-45eb14618782
-  - 189e5849-7b39-45ac-b524-98a05b4a4d5e
   - 1b5852e9-c120-44e7-924d-d70ac1392728
   - 1bceff96-5e26-4b6d-a2f5-f2def1e0dc5e
   - 1d7cd88b-e100-4b06-bedc-5e5522d55c07
   - 2596044a-a182-469b-9d34-280087f6232e
-  - 2833a472-ba2c-40de-99be-e02466b5d93e
-  - 289d6730-5266-4a2a-a158-53550506fade
-  - 2ae8cc28-0fc7-4ea9-b07c-813184910df8
-  - 32a2795c-ac40-4f09-80a1-7558ec6e7c51
-  - 337a6e1a-f6cc-409c-92ac-da5273a07375
-  - 3a6713fd-5c15-4a0a-8011-fdb6885eecc8
   - 3cf161c8-7201-4bca-aa2b-25fe527e0c2f
   - 40b3c9a5-f02e-4c68-86a6-3646b72d69b8
-  - 4946d76c-79d3-41cd-9652-f8b61dda62c7
-  - 4961d778-d48f-4ad5-8fdc-b04171fa34e2
   - 5029cf57-2337-4116-a1bd-770857401c06
+  - 55f34a99-dac8-405b-a9fb-1dca081c54c8
   - 569ccb95-c411-453d-8342-87ad4a219f97
-  - 67081a5b-47a7-4f14-a01f-060b157c761b
   - 6c7e315c-5a17-4c61-bb99-021e8c7dbbf2
   - 6f1a73bf-ef0c-44c3-b65f-b4f9a684edfe
-  - 74807dcd-2b0e-44f6-806b-64a10645a7af
   - 7c7d08b0-7ac3-47d0-ba1e-44948b78f8bc
   - 7cdf673c-49e9-4b11-aa1a-cfea6e008c91
-  - 7d8cd111-c951-4fac-bd48-de588bfd3e50
   - 7f8812f7-6be8-45f1-acca-70d8fca5468d
-  - ad5c862a-8761-41e3-95bc-b3c89f0a26f2
+  - 8ea5f8ee-2739-4b00-b4f1-17b86270c449
+  - 99336b44-8968-491a-b87d-aeb65bc03ad9
+  - a00604ec-a4a6-4b1c-8ef3-bf8c4eade941
+  - ab086f0b-60fb-4b8f-a3fd-fe785d74aee7
   - bce57c2b-5130-4690-a1e7-cef142745af5
+  - c347f7c6-4610-434f-ae00-9ef2f6b042f6
   - ce491f80-0dde-4757-9447-0e684a6aefbd
   - cf8ad390-de74-44d5-bcbc-158582e1c7df
-  - e1898519-51d7-4967-9afb-a392c0a32332
-  - ec9cb89f-102b-433f-88a1-6453b7c22cde
+  - e6e5a74c-663a-4060-9d17-ce5bd5a3e9e4
   - f766443a-9777-43d5-b708-09e1046f1ff3
   expected_names:
   - Nguyễn Thị Hằng (lặn)
   - Đặng Văn Toàn (thủ môn)
-  - Đỗ Hoàng Hên
   - Đỗ Hùng Dũng
-  - Phạm Hải Yến
   - Trung vệ Đỗ Duy Mạnh
   - Nguyễn Hải Yến (dancesport)
-  - Phan Văn Long
-  - Huỳnh Quốc Anh
   - Phạm Văn Cường (chính khách)
   - Phạm Xuân Mạnh
   - Nguyễn Văn Toản (thủ môn)
   - Quế Ngọc Hải
-  - Đỗ Hùng Dũng
-  - Nguyễn Hồng Phúc
-  - Phạm Văn Cường (esports)
-  - Trung vệ Đỗ Duy Mạnh
-  - Lương Duy Cương
-  - Nguyễn Văn Trường
   - Thái Thị Thảo
   - Thạch Bảo Khanh
-  - Thạch Bảo Khanh
-  - Nguyễn Vadim
   - Huỳnh Quốc Anh
+  - Phạm Hải Yến
   - Đặng Văn Tới
-  - Nguyễn Hữu Dũng (cầu thủ)
   - Nguyễn Hồng Phúc
   - Thành Lương
-  - Thái Thị Thảo
   - Đào Nhật Minh
   - Thủ môn Bùi Tiến Dũng
-  - Thành Lương
   - Nguyễn Thị Ngọc Anh (lặn)
-  - Đặng Văn Tới
+  - Phan Văn Long
+  - Phạm Văn Cường (esports)
+  - Nguyễn Vadim
+  - Đỗ Hoàng Hên
   - Phạm Thành Lương
+  - Lương Duy Cương
   - Nguyễn Văn Quyết
   - Nguyễn Văn Trường
-  - Đỗ Duy Mạnh
-  - Phạm Thành Lương
+  - Nguyễn Hữu Dũng (cầu thủ)
   - Đỗ Duy Mạnh
   review: claude-mock
   note: ''
@@ -1475,43 +1258,32 @@
   expected_names:
   - Nguyễn Thị Hằng (lặn)
   - Đặng Văn Toàn (thủ môn)
-  - Đỗ Hoàng Hên
   - Đỗ Hùng Dũng
-  - Phạm Hải Yến
   - Trung vệ Đỗ Duy Mạnh
   - Nguyễn Hải Yến (dancesport)
-  - Phan Văn Long
-  - Huỳnh Quốc Anh
   - Phạm Văn Cường (chính khách)
   - Phạm Xuân Mạnh
   - Nguyễn Văn Toản (thủ môn)
   - Quế Ngọc Hải
-  - Đỗ Hùng Dũng
-  - Nguyễn Hồng Phúc
-  - Phạm Văn Cường (esports)
-  - Trung vệ Đỗ Duy Mạnh
-  - Lương Duy Cương
-  - Nguyễn Văn Trường
   - Thái Thị Thảo
   - Thạch Bảo Khanh
-  - Thạch Bảo Khanh
-  - Nguyễn Vadim
   - Huỳnh Quốc Anh
+  - Phạm Hải Yến
   - Đặng Văn Tới
-  - Nguyễn Hữu Dũng (cầu thủ)
   - Nguyễn Hồng Phúc
   - Thành Lương
-  - Thái Thị Thảo
   - Đào Nhật Minh
   - Thủ môn Bùi Tiến Dũng
-  - Thành Lương
   - Nguyễn Thị Ngọc Anh (lặn)
-  - Đặng Văn Tới
+  - Phan Văn Long
+  - Phạm Văn Cường (esports)
+  - Nguyễn Vadim
+  - Đỗ Hoàng Hên
   - Phạm Thành Lương
+  - Lương Duy Cương
   - Nguyễn Văn Quyết
   - Nguyễn Văn Trường
-  - Đỗ Duy Mạnh
-  - Phạm Thành Lương
+  - Nguyễn Hữu Dũng (cầu thủ)
   - Đỗ Duy Mạnh
   review: claude-mock
   note: ''
@@ -1537,20 +1309,14 @@
   - 029f5235-c939-4ab6-896b-ebe3e1105ec9
   - 05ab3d12-8638-4560-9120-2b1367cf4cd6
   - 063500f0-418a-4c26-9573-8774bd2e2024
-  - 0b929563-40f1-483c-983c-28d338aa8d80
   - 0e7ee213-263e-45cb-b53f-b061bd94f88f
   - 14246c99-a560-4e07-a075-e7e5bebb978f
-  - 2ac37d8b-0bed-4128-9206-8728010c644b
   - 2e45f14b-27da-4aae-aa69-b92b70160169
   - 382100f5-30ff-451d-964b-73e33793087f
-  - 4314041e-3312-4599-8767-0f37b197243d
-  - 4742b70a-18a8-4c39-8733-fef0617eb0c9
-  - 571b8263-bad1-4ef0-b2a9-5d2ec3ac99f1
-  - 641e1804-f19a-4fc6-afeb-79079633d9b2
-  - 65ddf7d7-c4b1-4cf8-966b-d91296ae5e9c
   - 66aa4aa3-548f-44df-8e10-6fb6d9141d5f
   - 66c573ea-1375-481b-a750-17d5aecfb17f
-  - 99965408-6ba4-4ed8-8bda-74e849f4ff4b
+  - d6383b07-019f-4e0e-b8cc-4af5ac38a186
+  - d912e8b6-cfcc-4357-8f0c-6f47269d7080
   - e20c0e91-9b92-4a1f-a68c-96b6b2a9b575
   - e9e63fbd-f470-4c15-b237-03a432a276f7
   expected_names:
@@ -1559,20 +1325,14 @@
   - Đặng Hồng Sơn (boxing)
   - Đặng Thị Thúy Hằng (bóng rổ)
   - Đặng Thị Linh (vật cổ điển)
-  - Nguyễn Linh Na
   - Lê Phương Thảo (bắn cung)
   - Nguyễn Tiến Cương
-  - Đào Hồng Sơn (bắn cung)
   - Nguyễn Kim Sơn (bơi lội)
   - Nguyễn Đức Tuân
-  - Zeref (Liên Quân - Saigon Phantom)
-  - Đức Bảo
-  - Lê Phương Thảo (bắn cung)
-  - Nguyễn Đức Tuân
-  - Đặng Hồng Sơn (boxing)
   - Đức Bảo
   - Phan Thế Gia Hiển
-  - Bạc Thị Khiêm
+  - Zeref (Liên Quân - Saigon Phantom)
+  - Nguyễn Linh Na
   - Bạc Thị Khiêm
   - Đào Hồng Sơn (bắn cung)
   review: claude-mock
@@ -1597,20 +1357,14 @@
   - Đặng Hồng Sơn (boxing)
   - Đặng Thị Thúy Hằng (bóng rổ)
   - Đặng Thị Linh (vật cổ điển)
-  - Nguyễn Linh Na
   - Lê Phương Thảo (bắn cung)
   - Nguyễn Tiến Cương
-  - Đào Hồng Sơn (bắn cung)
   - Nguyễn Kim Sơn (bơi lội)
   - Nguyễn Đức Tuân
-  - Zeref (Liên Quân - Saigon Phantom)
-  - Đức Bảo
-  - Lê Phương Thảo (bắn cung)
-  - Nguyễn Đức Tuân
-  - Đặng Hồng Sơn (boxing)
   - Đức Bảo
   - Phan Thế Gia Hiển
-  - Bạc Thị Khiêm
+  - Zeref (Liên Quân - Saigon Phantom)
+  - Nguyễn Linh Na
   - Bạc Thị Khiêm
   - Đào Hồng Sơn (bắn cung)
   review: claude-mock
@@ -1680,66 +1434,44 @@
   - 02b34c2d-4d33-4bbf-ab99-49ea24d308df
   - 03352052-a358-4d52-805a-4538a1eb3a2a
   - 058326cd-7ae3-44ba-aa6e-37ffb43d34b5
-  - 0df062e4-b4d0-47f4-aaf4-d6dcb33c330d
   - 1087f1ab-bc66-4a59-b860-7eb673093e96
   - 1231bb3f-9640-4ab0-b851-92f58e604257
-  - 165920fa-e297-4ce2-b435-ed2c89edbdd2
   - 166bf751-386c-4119-979b-c82862f03996
-  - 25cf19c8-f508-41ba-ac57-016028e6204e
-  - 2a83e553-e719-4db3-9546-11005a0d7176
   - 3fa7930d-b718-4b12-ba4a-283058d5b2f5
-  - 40d0413b-bf67-47e0-995b-29f2915b483d
   - 4156d54d-3f2f-4b92-af0a-b36c173233d2
-  - 42c77ceb-bd06-4074-a36d-077751fadc2e
-  - 488db64b-06c3-489a-98b0-919f4c381429
   - 4d285b2d-14fe-464e-9ff0-2eff1114f76a
   - 5059fdfb-8194-41b8-a465-e970b59f749e
-  - 5426eef3-06bc-4b0d-b64e-d74abde0fda5
-  - 64fc2740-a5f5-453c-b52d-255300d5fcf4
   - 71f0c81e-6d84-4e52-b9c6-a97d627b70db
-  - 72585105-4c9f-447b-baf6-c9c91432887d
-  - 7acf2d45-9193-41a3-9652-6f3af1c89746
-  - 9350372e-20dd-437d-aa37-00c15c2c2bd9
+  - 81a576c9-f624-479c-92a7-94754f01a4ca
+  - 8bbee8fe-d693-40f4-b210-b64d57e2813d
   - ad9ba143-e810-4a16-ac9c-826902331e90
   - b62bc737-6cd8-4325-adfd-efe5e1d0ae9f
   - bef76e90-a1db-4b83-8028-2107854525e2
-  - e282eb09-dd15-4f68-a2fb-aaedfcd7014a
-  - eb8491f6-2a54-4974-b445-de37eb431b74
+  - c62de1a3-55a8-4f47-8644-5059cca2b494
   - ed6471c2-62ab-483d-8504-328e0bca0fd2
-  - ef6c5e18-c779-42c4-9145-951ae82e5b89
+  - f69c2922-b8db-4a06-89f3-bc54bf2f2d5f
   expected_names:
   - Nhạc sĩ Đặng An Nguyên
   - Nguyễn Thanh Thủy (nghệ sĩ đàn tranh)
   - NSƯT Đinh Trang
   - Nguyễn Thu Hằng (Sao Mai 2015)
   - NSND Đồng Quang Vinh
-  - Trần Thanh Phương
   - NSND Phạm Ngọc Khôi
   - Quỳnh Anh (ca sĩ sinh 1993)
-  - SlimV
   - Du Thiên
-  - NSƯT Tố Nga
-  - Phạm Thu Hà
-  - DJ SlimV
   - DJ SlimV
   - Nguyễn Trần Trung Quân
-  - Quỳnh Anh (ca sĩ sinh 1993)
-  - NSND Phạm Ngọc Khôi
   - Lê Minh Sơn
   - Quốc Trung
-  - Nguyễn Quốc Trung (nhạc sĩ rock)
-  - Lê Minh Sơn
   - Nghệ sĩ cello Trần Thị Mơ (hải ngoại)
-  - NSND Rơ Chăm Phiang (Gia Rai)
-  - Nghệ sĩ cello Trần Thị Mơ (hải ngoại)
-  - Lê Phi Phi
+  - Trần Thanh Phương
+  - SlimV
   - Lê Phi Phi
   - NSND Rơ Chăm Phiang (Gia Rai)
   - Nhạc trưởng Lê Phi Phi
-  - Nguyễn Thu Hằng (Sao Mai 2015)
-  - Nguyễn Trần Trung Quân
+  - Phạm Thu Hà
   - NSƯT Tố Nga
-  - Nhạc trưởng Lê Phi Phi
+  - Nguyễn Quốc Trung (nhạc sĩ rock)
   review: claude-mock
   note: ''
 - id: M22-2
@@ -1762,33 +1494,22 @@
   - NSƯT Đinh Trang
   - Nguyễn Thu Hằng (Sao Mai 2015)
   - NSND Đồng Quang Vinh
-  - Trần Thanh Phương
   - NSND Phạm Ngọc Khôi
   - Quỳnh Anh (ca sĩ sinh 1993)
-  - SlimV
   - Du Thiên
-  - NSƯT Tố Nga
-  - Phạm Thu Hà
-  - DJ SlimV
   - DJ SlimV
   - Nguyễn Trần Trung Quân
-  - Quỳnh Anh (ca sĩ sinh 1993)
-  - NSND Phạm Ngọc Khôi
   - Lê Minh Sơn
   - Quốc Trung
-  - Nguyễn Quốc Trung (nhạc sĩ rock)
-  - Lê Minh Sơn
   - Nghệ sĩ cello Trần Thị Mơ (hải ngoại)
-  - NSND Rơ Chăm Phiang (Gia Rai)
-  - Nghệ sĩ cello Trần Thị Mơ (hải ngoại)
-  - Lê Phi Phi
+  - Trần Thanh Phương
+  - SlimV
   - Lê Phi Phi
   - NSND Rơ Chăm Phiang (Gia Rai)
   - Nhạc trưởng Lê Phi Phi
-  - Nguyễn Thu Hằng (Sao Mai 2015)
-  - Nguyễn Trần Trung Quân
+  - Phạm Thu Hà
   - NSƯT Tố Nga
-  - Nhạc trưởng Lê Phi Phi
+  - Nguyễn Quốc Trung (nhạc sĩ rock)
   review: claude-mock
   note: ''
 - id: M23-1
@@ -1808,33 +1529,29 @@
   - ^subsidiary_of
   - ^works_for
   expected: &id069
-  - 01380392-7c31-4232-a565-97e52adbc578
-  - 05e6939f-66cd-45f0-8eeb-9e8be49ba244
   - 100b2f05-4964-4c8e-84ca-cd99b4cb71e2
   - 182f2417-166b-4576-91f5-cbbd9c335936
-  - 291d6a7e-3581-4cdb-8d99-fe971c50c5ad
-  - 46fdb2ed-7504-4f42-82ac-92420c152981
+  - 66b11b41-d128-4702-950b-abac41d2db3f
   - 66ff4365-15fd-4c42-ab17-08b8d6f065eb
-  - 862d1eb5-ced9-492a-a0ad-127f70a94a1f
+  - 8d2b2e02-196e-4196-87c8-1f864c6b3a94
   - 8f776b44-9cda-446d-b014-a3133860d1e1
+  - 9ad4b36e-00c4-49c5-8280-22bb39264124
   - b26ddeee-8cf6-43c9-a5e7-504f9a95c4f5
+  - d40a8bd7-c08b-4952-bb07-ff3581c3fa84
   - d9b6ae42-cd63-4e8d-b021-f580edc053e7
   - db77175c-2d0b-41b4-8509-caf5f80ac7fa
-  - fb44ee6b-0a93-4eae-ab60-c1537b6e5786
   expected_names:
-  - Lê Thúy Anh
-  - Phan Hà Thủy
   - GS.TS.BS Trần Trung Dũng — Tổng giám đốc Hệ thống Y tế Vinmec (từ 2025)
   - Nguyễn Thu Hằng
-  - Phạm Thanh Thúy
-  - Lưu Thị Ánh Xuân
+  - Lê Thúy Anh
   - Lê Thúy Anh — Chủ tịch HĐQT Vinmec (nguyên Tổng giám đốc)
-  - Nguyễn Việt Quang
+  - Phạm Thanh Thúy
   - Phạm Văn Khương
+  - Lưu Thị Ánh Xuân
   - Nguyễn Anh Quỳnh
+  - Phan Hà Thủy
   - Phạm Thiếu Hoa — Chủ tịch HĐQT Vinhomes (kiêm Tổng giám đốc VinSpeed từ 10/2025)
   - Nguyễn Việt Quang
-  - GS.TS.BS Trần Trung Dũng — Tổng giám đốc Hệ thống Y tế Vinmec (từ 2025)
   review: claude-mock
   note: ''
 - id: M23-2
@@ -1852,19 +1569,17 @@
   chain: *id068
   expected: *id069
   expected_names:
-  - Lê Thúy Anh
-  - Phan Hà Thủy
   - GS.TS.BS Trần Trung Dũng — Tổng giám đốc Hệ thống Y tế Vinmec (từ 2025)
   - Nguyễn Thu Hằng
-  - Phạm Thanh Thúy
-  - Lưu Thị Ánh Xuân
+  - Lê Thúy Anh
   - Lê Thúy Anh — Chủ tịch HĐQT Vinmec (nguyên Tổng giám đốc)
-  - Nguyễn Việt Quang
+  - Phạm Thanh Thúy
   - Phạm Văn Khương
+  - Lưu Thị Ánh Xuân
   - Nguyễn Anh Quỳnh
+  - Phan Hà Thủy
   - Phạm Thiếu Hoa — Chủ tịch HĐQT Vinhomes (kiêm Tổng giám đốc VinSpeed từ 10/2025)
   - Nguyễn Việt Quang
-  - GS.TS.BS Trần Trung Dũng — Tổng giám đốc Hệ thống Y tế Vinmec (từ 2025)
   review: claude-mock
   note: ''
 - id: M24-1
@@ -2273,12 +1988,10 @@
   start: &id085
   - 006bf392-0c70-419d-a198-8e1cbedb9841
   - 4735d036-3ead-4534-bb37-28b52d4e1c64
-  - cc2c0673-bb3f-4c16-9253-6801b2d311b3
   - f6919bec-1bfc-450a-b8c0-a2d3968374e6
   start_names:
   - Lê Hồng Hạnh
   - Lê Hồng Hạnh (luật)
-  - Lê Hồng Hạnh
   - Lê Hồng Hạnh (nhà báo)
   chain: &id086
   - works_for
@@ -2299,7 +2012,6 @@
   start_names:
   - Lê Hồng Hạnh
   - Lê Hồng Hạnh (luật)
-  - Lê Hồng Hạnh
   - Lê Hồng Hạnh (nhà báo)
   chain: *id086
   expected: *id087
@@ -2321,7 +2033,6 @@
   - 2652bdcd-8649-4d91-bf15-5445ebef0b4c
   - 32e43451-bab2-4b47-b074-e0b10bab9626
   - 6a0e5502-d406-4e36-a22f-51eae4f8c510
-  - 7c2c87fc-fdf9-4842-86b0-987cd7597f2d
   - 95dede5e-17bb-449c-ba25-e69a8114e968
   - a9f86891-9625-4972-8d76-d40f3d85a228
   - aa2e59fa-0fbc-42f7-beb8-bc51dfc0cae7
@@ -2333,7 +2044,6 @@
   - Nguyễn Thị Nga (nhà báo)
   - Nguyễn Thị Nga (cầu lông)
   - Nguyễn Thị Nga (bóng bàn - tuyển VN)
-  - Nguyễn Thị Nga
   - Nguyễn Thị Nga
   - Nguyễn Thị Nga (bóng bàn)
   - Nguyễn Thị Nga (cầu thủ bóng đá)
@@ -2357,13 +2067,9 @@
   start: &id088
   - 012549ba-d667-459a-9ed0-4c10a8e0560d
   - 144714c2-86c0-4e52-921c-eb5c6850ffbf
-  - 69dc0a5f-231e-43e4-84f7-7e0831684163
-  - ccfa2653-6449-4717-bd11-813d3b780d0b
   start_names:
   - Hoàng Quyên
   - Hoàng Quyên (Idol)
-  - Hoàng Quyên (Idol)
-  - Hoàng Quyên
   chain: &id089
   - participates_in
   expected: &id090 []
@@ -2383,8 +2089,6 @@
   start_names:
   - Hoàng Quyên
   - Hoàng Quyên (Idol)
-  - Hoàng Quyên (Idol)
-  - Hoàng Quyên
   chain: *id089
   expected: *id090
   expected_names: []
@@ -2401,7 +2105,7 @@
   direction: forward
   start:
   - 160d0ca6-2385-4d47-ac8b-9f61a7f1e7a2
-  - 40546c50-6c7e-4fd0-aa79-e3ec7740ea0f
+  - 72275af8-4149-4b05-adaf-549d8754de88
   start_names:
   - Phạm Nhật Vượng
   - Phạm Nhật Vượng
@@ -2423,10 +2127,8 @@
   start:
   - 0b674423-15c4-40e7-bded-e46caa5a39e4
   - 21696ed5-e4d4-472b-aa0f-2ec45dfb4738
-  - 54be9123-49f7-40d2-bfd5-116065fed93b
   start_names:
   - Văn Mai Hương
-  - Văn Mai Hương (Idol Á quân)
   - Văn Mai Hương (Idol Á quân)
   chain:
   - participates_in
@@ -2446,13 +2148,9 @@
   start:
   - 012549ba-d667-459a-9ed0-4c10a8e0560d
   - 144714c2-86c0-4e52-921c-eb5c6850ffbf
-  - 69dc0a5f-231e-43e4-84f7-7e0831684163
-  - ccfa2653-6449-4717-bd11-813d3b780d0b
   start_names:
   - Hoàng Quyên
   - Hoàng Quyên (Idol)
-  - Hoàng Quyên (Idol)
-  - Hoàng Quyên
   chain: []
   expected: []
   expected_names: []
@@ -2952,45 +2650,33 @@
   - 0517da3c-4bb6-4ab6-9eaf-7754ecde1cd3
   - 061d6aaa-2af9-4e8c-91d3-11f4f6a53d12
   - 18e7e668-e5c6-4386-9bd6-04a93b4ac4e6
-  - 2051f923-9949-4df3-a5c4-59498f23db76
-  - 205f548e-3a59-45ed-9e66-690849dd01e8
   - 2b3af241-98c4-44f4-a72e-769cfd0e44b2
-  - 30dd68b1-ca57-4929-9828-6c5f625c13ba
   - 3422a829-0c85-4e05-9d91-b100c2e1c8c3
   - 45035d7c-7770-484c-9023-e8295aa0bb71
-  - 453051f3-b3e5-42ae-960a-03ae980b14a3
-  - 459205e1-21de-4ca9-8165-193f53efeba1
-  - 46e2c4ce-b6d8-4893-9e52-e5f8d3b40b15
-  - 5381ee78-5325-4075-8130-1cfd63d88e7f
   - 70600aae-03e8-468e-a2e2-531dca70cf13
-  - 7bd5784c-3b7e-459a-8ec1-74ccee32ae54
-  - 8a1db7dd-5884-47da-80d9-df3a228ef44d
   - a6e0641d-043a-4073-8484-ed17bf9640be
-  - b821b6a4-342b-415a-8bf7-b3c9def3c4dd
+  - ae1af54f-a8b6-4caa-8e31-b4c7321e8953
   - b8cef295-a72f-432c-948c-979db37627ca
+  - bc54d7fa-40cc-40fb-838b-a80dba5c3364
+  - bf75eaef-6d09-4d4f-ac1c-fc462d1b3208
   - c66e01ed-c026-4023-baed-bacac20123a9
+  - df661a33-db94-41f2-a66b-67cd9559bae7
   - eebe06c9-859d-4763-a9b0-f39d517494b8
   expected_names:
   - Hoàng Nam Tiến (FPT Telecom/FPT)
   - Phạm Hùng Quý
   - Hoàng Nam Tiến (FPT)
-  - Đỗ Cao Bảo (FPT)
-  - Trương Đình Anh
   - Chân dung doanh nhân Trương Gia Bình (FPT)
-  - Vũ Anh Tú (FPT CTO)
   - Bùi Quang Ngọc (FPT)
   - Chân dung studio Trương Gia Bình FPT
-  - Chân dung doanh nhân Trương Gia Bình (FPT)
-  - Founders FPT Trương Gia Bình - Lê Quang Tiến
-  - Trương Gia Bình
-  - Headshot doanh nhân Trương Gia Bình FPT
   - Đỗ Cao Bảo (FPT)
-  - Chân dung studio Trương Gia Bình FPT
-  - Nguyễn Khắc Thành (FPT/ĐH FPT)
   - Nguyễn Thành Nam
-  - Hoàng Nam Tiến (FPT)
+  - Headshot doanh nhân Trương Gia Bình FPT
   - Nguyễn Khắc Thành (FPT/ĐH FPT)
+  - Trương Đình Anh
+  - Founders FPT Trương Gia Bình - Lê Quang Tiến
   - Nguyễn Thành Nam - Cựu CEO FPT, FUNiX
+  - Vũ Anh Tú (FPT CTO)
   - Trương Gia Bình
   review: claude-mock
   note: ''
@@ -3010,56 +2696,38 @@
   chain:
   - ^plays_for
   expected:
-  - 0978ee72-fa36-4ef4-8a1f-d0c8c0ac6a7b
   - 1132f50c-0e75-46b3-8abf-88f0c3fcdbcf
-  - 13cac3e0-0f9f-4764-975d-4df89e3a4ea0
   - 15f5cb6d-2ec0-4b46-b71c-3ad60fb9feb7
   - 165e08a0-ced4-4fea-bdb1-a116a4d8d384
   - 1bceff96-5e26-4b6d-a2f5-f2def1e0dc5e
-  - 2833a472-ba2c-40de-99be-e02466b5d93e
-  - 32a2795c-ac40-4f09-80a1-7558ec6e7c51
-  - 3a6713fd-5c15-4a0a-8011-fdb6885eecc8
   - 3cf161c8-7201-4bca-aa2b-25fe527e0c2f
   - 3d7244e6-d8b5-4dd6-aea3-dd972001ab82
   - 40b3c9a5-f02e-4c68-86a6-3646b72d69b8
-  - 4946d76c-79d3-41cd-9652-f8b61dda62c7
+  - 55f34a99-dac8-405b-a9fb-1dca081c54c8
   - 569ccb95-c411-453d-8342-87ad4a219f97
   - 6f1a73bf-ef0c-44c3-b65f-b4f9a684edfe
-  - 74807dcd-2b0e-44f6-806b-64a10645a7af
-  - 7d8cd111-c951-4fac-bd48-de588bfd3e50
   - 7f8812f7-6be8-45f1-acca-70d8fca5468d
-  - ad5c862a-8761-41e3-95bc-b3c89f0a26f2
+  - ab086f0b-60fb-4b8f-a3fd-fe785d74aee7
   - bce57c2b-5130-4690-a1e7-cef142745af5
   - ce491f80-0dde-4757-9447-0e684a6aefbd
   - cf8ad390-de74-44d5-bcbc-158582e1c7df
-  - e1898519-51d7-4967-9afb-a392c0a32332
-  - ec9cb89f-102b-433f-88a1-6453b7c22cde
   - f766443a-9777-43d5-b708-09e1046f1ff3
   expected_names:
-  - Đỗ Hoàng Hên
   - Đỗ Hùng Dũng
-  - Phạm Hải Yến
   - Trung vệ Đỗ Duy Mạnh
   - Nguyễn Hải Yến (dancesport)
   - Phạm Xuân Mạnh
-  - Đỗ Hùng Dũng
-  - Trung vệ Đỗ Duy Mạnh
-  - Nguyễn Văn Trường
   - Thái Thị Thảo
   - Nguyễn Công Nhật
   - Thạch Bảo Khanh
-  - Thạch Bảo Khanh
+  - Phạm Hải Yến
   - Đặng Văn Tới
-  - Thành Lương
-  - Thái Thị Thảo
   - Thành Lương
   - Nguyễn Thị Ngọc Anh (lặn)
-  - Đặng Văn Tới
+  - Đỗ Hoàng Hên
   - Phạm Thành Lương
   - Nguyễn Văn Quyết
   - Nguyễn Văn Trường
-  - Đỗ Duy Mạnh
-  - Phạm Thành Lương
   - Đỗ Duy Mạnh
   review: claude-mock
   note: ''
@@ -3083,18 +2751,12 @@
   - 029ed3ea-8765-4899-a0c7-4bbb73961d62
   - 029f5235-c939-4ab6-896b-ebe3e1105ec9
   - 063500f0-418a-4c26-9573-8774bd2e2024
-  - 0b929563-40f1-483c-983c-28d338aa8d80
   - 0e7ee213-263e-45cb-b53f-b061bd94f88f
-  - 2ac37d8b-0bed-4128-9206-8728010c644b
   - 382100f5-30ff-451d-964b-73e33793087f
-  - 4314041e-3312-4599-8767-0f37b197243d
-  - 4742b70a-18a8-4c39-8733-fef0617eb0c9
-  - 571b8263-bad1-4ef0-b2a9-5d2ec3ac99f1
-  - 641e1804-f19a-4fc6-afeb-79079633d9b2
-  - 65ddf7d7-c4b1-4cf8-966b-d91296ae5e9c
   - 66aa4aa3-548f-44df-8e10-6fb6d9141d5f
   - 66c573ea-1375-481b-a750-17d5aecfb17f
-  - 99965408-6ba4-4ed8-8bda-74e849f4ff4b
+  - d6383b07-019f-4e0e-b8cc-4af5ac38a186
+  - d912e8b6-cfcc-4357-8f0c-6f47269d7080
   - e20c0e91-9b92-4a1f-a68c-96b6b2a9b575
   - e9e63fbd-f470-4c15-b237-03a432a276f7
   expected_names:
@@ -3102,18 +2764,12 @@
   - Nguyễn Xuân Lợi
   - Đặng Hồng Sơn (boxing)
   - Đặng Thị Linh (vật cổ điển)
-  - Nguyễn Linh Na
-  - Lê Phương Thảo (bắn cung)
-  - Đào Hồng Sơn (bắn cung)
-  - Nguyễn Đức Tuân
-  - Zeref (Liên Quân - Saigon Phantom)
-  - Đức Bảo
   - Lê Phương Thảo (bắn cung)
   - Nguyễn Đức Tuân
-  - Đặng Hồng Sơn (boxing)
   - Đức Bảo
   - Phan Thế Gia Hiển
-  - Bạc Thị Khiêm
+  - Zeref (Liên Quân - Saigon Phantom)
+  - Nguyễn Linh Na
   - Bạc Thị Khiêm
   - Đào Hồng Sơn (bắn cung)
   review: claude-mock
@@ -3167,66 +2823,44 @@
   - 02b34c2d-4d33-4bbf-ab99-49ea24d308df
   - 03352052-a358-4d52-805a-4538a1eb3a2a
   - 058326cd-7ae3-44ba-aa6e-37ffb43d34b5
-  - 0df062e4-b4d0-47f4-aaf4-d6dcb33c330d
   - 1087f1ab-bc66-4a59-b860-7eb673093e96
   - 1231bb3f-9640-4ab0-b851-92f58e604257
-  - 165920fa-e297-4ce2-b435-ed2c89edbdd2
   - 166bf751-386c-4119-979b-c82862f03996
-  - 25cf19c8-f508-41ba-ac57-016028e6204e
-  - 2a83e553-e719-4db3-9546-11005a0d7176
   - 3fa7930d-b718-4b12-ba4a-283058d5b2f5
-  - 40d0413b-bf67-47e0-995b-29f2915b483d
   - 4156d54d-3f2f-4b92-af0a-b36c173233d2
-  - 42c77ceb-bd06-4074-a36d-077751fadc2e
-  - 488db64b-06c3-489a-98b0-919f4c381429
   - 4d285b2d-14fe-464e-9ff0-2eff1114f76a
   - 5059fdfb-8194-41b8-a465-e970b59f749e
-  - 5426eef3-06bc-4b0d-b64e-d74abde0fda5
-  - 64fc2740-a5f5-453c-b52d-255300d5fcf4
   - 71f0c81e-6d84-4e52-b9c6-a97d627b70db
-  - 72585105-4c9f-447b-baf6-c9c91432887d
-  - 7acf2d45-9193-41a3-9652-6f3af1c89746
-  - 9350372e-20dd-437d-aa37-00c15c2c2bd9
+  - 81a576c9-f624-479c-92a7-94754f01a4ca
+  - 8bbee8fe-d693-40f4-b210-b64d57e2813d
   - ad9ba143-e810-4a16-ac9c-826902331e90
   - b62bc737-6cd8-4325-adfd-efe5e1d0ae9f
   - bef76e90-a1db-4b83-8028-2107854525e2
-  - e282eb09-dd15-4f68-a2fb-aaedfcd7014a
-  - eb8491f6-2a54-4974-b445-de37eb431b74
+  - c62de1a3-55a8-4f47-8644-5059cca2b494
   - ed6471c2-62ab-483d-8504-328e0bca0fd2
-  - ef6c5e18-c779-42c4-9145-951ae82e5b89
+  - f69c2922-b8db-4a06-89f3-bc54bf2f2d5f
   expected_names:
   - Nhạc sĩ Đặng An Nguyên
   - Nguyễn Thanh Thủy (nghệ sĩ đàn tranh)
   - NSƯT Đinh Trang
   - Nguyễn Thu Hằng (Sao Mai 2015)
   - NSND Đồng Quang Vinh
-  - Trần Thanh Phương
   - NSND Phạm Ngọc Khôi
   - Quỳnh Anh (ca sĩ sinh 1993)
-  - SlimV
   - Du Thiên
-  - NSƯT Tố Nga
-  - Phạm Thu Hà
-  - DJ SlimV
   - DJ SlimV
   - Nguyễn Trần Trung Quân
-  - Quỳnh Anh (ca sĩ sinh 1993)
-  - NSND Phạm Ngọc Khôi
   - Lê Minh Sơn
   - Quốc Trung
-  - Nguyễn Quốc Trung (nhạc sĩ rock)
-  - Lê Minh Sơn
   - Nghệ sĩ cello Trần Thị Mơ (hải ngoại)
-  - NSND Rơ Chăm Phiang (Gia Rai)
-  - Nghệ sĩ cello Trần Thị Mơ (hải ngoại)
-  - Lê Phi Phi
+  - Trần Thanh Phương
+  - SlimV
   - Lê Phi Phi
   - NSND Rơ Chăm Phiang (Gia Rai)
   - Nhạc trưởng Lê Phi Phi
-  - Nguyễn Thu Hằng (Sao Mai 2015)
-  - Nguyễn Trần Trung Quân
+  - Phạm Thu Hà
   - NSƯT Tố Nga
-  - Nhạc trưởng Lê Phi Phi
+  - Nguyễn Quốc Trung (nhạc sĩ rock)
   review: claude-mock
   note: ''
 - id: F10-1
@@ -3248,84 +2882,62 @@
   expected:
   - 02708c35-6f13-4e71-b572-2979367eb82b
   - 06ccb999-25a1-4a6e-9e94-dc1144282aa0
-  - 0978ee72-fa36-4ef4-8a1f-d0c8c0ac6a7b
   - 1132f50c-0e75-46b3-8abf-88f0c3fcdbcf
-  - 13cac3e0-0f9f-4764-975d-4df89e3a4ea0
   - 15f5cb6d-2ec0-4b46-b71c-3ad60fb9feb7
   - 165e08a0-ced4-4fea-bdb1-a116a4d8d384
-  - 1727ebd3-dc47-47f7-81e3-45eb14618782
-  - 189e5849-7b39-45ac-b524-98a05b4a4d5e
   - 1b5852e9-c120-44e7-924d-d70ac1392728
   - 1bceff96-5e26-4b6d-a2f5-f2def1e0dc5e
   - 1d7cd88b-e100-4b06-bedc-5e5522d55c07
   - 2596044a-a182-469b-9d34-280087f6232e
-  - 2833a472-ba2c-40de-99be-e02466b5d93e
-  - 289d6730-5266-4a2a-a158-53550506fade
-  - 2ae8cc28-0fc7-4ea9-b07c-813184910df8
-  - 32a2795c-ac40-4f09-80a1-7558ec6e7c51
-  - 337a6e1a-f6cc-409c-92ac-da5273a07375
-  - 3a6713fd-5c15-4a0a-8011-fdb6885eecc8
   - 3cf161c8-7201-4bca-aa2b-25fe527e0c2f
   - 40b3c9a5-f02e-4c68-86a6-3646b72d69b8
-  - 4946d76c-79d3-41cd-9652-f8b61dda62c7
-  - 4961d778-d48f-4ad5-8fdc-b04171fa34e2
   - 5029cf57-2337-4116-a1bd-770857401c06
+  - 55f34a99-dac8-405b-a9fb-1dca081c54c8
   - 569ccb95-c411-453d-8342-87ad4a219f97
-  - 67081a5b-47a7-4f14-a01f-060b157c761b
   - 6c7e315c-5a17-4c61-bb99-021e8c7dbbf2
   - 6f1a73bf-ef0c-44c3-b65f-b4f9a684edfe
-  - 74807dcd-2b0e-44f6-806b-64a10645a7af
   - 7c7d08b0-7ac3-47d0-ba1e-44948b78f8bc
   - 7cdf673c-49e9-4b11-aa1a-cfea6e008c91
-  - 7d8cd111-c951-4fac-bd48-de588bfd3e50
   - 7f8812f7-6be8-45f1-acca-70d8fca5468d
-  - ad5c862a-8761-41e3-95bc-b3c89f0a26f2
+  - 8ea5f8ee-2739-4b00-b4f1-17b86270c449
+  - 99336b44-8968-491a-b87d-aeb65bc03ad9
+  - a00604ec-a4a6-4b1c-8ef3-bf8c4eade941
+  - ab086f0b-60fb-4b8f-a3fd-fe785d74aee7
   - bce57c2b-5130-4690-a1e7-cef142745af5
+  - c347f7c6-4610-434f-ae00-9ef2f6b042f6
   - ce491f80-0dde-4757-9447-0e684a6aefbd
   - cf8ad390-de74-44d5-bcbc-158582e1c7df
-  - e1898519-51d7-4967-9afb-a392c0a32332
-  - ec9cb89f-102b-433f-88a1-6453b7c22cde
+  - e6e5a74c-663a-4060-9d17-ce5bd5a3e9e4
   - f766443a-9777-43d5-b708-09e1046f1ff3
   expected_names:
   - Nguyễn Thị Hằng (lặn)
   - Đặng Văn Toàn (thủ môn)
-  - Đỗ Hoàng Hên
   - Đỗ Hùng Dũng
-  - Phạm Hải Yến
   - Trung vệ Đỗ Duy Mạnh
   - Nguyễn Hải Yến (dancesport)
-  - Phan Văn Long
-  - Huỳnh Quốc Anh
   - Phạm Văn Cường (chính khách)
   - Phạm Xuân Mạnh
   - Nguyễn Văn Toản (thủ môn)
   - Quế Ngọc Hải
-  - Đỗ Hùng Dũng
-  - Nguyễn Hồng Phúc
-  - Phạm Văn Cường (esports)
-  - Trung vệ Đỗ Duy Mạnh
-  - Lương Duy Cương
-  - Nguyễn Văn Trường
   - Thái Thị Thảo
   - Thạch Bảo Khanh
-  - Thạch Bảo Khanh
-  - Nguyễn Vadim
   - Huỳnh Quốc Anh
+  - Phạm Hải Yến
   - Đặng Văn Tới
-  - Nguyễn Hữu Dũng (cầu thủ)
   - Nguyễn Hồng Phúc
   - Thành Lương
-  - Thái Thị Thảo
   - Đào Nhật Minh
   - Thủ môn Bùi Tiến Dũng
-  - Thành Lương
   - Nguyễn Thị Ngọc Anh (lặn)
-  - Đặng Văn Tới
+  - Phan Văn Long
+  - Phạm Văn Cường (esports)
+  - Nguyễn Vadim
+  - Đỗ Hoàng Hên
   - Phạm Thành Lương
+  - Lương Duy Cương
   - Nguyễn Văn Quyết
   - Nguyễn Văn Trường
-  - Đỗ Duy Mạnh
-  - Phạm Thành Lương
+  - Nguyễn Hữu Dũng (cầu thủ)
   - Đỗ Duy Mạnh
   review: claude-mock
   note: ''
@@ -3348,44 +2960,32 @@
   expected:
   - 0517da3c-4bb6-4ab6-9eaf-7754ecde1cd3
   - 18e7e668-e5c6-4386-9bd6-04a93b4ac4e6
-  - 2051f923-9949-4df3-a5c4-59498f23db76
-  - 205f548e-3a59-45ed-9e66-690849dd01e8
   - 2b3af241-98c4-44f4-a72e-769cfd0e44b2
-  - 30dd68b1-ca57-4929-9828-6c5f625c13ba
   - 3422a829-0c85-4e05-9d91-b100c2e1c8c3
   - 45035d7c-7770-484c-9023-e8295aa0bb71
-  - 453051f3-b3e5-42ae-960a-03ae980b14a3
-  - 459205e1-21de-4ca9-8165-193f53efeba1
-  - 46e2c4ce-b6d8-4893-9e52-e5f8d3b40b15
-  - 5381ee78-5325-4075-8130-1cfd63d88e7f
   - 70600aae-03e8-468e-a2e2-531dca70cf13
-  - 7bd5784c-3b7e-459a-8ec1-74ccee32ae54
-  - 8a1db7dd-5884-47da-80d9-df3a228ef44d
   - a6e0641d-043a-4073-8484-ed17bf9640be
-  - b821b6a4-342b-415a-8bf7-b3c9def3c4dd
+  - ae1af54f-a8b6-4caa-8e31-b4c7321e8953
   - b8cef295-a72f-432c-948c-979db37627ca
+  - bc54d7fa-40cc-40fb-838b-a80dba5c3364
+  - bf75eaef-6d09-4d4f-ac1c-fc462d1b3208
   - c66e01ed-c026-4023-baed-bacac20123a9
+  - df661a33-db94-41f2-a66b-67cd9559bae7
   - eebe06c9-859d-4763-a9b0-f39d517494b8
   expected_names:
   - Hoàng Nam Tiến (FPT Telecom/FPT)
   - Hoàng Nam Tiến (FPT)
-  - Đỗ Cao Bảo (FPT)
-  - Trương Đình Anh
   - Chân dung doanh nhân Trương Gia Bình (FPT)
-  - Vũ Anh Tú (FPT CTO)
   - Bùi Quang Ngọc (FPT)
   - Chân dung studio Trương Gia Bình FPT
-  - Chân dung doanh nhân Trương Gia Bình (FPT)
-  - Founders FPT Trương Gia Bình - Lê Quang Tiến
-  - Trương Gia Bình
-  - Headshot doanh nhân Trương Gia Bình FPT
   - Đỗ Cao Bảo (FPT)
-  - Chân dung studio Trương Gia Bình FPT
-  - Nguyễn Khắc Thành (FPT/ĐH FPT)
   - Nguyễn Thành Nam
-  - Hoàng Nam Tiến (FPT)
+  - Headshot doanh nhân Trương Gia Bình FPT
   - Nguyễn Khắc Thành (FPT/ĐH FPT)
+  - Trương Đình Anh
+  - Founders FPT Trương Gia Bình - Lê Quang Tiến
   - Nguyễn Thành Nam - Cựu CEO FPT, FUNiX
+  - Vũ Anh Tú (FPT CTO)
   - Trương Gia Bình
   review: claude-mock
   note: ''
@@ -3406,33 +3006,29 @@
   - ^subsidiary_of
   - ^works_for
   expected:
-  - 01380392-7c31-4232-a565-97e52adbc578
-  - 05e6939f-66cd-45f0-8eeb-9e8be49ba244
   - 100b2f05-4964-4c8e-84ca-cd99b4cb71e2
   - 182f2417-166b-4576-91f5-cbbd9c335936
-  - 291d6a7e-3581-4cdb-8d99-fe971c50c5ad
-  - 46fdb2ed-7504-4f42-82ac-92420c152981
+  - 66b11b41-d128-4702-950b-abac41d2db3f
   - 66ff4365-15fd-4c42-ab17-08b8d6f065eb
-  - 862d1eb5-ced9-492a-a0ad-127f70a94a1f
+  - 8d2b2e02-196e-4196-87c8-1f864c6b3a94
   - 8f776b44-9cda-446d-b014-a3133860d1e1
+  - 9ad4b36e-00c4-49c5-8280-22bb39264124
   - b26ddeee-8cf6-43c9-a5e7-504f9a95c4f5
+  - d40a8bd7-c08b-4952-bb07-ff3581c3fa84
   - d9b6ae42-cd63-4e8d-b021-f580edc053e7
   - db77175c-2d0b-41b4-8509-caf5f80ac7fa
-  - fb44ee6b-0a93-4eae-ab60-c1537b6e5786
   expected_names:
-  - Lê Thúy Anh
-  - Phan Hà Thủy
   - GS.TS.BS Trần Trung Dũng — Tổng giám đốc Hệ thống Y tế Vinmec (từ 2025)
   - Nguyễn Thu Hằng
-  - Phạm Thanh Thúy
-  - Lưu Thị Ánh Xuân
+  - Lê Thúy Anh
   - Lê Thúy Anh — Chủ tịch HĐQT Vinmec (nguyên Tổng giám đốc)
-  - Nguyễn Việt Quang
+  - Phạm Thanh Thúy
   - Phạm Văn Khương
+  - Lưu Thị Ánh Xuân
   - Nguyễn Anh Quỳnh
+  - Phan Hà Thủy
   - Phạm Thiếu Hoa — Chủ tịch HĐQT Vinhomes (kiêm Tổng giám đốc VinSpeed từ 10/2025)
   - Nguyễn Việt Quang
-  - GS.TS.BS Trần Trung Dũng — Tổng giám đốc Hệ thống Y tế Vinmec (từ 2025)
   review: claude-mock
   note: ''
 - id: F13-1
@@ -3533,12 +3129,10 @@
   start:
   - 006bf392-0c70-419d-a198-8e1cbedb9841
   - 4735d036-3ead-4534-bb37-28b52d4e1c64
-  - cc2c0673-bb3f-4c16-9253-6801b2d311b3
   - f6919bec-1bfc-450a-b8c0-a2d3968374e6
   start_names:
   - Lê Hồng Hạnh
   - Lê Hồng Hạnh (luật)
-  - Lê Hồng Hạnh
   - Lê Hồng Hạnh (nhà báo)
   chain:
   - works_for
@@ -3558,13 +3152,9 @@
   start:
   - 012549ba-d667-459a-9ed0-4c10a8e0560d
   - 144714c2-86c0-4e52-921c-eb5c6850ffbf
-  - 69dc0a5f-231e-43e4-84f7-7e0831684163
-  - ccfa2653-6449-4717-bd11-813d3b780d0b
   start_names:
   - Hoàng Quyên
   - Hoàng Quyên (Idol)
-  - Hoàng Quyên (Idol)
-  - Hoàng Quyên
   chain:
   - participates_in
   expected: []

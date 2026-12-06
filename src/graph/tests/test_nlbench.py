@@ -304,7 +304,7 @@ class MockbQuestionSetTest(unittest.TestCase):
         # nhiều nút trùng hẳn tên trong dataset thật: nhóm trùng tên khai theo tên gốc nên có nhiều hơn 2 ứng viên
         self.assertTrue(any(len(q["start"]) > 4 for q in MOCKB_QUESTIONS if q["kind"] == "ambiguous"))
         # có kết quả dài hơn giới hạn mặc định của engine (phải được báo là bị cắt)
-        self.assertTrue(any(len(q["expected"]) > 50 for q in answerable))
+        self.assertTrue(any(len(q["expected"]) > (q.get("limit") or 50) for q in answerable))
 
     def test_answers_match_mockb(self):
         module = load_make_bench()
