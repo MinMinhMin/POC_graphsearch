@@ -1,15 +1,22 @@
 # eval/graph/bench
 
-Bộ câu hỏi tiếng Việt có đáp án độc lập, để chấm bộ phân tích câu hỏi (`src/graph/nl.py`) và engine (`src/graph/engine.py`) ở bốn chế độ `rules`, `llm`, `auto`, `pick`. Bốn bộ, hai dataset:
+Bộ câu hỏi tiếng Việt có đáp án độc lập, để chấm bộ phân tích câu hỏi (`src/graph/nl.py`) và engine (`src/graph/engine.py`) ở bốn chế độ `rules`, `llm`, `auto`, `pick`. Năm bộ, ba dataset. **Từ 06/12/2026 bộ chính là `realb` (data thật)**; silver và mockb giữ làm bộ hồi quy:
 
 | Bộ | Dataset | Câu | Nhóm | Thư mục |
 |---|---|---|---|---|
 | silver | `eval/graph/silver` (97 node, 85 quan hệ, cạnh do Claude gán) | 55 | 35 | `eval/graph/bench/` |
-| mockb | `eval/graph/mockb` (898 node, 976 quan hệ, dựng từ `data/branch_B.jsonl`, xem `eval/graph/mockb/README.md`) | 120 | 80 | `eval/graph/bench/mockb/` |
+| mockb | `eval/graph/mockb` (705 node, 705 quan hệ, dựng từ `data/branch_B.jsonl` rồi gộp bản trùng, xem `eval/graph/mockb/README.md`) | 120 | 80 | `eval/graph/bench/mockb/` |
 | mockb sinh | cùng graph mockb; đường đi lấy mẫu từ graph, câu do máy ghép (không ai viết tay) | 324 | 108 | `eval/graph/bench/mockb/generated/` |
 | mockb chức vụ | cùng graph mockb; câu có chức vụ, thành tích, vị trí ("Ai là chủ tịch Vingroup?"), khung câu cố định | 159 | 55 | `eval/graph/bench/mockb/roles/` |
+| **realb** | `eval/graph/realb` (27.353 node người, 1.403 quan hệ người–người do model trích; xem `eval/graph/realb/README.md`); khung câu cố định, đáp án duyệt thẳng từ file jsonl | 641 | 224 | `eval/graph/bench/realb/` |
 
 Silver dùng cho kiểm thử hồi quy trên graph nhỏ, chạy nhanh. Mockb có hub lớn (một tổ chức 57 người), tên trùng hẳn, thuộc tính `birth_year`, nên lộ ra lỗi mà silver không có.
+
+**Cập nhật 2026-12-06 (mockb v2).** `branch_B` được dọn 10.182 bản ghi trùng, nên mockb đã gộp bản trùng (`eval/graph/mockb/dedupe_mockb.py`) và ba bộ trên mockb dựng lại trên graph mới:
+mockb viết tay vẫn 120 câu, 80 nhóm (34 câu đổi tập đáp án; câu M12 có `limit: 25` vì hub lớn nhất còn 35 người, không còn vượt giới hạn 50); roles vẫn 159 câu, 55 nhóm;
+bộ sinh còn 315 câu, 105 nhóm và **mất `plays_for`, `participates_in`** do bước kiểm cách nói của LLM loại hai quan hệ này. **Mọi số đo ở phần Kết quả và Bộ sinh/chức vụ bên dưới là số trên mockb v1 (graph cũ):
+không so với số trên v2.** Câu hỏi v2 là câu mới trên graph mới, nhưng luật và prompt từng được chỉnh trên dev cũ và khung câu của roles không đổi, nên tập `test` v2 không sạch hoàn toàn: ghi rõ khi đo. Chưa chạy `test` v2 lần nào.
+Đối chiếu data thật và kế hoạch: `docs/query-scope/real-data-audit-and-plan.md`.
 
 **Đáp án chưa người duyệt.** Mọi câu mang `review: claude-mock` cho tới khi có người chấm bằng `review.html`: node xuất phát, chuỗi quan hệ và tập node cuối do Claude ghi, dựa trên cạnh cũng do Claude gán (silver) hoặc do luật trích (mockb). Cần người đọc lại trước khi coi là gold.
 
@@ -22,6 +29,7 @@ Silver dùng cho kiểm thử hồi quy trên graph nhỏ, chạy nhanh. Mockb c
 | `questions.yaml`, `mockb/questions.yaml` | Câu hỏi đã sinh. Không sửa tay |
 | `make_generated.py`, `mockb/generated/` | Bộ thứ ba: câu hỏi sinh từ đường đi trong graph mockb, không ai viết tay (xem phần Bộ sinh từ đường đi) |
 | `make_roles.py`, `mockb/roles/` | Bộ thứ tư: câu hỏi lọc theo thuộc tính của cạnh (xem phần Lọc theo chức vụ, thành tích, vị trí) |
+| `realb/make_kin.py`, `realb/rawgraph.py`, `realb/questions.yaml` | Bộ thứ năm (data thật): khung câu về họ hàng và xã hội, kèm giới tính; `rawgraph.py` tính đáp án đọc thẳng jsonl của realb, không qua engine hay Cypher |
 | `make_review.py`, `review.html`, `mockb/review.html` | Trang để người duyệt chấm đáp án (mở thẳng trong trình duyệt, không cần mạng) |
 | `reviews.json`, `mockb/reviews.json` | Kết quả chấm xuất từ `review.html` (chưa có cho tới khi có người chấm) |
 | `baseline/nlbench.{json,md}`, `mockb/baseline/nlbench.{json,md}` | Kết quả lần chạy cuối của ba chế độ; `json` dùng làm mốc hồi quy |
@@ -94,6 +102,161 @@ rồi chạy đúng một lần cho cả bốn chế độ và ghi số đó. `r
 số đo nguyên trạng.
 
 **Trạng thái:** đã sinh, `--check` khớp, `review.html` đã dựng (chưa người nào chấm). Đã đo: dev (chỉnh `pick`) rồi `test` đúng một lần, số ở phần Kết quả. Tập `test` này giờ đã dùng; chạy lại để chỉnh tiếp thì số sau đó không còn là số đo sạch.
+
+## Dữ liệu thật (`realb/`)
+
+Bộ thứ năm, dựng ngày 06/12/2026 sau khi nhóm relation giao 1.403 cạnh thật. Khác mockb ở chỗ cạnh nối **người với người** (16 quan hệ, 10 đối xứng, 6 có hướng), do model trích
+(độ tin cậy 0,2 đến 1,0), **không có thuộc tính cạnh**, và câu hỏi nhiều khi kèm giới tính ("con trai của X", "vợ của X"). Bộ này đo đúng những thứ đó.
+
+```bash
+python eval/graph/bench/realb/make_kin.py            # dựng lại questions.yaml (cần eval/graph/realb/*.jsonl: make_realb.py dựng từ data/)
+python eval/graph/bench/realb/make_kin.py --check    # đáp án đã ghi còn khớp graph không
+./run.sh load realb --reset                          # nạp realb vào Neo4j rồi mới chạy nlbench
+python -m src.graph nlbench --questions eval/graph/bench/realb/questions.yaml --split dev --modes rules,llm,auto,pick
+```
+
+**Cách dựng.** 641 câu, 224 nhóm (dev 356 câu, test 285 câu), chia theo nhóm bằng md5. Mỗi nhóm là một khung câu cố định nhân một người, ba biến thể (có dấu, không dấu, diễn đạt khác) chung đáp án.
+Người được chọn theo băm md5 của (khung, node_id), không chọn theo việc luật trả lời đúng hay không, và phải có tên duy nhất (kể cả khi bỏ dấu, bỏ chức danh "Bà", "Ông" và phần trong ngoặc).
+Khung phải có ít nhất 8 người xuất phát; bốn khung thiếu người (bạn bè 5, người yêu 6, vợ chồng của anh em 5, anh em của cha mẹ 5) bị bỏ, nên **các quan hệ hai bước của họ hàng rất ít** (12 câu hai bước trong dev).
+Có thêm câu đáp án rỗng (**chỉ nằm trong dev: 23 nhóm, 69 câu; tập test không có câu đáp án rỗng nào**: lỗi của bộ sinh, mỗi cặp (loại, khung) chỉ có một nhóm rỗng nên phép xen kẽ dev/test luôn xếp nó vào dev; chưa sửa vì dựng lại sẽ đổi tập test đã chạy), câu trùng tên (4 câu mỗi tập), câu hỏi thuộc tính, "X là ai" (12 câu mỗi tập) và câu ngoài phạm vi (3 câu mỗi tập).
+
+**Đáp án.** `rawgraph.py` đọc thẳng `nodes.jsonl`, `edges.jsonl`, `mention_map.jsonl` của realb; gộp cạnh trùng lấy độ tin cậy lớn nhất; chỉ tính cạnh có độ tin cậy từ 0,5; bộ lọc giới tính loại node chưa rõ giới tính
+(không đoán). Đối chiếu độc lập: `rules` đạt 356/356 trên dev nghĩa là Cypher của engine và `rawgraph.py` cho cùng đáp án trên các câu đó; số kết quả bị ẩn dưới ngưỡng và số node chưa rõ giới tính
+(ghi chú của engine) được đối chiếu thêm với `rawgraph.py` trên 107 câu dev, không lệch câu nào.
+
+### Kết quả (gpt-4o-mini, 06/12/2026)
+
+| | Dev (356 câu) | **Test (285 câu), chạy một lần** |
+|---|---|---|
+| rules | 356/356 | **284/285** (99,6%) |
+| llm | 175, rồi 275 sau một vòng chỉnh prompt (77%) | **222/285** (78%) |
+| auto | 356/356 | **283/285** (99,3%) |
+| pick | 261, rồi 287 sau một vòng chỉnh prompt (81%) | **220/285** (77%) |
+
+Latency p50 (test): rules 8,9 ms; auto 8,5 ms; llm 1.490 ms; pick 1.660 ms. Báo cáo đầy đủ: `realb/baseline/test-once/nlbench.{md,json}`.
+
+**Lỗi còn lại trên test (không sửa, vì đã xem):**
+- rules: 1 câu (P110-2, không dấu): "ho hang cua le si la nhung ai" bị đọc thành người tên "Sĩ Là" thay vì "Lê Sĩ". Tên không dấu gặp từ thường trùng tên riêng; auto chịu cùng lỗi.
+- auto: thêm P206-1 "Trúc Lâm Trần Nhân Tông học ở trường nào?": luật không nhận ra nên hỏi LLM, LLM trả tổng quan về thực thể thay vì từ chối (ngoài phạm vi).
+- llm: sai chiều quan hệ có hướng (học trò/thầy 9 câu, cấp trên/cấp dưới 6, đóng vai 4, người kế nhiệm), thêm giới tính khi câu không hỏi ("Cha mẹ của X" bị lọc nam hoặc nữ, 8 câu), nhầm "đồng nghiệp" với `same_group_as`.
+- pick: sai chiều ở `performs_work_of` (9), `portrays` (8), `successor_of` (6); quên giới tính ở "cha của" (6); đọc "vợ của" thành `partner_of` (4); hỏi lại không cần ở câu thường (3); không từ chối được câu ngoài phạm vi (3/3 sai).
+
+**Đã chỉnh những gì, trên tập nào.**
+- `rules` và luật `social.py` chỉnh trên dev qua nhiều vòng (46 lỗi ban đầu: từ thường như "nhân", "gia", "thể hiện" trùng tên người, chiều của động từ "chỉ huy", "sinh năm nào" bị đọc là tên "Năm"...). Test chưa mở trước lần chạy này.
+- `llm` và `pick`: **một** vòng chỉnh prompt trên dev (thêm ví dụ và câu nhấn mạnh giới tính cho "cha", "mẹ", "chị ruột"), làm llm 175 lên 275 và pick 261 lên 287 trên dev.
+- **Sửa cách chấm, không phải mô hình hiểu tốt hơn:** quan hệ đối xứng (`spouse_of`, `sibling_of`, `relative_of`, `collaborates_with`...) viết `^spouse_of` hay `spouse_of` đều cho đúng cùng kết quả, nhưng bộ chấm so chuỗi chữ nên tính là sai chuỗi. Nay `nl.canonical_chain` bỏ dấu `^` trên bước đối xứng khi nhận kế hoạch từ LLM. Sửa này nằm trong cả số dev (sau) lẫn test. Ở lần chạy dev đầu, 49 trong 181 câu sai của llm chỉ khác ở dấu `^` trên quan hệ đối xứng (pick: 0), tức khoảng nửa mức tăng 175 lên 275 của llm là do sửa cách chấm, nửa còn lại do prompt giới tính; số llm trước và sau sửa không so thẳng được.
+- Hai tập này giờ đều đã dùng: chỉnh tiếp theo dev thì được, chỉnh theo test thì khai là nhiễm.
+
+**Phải đọc kèm số trên (đừng báo như chất lượng thật):**
+- **Cùng một người viết khung câu, từ vựng của luật và đáp án** (Claude), cùng lúc. Điểm gần 100% của rules/auto đo "luật có khớp khung câu do chính người viết luật nghĩ ra" chứ không đo câu hỏi của người dùng thật. Tập `fresh` (vòng 2, bên dưới) cho số thật hơn: rules 42/54, auto 46/54.
+- **Đáp án do máy tính từ cạnh do model trích** (`review: claude-mock`), chưa có người duyệt. Điểm cao nghĩa là engine trả đúng những gì cạnh nói ở độ tin cậy từ 0,5, **không** nghĩa là quan hệ đó đúng ngoài đời. Hai mẫu người chấm còn thiếu: độ chính xác của cạnh (đọc tay 27 cạnh: dưới 0,5 khoảng nửa sai hoặc yếu, 0,5 đến 0,8 phần lớn đúng) và độ chính xác của giới tính suy từ mô tả.
+- Ngưỡng 0,5 là mặc định tạm, chọn từ đọc tay 27 cạnh, chưa phải số đo.
+- 285 câu chỉ có 100 nhóm (mỗi nhóm ba biến thể giống nhau về ý), nên một lỗi nhóm kéo ba câu; đừng đọc 99,6% và 99,3% như số chính xác đến một chữ số thập phân. Câu ngoài phạm vi chỉ có 3 câu, câu trùng tên 4 câu.
+- **Điểm test không đo câu đáp án rỗng** (không có câu nào trong test), tức không đo việc engine tự thêm người không có trong cạnh hay hiểu lầm ngưỡng 0,5; phần này chỉ có số dev (rules 69/69).
+- Không dấu là biến thể khó nhất với LLM (llm 59/93, pick 60/93 so với 85/100 và 84/100 ở có dấu).
+- Chưa thử quy mô trên 100 nghìn node và chưa đo p95 với cache lạnh.
+
+### Vòng 2 (06/12/2026 chiều): khớp theo dấu, ví dụ động, tập `fresh`
+
+**Thay đổi, đều làm trước khi chạy `fresh`:**
+- Luật so theo dấu (`nl._accent_pattern`): chữ có dấu trong câu chỉ khớp đúng chữ đó, chữ gõ không dấu vẫn khớp như trước. Hết lỗi "vô địch" thành `vợ`
+  (mockb roles R007, R045, kể cả bản không dấu nhờ cụm giá trị lọc được che trước khi tìm cụm quan hệ), "bà" thành "ba" (cha), "lầy"/"lây" thành "lấy".
+  "lấy" chỉ còn là kết hôn khi đi với người ("X lấy ai", "ai lấy X"). Dev rules realb vẫn 356/356.
+- `llm` và `pick`: prompt của mỗi câu có thêm tên đã tra được trong graph ("tu suong" khớp node "Tú Sương", chép đúng chữ này làm entity) và
+  2 đến 4 ví dụ gần câu nhất, chọn theo từ nội dung đã so theo dấu; mỗi ví dụ kèm ví dụ ngược chiều của cùng quan hệ (`nl.DYNAMIC_EXAMPLES`,
+  `nl.question_context`). Một vòng chỉnh trên dev: **llm 275 lên 319/356, pick 287 lên 324/356**; câu không dấu llm 96/117, pick 102/117.
+  Ví dụ trong ngân hàng viết gần khung câu của dev, nên số dev này là số đã chỉnh.
+
+**Tập `fresh` (`realb/fresh/`, `make_fresh.py`):** 54 câu. Máy chọn ý cần hỏi (quan hệ, chiều, giới tính) và người (chưa có trong dev/test) theo băm;
+gpt-4o-mini viết câu theo năm phong cách gõ (câu hỏi đủ dấu, văn nói, từ khóa, không dấu, từ khóa không dấu) mà không thấy `social.py` hay khung câu;
+Claude duyệt, chỉ loại câu sai nghĩa (3/57: hai câu hai bước bị viết thành một bước, một câu hỏi thêm vụ việc), không sửa chữ (`fresh/review.yaml`).
+Đáp án từ `rawgraph.py`. **Chạy MỘT lần** sau khi luật và prompt đóng băng (`fresh/baseline-once/`):
+
+| | rules | auto | llm | pick |
+|---|---|---|---|---|
+| Fresh, 54 câu | 42 (78%) | **46 (85%)** | 40 (74%) | 41 (76%) |
+| (so với test, khung câu) | 284/285 | 283/285 | 222/285 | 220/285 |
+
+Đọc kết quả:
+- **Luật rơi từ gần 100% xuống 78%** khi câu không do người viết luật nghĩ ra: thiếu cách nói ("làm chung với", "từng yêu", "đã đóng những nhân vật nào",
+  "truyền nghề cho"), "thay" không dấu bị hiểu là "thầy" thay vì "thay thế" (kế nhiệm), "có ai đóng vai X" đảo chiều, "ai dưới quyền" đảo chiều,
+  và từ thường trùng tên người ("phuc", "lam", "truyền") gây lỗi "hai thực thể". Đây là con số gần với chất lượng thật hơn số dev/test.
+- `auto` tốt nhất (46): LLM vá được những câu luật không hiểu; nhưng "làm chung với" thì cả llm lẫn auto chọn `co_involved_with`, pick chọn `business_partner_of`.
+- `llm`, `pick` vẫn sai giới tính (quên "vợ", "chồng", "cha", "mẹ"; thêm "nữ" cho "con") và lẫn `spouse_of` với `partner_of` ở "kết hôn với".
+- F046 "Tai Tzu Ying doi dau voi ai": cả bốn chế độ hỏi lại chọn người dù bộ sinh coi tên là duy nhất; chưa xem kỹ là lỗi bộ sinh hay engine.
+- 54 câu, một câu mỗi ý: sai số lớn (một câu là gần 2 điểm phần trăm). Người viết câu là cùng model với llm/pick; mô tả nhu cầu do người viết luật soạn và
+  LLM đôi khi chép lại chữ của mô tả. Người duyệt là Claude.
+- Tập fresh này **đã dùng**: sửa theo lỗi ở trên thì phải khai là nhiễm và cần một tập fresh mới.
+
+### Vòng 3 (06/12/2026 tối): ablation bộ chọn ví dụ ViR² trên tập fresh mới
+
+`realb/fresh_questions.yaml` (`make_fresh.py`, 76 câu = 38 câu x có dấu/không dấu, 38 nhóm; chỉ 4 câu hai bước). Code đóng băng theo
+`realb/fresh2-once/FROZEN.sha256` (commit 9e79a31 + thay đổi chưa commit); chạy `realb/fresh2-once/run.sh`: lần 1 đủ rules, auto, llm, pick cho
+4 selector, lần 2 và 3 chỉ llm, pick (đo dao động, không sửa gì giữa các lần). Tổng hợp: `realb/fresh2-once/summary.md` (`summarize.py`).
+
+| Chế độ | fixed | semantic | vir2 | graph_vir2 |
+|---|---|---|---|---|
+| rules (1 lần) | 61 | 61 | 61 | 61 |
+| auto (1 lần) | 63 | 65 | 67 | 66 |
+| llm (3 lần: trung bình [khoảng]) | 48.0 [46–49] | 58.7 [58–59] | 58.0 [57–59] | 57.3 [57–58] |
+| pick (3 lần) | 43.7 [43–44] | 59.7 [58–61] | 59.0 [59–59] | 60.7 [59–62] |
+
+Đọc kết quả:
+- **Có ví dụ động là chỗ được nhiều**: llm +10,7 câu, pick +16 câu so với `fixed`, rõ hơn hẳn dao động (mỗi cấu hình lật 4–7 câu giữa các lần).
+- **semantic, vir2, graph_vir2 ngang nhau** trong mức dao động; phần cú pháp và phần "graph-aware" chưa có bằng chứng hơn `semantic`.
+  Theo quy tắc đặt TRƯỚC khi chạy, selector mặc định đổi sang `semantic`; graph_vir2 giữ làm tùy chọn để thử khi có tập nhiều câu 2–3 bước.
+- Các lần chạy này còn lỗi bất định của vir2 (thứ tự set theo hash seed, đã sửa sau đó: `_BM25Index.score` duyệt `sorted`), nên một phần dao
+  động của vir2/graph_vir2 là do bộ chọn chứ không chỉ do LLM.
+- rules 61/76 (80%), auto 63–67/76 (83–88%): khớp với fresh vòng 2 (78%, 85%). Lỗi chính của rules: `no_plan` 9 (cách nói chưa có).
+- Hạn chế: cùng một người (Claude) viết `make_fresh.py` sau khi đã viết luật và kho ví dụ vir2, nên phần lớn từ trong khung câu luật đã biết
+  (sạch về thực thể, không sạch về cách nói); 38 câu thật sự khác nhau; đáp án do máy tính từ cạnh model, chưa người duyệt.
+- Tập này **đã dùng**: sửa theo lỗi của nó thì phải khai nhiễm.
+
+## Dữ liệu contract (`contract/`), từ 06/12/2026 tối
+
+Từ nay Neo4j nạp thẳng dữ liệu theo contract (`./run.sh load data --reset` = `load --in data --ontology ontology`): người đã gom theo
+`persons.jsonl`, node `Other`, ontology chung 23 quan hệ. `realb` (bản chuyển đổi tạm) chỉ còn để so.
+
+Bộ câu hỏi `contract/` sinh bằng `realb/to_contract.py`, **không viết câu mới**: giữ nguyên chữ và tập (dev, test, fresh) của ba file realb,
+đổi id sang `person_id`, rồi tính LẠI phần vàng trên graph contract bằng luật của bộ sinh (không theo kết quả của hệ thống):
+
+| File | Nguồn | Đã chạy |
+|---|---|---|
+| `contract/questions.yaml` | `realb/questions.yaml` (dev 356, test 285) | test: một lần trên realb |
+| `contract/fresh_round2.yaml` | `realb/fresh/questions.yaml` (54) | một lần trên realb |
+| `contract/fresh_round3.yaml` | `realb/fresh_questions.yaml` (76) | một vòng trên realb (`realb/fresh2-once/`, xem dưới) |
+
+Kết quả chuyển đổi:
+- **Không câu nào đổi đáp án**: mọi `expected` tính lại bằng `rawgraph.RawGraph.from_contract` trùng bản realb; thuộc tính suy ra
+  (`src/graph/derive.py`) trùng 100% với realb trên 26.714 người.
+- **74/641 câu dev/test, 4/54 và 4/76 câu fresh bị loại khỏi phần chấm** (trường `excluded` ghi lý do; `nlbench` bỏ qua như
+  `review: rejected`): tên người xuất phát không còn qua luật CHỌN câu của bộ sinh (`make_kin.unique`: không node nào khác trùng tên
+  hoặc bí danh, so không dấu, bỏ một từ đầu). Không gán lại thành `ambiguous`: luật chọn câu dè dặt hơn luật hỏi lại của engine. Ví dụ
+  "Nguyễn Phúc Vĩnh Trinh" có bí danh "Nguyệt Đình" trùng một node khác, nhưng câu gõ "Nguyễn Phúc Vĩnh Trinh" thì chỉ có một người,
+  engine trả lời là đúng. Lần chuyển đầu (gán lại 74 câu thành `ambiguous`) cho 33 câu "sai" giả, đã bỏ.
+- Phần lớn node gây trùng là người **chỉ được nhắc tên, không có cạnh** mà nhóm entity chưa gộp vào người chính ("Nguyệt Đình" là bút
+  danh của Nguyễn Phúc Vĩnh Trinh; "Tuệ Trung Thượng Sĩ" là Trần Tung). Trên toàn dữ liệu: 67/1.858 người có quan hệ trùng tên CHỈ vì
+  một node như vậy. Đây là lỗi gom phía dữ liệu, cần gửi nhóm entity.
+- Câu `ambiguous`: nhóm ứng viên tính theo tên câu hỏi thật sự gõ (khóa dài nhất có trong câu), không theo tên bất kỳ của ứng viên.
+
+### Kết quả trên dữ liệu contract (06/12/2026 tối, selector `semantic`, gpt-4o-mini)
+
+Lưu ở `contract/baseline/`. Code là bản semantic layer (`src/graph/lexicon.yaml`) + ontology chung có lọc theo dữ liệu
+(`semantic.grounded`) + hỏi hai chiều cho `relative_of`, `confronts`. Tập fresh đã dùng trên realb, nên đây là số kiểm không lùi,
+không phải số mới chưa nhiễm. Cột realb: cùng các câu (đã bỏ câu `excluded`) ở lần chạy realb trước.
+
+| Tập | rules | auto | llm | pick |
+|---|---|---|---|---|
+| dev + test (567) | 567 (realb: như nhau) | 567 | - | - |
+| fresh vòng 3 (72) | 54 (realb 57) | 62 (realb 61) | 54 (realb 54–55) | 54 (realb 55–57) |
+| fresh vòng 2 (50) | 39 (realb 39) | 43 (realb 42) | 41 (realb 36) | 43 (realb 37) |
+
+- **Lùi thật ở rules (3 câu fresh vòng 3)**: node rỗng cạnh chiếm chỗ thực thể. Dữ liệu contract có 61.127 node `Other`, **không node nào
+  có cạnh**, và người chỉ được nhắc; tên như "Bắt tay hợp tác" (Other), "Chung" (Person) khớp chữ trong câu nên luật thấy "hai thực thể"
+  và từ chối ("Ai từng bắt tay hợp tác với Lê Trí Viễn?", "ai chung ban nhac ... voi tran bao tin"). auto gỡ được một phần nhờ LLM.
+  Chưa sửa (sửa theo lỗi của tập fresh là nhiễm): hướng sửa là tra thực thể bỏ qua node không có cạnh khi câu có chuỗi quan hệ, rồi đo trên dev.
+- llm, pick: chênh ±2 câu nằm trong dao động giữa các lần chạy (fresh vòng 3 trên realb: llm 54–55, pick 55–57). llm/pick fresh vòng 2 tăng
+  5–6 câu, phù hợp với việc prompt chỉ còn 16 quan hệ có dữ liệu thay vì 23, nhưng chỉ một lần chạy.
 
 ## Bộ phân tích `pick` (`src/graph/pick.py`)
 
@@ -220,6 +383,9 @@ python -m src.graph nlbench                                         # silver; ru
 python -m src.graph load --in eval/graph/mockb --ontology eval/graph/mockb --reset
 python -m src.graph nlbench --questions eval/graph/bench/mockb/questions.yaml
 
+./run.sh load realb --reset                                      # dataset thật (mặc định của Neo4j và giao diện)
+python -m src.graph nlbench --questions eval/graph/bench/realb/questions.yaml --split dev
+
 python -m src.graph load --in eval/graph/mockb --ontology eval/graph/mockb     # database cũ: thêm key_role, không --reset
 python -m src.graph nlbench --questions eval/graph/bench/mockb/roles/questions.yaml --split dev    # bộ chức vụ
 python eval/graph/bench/make_roles.py --check                       # bộ chức vụ còn khớp graph không
@@ -313,6 +479,7 @@ Cách đọc:
 
 ## Hạn chế
 
+- Bộ realb (`realb/`): xem mục "Dữ liệu thật" ở trên. Tập `test` và tập `fresh` đều đã chạy một lần (06/12/2026), không còn giữ kín; khung câu, từ vựng luật và đáp án dev/test cùng một người viết; đáp án do máy tính từ cạnh model, chưa người duyệt.
 - Bộ chức vụ (`roles/`): khung câu do người viết, chỉ ba cặp quan hệ-thuộc tính, ngày chưa hỗ trợ; tập `test` đã chạy một lần (xem Kết quả đo ở phần trên), không còn là tập giữ kín.
 - Đáp án và nhãn do Claude; chưa người duyệt.
 - Cùng một người (Claude) viết câu hỏi, đáp án và luật. Câu hỏi fresh viết sau khi luật xong nhưng vẫn do người viết luật nghĩ ra, nên vẫn dễ hơn câu của người dùng thật.
