@@ -252,7 +252,7 @@ Cạnh `Person`–`Person` hiện có của `feat/relation`:
 
 - Hai đầu là `{"node_id": …}` của hai node **cùng đứng trong bản ghi bằng chứng**. Đầu quan hệ không ghi `person_id`.
 - Mỗi cặp người (hai `person_id`) chỉ được xét một lần, từ một bản ghi được chọn; cặp có quan hệ ra đúng một cạnh. Cạnh đó là quan hệ giữa hai **người**: đổi đầu qua `membership.jsonl` theo mục 2.10. Cặp đứng chung ở nhiều bản ghi vẫn chỉ có một bằng chứng.
-- `attributes` là `{}` (chưa trích `role`, `start_date`, `end_date`). `method` là `model`; `confidence` là xác suất mô hình trả cho loại quan hệ đã chọn.
+- `attributes` là `{}` (chưa trích `role`, `start_date`, `end_date`; sẽ bổ sung sau, khi luồng node và luồng quan hệ đã chạy thêm một vài loại node và cặp quan hệ khác. Khi đó `start_date` đi vào khóa quan hệ ở mục 2.10 nên khóa có thể đổi). `method` là `model`; `confidence` là xác suất mô hình trả cho loại quan hệ đã chọn.
 - Không có đầu `mention_id`, nên chưa có `mention_map.jsonl`.
 - Quan hệ đối xứng: thứ tự `source`, `target` trong `edges.jsonl` không mang nghĩa.
 

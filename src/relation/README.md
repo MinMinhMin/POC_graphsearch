@@ -42,7 +42,8 @@ Cần `out/nodes.jsonl`, `out/id_map.jsonl`, `out/membership.jsonl` (đã tách 
 - Chấm thử trên mẫu mới 400 cặp bằng Codex rồi đọc lại (vẫn không phải nhãn người): 85–88% cạnh đúng là có quan hệ, 83–84% đúng cả loại và chiều, bắt được 42–51% số cặp có quan hệ. Chi tiết ở `docs/report/relation.md`.
 - Lần chạy toàn bộ ngày 06/12/2026: 7.004 cặp ứng viên, 2.948 qua lọc trên máy, 1.511 qua câu có/không, 1.403 cạnh, 966.100 token (khoảng 0,041 USD). Quy ra 1 triệu node người cùng mật độ cặp: khoảng 0,81 USD.
 - Jev cho điểm hơi khác giữa hai lần hỏi cùng một câu (trên mẫu: lệch trung bình 0,02, lớn nhất 0,11), nên cặp sát ngưỡng có thể đổi kết quả nếu xóa cache.
-- Chưa gán nhãn người; chưa trích `role`, ngày tháng; chưa kiểm ràng buộc trong `ontology/relation_types.yaml`; chưa quét mở để tìm loại quan hệ ngoài 16 loại.
+- `role`, `start_date`, `end_date` (cột `attributes` của cạnh) chưa trích; **sẽ bổ sung sau**, khi luồng node và luồng quan hệ đã chạy thêm một vài loại node và cặp quan hệ khác ngoài Person–Person. Trước đó `attributes` giữ `{}`.
+- Chưa gán nhãn người; chưa kiểm ràng buộc trong `ontology/relation_types.yaml`; chưa quét mở để tìm loại quan hệ ngoài 16 loại.
 
 ## Test
 

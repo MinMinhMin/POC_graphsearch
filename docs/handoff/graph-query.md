@@ -152,7 +152,7 @@ Trong `src/graph/nl.py`, `RELATION_LABELS`, `NOUNS`, `VERBS` mới biết `spous
 ### 5.2. Những thứ dữ liệu này **không** có
 
 - **7 quan hệ ví dụ của `POC.md`** (`works_for`, `owns`, …) có 0 cạnh; không có node `Company`, `Event`, `Project`. Cả 7 kịch bản `supported` (Q01–Q07) dùng chúng: chạy đạt trên `fixtures/`, trả rỗng trên `out/`. Muốn có kịch bản chạy trên dữ liệu thật thì cần viết thêm trên quan hệ giữa người.
-- **Thuộc tính cạnh.** `attributes` rỗng, nên lọc theo chức vụ, vị trí không có gì để lọc. `relative_of` không nói là họ hàng kiểu gì.
+- **Thuộc tính cạnh.** `attributes` rỗng, nên lọc theo chức vụ, vị trí không có gì để lọc. `relative_of` không nói là họ hàng kiểu gì. Bên quan hệ sẽ bổ sung `role`, `start_date`, `end_date` sau, khi luồng node và luồng quan hệ đã chạy thêm một vài loại node và cặp quan hệ khác; code đọc `attributes` nên không giả định nó luôn rỗng.
 - **Thuộc tính tuổi, năm sinh.** Node không có khóa nào như vậy. `attributes` của node người chỉ có `members`.
 - **Tên duy nhất.** 11.577 người dùng chung 4.632 tên. Giữ cách hiện tại (nhiều ứng viên thì để người dùng chọn). Để phân biệt, mỗi phần tử của `attributes.members` có `record.canonical_name`, `record.path`.
 - **Gợi ý gộp.** `suggestions.jsonl` là cặp chưa chắc; đừng gộp.
