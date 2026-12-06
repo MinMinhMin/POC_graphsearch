@@ -42,9 +42,11 @@ def reason_kind(reason):
     return reason.split(":")[0] if reason.startswith(("source", "target")) else reason.split(";")[0]
 
 
-def load_dir(store, input_dir, ontology_dir, reset=False):
+def load_dir(store, input_dir, ontology_dir, reset=False, records="auto"):
     """Nạp một lô (thư mục theo TASK_SPLIT mục 2) vào store.
 
+    records: file bản ghi (branch_B.jsonl) để suy giới tính, năm sinh, câu giới thiệu của người đã gom (derive.py). "auto": dùng
+    <lô>/branch_B.jsonl khi lô có persons.jsonl và file đó; None: giữ thuộc tính suy ra của lần nạp trước (nếu có).
     Trả (graph, cạnh bị loại của lô này, danh sách file đã đọc); graph None khi thư mục không có file nào.
     """
     batch, found = build.read_batch(input_dir)
@@ -54,6 +56,13 @@ def load_dir(store, input_dir, ontology_dir, reset=False):
     if reset:
         store.reset()
     state = build.apply_batch(store.read_state(), batch)
+    if records == "auto":
+        here = Path(input_dir)
+        records = here / "branch_B.jsonl" if (here / "persons.jsonl").exists() and (here / "branch_B.jsonl").exists() else None
+    if records:
+        from src.graph import derive
+        state = build.apply_batch(state, {k: [] for k in build.FILES}, derived=derive.derive_all(state, build.read_jsonl(records)))
+        found.append(f"{Path(records).name} (thuộc tính suy ra của {len(state['derived'])} người)")
     graph, rejected, _ = build.build_graph(state, ontology, build.ontology_version(ontology_dir))
     store.write_state(state)
     store.sync_graph(graph, ontology)
@@ -67,7 +76,7 @@ def load_dir(store, input_dir, ontology_dir, reset=False):
 def cmd_load(args):
     store = open_store(args.backend, args.state)
     try:
-        graph, out_rows, found = load_dir(store, args.input, args.ontology, args.reset)
+        graph, out_rows, found = load_dir(store, args.input, args.ontology, args.reset, args.records or "auto")
     finally:
         store.close()
     if graph is None:
@@ -220,7 +229,8 @@ def cmd_nl(args):
     try:
         # Ontology đi cùng dữ liệu: lấy thư mục ghi lúc nạp, trừ khi chỉ định --ontology.
         ontology = load_ontology(args.ontology or (store.get_meta() or {}).get("ontology_dir") or "ontology")
-        out = engine.answer(args.question, store, ontology, client, args.mode, args.node_id, args.limit)
+        out = engine.answer(args.question, store, ontology, client, args.mode, args.node_id, args.limit,
+                            min_confidence=args.min_confidence, selector=args.selector)
     finally:
         store.close()
     if args.json:
@@ -236,8 +246,10 @@ def cmd_nl(args):
         shown_filters = "".join(
             f"; lọc {edgefilter.label(f['attribute'], plan['chain'][f['step']].lstrip('^'))} \"{f['value']}\" ở bước {f['step'] + 1}"
             for f in plan.get("filters") or [])
+        shown_filters += "".join(f"; lọc {query.NODE_FILTER_ATTRIBUTES[f['attribute']]} \"{f['value']}\" ở bước {f['step'] + 1}"
+                                 for f in plan.get("node_filters") or [])
         print(f"phân tích [{plan['parser']}]: thực thể \"{plan['entity']}\"; chuỗi {steps}{shown_filters}")
-    for note in out["notes"]:
+    for note in out["notes"] + ((plan or {}).get("notes") or []):
         print(f"lưu ý: {note}")
     if out["status"] == "choose":
         for candidate in out["candidates"][:args.limit]:
@@ -263,6 +275,8 @@ def cmd_nl(args):
     for row in result["rows"]:
         extra = f"  [{row['relation']} {'→' if row['direction'] == 'out' else '←'}]" if "relation" in row else \
             f"  ({row['support']} đường)"
+        if row.get("confidence") is not None:
+            extra += f"  tin cậy {row['confidence']:.2f}"
         for attribute, values in (row.get("filter_values") or {}).items():
             extra += f"  {attribute}: {'; '.join(str(v) for v in values)}"
         if result.get("shown"):
@@ -359,11 +373,12 @@ def cmd_nlbench(args):
         nlbench.check_dataset(store, questions)
         ontology = load_ontology(args.ontology or meta.get("ontology_dir") or "ontology")
         report = nlbench.run(questions, store, ontology, client, modes,
-                             progress=lambda m, i, n: print(f"\r{m}: {i}/{n}", end="", file=sys.stderr))
+                             progress=lambda m, i, n: print(f"\r{m}: {i}/{n}", end="", file=sys.stderr),
+                             selector=args.selector)
         print(file=sys.stderr)
     finally:
         store.close()
-    info = {"dataset": meta.get("dataset"), "split": args.split, "commit": git_commit(),
+    info = {"dataset": meta.get("dataset"), "split": args.split, "selector": args.selector, "commit": git_commit(),
             "llm_model": os.environ.get("CLOUD_MODEL") if client else None}
     print(nlbench.render_markdown(report, {k: v for k, v in info.items() if v}))
     if args.save:
@@ -443,6 +458,8 @@ def parser():
     common(load)
     load.add_argument("--in", dest="input", default="out")
     load.add_argument("--reset", action="store_true", help="xóa database trước khi nạp")
+    load.add_argument("--records", help="branch_B.jsonl để suy thuộc tính người đã gom (mặc định: <in>/branch_B.jsonl khi "
+                                        "lô có persons.jsonl)")
     load.set_defaults(func=cmd_load)
     export = sub.add_parser("export")
     common(export)
@@ -473,6 +490,10 @@ def parser():
                      help="auto: LLM nếu đã cấu hình CLOUD_*, lỗi thì dùng luật")
     nlp.add_argument("--node-id", help="chọn node xuất phát khi tên khớp nhiều node")
     nlp.add_argument("--limit", type=int, default=50)
+    nlp.add_argument("--min-confidence", type=float, default=0.5,
+                     help="ẩn kết quả có cạnh dưới ngưỡng độ tin cậy này (mặc định 0,5 là tạm; 0 để xem tất cả)")
+    nlp.add_argument("--selector", choices=("fixed", "semantic", "vir2", "graph_vir2"), default="semantic",
+                     help="bộ chọn ví dụ few-shot cho LLM (mặc định semantic: ngang graph_vir2 trên fresh vòng 3, đơn giản hơn; eval/graph/bench/realb/fresh2-once)")
     nlp.add_argument("--json", action="store_true")
     nlp.set_defaults(func=cmd_nl)
     bench = sub.add_parser("bench", help=cmd_bench.__doc__)
@@ -492,6 +513,8 @@ def parser():
     nlb.add_argument("--split", choices=("all", "dev", "test", "fresh"), default="all",
                      help="dev để chỉnh luật và prompt, test chỉ để chấm; mặc định chạy cả hai")
     nlb.add_argument("--modes", default="rules,llm,auto", help="các chế độ cách nhau bằng dấu phẩy: rules, llm, auto, pick (pick: LLM chọn bước trong danh sách)")
+    nlb.add_argument("--selector", choices=("fixed", "semantic", "vir2", "graph_vir2"), default="semantic",
+                     help="bộ chọn ví dụ few-shot cho nhánh LLM/pick (để chạy ablation: fixed | semantic | vir2 | graph_vir2)")
     nlb.add_argument("--save", metavar="THƯ_MỤC", help="ghi nlbench.json và nlbench.md vào thư mục này")
     nlb.add_argument("--baseline", metavar="FILE", help="nlbench.json cũ: thoát mã 1 nếu câu từng đạt nay không đạt")
     nlb.set_defaults(func=cmd_nlbench)

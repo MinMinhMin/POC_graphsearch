@@ -8,9 +8,9 @@ Mỗi câu chạy engine.answer rồi gán nhãn lỗi (một câu có thể có
   no_plan          câu thuộc phạm vi nhưng không phân tích được (status error), hoặc engine văng lỗi
   wrong_node       chọn nhầm node xuất phát, hoặc không tìm thấy node
   wrong_chain      chuỗi quan hệ khác đáp án (câu "X là ai?" mà không hiểu là hỏi tổng quan cũng vào đây)
-  wrong_filter     chuỗi đúng nhưng bộ lọc theo thuộc tính của cạnh (chức vụ, thành tích, vị trí) khác đáp án: thiếu bộ lọc,
-                   lọc sai giá trị hoặc sai bước, hoặc thêm bộ lọc vào câu không hỏi chức vụ. Câu không ghi `filters` được
-                   hiểu là không có bộ lọc, nên bộ lọc thừa trên mọi câu cũ đều bị tính sai
+  wrong_filter     chuỗi đúng nhưng bộ lọc theo thuộc tính của cạnh (chức vụ, thành tích, vị trí) hoặc của node (giới tính) khác
+                   đáp án: thiếu bộ lọc, lọc sai giá trị hoặc sai bước, hoặc thêm bộ lọc vào câu không hỏi. Câu không ghi
+                   `filters` hay `node_filters` được hiểu là không có bộ lọc đó, nên bộ lọc thừa trên mọi câu cũ đều bị tính sai
   attribute        câu hỏi thuộc tính: trả sai giá trị, không trả dù graph có, hoặc không phải là câu thuộc tính
   extra_results    thừa node so với tập đúng
   missing_results  thiếu node so với tập đúng
@@ -46,7 +46,7 @@ LABEL_TEXT = {
     "no_plan": "Không phân tích được câu hỏi",
     "wrong_node": "Chọn nhầm node / không tìm thấy node",
     "wrong_chain": "Sai chuỗi quan hệ",
-    "wrong_filter": "Sai bộ lọc theo chức vụ / thành tích / vị trí",
+    "wrong_filter": "Sai bộ lọc theo chức vụ / thành tích / vị trí / giới tính",
     "attribute": "Sai câu hỏi thuộc tính",
     "extra_results": "Thừa kết quả",
     "missing_results": "Thiếu kết quả",
@@ -59,12 +59,13 @@ VARIANT_TEXT = {"dau": "Có dấu", "khong_dau": "Không dấu", "alias": "Alias
 
 
 def load_questions(path, split="all", include_rejected=False):
-    """Câu hỏi của một tập (all | dev | test). Nhóm người duyệt chấm Sai (review: rejected) bị bỏ vì đáp án sai."""
+    """Câu hỏi của một tập (all | dev | test). Nhóm người duyệt chấm Sai (review: rejected) bị bỏ vì đáp án sai; câu có `excluded`
+    (lý do, do bộ sinh ghi: ví dụ tên xuất phát không còn duy nhất trên graph mới) cũng bị bỏ."""
     questions = yaml.safe_load(Path(path).read_text(encoding="utf-8")) or []
     if split != "all":
         questions = [q for q in questions if q["split"] == split]
     if not include_rejected:
-        questions = [q for q in questions if q.get("review") != "rejected"]
+        questions = [q for q in questions if q.get("review") != "rejected" and not q.get("excluded")]
     return questions
 
 
@@ -114,6 +115,11 @@ def _names(out_rows, ids):
 def filter_keys(filters):
     """Tập (bước, thuộc tính, khóa chuẩn hóa của giá trị): so hai bộ lọc không phụ thuộc hoa thường, dấu, thứ tự."""
     return {(f["step"], f["attribute"], edgefilter.key(f["value"])) for f in filters or []}
+
+
+def node_filter_keys(node_filters):
+    """Tập (bước, thuộc tính, giá trị) của bộ lọc node (giới tính)."""
+    return {(f["step"], f["attribute"], f["value"]) for f in node_filters or []}
 
 
 def classify(q, out):
@@ -173,8 +179,11 @@ def classify(q, out):
             add("wrong_node", got=start, entity=plan.get("entity"))
         if kind in ("answer", "empty") and chain is not None and chain != q["chain"]:
             add("wrong_chain", got=chain, want=q["chain"])
-        elif kind in ("answer", "empty") and chain is not None and filter_keys(plan.get("filters")) != filter_keys(q.get("filters")):
-            add("wrong_filter", got=plan.get("filters") or [], want=q.get("filters") or [])
+        elif kind in ("answer", "empty") and chain is not None and (
+                filter_keys(plan.get("filters")) != filter_keys(q.get("filters"))
+                or node_filter_keys(plan.get("node_filters")) != node_filter_keys(q.get("node_filters"))):
+            add("wrong_filter", got=plan.get("filters") or [], want=q.get("filters") or [],
+                got_node=plan.get("node_filters") or [], want_node=q.get("node_filters") or [])
         if kind == "overview" and status == "answered" and plan.get("intent") != "overview":
             add("wrong_chain", got=chain, want=[], intent=plan.get("intent"))
         if kind == "attribute" and status in ("answered", "no_info") and start == gold_start:
@@ -202,12 +211,14 @@ def classify(q, out):
     return {"passed": not labels, "labels": labels, "primary": primary, "detail": detail}
 
 
-def run_question(q, store, ontology, client, mode):
+def run_question(q, store, ontology, client, mode, selector="semantic"):
     """Chạy một câu, trả bản ghi kết quả (đã gồm nhãn). Lỗi bất ngờ của engine tính là no_plan, không dừng cả lượt."""
     hits_before = getattr(client, "hits", 0)
     used_before = hits_before + getattr(client, "calls", 0)
     try:
-        out = engine.answer(q["question"], store, ontology, client, mode)
+        # limit riêng của câu (nếu có): hub của mockb sau khi dọn trùng không còn vượt 50, nên câu kiểm việc báo "bị cắt" đặt giới hạn thấp hơn
+        out = engine.answer(q["question"], store, ontology, client, mode, limit=q.get("limit") or engine.DEFAULT_LIMIT,
+                            min_confidence=q.get("min_confidence", engine.DEFAULT_MIN_CONFIDENCE), selector=selector)
         crash = None
     except Exception as error:  # noqa: BLE001 - một câu văng lỗi không được làm mất cả báo cáo
         out, crash = {"status": "crash", "plan": None, "error": f"{type(error).__name__}: {error}"}, str(error)
@@ -228,10 +239,10 @@ def run_question(q, store, ontology, client, mode):
     }
 
 
-def run_mode(questions, store, ontology, client, mode, progress=None):
+def run_mode(questions, store, ontology, client, mode, progress=None, selector="semantic"):
     results = []
     for i, q in enumerate(questions):
-        results.append(run_question(q, store, ontology, client if mode != "rules" else None, mode))
+        results.append(run_question(q, store, ontology, client if mode != "rules" else None, mode, selector=selector))
         if progress:
             progress(mode, i + 1, len(questions))
     return results
@@ -288,7 +299,7 @@ def regressions(report, baseline):
     return out
 
 
-def run(questions, store, ontology, client=None, modes=DEFAULT_MODES, progress=None):
+def run(questions, store, ontology, client=None, modes=DEFAULT_MODES, progress=None, selector="semantic"):
     """Báo cáo đầy đủ: {"modes": {mode: {"summary", "results"}}, "skipped": [...]}. Thiếu LLM thì bỏ mọi chế độ trừ rules."""
     cached = CachedClient(client) if client is not None else None
     report, skipped = {"modes": {}, "skipped": []}, []
@@ -296,7 +307,7 @@ def run(questions, store, ontology, client=None, modes=DEFAULT_MODES, progress=N
         if mode != "rules" and cached is None:
             skipped.append(mode)
             continue
-        results = run_mode(questions, store, ontology, cached, mode, progress)
+        results = run_mode(questions, store, ontology, cached, mode, progress, selector=selector)
         report["modes"][mode] = {"summary": summarize(results, mode), "results": results}
     report["skipped"] = skipped
     report["llm_calls"] = cached.calls if cached else 0

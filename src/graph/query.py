@@ -17,6 +17,10 @@ Bộ lọc theo thuộc tính của cạnh (chức vụ, thành tích, vị trí
 filters = [{"step": 0, "attribute": "role", "value": "chủ tịch"}]. Cypher đặt điều kiện lên relationships(p)[step], giá trị lọc
 là tham số ($role_0), và trả thêm các giá trị thật có trên cạnh để người dùng thấy vì sao một node được chọn.
 
+Bộ lọc theo thuộc tính của NODE (giới tính: "mẹ của X" là ^parent_of kèm gender = nữ ở node cuối bước) gắn vào node đạt tới sau một bước:
+node_filters = [{"step": 0, "attribute": "gender", "value": "nữ"}]. Node không có thuộc tính đó thì không khớp (không đoán).
+Ngưỡng độ tin cậy min_confidence: mọi cạnh trên đường đi phải có max_confidence từ ngưỡng trở lên (cạnh không ghi độ tin cậy tính là 1).
+
 Có hai cách chạy cùng một chuỗi: Cypher trên database, và duyệt thẳng graph.json bằng Python.
 Hai kết quả phải trùng nhau; Python là bản đối chiếu độc lập với database.
 """
@@ -26,7 +30,7 @@ import statistics
 import time
 from collections import defaultdict
 
-from src.graph import edgefilter
+from src.graph import edgefilter, profile, semantic
 from src.graph.store import identifier
 
 NODE_ID_PARAM = "node_id"
@@ -40,7 +44,7 @@ def _step_types(ontology, name, reverse):
     """(loại node ở đầu bước, loại node ở cuối bước) theo chiều đi."""
     relation = ontology.relations[name]
     source, target = set(relation["source"]["types"]), set(relation["target"]["types"])
-    if relation.get("symmetric"):
+    if semantic.is_symmetric(name, ontology):
         return source | target, source | target
     return (target, source) if reverse else (source, target)
 
@@ -125,7 +129,7 @@ def chain_pattern(chain, ontology):
     for i, (reverse, name) in enumerate(parse_chain(chain)):
         relation = identifier(name)
         end = node(i + 1, "t" if i == len(chain) - 1 else "")
-        if ontology.relations[name].get("symmetric"):
+        if semantic.is_symmetric(name, ontology):  # đối xứng, hoặc hỏi cả hai chiều (semantic layer)
             pattern += f"-[:{relation}]-{end}"
         elif reverse:
             pattern += f"<-[:{relation}]-{end}"
@@ -145,7 +149,7 @@ def distinct_conditions(chain, ontology):
         for i in range(j):
             if steps[i][1] != steps[j][1]:
                 continue
-            symmetric = ontology.relations[steps[j][1]].get("symmetric")
+            symmetric = semantic.is_symmetric(steps[j][1], ontology)
             # Hai đầu chuỗi đi ngược chiều nhau trên cùng quan hệ: trùng bộ ba chỉ khi t = s, đã loại bởi t <> s.
             if not symmetric and (i, j) == (0, len(steps) - 1) and steps[i][0] != steps[j][0]:
                 continue
@@ -205,9 +209,55 @@ def filter_value_columns(filters):
              f"collect(DISTINCT relationships(p)[{f['step']}].attr_{f['attribute']})") for f in filters or []]
 
 
-def _where(key, chain, ontology, filters=None):
+NODE_FILTER_ATTRIBUTES = {"gender": "giới tính"}
+NODE_FILTER_VALUES = {"gender": ("nam", "nữ")}
+
+
+def check_node_filters(chain, node_filters):
+    """Lỗi (chuỗi) nếu bộ lọc node không áp được vào chuỗi, None nếu dùng được."""
+    seen = set()
+    for f in node_filters or []:
+        step, attribute, value = f.get("step"), f.get("attribute"), f.get("value")
+        if isinstance(step, bool) or not isinstance(step, int) or not 0 <= step < len(chain):
+            return f"bộ lọc node nhắm vào bước {step!r} nhưng chuỗi chỉ có {len(chain)} bước"
+        if attribute not in NODE_FILTER_ATTRIBUTES:
+            return f"không lọc node theo {attribute!r}; lọc được: {', '.join(NODE_FILTER_ATTRIBUTES)}"
+        if value not in NODE_FILTER_VALUES[attribute]:
+            return f"giá trị {attribute} phải là một trong {', '.join(NODE_FILTER_VALUES[attribute])}, không phải {value!r}"
+        if (step, attribute) in seen:
+            return f"bước {step + 1} bị lọc {attribute} hai lần"
+        seen.add((step, attribute))
+    return None
+
+
+def node_filter_params(node_filters):
+    """Tham số của bộ lọc node: {"gender_0": "nữ"}."""
+    return {f"{f['attribute']}_{f['step']}": f["value"] for f in node_filters or []}
+
+
+def node_filter_conditions(node_filters):
+    """Điều kiện WHERE (trên đường p): node đạt tới sau bước `step` là nodes(p)[step + 1]."""
+    return [f"nodes(p)[{f['step'] + 1}].{f['attribute']} = ${f['attribute']}_{f['step']}" for f in node_filters or []]
+
+
+def confidence_condition():
+    """Mọi cạnh trên đường đi đủ độ tin cậy; tham số $min_confidence."""
+    return "ALL(r IN relationships(p) WHERE coalesce(r.max_confidence, 1.0) >= $min_confidence)"
+
+
+def confidence_params(min_confidence):
+    return {"min_confidence": float(min_confidence)} if min_confidence else {}
+
+
+# Độ tin cậy của một kết quả = tốt nhất trong các đường tới nó, mỗi đường lấy cạnh yếu nhất.
+CONFIDENCE_COLUMN = ("max(reduce(c = 1.0, r IN relationships(p) | "
+                     "CASE WHEN coalesce(r.max_confidence, 1.0) < c THEN coalesce(r.max_confidence, 1.0) ELSE c END))")
+
+
+def _where(key, chain, ontology, filters=None, node_filters=None, min_confidence=0):
     return " AND ".join([_start_condition(key), "t <> s", *distinct_conditions(chain, ontology),
-                         *filter_conditions(filters)])
+                         *filter_conditions(filters), *node_filter_conditions(node_filters),
+                         *([confidence_condition()] if min_confidence else [])])
 
 
 def _start_condition(key):
@@ -216,43 +266,66 @@ def _start_condition(key):
             else f"(s.name = ${anchor} OR ${anchor} IN s.aliases)")
 
 
-def _match(chain, ontology, with_path, filters=None):
+def _match(chain, ontology, with_path, filters=None, node_filters=None, min_confidence=0):
     """'MATCH ' + mẫu; gắn đường p khi cần (để trả về đường đi, hoặc để điều kiện trên p)."""
-    path = "p = " if with_path or distinct_conditions(chain, ontology) or filters else ""
+    path = "p = " if (with_path or distinct_conditions(chain, ontology) or filters or node_filters
+                      or min_confidence) else ""
     return f"MATCH {path}{chain_pattern(chain, ontology)}"
 
 
-def chain_to_cypher(chain, params, ontology, filters=None):
-    error = check_filters(chain, filters, ontology)
+def chain_to_cypher(chain, params, ontology, filters=None, node_filters=None, min_confidence=0):
+    error = check_filters(chain, filters, ontology) or check_node_filters(chain, node_filters)
     if error:
         raise ValueError(error)
     key, _ = _anchor(params)
-    return (f"{_match(chain, ontology, False, filters)}\n"
-            f"WHERE {_where(key, chain, ontology, filters)}\n"
+    return (f"{_match(chain, ontology, False, filters, node_filters, min_confidence)}\n"
+            f"WHERE {_where(key, chain, ontology, filters, node_filters, min_confidence)}\n"
             "RETURN DISTINCT t.node_id AS node_id, t.name AS name ORDER BY name, node_id")
 
 
-def chain_to_path_cypher(chain, params, ontology, filters=None, with_attributes=False):
+def chain_to_path_cypher(chain, params, ontology, filters=None, with_attributes=False, node_filters=None, min_confidence=0):
     """Cùng đường đi với chain_to_cypher, nhưng trả thêm số đường dẫn tới mỗi kết quả và vài đường để vẽ.
 
     with_attributes: thêm cột attributes_json của node kết quả, cho câu hỏi hiển thị thuộc tính của chúng ("tuổi của chủ tịch X").
 
-    Tham số thêm: $limit (số kết quả), $paths (số đường giữ lại cho mỗi kết quả), và $<thuộc tính>_<bước> cho mỗi bộ lọc
-    (filter_params). Có bộ lọc thì mỗi dòng có thêm cột <thuộc tính>_<bước>_values: giá trị thật trên cạnh đã chọn.
+    Tham số thêm: $limit (số kết quả), $paths (số đường giữ lại cho mỗi kết quả), $<thuộc tính>_<bước> cho mỗi bộ lọc
+    (filter_params, node_filter_params), $min_confidence (confidence_params). Có bộ lọc thì mỗi dòng có thêm cột <thuộc tính>_<bước>_values: giá trị thật trên cạnh đã chọn.
     """
-    error = check_filters(chain, filters, ontology)
+    error = check_filters(chain, filters, ontology) or check_node_filters(chain, node_filters)
     if error:
         raise ValueError(error)
     key, _ = _anchor(params)
     columns = filter_value_columns(filters)
-    return (f"{_match(chain, ontology, True, filters)}\n"
-            f"WHERE {_where(key, chain, ontology, filters)}\n"
-            f"WITH t, collect(p) AS ps{''.join(f', {expr} AS {alias}' for alias, expr in columns)}\n"
+    return (f"{_match(chain, ontology, True, filters, node_filters, min_confidence)}\n"
+            f"WHERE {_where(key, chain, ontology, filters, node_filters, min_confidence)}\n"
+            f"WITH t, collect(p) AS ps, {CONFIDENCE_COLUMN} AS confidence"
+            f"{''.join(f', {expr} AS {alias}' for alias, expr in columns)}\n"
             "RETURN t.node_id AS node_id, t.name AS name, t.node_type AS node_type,\n"
-            f"       size(ps) AS support, ps[..$paths] AS paths{''.join(f', {alias}' for alias, _ in columns)}"
-            f"{', t.attributes_json AS attributes_json' if with_attributes else ''}\n"
+            f"       size(ps) AS support, confidence, ps[..$paths] AS paths{''.join(f', {alias}' for alias, _ in columns)}"
+            f"{', coalesce(t.profile_json, t.attributes_json) AS attributes_json' if with_attributes else ''}\n"
             "ORDER BY name, node_id\n"
             "LIMIT $limit")
+
+
+def chain_to_count_cypher(chain, params, ontology, filters=None, node_filters=None, min_confidence=0):
+    """Đếm kết quả theo từng lớp ẩn: n_all (không ngưỡng, không lọc node), n_conf (qua ngưỡng), n_kept (qua cả lọc node),
+    n_unknown (qua ngưỡng, bị lọc node loại vì node chưa có thuộc tính: giới tính chưa rõ). Cùng tham số với chain_to_path_cypher."""
+    error = check_filters(chain, filters, ontology) or check_node_filters(chain, node_filters)
+    if error:
+        raise ValueError(error)
+    key, _ = _anchor(params)
+    where = " AND ".join([_start_condition(key), "t <> s", *distinct_conditions(chain, ontology), *filter_conditions(filters)])
+    node_ok = " AND ".join(node_filter_conditions(node_filters)) or "true"
+    unknown = " OR ".join(f"nodes(p)[{f['step'] + 1}].{f['attribute']} IS NULL" for f in node_filters or []) or "false"
+    conf_ok = confidence_condition() if min_confidence else "true"
+    # node chưa có thuộc tính thì phép so sánh cho null, không phải false: coalesce, không thì NOT null vẫn là null và "chưa rõ" không được đếm
+    return (f"MATCH p = {chain_pattern(chain, ontology)}\n"
+            f"WHERE {where}\n"
+            f"WITH t, ({conf_ok}) AS conf_ok, coalesce({node_ok}, false) AS node_ok, ({unknown}) AS unknown\n"
+            "RETURN count(DISTINCT t) AS n_all,\n"
+            "       count(DISTINCT CASE WHEN conf_ok THEN t END) AS n_conf,\n"
+            "       count(DISTINCT CASE WHEN conf_ok AND node_ok THEN t END) AS n_kept,\n"
+            "       count(DISTINCT CASE WHEN conf_ok AND NOT node_ok AND unknown THEN t END) AS n_unknown")
 
 
 def adjacency(graph):
@@ -264,16 +337,17 @@ def adjacency(graph):
     return out, inn
 
 
-def traverse(graph, chain, params, ontology, index=None, filters=None):
+def traverse(graph, chain, params, ontology, index=None, filters=None, node_filters=None, min_confidence=0):
     """Cùng ngữ nghĩa với Cypher ở trên: một đường không đi hai lần qua cùng một bộ (loại, nguồn, đích).
 
     Trả [{"node_id", "name"}] sắp theo (name, node_id). index: kết quả adjacency(graph) để dùng lại. filters: như Cypher,
     cạnh ở bước bị lọc phải khớp; hai cạnh song song giữa cùng hai node thì chỉ cần một cạnh khớp.
     """
-    error = check_filters(chain, filters, ontology)
+    error = check_filters(chain, filters, ontology) or check_node_filters(chain, node_filters)
     if error:
         raise ValueError(error)
     wanted = {f["step"]: (f["attribute"], edgefilter.key(f["value"])) for f in filters or []}
+    wanted_node = {f["step"]: (f["attribute"], f["value"]) for f in node_filters or []}
     key, value = _anchor(params)
     types = [set(t) for t in position_types(chain, ontology)]
     nodes = {n["node_id"]: n for n in graph["nodes"]}
@@ -289,17 +363,22 @@ def traverse(graph, chain, params, ontology, index=None, filters=None):
             found.add(node_id)
             return
         reverse, name = steps[depth]
-        if ontology.relations[name].get("symmetric"):
+        if semantic.is_symmetric(name, ontology):
             options = out[name, node_id] + inn[name, node_id]
         else:
             options = (inn if reverse else out)[name, node_id]
         for edge, end in options:
             if depth in wanted and not edgefilter.edge_matches(graph["relationships"][edge]["attributes"], *wanted[depth]):
                 continue
-            if ontology.relations[name].get("symmetric"):
+            if ontology.relations[name].get("symmetric"):  # danh tính cạnh theo cách lưu (ontology), không theo cách hỏi
                 ident = (name, *sorted((node_id, end)))
             else:
                 ident = (name, end, node_id) if reverse else (name, node_id, end)
+            if min_confidence and max((p["confidence"] for p in graph["relationships"][edge]["provenance"]),
+                                      default=1.0) < min_confidence:
+                continue
+            if depth in wanted_node and profile.view(nodes[end]["attributes"]).get(wanted_node[depth][0]) != wanted_node[depth][1]:
+                continue
             if ident not in used and nodes[end]["node_type"] in types[depth + 1]:
                 walk(end, depth + 1, used | {ident})
 

@@ -104,7 +104,7 @@ class GeneratedQueriesTest(unittest.TestCase):
         self.assertIn(r"(s.name = 'O\'Hara' OR 'O\'Hara' IN s.aliases)", out)
 
     def test_neighbourhood_query(self):
-        out = query.inline_params(engine.NEIGHBOURHOOD_CYPHER, {"node_id": "n-9", "limit": 50})
+        out = query.inline_params(engine.NEIGHBOURHOOD_CYPHER, {"node_id": "n-9", "limit": 50, "min_confidence": 0.5})
         self.assertIn("{node_id: 'n-9'}", out)
         self.assertTrue(out.endswith("LIMIT 50"))
         self.assertNotIn("$", out)

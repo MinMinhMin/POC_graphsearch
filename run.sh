@@ -4,11 +4,13 @@
 # docker-compose 1.x không nói chuyện được với socket của Podman, còn `docker compose` v2 thì cần cài thêm.
 #
 #   ./run.sh neo4j                 bật Neo4j (tạo container nếu chưa có), chờ tới khi nhận kết nối
-#   ./run.sh load [bộ] [--reset]   nạp dữ liệu eval/graph/<bộ> vào Neo4j; bộ mặc định: mockb (silver, mockb, ...)
+#   ./run.sh load [bộ] [--reset]   nạp dữ liệu vào Neo4j. Bộ mặc định: data (dữ liệu thật theo contract: data/ + ontology/ chung, người đã
+#                                  gom, có suy giới tính/năm sinh từ data/branch_B.jsonl). Bộ khác: eval/graph/<bộ> (realb: bản chuyển đổi cũ
+#                                  của data thật; silver, mockb: bộ mock để hồi quy). Đổi bộ thì thêm --reset.
 #   ./run.sh ui                    mở giao diện Streamlit ở cửa sổ này (http://127.0.0.1:8501), Ctrl+C để dừng
 #   ./run.sh ui-bg                 như trên nhưng chạy nền, log ở out/streamlit.log
 #   ./run.sh ui-stop               dừng giao diện chạy nền
-#   ./run.sh all                   neo4j, nạp mockb nếu database rỗng, rồi ui-bg
+#   ./run.sh all                   neo4j, nạp data nếu database rỗng, rồi ui-bg
 #   ./run.sh status                Neo4j và giao diện đang chạy hay không
 #   ./run.sh logs [số dòng]        log của Neo4j
 #   ./run.sh stop                  dừng Neo4j (dữ liệu giữ trong volume)
@@ -99,10 +101,23 @@ cmd_neo4j() {
 }
 
 cmd_load() {
-  local set="${1:-mockb}"
+  local set="${1:-data}"
   [ "$#" -gt 0 ] && shift
+  if [ "$set" = data ]; then
+    for f in nodes id_map edges membership persons branch_B; do
+      [ -f "data/$f.jsonl" ] || { echo "thiếu data/$f.jsonl (dữ liệu thật gửi tay, xem docs/handoff/graph-query.md mục 2)" >&2; exit 1; }
+    done
+    "$PY" -m src.graph load --in data --ontology ontology "$@"
+    return
+  fi
   local dir="eval/graph/$set"
   if [ ! -d "$dir" ]; then echo "không có thư mục $dir (các bộ có sẵn: $(ls eval/graph | grep -v bench | tr '\n' ' '))" >&2; exit 1; fi
+  # realb: file *.jsonl không nằm trong git (sinh lại được từ data/, cũng gitignore); chưa có thì dựng trước khi nạp
+  if [ "$set" = realb ] && [ ! -f "$dir/nodes.jsonl" ]; then
+    if [ ! -f data/edges.jsonl ]; then echo "chưa có $dir/nodes.jsonl và cũng không có data/ để dựng (cần data/edges.jsonl, nodes, id_map, persons, membership, branch_B)" >&2; exit 1; fi
+    echo "dựng realb từ data/"
+    "$PY" "$dir/make_realb.py"
+  fi
   "$PY" -m src.graph load --in "$dir" --ontology "$dir" "$@"
 }
 
@@ -131,7 +146,7 @@ cmd_all() {
   cmd_neo4j
   local count
   count="$("$PY" -c "from src.graph.store import Neo4jStore; print(Neo4jStore().read('MATCH (n:Entity) RETURN count(n) AS n')[0]['n'])")"
-  if [ "$count" = 0 ]; then echo "database rỗng: nạp mockb"; cmd_load mockb; else echo "database đã có $count node, giữ nguyên"; fi
+  if [ "$count" = 0 ]; then echo "database rỗng: nạp data"; cmd_load data; else echo "database đã có $count node, giữ nguyên"; fi
   cmd_ui_bg
 }
 

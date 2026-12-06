@@ -26,7 +26,9 @@ from src.graph.store import Neo4jStore  # noqa: E402
 from src.ui import graph_view  # noqa: E402
 
 DATASETS = {
-    "Bộ mockb: 898 node dựng từ branch_B, cạnh do luật trích": ("eval/graph/mockb", "eval/graph/mockb"),
+    "Dữ liệu thật theo contract (data/, ontology chung): người đã gom, cạnh do model trích": ("data", "ontology"),
+    "Bộ realb (bản chuyển đổi cũ của data thật)": ("eval/graph/realb", "eval/graph/realb"),
+    "Bộ mockb (mock, để hồi quy): 705 node dựng từ branch_B, cạnh do luật trích": ("eval/graph/mockb", "eval/graph/mockb"),
     "Bộ silver: 123 bản ghi branch_B, nhãn do Claude gán": ("eval/graph/silver", "eval/graph/silver"),
     "Fixtures: ví dụ POC, 12 node": ("fixtures", "fixtures"),
     "Fixtures, lô cập nhật (nạp sau fixtures)": ("fixtures/update", "fixtures"),
@@ -188,6 +190,9 @@ with st.sidebar:
     else:
         st.caption("LLM chưa cấu hình (thiếu " + ", ".join(llm_missing) + " trong .env). Đang dùng luật.")
     limit = st.slider("Số kết quả tối đa", 10, 200, 50, step=10)
+    min_confidence = st.slider("Độ tin cậy tối thiểu của cạnh", 0.0, 1.0, engine.DEFAULT_MIN_CONFIDENCE, step=0.05,
+                               help="Cạnh do model trích có độ tin cậy 0,2 đến 1,0; cạnh dưới ngưỡng bị ẩn và được đếm trong ghi chú. "
+                                    "0 để xem tất cả. Mặc định 0,5 là tạm, chưa chốt bằng mẫu có người chấm.")
 
 ontology_dir = (meta or {}).get("ontology_dir") or "ontology"
 dataset_dir = (meta or {}).get("dataset") or ""
@@ -207,7 +212,11 @@ def filter_chip(f, step):
     return f'{edgefilter.label(f["attribute"], relation)}: {f["value"]}'
 
 
-def route_html(start, chain, types, n_results, filters=None):
+def node_filter_chip(f):
+    return f'{query.NODE_FILTER_ATTRIBUTES[f["attribute"]]}: {f["value"]}'
+
+
+def route_html(start, chain, types, n_results, filters=None, node_filters=None):
     parts = [f'<div class="route"><div class="stop start"><span class="pin"></span>'
              f'<span class="name">{html.escape(start["name"])}</span>'
              f'<span class="kind">{html.escape(start["node_type"])}</span></div>']
@@ -218,6 +227,8 @@ def route_html(start, chain, types, n_results, filters=None):
                      f'<code>{html.escape(step)}</code>'
                      + "".join(f'<span class="filter">{html.escape(filter_chip(f, step))}</span>'
                                for f in filters or [] if f["step"] == i)
+                     + "".join(f'<span class="filter">{html.escape(node_filter_chip(f))}</span>'
+                               for f in node_filters or [] if f["step"] == i)
                      + '</div>')
         last = i == len(chain) - 1
         kinds = ", ".join(types[i + 1])
@@ -311,7 +322,8 @@ def show_cypher(cypher, params, start=None):
 
 def run_question(question, node_id=None):
     with st.spinner("Đang phân tích và truy vấn Neo4j…"):
-        st.session_state["answer"] = engine.answer(question, store, ontology, client, mode, node_id, limit)
+        st.session_state["answer"] = engine.answer(question, store, ontology, client, mode, node_id, limit,
+                                                   min_confidence=min_confidence)
     st.session_state["question"] = question
 
 
@@ -319,7 +331,7 @@ def describe(candidate):
     near = "; ".join(f"{n['relation']} {'→' if n['direction'] == 'out' else '←'} {n['name']}"
                      for n in candidate.get("neighbours") or [])
     return f"{candidate['name']}   |   {candidate['node_type']}, {candidate['n_relations']} quan hệ" + \
-        (f"   |   {near}" if near else "")
+        (f"   |   {candidate['about']}" if candidate.get("about") else "") + (f"   |   {near}" if near else "")
 
 
 TIMING_PARTS = (("parse_ms", "Phân tích câu hỏi", "#3B5B92"), ("resolve_ms", "Tìm node", "#D99A1E"),
@@ -390,8 +402,8 @@ def show_answer(out):
         st.markdown(f"**{html.escape(start['name'])}**: {html.escape(attribute['label'])} "
                     f"**{html.escape(str(attribute['value']))}**")
     elif plan["chain"]:
-        st.markdown(route_html(start, plan["chain"], result["types"], len(result["rows"]), plan.get("filters")),
-                    unsafe_allow_html=True)
+        st.markdown(route_html(start, plan["chain"], result["types"], len(result["rows"]), plan.get("filters"),
+                               plan.get("node_filters")), unsafe_allow_html=True)
     else:
         st.markdown(f"**{html.escape(start['name'])}** không kèm quan hệ nào trong câu hỏi: hiển thị các quan hệ "
                     "trực tiếp quanh node này.")
@@ -419,6 +431,7 @@ def show_answer(out):
             rows = [{"Tên": r["name"], "Loại": r["node_type"],
                      **({"Số đường": r["support"]} if "support" in r else
                         {"Quan hệ": f"{r['relation']} {'→' if r['direction'] == 'out' else '←'}"}),
+                     **({"Độ tin cậy": f"{r['confidence']:.2f}"} if r.get("confidence") is not None else {}),
                      **filter_cells(r, result.get("filters"), plan["chain"]), **shown_cell(r, result.get("shown"))}
                     for r in result["rows"]]
             st.dataframe(rows, hide_index=True, width="stretch")
@@ -490,7 +503,8 @@ with ask_tab:
     with st.form("ask", border=False):
         cols = st.columns([6, 1])
         question = cols[0].text_input("Câu hỏi", value=st.session_state.get("question", ""),
-                                      placeholder="Ví dụ: Ai từng thi đấu cho Hoàng Anh Gia Lai?",
+                                      placeholder=("Ví dụ: Con trai của Quang Trung là ai?" if dataset_dir.endswith(("realb", "data"))
+                                                   else "Ví dụ: Ai từng thi đấu cho Hoàng Anh Gia Lai?"),
                                       label_visibility="collapsed")
         submitted = cols[1].form_submit_button("Hỏi", type="primary", width="stretch")
     if examples:
@@ -535,7 +549,9 @@ with explore_tab:
         else:
             options = {c["node_id"]: c for c in found}
             node_id = st.selectbox("Node", list(options), format_func=lambda i: describe(options[i]))
-            result = engine.neighbourhood(store, node_id, limit)
+            result = engine.neighbourhood(store, node_id, limit, min_confidence)
+            if result["hidden_edges"]:
+                st.info(f"{result['hidden_edges']} quan hệ bị ẩn vì độ tin cậy dưới {min_confidence:g}; hạ ngưỡng ở thanh bên để xem.")
             left, right = st.columns([3, 2], gap="large")
             with left:
                 show_graph(result["graph"], node_id, [])
@@ -543,7 +559,9 @@ with explore_tab:
                 st.markdown(f"#### {len(result['rows'])} quan hệ trực tiếp")
                 if result["rows"]:
                     st.dataframe([{"Quan hệ": f"{r['relation']} {'→' if r['direction'] == 'out' else '←'}",
-                                   "Node": r["name"], "Loại": r["node_type"]} for r in result["rows"]],
+                                   "Node": r["name"], "Loại": r["node_type"],
+                                   **({"Độ tin cậy": f"{r['confidence']:.2f}"} if r.get("confidence") is not None else {})}
+                                  for r in result["rows"]],
                                  hide_index=True, width="stretch")
             st.markdown("#### Cypher đã chạy trên Neo4j")
             show_cypher(result["cypher"], result["params"], options[node_id])

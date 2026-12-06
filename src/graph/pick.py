@@ -13,25 +13,15 @@ LLM chọn các nhãn theo thứ tự đi từ thực thể xuất phát, rồi 
   - chuỗi phải kết thúc ở loại node mà chính LLM nói câu hỏi đang hỏi (answer_type): chọn nhầm chiều thường đổi
     loại kết quả ("người" thành "công ty"), nên sai này bị bắt và LLM được báo để sửa một lần.
 
-Danh sách bước và ví dụ trong prompt sinh từ ontology; chỉ nhãn danh từ ở STEP_NOUNS là viết tay, mỗi quan hệ một
+Danh sách bước và ví dụ trong prompt sinh từ ontology; chỉ nhãn danh từ ở STEP_NOUNS (lexicon.yaml) là viết tay, mỗi quan hệ một
 dòng (quan hệ mới chưa có dòng thì dùng RELATION_LABELS). Không có cụm từ nào của câu hỏi nằm trong code.
 """
-from src.graph import edgefilter, nl, query
+import json
 
-# (kết quả của bước đi xuôi, kết quả của bước đi ngược) cho từng quan hệ.
-STEP_NOUNS = {
-    "works_for": ("nơi làm việc", "người làm việc ở đó"),
-    "owns": ("công ty hoặc tổ chức sở hữu", "chủ sở hữu"),
-    "participates_in": ("sự kiện đã tham gia", "người tham gia sự kiện đó"),
-    "subsidiary_of": ("công ty mẹ", "công ty con"),
-    "develops": ("dự án phát triển", "công ty phát triển dự án đó"),
-    "organizes": ("sự kiện tổ chức", "đơn vị tổ chức sự kiện đó"),
-    "hosts": ("sự kiện diễn ra trong dự án", "dự án chứa sự kiện đó"),
-    "spouse_of": ("vợ hoặc chồng", "vợ hoặc chồng"),
-    "plays_for": ("đội hoặc câu lạc bộ thi đấu", "cầu thủ của đội đó"),
-    "studied_at": ("trường đã học", "người từng học ở trường đó"),
-    "part_of": ("tổ chức mà trường thuộc về", "trường thuộc tổ chức đó"),
-}
+from src.graph import edgefilter, nl, query, semantic, vir2
+
+# (kết quả của bước đi xuôi, kết quả của bước đi ngược) cho từng quan hệ. Nguồn: src/graph/lexicon.yaml (relations.*.step).
+STEP_NOUNS = semantic.STEP_NOUNS
 
 SYSTEM = """Bạn chuyển câu hỏi tiếng Việt thành đường đi trên knowledge graph. Không viết Cypher.
 Graph có các node (người, công ty, tổ chức, trường, sự kiện...) nối với nhau. Câu hỏi bắt đầu từ MỘT thực thể có tên riêng
@@ -46,6 +36,7 @@ Trả về một object JSON, các trường theo đúng thứ tự này:
  "steps": ["<mã bước>", ...],
  "answer_type": "<loại node mà câu hỏi đang hỏi, đúng tên loại trong danh sách; null nếu không phải câu quan hệ>",
  "filter": null | {"attribute": "role" | "position", "value": "<cụm chức vụ, thành tích hoặc vị trí, chép đúng như trong câu>"},
+ "gender": null | [{"step": <số bước đếm từ 1>, "value": "nam" | "nữ"}],
  "attribute": "<thuộc tính được hỏi: với intent attribute là của thực thể; với intent relation là thuộc tính cần hiện cho mỗi kết quả (\"tuổi của chủ tịch X\" -> \"age\"); không hỏi thì null>",
  "explanation": "<một câu ngắn>"}
 
@@ -69,7 +60,13 @@ Cách chọn bước:
 7. Bước có ghi "lọc theo role/position" mang thuộc tính trên từng cạnh. Câu hỏi giới hạn theo chức vụ ("chủ tịch", "giám đốc"),
    thành tích ("huy chương vàng") hoặc vị trí ("thủ môn") thì chọn bước đi tới người đó rồi đặt filter; KHÔNG biến chức vụ thành
    bước khác (chủ tịch của công ty là bước "người làm việc ở đó" kèm role "chủ tịch", không phải "chủ sở hữu"). value chép đúng
-   cụm trong câu, không thêm "tập đoàn", "công ty". Không có giới hạn như vậy thì filter là null."""
+   cụm trong câu, không thêm "tập đoàn", "công ty". Không có giới hạn như vậy thì filter là null.
+8. Giới tính: node người có thể mang giới tính "nam" hoặc "nữ". Câu hỏi nói rõ giới tính của người cần tìm (con trai, con gái, vợ, chồng,
+   mẹ, cha, bạn gái, anh trai, chị gái...) thì chọn bước có chiều đúng rồi đặt gender, step là bước cho ra người đó (ông nội: hai bước
+   "cha" liên tiếp, cả hai "nam"; bà ngoại: hai bước "cha hoặc mẹ", cả hai "nữ"). "X là con trai của ai?" hỏi CHA MẸ của X: giới tính của X
+   là điều đã biết, KHÔNG đặt gender. Không nêu giới tính thì gender là null.
+   Mọi từ chỉ người có giới tính đều phải đặt gender, kể cả cha, bố, mẹ, má, anh, chị, em ruột (cha/bố/anh/em trai "nam"; mẹ/má/chị/em gái
+   "nữ"): "cha của X" là bước "cha hoặc mẹ" KÈM gender nam, không phải bước trần."""
 
 
 def _labels(name, ontology):
@@ -93,7 +90,7 @@ def vocabulary(ontology):
         source, target = list(rel["source"]["types"]), list(rel["target"]["types"])
         n += 1
         steps.append({"id": f"S{n}", "step": name, "label": forward, "src": source, "dst": target})
-        if not rel.get("symmetric"):
+        if not semantic.is_symmetric(name, ontology):
             n += 1
             steps.append({"id": f"S{n}", "step": "^" + name, "label": backward, "src": target, "dst": source})
     return steps
@@ -123,7 +120,7 @@ def vocabulary_prompt(ontology, hints=None):
     by_step = {v["step"]: v for v in vocab}
     shots = []
 
-    def shot(question, entity, entity_type, steps, answer_type, why, filter_value=None, attribute=None):
+    def shot(question, entity, entity_type, steps, answer_type, why, filter_value=None, attribute=None, genders=None):
         if all(s in by_step for s in steps):
             reading = " → ".join(by_step[s]["label"] for s in steps)
             ids = ", ".join(f'"{by_step[s]["id"]}"' for s in steps)
@@ -132,6 +129,8 @@ def vocabulary_prompt(ontology, hints=None):
                 relation_attribute = edgefilter.relation_attributes(steps[-1].lstrip("^"), ontology)[0]
                 where = f'"filter": {{"attribute": "{relation_attribute}", "value": "{filter_value}"}}, '
             shown = f'"attribute": "{attribute}", ' if attribute else ""
+            if genders:
+                where += '"gender": [' + ", ".join(f'{{"step": {n}, "value": "{g}"}}' for n, g in genders) + "], "
             shots.append(f'"{question}" -> {{"intent": "relation", "entity": "{entity}", "entity_type": "{entity_type}", '
                          f'"reading": "{reading}", "steps": [{ids}], "answer_type": "{answer_type}", {where}{shown}'
                          f'"explanation": "{why}"}}')
@@ -146,6 +145,13 @@ def vocabulary_prompt(ontology, hints=None):
          "công ty con của C, rồi người làm ở đó")
     shot("Các đồng đội của B còn thi đấu cho đội nào khác?", "B", "Person", ["plays_for", "^plays_for", "plays_for"],
          "Organization", "đội của B, rồi đồng đội, rồi các đội của họ")
+    shot("Ai là con gái của B?", "B", "Person", ["parent_of"], "Person", "con của B, giới tính nữ", genders=[(1, "nữ")])
+    shot("Ông nội của B là ai?", "B", "Person", ["^parent_of", "^parent_of"], "Person",
+         "cha của B rồi cha của người đó, cả hai là nam", genders=[(1, "nam"), (2, "nam")])
+    shot("Bố của B là ai?", "B", "Person", ["^parent_of"], "Person", "cha mẹ của B, chỉ lấy người nam", genders=[(1, "nam")])
+    shot("Chị ruột của B là ai?", "B", "Person", ["sibling_of"], "Person", "anh chị em ruột của B, chỉ lấy người nữ",
+         genders=[(1, "nữ")])
+    shot("B là con trai của ai?", "B", "Person", ["^parent_of"], "Person", "cha mẹ của B (giới tính của B là điều đã biết, không lọc)")
     shots.append('"B là ai?" -> {"intent": "overview", "entity": "B", "entity_type": null, "reading": "", "steps": [], '
                  '"answer_type": null, "explanation": "hỏi chung về B"}')
     shot("Tuổi của chủ tịch công ty A?", "A", "Company", ["^works_for"], "Person",
@@ -199,7 +205,46 @@ def decoder(ontology):
     return decode
 
 
-def pick_parse(question, client, ontology, index=None):
+def example_renderer(ontology):
+    """Hàm vẽ một ví dụ động của nl.question_context theo định dạng của pick (mã bước, reading, answer_type)."""
+    by_step = {v["step"]: v for v in vocabulary(ontology)}
+
+    def render(example):
+        if isinstance(example, vir2.Example):
+            if example.intent != "relation":
+                payload = {"intent": example.intent, "entity": example.entity, "entity_type": example.entity_type,
+                           "reading": "", "steps": [], "answer_type": None}
+                if example.attribute:
+                    payload["attribute"] = example.attribute
+                payload["explanation"] = example.explanation
+                return f'"{example.question}" -> {json.dumps(payload, ensure_ascii=False)}'
+            steps = [by_step[s] for s in example.chain if s in by_step]
+            if len(steps) != len(example.chain):
+                return ""
+            payload = {"intent": "relation", "entity": example.entity, "entity_type": example.entity_type,
+                       "reading": " → ".join(s["label"] for s in steps), "steps": [s["id"] for s in steps],
+                       "answer_type": example.answer_type}
+            if example.filters:
+                payload["filter"] = dict(example.filters[0])
+            if example.genders:
+                payload["gender"] = [{"step": s, "value": v} for s, v in example.genders]
+            if example.attribute:
+                payload["attribute"] = example.attribute
+            payload["explanation"] = example.explanation
+            return f'"{example.question}" -> {json.dumps(payload, ensure_ascii=False)}'
+        text, chain, genders, why = example
+        steps = [by_step[s] for s in chain if s in by_step]
+        if len(steps) != len(chain):
+            return ""
+        gender = ('"gender": [' + ", ".join(f'{{"step": {s}, "value": "{v}"}}' for s, v in genders) + "], ") if genders else ""
+        return (f'"{text}" -> {{"intent": "relation", "entity": "B", "entity_type": "Person", '
+                f'"reading": "{" → ".join(s["label"] for s in steps)}", "steps": [{", ".join(chr(34) + s["id"] + chr(34) for s in steps)}], '
+                f'"answer_type": "Person", {gender}"explanation": "{why}"}}')
+
+    return render
+
+
+def pick_parse(question, client, ontology, index=None, selector="semantic"):
     """Kế hoạch do LLM chọn bước (xem docstring đầu file). Cùng vòng kiểm tra và thử lại với nl.llm_parse."""
     return nl.llm_parse(question, client, ontology, index, system=SYSTEM, context=vocabulary_prompt(ontology, nl.filter_hints(index)),
-                        decode=decoder(ontology), parser="pick")
+                        decode=decoder(ontology), parser="pick", render=example_renderer(ontology), selector=selector)

@@ -22,7 +22,7 @@ import time
 from datetime import datetime, timezone
 from pathlib import Path
 
-from src.graph import edgefilter, resolve
+from src.graph import edgefilter, profile, resolve
 from src.graph.build import KINDS, canonical, empty_state, relation_id
 
 IDENTIFIER = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
@@ -63,6 +63,12 @@ def node_props(node):
         "attributes_json": canonical(node["attributes"]),
         "name_folded": resolve.folded_name_text(node["name"], node["aliases"]),
     }
+    shown = profile.view(node["attributes"])
+    if profile.is_contract(node["attributes"]):  # node người theo contract: bản phẳng, không kèm members, để truy vấn không kéo vài chục KB
+        props["profile_json"] = canonical(shown)
+    gender = shown.get("gender")
+    if gender:   # khóa phẳng để lọc "mẹ của X" ngay trong Cypher (query.node_filter_conditions)
+        props["gender"] = gender
     return props
 
 
@@ -114,6 +120,20 @@ class MemoryStore:
 
     def filter_values(self):
         return edgefilter.values_of(self.graph or {"relationships": []})
+
+    def has_gender(self):
+        return any(profile.view(n.get("attributes")).get("gender") for n in (self.graph or {"nodes": []})["nodes"])
+
+    def schema_counts(self, ontology):
+        """(số cạnh theo quan hệ, số node theo loại) của graph đang nạp; xem semantic.grounded."""
+        graph = self.graph or {"nodes": [], "relationships": []}
+        relations = {name: 0 for name in ontology.relations}
+        for rel in graph["relationships"]:
+            relations[rel["relation_type"]] = relations.get(rel["relation_type"], 0) + 1
+        types = {name: 0 for name in ontology.node_types}
+        for n in graph["nodes"]:
+            types[n["node_type"]] = types.get(n["node_type"], 0) + 1
+        return relations, types
 
     def set_meta(self, meta):
         self.meta = dict(meta)
@@ -292,7 +312,33 @@ class Neo4jStore:
     _keys_ok_until = 0.0
 
     def _forget_filters(self):
-        self._filter_cache, self._keys_ok_until = None, 0.0
+        self._filter_cache, self._keys_ok_until, self._gender_cache, self._schema_cache = None, 0.0, None, None
+
+    _schema_cache = None
+
+    def schema_counts(self, ontology):
+        """(số cạnh theo quan hệ, số node theo loại) của graph đang nạp, đọc từ bộ đếm của Neo4j (không quét cạnh);
+        nhớ FILTER_TTL giây. Xem semantic.grounded."""
+        key = (frozenset(ontology.relations), ontology.node_types)
+        cached = self._schema_cache
+        if cached and cached[1] == key and time.monotonic() - cached[0] < self.FILTER_TTL:
+            return cached[2]
+        relations = {name: self._run(f"MATCH ()-[r:{identifier(name)}]->() RETURN count(r) AS n")[0]["n"]
+                     for name in ontology.relations}
+        types = {name: self._run(f"MATCH (n:{identifier(name)}) RETURN count(n) AS n")[0]["n"] for name in ontology.node_types}
+        self._schema_cache = (time.monotonic(), key, (relations, types))
+        return relations, types
+
+    _gender_cache = None
+
+    def has_gender(self):
+        """Database có node nào mang thuộc tính gender không (nhớ FILTER_TTL giây, như bảng giá trị lọc)."""
+        cached = self._gender_cache
+        if cached and time.monotonic() - cached[0] < self.FILTER_TTL:
+            return cached[1]
+        found = bool(self._run("MATCH (n) WHERE n.gender IS NOT NULL RETURN true AS found LIMIT 1"))
+        self._gender_cache = (time.monotonic(), found)
+        return found
 
     def filter_values(self):
         """[{"relation", "attribute", "key", "value", "count"}]: giá trị lọc có trên cạnh (mỗi khóa kèm một cách viết gốc)."""
@@ -333,7 +379,7 @@ class Neo4jStore:
         return total
 
     _CANDIDATE = ("n.node_id AS node_id, n.name AS name, n.node_type AS node_type, "
-                  "COUNT { (n)--(:Entity) } AS n_relations, "
+                  "COUNT { (n)--(:Entity) } AS n_relations, coalesce(n.profile_json, n.attributes_json) AS attributes_json, "
                   "[(n)-[r]-(o:Entity) | {relation: type(r), "
                   " direction: CASE WHEN startNode(r) = n THEN 'out' ELSE 'in' END, name: o.name}]"
                   "[..%d] AS neighbours" % resolve.NEIGHBOURS)

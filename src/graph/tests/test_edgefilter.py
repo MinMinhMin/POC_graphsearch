@@ -637,7 +637,7 @@ class ShownAttributeTest(Mockb):
         plain = query.chain_to_path_cypher(["^works_for"], params, self.ontology)
         with_attributes = query.chain_to_path_cypher(["^works_for"], params, self.ontology, with_attributes=True)
         self.assertNotIn("attributes_json", plain)
-        self.assertIn("t.attributes_json AS attributes_json", with_attributes)
+        self.assertIn("coalesce(t.profile_json, t.attributes_json) AS attributes_json", with_attributes)
 
     def run_plan(self, plan, records):
         out = {"plan": plan.as_dict(), "start": {"node_type": "Company", "node_id": "c1", "name": "Công ty"}, "notes": []}
@@ -647,7 +647,7 @@ class ShownAttributeTest(Mockb):
 
     @staticmethod
     def record(node_id, name, attributes):
-        return {"node_id": node_id, "name": name, "node_type": "Person", "support": 1, "paths": [], "role_0_values": ["Chủ tịch"],
+        return {"node_id": node_id, "name": name, "node_type": "Person", "support": 1, "confidence": 1.0, "paths": [], "role_0_values": ["Chủ tịch"],
                 "attributes_json": json.dumps(attributes)}
 
     def plan(self, attribute="age"):
@@ -694,9 +694,11 @@ class EngineFilterTest(Mockb):
     """Phần của engine không cần database: so khớp phương án khác dạng cũ và dạng mới."""
 
     def test_alternative_forms(self):
-        self.assertEqual(engine._alternative(["works_for"]), (["works_for"], []))
+        self.assertEqual(engine._alternative(["works_for"]), (["works_for"], [], []))
         filters = [{"step": 0, "attribute": "role", "value": "x"}]
-        self.assertEqual(engine._alternative({"chain": ["^works_for"], "filters": filters}), (["^works_for"], filters))
+        self.assertEqual(engine._alternative({"chain": ["^works_for"], "filters": filters}), (["^works_for"], filters, []))
+        genders = [{"step": 0, "attribute": "gender", "value": "nữ"}]
+        self.assertEqual(engine._alternative({"chain": ["spouse_of"], "node_filters": genders}), (["spouse_of"], [], genders))
 
     def run_plan(self, responder, plan, stale=0):
         calls = []
@@ -718,7 +720,7 @@ class EngineFilterTest(Mockb):
 
     @staticmethod
     def record(node_id, name, values):
-        return {"node_id": node_id, "name": name, "node_type": "Person", "support": 1, "paths": [], "role_0_values": values}
+        return {"node_id": node_id, "name": name, "node_type": "Person", "support": 1, "confidence": 1.0, "paths": [], "role_0_values": values}
 
     def test_rows_carry_the_real_value_and_the_filter_goes_in_the_parameters(self):
         out, calls = self.run_plan(lambda c, p: [self.record("p1", "A", ["Chủ tịch Hội đồng quản trị"])], self.plan())
@@ -737,7 +739,7 @@ class EngineFilterTest(Mockb):
         self.assertNotIn("$", text)
 
     def test_plan_without_filters_has_no_filter_columns(self):
-        out, calls = self.run_plan(lambda c, p: [{"node_id": "p1", "name": "A", "node_type": "Person", "support": 1,
+        out, calls = self.run_plan(lambda c, p: [{"node_id": "p1", "name": "A", "node_type": "Person", "support": 1, "confidence": 1.0,
                                                   "paths": []}], self.plan(filters=[]))
         self.assertNotIn("filter_values", out["result"]["rows"][0])
         self.assertNotIn("key_", calls[0][0])
@@ -775,7 +777,7 @@ class EngineFilterTest(Mockb):
 
         def responder(cypher, params):
             if "participates_in" in cypher:
-                return [{"node_id": "p2", "name": "B", "node_type": "Person", "support": 1, "paths": [],
+                return [{"node_id": "p2", "name": "B", "node_type": "Person", "support": 1, "confidence": 1.0, "paths": [],
                          "role_0_values": ["huy chương vàng"]}]
             return []
         plan = self.plan(alternatives=[other])

@@ -17,10 +17,10 @@ do store.rel_props ghi, nên database nạp bằng bản cũ cần nạp lại (
 import re
 
 from contract.ids import normalize_name
-from src.graph import resolve
+from src.graph import resolve, semantic
 
 # Thuộc tính chữ của cạnh lọc được -> nhãn tiếng Việt. Ngày (start_date, end_date) chưa hỗ trợ.
-FILTER_ATTRIBUTES = {"role": "chức vụ", "position": "vị trí"}
+FILTER_ATTRIBUTES = semantic.EDGE_FILTERS  # lexicon.yaml
 
 _PUNCTUATION = re.compile(r"[^\w\s]|_")
 
@@ -49,7 +49,7 @@ def relation_attributes(name, ontology):
 
 
 # Cùng thuộc tính `role` nhưng nghĩa khác theo quan hệ: chức vụ trên works_for, thành tích trên participates_in.
-RELATION_LABELS = {("participates_in", "role"): "thành tích"}
+RELATION_LABELS = semantic.FILTER_LABELS  # lexicon.yaml (relations.*.filter_labels)
 
 
 def label(attribute, relation=None):

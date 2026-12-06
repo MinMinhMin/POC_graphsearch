@@ -1,0 +1,551 @@
+# Semantic layer tiếng Việt của tầng hỏi đáp (src/graph): MỘT nguồn cho mọi cách nói -> nghĩa trên graph.
+# Đọc bởi src/graph/semantic.py; luật (nl.py, social.py), prompt LLM (nl.ontology_prompt), pick (pick.py), bộ chọn ví dụ (vir2.py)
+# và giao diện cùng dùng file này. Thêm một cách nói mới thì thêm ở ĐÂY, không thêm hằng số trong code.
+#
+# Ranh giới: file này giữ TỪ VỰNG (cụm từ -> quan hệ, chiều, giới tính, nhãn). NGỮ PHÁP (vị trí thực thể quyết định chiều, bị động,
+# "X là cha của ai", ghép bước) ở trong code. Từ vựng suy giới tính từ mô tả bản ghi (gender.py) thuộc bước dựng dữ liệu, không ở đây.
+# Mẫu là regex viết CÓ DẤU; nl.py so theo dấu: chữ có dấu khớp chính nó hoặc bản không dấu, chữ không dấu chỉ khớp không dấu.
+# Thứ tự trong mỗi danh sách là thứ tự ưu tiên: cụm đứng trước che cụm đứng sau.
+#
+# semantic.py kiểm khi nạp: mọi quan hệ nhắc tới đều khai ở `relations`, mọi mẫu biên dịch được, bên/giới tính/kind hợp lệ.
+# Quan hệ có trong ontology mà thiếu ở đây vẫn chạy (nhãn lấy từ `meaning` của ontology) nhưng test báo thiếu.
+
+# Quan hệ: nhãn câu xuôi/ngược (giao diện, prompt LLM), nhãn KẾT QUẢ của bước xuôi/ngược (pick),
+# nhãn thuộc tính lọc riêng của quan hệ, và ask_both_directions: hỏi "họ hàng của X" thì lấy cả hai chiều kể cả khi ontology
+# khai quan hệ có hướng (ontology chung khai relative_of, confronts có hướng; câu hỏi tiếng Việt không phân biệt chiều).
+relations:
+  works_for:
+    label: ['làm việc, giữ chức vụ tại', có người làm việc là]
+    step: [nơi làm việc, người làm việc ở đó]
+  owns:
+    label: [sở hữu, thuộc sở hữu của]
+    step: [công ty hoặc tổ chức sở hữu, chủ sở hữu]
+  participates_in:
+    label: [tham gia sự kiện, có người tham gia là]
+    step: [sự kiện đã tham gia, người tham gia sự kiện đó]
+    filter_labels: {role: thành tích}
+  subsidiary_of:
+    label: [là công ty con của, có công ty con là]
+    step: [công ty mẹ, công ty con]
+  develops:
+    label: [phát triển dự án, được phát triển bởi]
+    step: [dự án phát triển, công ty phát triển dự án đó]
+  organizes:
+    label: [tổ chức sự kiện, do ai tổ chức]
+    step: [sự kiện tổ chức, đơn vị tổ chức sự kiện đó]
+  hosts:
+    label: ['có hoạt động, sự kiện', diễn ra tại dự án]
+    step: [sự kiện diễn ra trong dự án, dự án chứa sự kiện đó]
+  spouse_of:
+    label: [là vợ hoặc chồng của, là vợ hoặc chồng của]
+    step: [vợ hoặc chồng, vợ hoặc chồng]
+  plays_for:
+    label: [thi đấu cho, có cầu thủ là]
+    step: [đội hoặc câu lạc bộ thi đấu, cầu thủ của đội đó]
+  studied_at:
+    label: [học tại, có người từng học là]
+    step: [trường đã học, người từng học ở trường đó]
+  part_of:
+    label: [thuộc hệ thống, gồm các cơ sở]
+    step: [tổ chức mà trường thuộc về, trường thuộc tổ chức đó]
+  parent_of:
+    label: [là cha hoặc mẹ của, có cha hoặc mẹ là]
+    step: [con, cha hoặc mẹ]
+  sibling_of:
+    label: [là anh chị em ruột của, là anh chị em ruột của]
+    step: [anh chị em ruột, anh chị em ruột]
+  relative_of:
+    label: [là họ hàng của, là họ hàng của]
+    step: [họ hàng, họ hàng]
+    ask_both_directions: true
+  superior_of:
+    label: [là cấp trên của, có cấp trên là]
+    step: [cấp dưới, cấp trên]
+  successor_of:
+    label: [kế nhiệm, được kế nhiệm bởi]
+    step: [người tiền nhiệm, người kế nhiệm]
+  mentor_of:
+    label: [là thầy của, có thầy là]
+    step: [học trò, thầy]
+  friend_of:
+    label: [là bạn của, là bạn của]
+    step: [bạn, bạn]
+  partner_of:
+    label: [là người yêu hoặc bạn đời của, là người yêu hoặc bạn đời của]
+    step: [người yêu hoặc bạn đời, người yêu hoặc bạn đời]
+  business_partner_of:
+    label: [là đối tác kinh doanh của, là đối tác kinh doanh của]
+    step: [đối tác kinh doanh, đối tác kinh doanh]
+  collaborates_with:
+    label: [hợp tác với, hợp tác với]
+    step: [người hợp tác, người hợp tác]
+  same_group_as:
+    label: [cùng nhóm với, cùng nhóm với]
+    step: [người cùng nhóm, người cùng nhóm]
+  co_involved_with:
+    label: [cùng tham gia một sự kiện với, cùng tham gia một sự kiện với]
+    step: [người cùng tham gia một sự kiện, người cùng tham gia một sự kiện]
+  confronts:
+    label: [đối đầu với, đối đầu với]
+    step: [đối thủ, đối thủ]
+    ask_both_directions: true
+  portrays:
+    label: [đóng vai, có vai do người này đóng]
+    step: [nhân vật được đóng, người đóng vai đó]
+  performs_work_of:
+    label: [thể hiện tác phẩm của, có tác phẩm được thể hiện bởi]
+    step: [tác giả có tác phẩm được thể hiện, người thể hiện tác phẩm của người đó]
+
+# Cặp quan hệ dễ nhầm: bộ chọn ví dụ (vir2) kéo cả hai vào cùng prompt.
+confusable:
+- [business_partner_of, collaborates_with]
+- [collaborates_with, same_group_as]
+- [mentor_of, superior_of]
+- [owns, works_for]
+- [parent_of, relative_of]
+- [part_of, subsidiary_of]
+- [partner_of, spouse_of]
+- [performs_work_of, portrays]
+- [plays_for, works_for]
+- [relative_of, sibling_of]
+- [successor_of, superior_of]
+
+# Danh từ chỉ vai và động từ người–người (social.py). hops: [[quan hệ, bên của NGƯỜI CẦN TÌM (source|target|null nếu đối xứng),
+# giới tính (nam|nữ|null)], ...] đi từ thực thể ra. kind: noun (mặc định) | verb (chủ ngữ là nguồn) | noun_self (nói về chính
+# người đứng trước: "X dưới quyền ai").
+person_terms:
+# "dưới quyền" nói về chính người đứng trước nó: "X dưới quyền ai" tìm cấp trên của X, "ai dưới quyền X" tìm cấp dưới.
+- pattern: dưới quyền
+  hops:
+  - [superior_of, target, null]
+  kind: noun_self
+# Họ hàng ngoài cha mẹ, con, vợ chồng, anh chị em ruột
+- pattern: anh chị em họ|anh em họ|chị em họ|họ hàng|bà con
+  hops:
+  - [relative_of, null, null]
+# Cha mẹ, con
+- pattern: cha mẹ|bố mẹ|song thân|phụ huynh
+  hops:
+  - [parent_of, source, null]
+- pattern: '(?:người )?(?:cha|bố|thân phụ|phụ thân)(?: ruột| đẻ)?|ba(?= của)'
+  hops:
+  - [parent_of, source, nam]
+- pattern: '(?:người )?(?:mẹ|thân mẫu|mẫu thân)(?: ruột| đẻ)?|má(?= của)'
+  hops:
+  - [parent_of, source, nữ]
+- pattern: con trai
+  hops:
+  - [parent_of, target, nam]
+- pattern: con gái|ái nữ
+  hops:
+  - [parent_of, target, nữ]
+- pattern: 'con cái|người con|(?:các |những )con(?: ruột| đẻ)?|con(?: ruột| đẻ)?(?= của)'
+  hops:
+  - [parent_of, target, null]
+# Ông bà: cha hoặc mẹ của cha hoặc mẹ. Cần giới tính cả hai đời (nội: cha, ngoại: mẹ); thiếu một là mất kết quả (chính xác hơn là đoán).
+- pattern: ông nội
+  hops:
+  - [parent_of, source, nam]
+  - [parent_of, source, nam]
+- pattern: bà nội
+  hops:
+  - [parent_of, source, nam]
+  - [parent_of, source, nữ]
+- pattern: ông ngoại
+  hops:
+  - [parent_of, source, nữ]
+  - [parent_of, source, nam]
+- pattern: bà ngoại
+  hops:
+  - [parent_of, source, nữ]
+  - [parent_of, source, nữ]
+- pattern: cháu nội
+  hops:
+  - [parent_of, target, nam]
+  - [parent_of, target, null]
+- pattern: cháu ngoại
+  hops:
+  - [parent_of, target, nữ]
+  - [parent_of, target, null]
+# Vợ chồng
+- pattern: vợ chồng|phu thê|vợ hoặc chồng|người phối ngẫu
+  hops:
+  - [spouse_of, null, null]
+- pattern: '(?:người )?(?:vợ|phu nhân|bà xã)(?: lẽ| cả| hai)?'
+  hops:
+  - [spouse_of, null, nữ]
+- pattern: (?:người )?(?:chồng|phu quân|ông xã)
+  hops:
+  - [spouse_of, null, nam]
+# Anh chị em ruột ("anh em trai", "chị em gái" là số nhiều: không có chuyện anh hay em). sibling_of không ghi anh hay em.
+- pattern: anh em trai
+  hops:
+  - [sibling_of, null, nam]
+- pattern: chị em gái
+  hops:
+  - [sibling_of, null, nữ]
+- pattern: 'anh chị em(?: ruột)?|anh em(?: ruột)?|chị em(?: ruột)?|em ruột'
+  hops:
+  - [sibling_of, null, null]
+- pattern: anh trai|anh ruột|em trai|người anh
+  hops:
+  - [sibling_of, null, nam]
+  note: graph không ghi anh hay em nên liệt kê mọi anh chị em ruột có giới tính được hỏi
+- pattern: chị gái|chị ruột|em gái|người chị
+  hops:
+  - [sibling_of, null, nữ]
+  note: graph không ghi anh hay em nên liệt kê mọi anh chị em ruột có giới tính được hỏi
+# Người yêu, bạn đời (đứng trước "bạn")
+- pattern: bạn gái
+  hops:
+  - [partner_of, null, nữ]
+- pattern: bạn trai
+  hops:
+  - [partner_of, null, nam]
+- pattern: người yêu|người tình|tình nhân|bạn đời
+  hops:
+  - [partner_of, null, null]
+# Đối tác kinh doanh
+- pattern: 'đối tác(?: kinh doanh| làm ăn)?|cộng sự kinh doanh'
+  hops:
+  - [business_partner_of, null, null]
+# Cùng nhóm
+- pattern: '(?:thành viên )?(?:cùng )?(?:nhóm|ban nhạc|tổ chức|hội)(?: với)?|đồng đội|đồng môn'
+  hops:
+  - [same_group_as, null, null]
+# Bạn
+- pattern: 'bạn(?! (?:học|cùng|đồng|gái|trai|nhạc))(?: bè| thân| hữu)?|người bạn|tri kỷ|chiến hữu|bằng hữu'
+  hops:
+  - [friend_of, null, null]
+# Hợp tác, đối đầu
+- pattern: đồng nghiệp|cộng sự|đồng sự|cộng tác viên|người cộng tác
+  hops:
+  - [collaborates_with, null, null]
+- pattern: đối thủ|kẻ thù|kẻ địch|địch thủ
+  hops:
+  - [confronts, null, null]
+# Thầy trò
+- pattern: '(?:người )?(?:thầy|sư phụ|ân sư)(?: giáo| dạy)?|người hướng dẫn|người dìu dắt'
+  hops:
+  - [mentor_of, source, null]
+- pattern: cô giáo
+  hops:
+  - [mentor_of, source, nữ]
+- pattern: học trò|đệ tử|môn sinh|môn đồ
+  hops:
+  - [mentor_of, target, null]
+# Cấp trên, cấp dưới, kế nhiệm
+- pattern: 'cấp trên(?: trực tiếp)?|sếp|thủ trưởng|bề trên|thượng cấp|người đứng đầu|người chỉ huy|chủ tướng'
+  hops:
+  - [superior_of, source, null]
+- pattern: cấp dưới|thuộc hạ|thuộc cấp|bộ hạ|người dưới quyền|(?:tướng|người) dưới quyền
+  hops:
+  - [superior_of, target, null]
+- pattern: người kế nhiệm|người kế vị|người kế tục|người nối ngôi
+  hops:
+  - [successor_of, source, null]
+- pattern: người tiền nhiệm|tiền nhiệm
+  hops:
+  - [successor_of, target, null]
+# Động từ (chủ ngữ là nguồn): "X chỉ huy ai", "ai kế nhiệm X", "X đóng vai ai". Vai diễn và tác phẩm chỉ có động từ:
+# danh từ "nhân vật", "ca sĩ" đi kèm động từ ("nhân vật do X thủ vai") sẽ thành hai bước cùng quan hệ.
+- pattern: chỉ huy|cai quản|cai trị|thống lĩnh|chỉ đạo|điều hành|lãnh đạo|quản lý|cầm quân
+  hops:
+  - [superior_of, source, null]
+  kind: verb
+- pattern: dạy dỗ|dạy|đào tạo|dìu dắt|truyền dạy|chỉ dạy|kèm cặp|hướng dẫn
+  hops:
+  - [mentor_of, source, null]
+  kind: verb
+- pattern: kế nhiệm|kế vị|kế tục|nối ngôi|nối nghiệp|thay thế|tiếp quản
+  hops:
+  - [successor_of, source, null]
+  kind: verb
+- pattern: đóng vai|thủ vai|vào vai|hóa thân|diễn vai
+  hops:
+  - [portrays, source, null]
+  kind: verb
+- pattern: thể hiện|trình bày|biểu diễn|trình diễn|hát|thu âm
+  hops:
+  - [performs_work_of, source, null]
+  kind: verb
+- pattern: 'đối đầu(?: với)?|giao chiến(?: với)?|giao tranh(?: với)?|chống lại|đối địch(?: với)?|đánh nhau(?: với)?'
+  hops:
+  - [confronts, source, null]
+  kind: verb
+- pattern: 'hợp tác(?: với)?|cộng tác(?: với)?|phối hợp(?: với)?|song ca(?: với)?|làm việc cùng|làm việc với'
+  hops:
+  - [collaborates_with, source, null]
+  kind: verb
+- pattern: 'cùng (?:tham gia|tham dự|liên quan|dự)(?: sự kiện| vụ việc)?(?: với)?'
+  hops:
+  - [co_involved_with, source, null]
+  kind: verb
+# "lấy" chỉ là kết hôn khi đi với người ("X lấy ai", "ai lấy X"); "lấy cảm hứng", "lấy tên", "lấy bằng" thì không.
+- pattern: 'kết hôn(?: với)?|cưới|thành hôn(?: với)?|lấy(?= (?:ai|người nào)(?!\w))|(?<=ai )lấy|(?<=ai đã )lấy'
+  hops:
+  - [spouse_of, source, null]
+  kind: verb
+
+# Từ họ hàng graph không có quan hệ tương ứng ("ông của X": nội hay ngoại?): đứng ngay trước "của" thì luật từ chối.
+unsupported_kin: ông|bà|anh|chị|em|cô|chú|bác|cậu|dì|mợ|thím|cháu|dâu|rể|nội|ngoại
+
+# Từ chỉ người thân chung chung: không phải một quan hệ, luật từ chối kèm lý do.
+vague_kin: người thân|thân nhân|bà con
+
+# Giới tính ghi liền sau danh từ ("bạn nữ của X").
+gender_words:
+  nam: nam
+  nữ: nữ
+
+# Cụm danh từ quan hệ người–tổ chức (nl.py NOUNS): mỗi phương án là một chuỗi bước cố định bất kể vị trí; [] = bỏ qua (chức danh).
+org_nouns:
+- pattern: đồng nghiệp(?:\s+\w+){0,3}?\s+cùng\s+(?:làm việc|làm|công tác)(?:\s+(?:tại|ở|với))?|đồng nghiệp|cùng (?:làm việc|công tác) với|làm cùng công ty với
+  options:
+  - [works_for, ^works_for]
+- pattern: đồng đội|cùng (?:câu lạc bộ|đội|clb) với|chơi cùng đội với
+  options:
+  - [plays_for, ^plays_for]
+- pattern: '(?:học )?cùng trường(?: với)?|bạn học|bạn cùng trường'
+  options:
+  - [studied_at, ^studied_at]
+- pattern: công ty con|công ty thành viên|đơn vị thành viên|thành viên của tập đoàn
+  options:
+  - [^subsidiary_of]
+- pattern: công ty mẹ|tập đoàn mẹ
+  options:
+  - [subsidiary_of]
+- pattern: '(?:người )?(?:vợ|chồng)(?: của)?'
+  options:
+  - [spouse_of]
+- pattern: '(?:chơi|đá|thi đấu) cùng(?: với)?|cùng (?:thi đấu|chơi|đá)(?: với)?'
+  options:
+  - [plays_for, ^plays_for]
+- pattern: 'cùng (?:tham gia|tham dự|góp mặt|dự)(?: (?:sự kiện|giải đấu|giải|cuộc thi|chương trình))?(?: với)?'
+  options:
+  - [participates_in, ^participates_in]
+- pattern: '(?:cùng|chung) (?:tập đoàn|hệ thống|công ty mẹ)(?: với)?'
+  options:
+  - [subsidiary_of, ^subsidiary_of]
+- pattern: '(?:(?:làm việc|làm|công tác) )?cùng (?:nơi|cơ quan|đơn vị|chỗ)(?: làm việc)?(?: với)?'
+  options:
+  - [works_for, ^works_for]
+- pattern: '(?:(?:tham gia|tham dự|góp mặt|dự thi|dự) )?cùng (?:sự kiện|giải đấu|giải|cuộc thi|chương trình)(?: với)?'
+  options:
+  - [participates_in, ^participates_in]
+- pattern: đồng môn|bạn đồng khóa
+  options:
+  - [studied_at, ^studied_at]
+- pattern: '(?:nhân sự|nhân viên)(?: của)?'
+  options:
+  - [^works_for]
+  - []
+- pattern: 'đội hình(?: của)?'
+  options:
+  - [^plays_for]
+  - []
+- pattern: 'cầu thủ(?: của)?'
+  options:
+  - [^plays_for]
+  - []
+- pattern: 'cựu (?:sinh viên|học sinh|học viên)(?: của)?'
+  options:
+  - [^studied_at]
+  - []
+
+# Động từ quan hệ người–tổ chức (nl.py VERBS): chiều theo vị trí thực thể (đứng trước -> xuôi).
+org_verbs:
+- pattern: 'làm việc|làm (?:ở|tại|cho)|công tác|giữ chức(?: vụ)?|đảm nhiệm|giữ vị trí|lãnh đạo|điều hành|giảng dạy|dạy (?:ở|tại)|làm (?:tổng giám đốc|giám đốc|chủ tịch|ceo|huấn luyện viên)'
+  relations: [works_for]
+- pattern: thi đấu|khoác áo|chơi cho|đá cho|chơi bóng cho
+  relations: [plays_for]
+- pattern: tốt nghiệp|theo học|được đào tạo|(?<!đại )(?<!trung )(?<!tiểu )(?<!cao )(?<!khoa )(?<!nhập )học
+  relations: [studied_at]
+- pattern: 'sở hữu|là chủ(?: sở hữu)?(?!\s+tịch)'
+  relations: [owns]
+- pattern: tham gia|tham dự|góp mặt|có mặt|dự thi
+  relations: [participates_in]
+- pattern: phát triển|xây dựng|thực hiện|triển khai
+  relations: [develops]
+- pattern: '(?:đứng ra )?tổ chức(?= (?:sự kiện|hội|lễ|chương trình|giải|cuộc|những|các))|do \w+(?: \w+)? tổ chức'
+  relations: [organizes]
+- pattern: có (?:những |các )?(?:hoạt động|sự kiện)|diễn ra
+  relations: [hosts]
+- pattern: 'trực thuộc|thuộc(?: về)?|là thành viên của'
+  relations: [subsidiary_of, part_of]
+
+# Từ (đã bỏ dấu) gần như chắc chắn mang ý quan hệ: luật dùng xong mà còn sót thì auto hỏi thêm LLM.
+hint_words: [chung, cung, dong]
+
+# Thuộc tính của node: khóa, nhãn, mẫu trong câu hỏi, các khóa có thể có trong attributes của node.
+attributes:
+- key: age
+  label: tuổi
+  pattern: bao nhiêu tuổi|mấy tuổi|tuổi của|tuổi bao nhiêu|tuổi mấy|tuổi là|bao nhiêu xuân
+  names: [age, birth_year, birth_date, born, year_of_birth]
+- key: birth
+  label: ngày hoặc năm sinh
+  pattern: sinh năm|năm sinh|sinh vào năm|sinh ngày|ngày sinh|sinh khi nào
+  names: [birth_year, birth_date, born, year_of_birth]
+- key: birth_place
+  label: nơi sinh
+  pattern: nơi sinh|sinh ra ở|sinh ra tại|quê quán|quê ở|quê
+  names: [birth_place, hometown]
+- key: revenue
+  label: doanh thu
+  pattern: doanh thu|doanh số|lợi nhuận
+  names: [revenue, profit]
+- key: wealth
+  label: tài sản
+  pattern: tài sản|vốn hóa|vốn điều lệ|giá cổ phiếu
+  names: [net_worth, market_cap, capital]
+- key: contact
+  label: thông tin liên hệ
+  pattern: số điện thoại|điện thoại|email|địa chỉ|website
+  names: [phone, email, address]
+- key: salary
+  label: thu nhập
+  pattern: lương|thu nhập
+  names: [salary, income]
+
+# Câu hỏi chung về thực thể ("X là ai").
+overview: là ai|là gì|là người nào|là công ty nào|liên quan|thông tin|giới thiệu|kể về|quan hệ của|quan hệ với|cho (?:tôi|mình|em) biết về|nói (?:cho (?:tôi|mình) )?về|tìm hiểu về
+
+# Nhãn thuộc tính lọc trên cạnh và trên node.
+edge_filters:
+  role: chức vụ
+  position: vị trí
+
+# Hư từ: không phải tên riêng (entity) / không mang nghĩa khi so câu (selector, đã bỏ dấu).
+stopwords:
+  entity: ai anh bao biết bà bài bộ ca cho chị chức clb các câu còn có cô công cùng của dự em gì hay hiện hoạt hoặc
+    hát hãy hệ không khúc kia kiện kê liệt là lạc mà mấy một người nhiêu nhân những nào này nơi phẩm ra sự thì thể
+    thống trường ty tác tìm tại tập tổ từng vai và vào vật vậy với án ông đang đoàn đâu đã đó được đội động ở
+  selector: a ai b bi biet c cac cho co con cua da dang den do duoc gi gom hay hien hoac ke khong kia la len liet
+    may mot nao nay nguoi nhi nhung o ra se tai ten thi tim tu tung va vay ve voi
+
+# Bộ chọn ví dụ (vir2.py). concepts: khái niệm -> quan hệ gợi ý (đo tương đồng ngữ nghĩa, tương thích lược đồ); tags: nhãn cú pháp
+# theo thứ tự ưu tiên. Khác person_terms/org_* ở chỗ đây chỉ là tín hiệu xếp hạng ví dụ, không quyết định kế hoạch.
+selector:
+  concepts:
+  - id: parent_both
+    relations: [parent_of]
+    pattern: cha mẹ|bố mẹ|song thân|phụ huynh|bậc sinh thành
+  - id: parent_male
+    relations: [parent_of]
+    pattern: '(?:người )?(?:cha|bố|thân phụ|phụ thân)(?: ruột| đẻ)?|ba(?= của)|ông nội|ông ngoại'
+  - id: parent_female
+    relations: [parent_of]
+    pattern: '(?:người )?(?:mẹ|thân mẫu|mẫu thân)(?: ruột| đẻ)?|má(?= của)|bà nội|bà ngoại'
+  - id: child
+    relations: [parent_of]
+    pattern: 'con trai|con gái|ái nữ|con cái|người con|mấy người con|cháu nội|cháu ngoại|con(?: ruột| đẻ)?(?= của)'
+  - id: grandparent
+    relations: [parent_of]
+    pattern: ông nội|bà nội|ông ngoại|bà ngoại
+  - id: grandchild
+    relations: [parent_of]
+    pattern: cháu nội|cháu ngoại
+  - id: spouse_male
+    relations: [spouse_of]
+    pattern: (?:người )?(?:chồng|phu quân|ông xã)|ck\b
+  - id: spouse_female
+    relations: [spouse_of]
+    pattern: '(?:người )?(?:vợ|phu nhân|bà xã)(?: lẽ| cả| hai)?|vk\b'
+  - id: spouse_any
+    relations: [spouse_of]
+    pattern: vợ chồng|phu thê|vợ hoặc chồng|phối ngẫu|kết hôn|cưới|thành hôn|lấy(?= (?:ai|người nào))
+  - id: partner
+    relations: [partner_of]
+    pattern: người yêu|bạn gái|bạn trai|bạn đời|tình nhân|người tình
+  - id: sibling
+    relations: [sibling_of]
+    pattern: 'anh chị em(?: ruột)?|anh em(?: ruột| trai)?|chị em(?: ruột| gái)?|anh trai|anh ruột|chị gái|chị ruột|em trai|em gái|em ruột'
+  - id: relative
+    relations: [relative_of]
+    pattern: anh chị em họ|anh em họ|chị em họ|họ hàng|bà con
+  - id: superior_up
+    relations: [superior_of]
+    pattern: cấp trên|sếp|thủ trưởng|bề trên|thượng cấp|người đứng đầu|người chỉ huy|chủ tướng|dưới quyền|dưới trướng|phục vụ dưới
+  - id: superior_down
+    relations: [superior_of]
+    pattern: cấp dưới|thuộc hạ|thuộc cấp|bộ hạ|tướng dưới quyền|chỉ huy|cai quản|cai trị|thống lĩnh|chỉ đạo|lãnh đạo|cầm quân
+  - id: successor
+    relations: [successor_of]
+    pattern: kế nhiệm|kế vị|kế tục|nối ngôi|nối nghiệp|thay thế|tiếp quản|tiền nhiệm
+  - id: mentor_up
+    relations: [mentor_of]
+    pattern: 'thầy(?: giáo| dạy)?|sư phụ|ân sư|cô giáo|người hướng dẫn|người dìu dắt|dạy dỗ|dạy|đào tạo|dìu dắt|truyền dạy|chỉ dạy|kèm cặp|dẫn dắt'
+  - id: mentor_down
+    relations: [mentor_of]
+    pattern: học trò|đệ tử|môn sinh|môn đồ
+  - id: friend
+    relations: [friend_of]
+    pattern: bạn bè|bạn thân|bạn hữu|người bạn|tri kỷ|chiến hữu|bằng hữu
+  - id: business_partner
+    relations: [business_partner_of]
+    pattern: 'đối tác(?: kinh doanh| làm ăn)?|làm ăn chung|cộng sự kinh doanh'
+  - id: collaborate
+    relations: [collaborates_with]
+    pattern: hợp tác|cộng tác|đồng nghiệp|cộng sự|đồng sự|phối hợp|song ca|làm việc cùng|làm việc với
+  - id: same_group
+    relations: [same_group_as]
+    pattern: cùng nhóm|cùng ban nhạc|cùng hội|cùng tổ chức|thành viên cùng|đồng đội|đồng môn
+  - id: co_involved
+    relations: [co_involved_with]
+    pattern: liên lụy|vụ án|vụ việc|cùng tham gia|cùng tham dự|cùng liên quan
+  - id: confront
+    relations: [confronts]
+    pattern: đối đầu|giao chiến|giao tranh|chống lại|đối địch|đánh nhau|đối thủ|kẻ thù|kẻ địch|địch thủ
+  - id: portray
+    relations: [portrays]
+    pattern: đóng vai|thủ vai|vào vai|hóa thân|diễn vai|vai diễn|nhân vật
+  - id: perform_work
+    relations: [performs_work_of]
+    pattern: thể hiện|trình bày|biểu diễn|trình diễn|ca khúc|bài hát|tác phẩm|tác giả|hát|thu âm
+  - id: works_for
+    relations: [works_for]
+    pattern: làm việc|công tác|giữ chức|đảm nhiệm|nhân sự|nhân viên|điều hành|chủ tịch|tổng giám đốc|giám đốc|cơ quan|công ty
+  - id: plays_for
+    relations: [plays_for]
+    pattern: thi đấu|khoác áo|đá cho|chơi bóng|cầu thủ|đội hình|câu lạc bộ|đội tuyển|thủ môn|tiền đạo|hậu vệ|huấn luyện viên
+  - id: studied_at
+    relations: [studied_at]
+    pattern: học tại|theo học|tốt nghiệp|cựu sinh viên|cựu học sinh|được đào tạo|cùng trường|bạn học|trường nào
+  - id: participates
+    relations: [participates_in]
+    pattern: tham gia|tham dự|góp mặt|dự thi|tranh tài|sự kiện|giải đấu|huy chương|vô địch|cuộc thi
+  - id: subsidiary
+    relations: [subsidiary_of]
+    pattern: công ty con|công ty mẹ|tập đoàn mẹ|công ty thành viên|trực thuộc tập đoàn|cùng tập đoàn
+  - id: part_of
+    relations: [part_of]
+    pattern: hệ thống trường|cơ sở thuộc|thuộc hệ thống
+  - id: owns
+    relations: [owns]
+    pattern: sở hữu|chủ sở hữu
+  - id: develops
+    relations: [develops]
+    pattern: phát triển dự án|dự án
+  - id: organizes
+    relations: [organizes]
+    pattern: tổ chức sự kiện|đơn vị tổ chức
+  - id: hosts
+    relations: [hosts]
+    pattern: diễn ra tại|hoạt động của dự án
+  tags:
+  - {tag: PASS, pattern: 'được|bị|do(?=\s+\w+)'}
+  - {tag: FORMER, pattern: cựu|nguyên}
+  - {tag: NEG, pattern: không phải|chưa từng|không có|ngoài trừ|trừ}
+  - {tag: ATTR, pattern: bao nhiêu tuổi|mấy tuổi|tuổi của|tuổi bao nhiêu|sinh năm|năm sinh|ngày sinh|quê quán|doanh thu|tài sản|địa chỉ}
+  - {tag: OVERVIEW, pattern: giới thiệu về|thông tin về|kể về|tìm hiểu về}
+  - {tag: GENDER_F, pattern: 'con gái|ái nữ|bà nội|bà ngoại|bạn gái|chị gái|chị ruột|em gái|chị em gái|cô giáo|(?:người )?(?:vợ|phu nhân|bà xã)|(?:người )?(?:mẹ|thân mẫu|mẫu thân)|má(?= của)|\bnữ\b|vk'}
+  - {tag: GENDER_M, pattern: 'con trai|ông nội|ông ngoại|bạn trai|anh trai|anh ruột|em trai|anh em trai|(?:người )?(?:chồng|phu quân|ông xã)|(?:người )?(?:cha|bố|thân phụ|phụ thân)|ba(?= của)|\bnam\b|ck'}
+  - {tag: SHARED, pattern: 'cùng(?=\s+(?:nhóm|trường|đội|công ty|tập đoàn|hệ thống|tham|làm|thi|chơi|bị|ban|hội|nơi|cơ quan|sự kiện))|chung(?=\s+(?:trường|đội|tập đoàn|hệ thống|nhóm))|đồng đội|đồng môn|đồng nghiệp|làm ăn chung'}
+  - {tag: REL_NOUN, pattern: 'cha mẹ|bố mẹ|song thân|phụ huynh|vợ chồng|vợ hoặc chồng|anh chị em(?: ruột)?|anh em(?: ruột| họ)?|chị em(?: ruột| họ)?|họ hàng|bà con|người yêu|bạn đời|đối tác(?: kinh doanh)?|đối thủ|kẻ thù|thầy(?: giáo| dạy)?|sư phụ|học trò|đệ tử|môn sinh|cấp trên|cấp dưới|thuộc hạ|thuộc cấp|dưới quyền|dưới trướng|người kế nhiệm|người kế vị|tiền nhiệm|công ty con|công ty mẹ|nhân viên|nhân sự|cầu thủ|cựu sinh viên|chủ tịch|giám đốc|thủ môn|huấn luyện viên|diễn viên|nhân vật|tác giả|ca khúc|tác phẩm|cháu nội|cháu ngoại|con cái|người con|bạn bè|bạn thân|bạn|cộng sự'}
+  - {tag: REL_VERB, pattern: 'chỉ huy|cai quản|cai trị|thống lĩnh|chỉ đạo|điều hành|lãnh đạo|cầm quân|dạy dỗ|dạy|đào tạo|dìu dắt|truyền dạy|chỉ dạy|kèm cặp|hướng dẫn|dẫn dắt|kế nhiệm|kế vị|kế tục|nối ngôi|nối nghiệp|thay thế|tiếp quản|đóng vai|thủ vai|vào vai|hóa thân|diễn vai|thể hiện|trình bày|biểu diễn|trình diễn|hát|thu âm|đối đầu|giao chiến|giao tranh|chống lại|đối địch|đánh nhau|hợp tác|cộng tác|phối hợp|song ca|kết hôn|cưới|thành hôn|làm việc|công tác|giữ chức|thi đấu|khoác áo|chơi cho|đá cho|tốt nghiệp|theo học|học tại|học|tham gia|tham dự|góp mặt|tranh tài|phát triển|tổ chức|sở hữu|trực thuộc|thuộc về|thuộc|phục vụ|lấy(?= (?:ai|người nào))'}
+  - {tag: WH, pattern: những ai|người nào|ai|ở đâu|đâu|công ty nào|trường nào|đội nào|sự kiện nào|dự án nào|nào|gì|mấy|bao nhiêu}
+  - {tag: COP, pattern: 'là|làm(?=\s+(?:tổng|giám|chủ|ceo|huấn|vợ|chồng|cha|mẹ|thầy|cấp))'}
+  - {tag: PREP_OF, pattern: của}
+  - {tag: PREP_WITH, pattern: với|cho|tại|ở|trong|từ|thành}
+  - {tag: EXTRA_HOP, pattern: 'nào khác|ở đâu nữa|còn(?=\s+(?:thi đấu|làm|học|tham))'}

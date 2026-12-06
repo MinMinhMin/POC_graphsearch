@@ -14,6 +14,7 @@ Hai chỉ mục cùng giao diện (lookup, partial, find):
   NameIndex   dựng trong bộ nhớ từ graph.json; dùng cho backend memory và test.
   StoreIndex  tra trên Neo4j (node :NameKey có index, full-text index trên tên bỏ dấu); không kéo graph về.
 """
+import json
 import re
 import unicodedata
 from collections import defaultdict
@@ -86,6 +87,30 @@ def folded_name_text(name, aliases):
     return " | ".join(" ".join(folded_words(t)) for t in [name, *aliases])
 
 
+ABOUT_MAX = 110
+
+
+def about(attributes):
+    """Một dòng nhận diện cho người chọn giữa các node trùng tên: giới tính, năm sinh, đầu câu mô tả ("" nếu node chưa có gì)."""
+    from src.graph import profile  # nhập muộn: giữ resolve.py không phụ thuộc gì ngoài contract khi nạp
+    if isinstance(attributes, str):
+        try:
+            attributes = json.loads(attributes or "{}")
+        except ValueError:
+            attributes = {}
+    attributes = profile.view(attributes)
+    bits = [attributes["gender"]] if attributes.get("gender") else []
+    if attributes.get("birth_year"):
+        bits.append(f"sinh {attributes['birth_year']}")
+    summary = profile.summary(attributes.get("description"), ABOUT_MAX)
+    return ", ".join(bits) + (": " if bits and summary else "") + (summary or "")
+
+
+def _with_about(row):
+    row["about"] = about(row.pop("attributes_json", None))
+    return row
+
+
 def _sorted(candidates):
     return sorted(candidates, key=lambda c: (-c["n_relations"], c["node_id"]))
 
@@ -134,12 +159,17 @@ class NameIndex(_Index):
         from src.graph import edgefilter  # nhập muộn: edgefilter nhập lại resolve
         return edgefilter.values_of({"relationships": self._relationships})
 
+    def has_gender(self):
+        """Graph có node nào ghi giới tính không (không thì luật không lọc theo "vợ", "con trai"...)."""
+        from src.graph import profile  # nhập muộn như about()
+        return any(profile.view(n.get("attributes")).get("gender") for n in self.nodes.values())
+
     def candidate(self, node_id, level, matched):
         node = self.nodes[node_id]
         edges = self.edges[node_id]
         return {
             "node_id": node_id, "name": node["name"], "node_type": node["node_type"],
-            "match": level, "matched": matched, "n_relations": len(edges),
+            "match": level, "matched": matched, "n_relations": len(edges), "about": about(node.get("attributes")),
             "neighbours": [{"relation": r, "direction": d, "name": self.nodes[o]["name"]}
                            for r, d, o in sorted(edges, key=lambda e: (e[0], e[2]))[:NEIGHBOURS]],
         }
@@ -171,16 +201,19 @@ class StoreIndex(_Index):
     def lookup(self, prefixed_keys, types=None):
         out = defaultdict(list)
         for row in self.store.lookup_names(sorted(set(prefixed_keys)), sorted(types or [])):
-            out[row.pop("key")].append(row)
+            out[row.pop("key")].append(_with_about(row))
         return dict(out)
 
     def partial(self, text, types=None, limit=20):
         words = folded_words(text)
-        return self.store.search_names(words, sorted(types or []), limit) if words else []
+        return [_with_about(r) for r in self.store.search_names(words, sorted(types or []), limit)] if words else []
 
     def filter_values(self):
         """Giá trị lọc có trên cạnh trong database (một truy vấn mỗi lần gọi)."""
         return self.store.filter_values()
+
+    def has_gender(self):
+        return self.store.has_gender()
 
 
 def candidates_all(index, text, types=None):
@@ -215,4 +248,5 @@ def describe(candidate):
                      for n in candidate["neighbours"]) or "chưa có quan hệ"
     shown = "" if candidate["matched"] == candidate["name"] else f' (khớp "{candidate["matched"]}")'
     return (f"{candidate['node_id']}  {candidate['name']}{shown}  [{candidate['node_type']}, "
-            f"{candidate['match']}, {candidate['n_relations']} quan hệ]  {near}")
+            f"{candidate['match']}, {candidate['n_relations']} quan hệ]  {near}"
+            + (f"  | {candidate['about']}" if candidate.get("about") else ""))

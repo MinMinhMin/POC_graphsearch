@@ -11,6 +11,9 @@ Bộ lọc theo thuộc tính của cạnh (Plan.filters, xem edgefilter.py): "a
 role = "chủ tịch" ở bước đó. Luật nhận cụm lọc bằng chính các giá trị có trên cạnh trong database (index.filter_values), không
 có danh sách chức vụ viết tay; LLM điền trường filter.
 
+Lọc theo thuộc tính của node (Plan.node_filters, xem social.py): "con trai của X" là chuỗi parent_of kèm giới tính "nam" trên
+node kết quả; giới tính lấy từ thuộc tính gender của node (suy từ mô tả khi dựng dữ liệu), không đoán.
+
 Mỗi kế hoạch có một ý định (intent):
   relation      đi theo chuỗi quan hệ từ thực thể
   overview      "X là ai": xem các quan hệ quanh thực thể
@@ -18,32 +21,20 @@ Mỗi kế hoạch có một ý định (intent):
   out_of_scope  (chỉ LLM) câu hỏi ngoài những gì graph trả lời được
 Chế độ auto: luật chạy trước; luật không nhận ra ý định thì mới hỏi LLM.
 """
+import functools
 import itertools
 import json
 import re
 import unicodedata
 from dataclasses import dataclass, field
 
-from src.graph import edgefilter, query, resolve
+from src.graph import edgefilter, query, resolve, semantic, social, vir2
 
 LEVEL_RANK = {level: i for i, level in enumerate(resolve.LEVELS)}
 MAX_SPAN = 12
 
-# Nhãn tiếng Việt cho từng quan hệ: (chiều xuôi, chiều ngược). Dùng cho LLM và giao diện.
-RELATION_LABELS = {
-    "works_for": ("làm việc, giữ chức vụ tại", "có người làm việc là"),
-    "owns": ("sở hữu", "thuộc sở hữu của"),
-    "participates_in": ("tham gia sự kiện", "có người tham gia là"),
-    "subsidiary_of": ("là công ty con của", "có công ty con là"),
-    "develops": ("phát triển dự án", "được phát triển bởi"),
-    "organizes": ("tổ chức sự kiện", "do ai tổ chức"),
-    "hosts": ("có hoạt động, sự kiện", "diễn ra tại dự án"),
-    "spouse_of": ("là vợ hoặc chồng của", "là vợ hoặc chồng của"),
-    "plays_for": ("thi đấu cho", "có cầu thủ là"),
-    "studied_at": ("học tại", "có người từng học là"),
-    "part_of": ("thuộc hệ thống", "gồm các cơ sở"),
-}
-
+# Nhãn tiếng Việt cho từng quan hệ: (chiều xuôi, chiều ngược). Dùng cho LLM và giao diện. Nguồn: src/graph/lexicon.yaml.
+RELATION_LABELS = semantic.RELATION_LABELS
 
 def step_label(step):
     reverse, name = step.startswith("^"), step.lstrip("^")
@@ -62,22 +53,9 @@ class OutOfScope(ParseError):
 
 
 # Thuộc tính của node (không phải quan hệ): (khóa, nhãn, mẫu trong câu hỏi, các khóa có thể có trong node["attributes"]).
-# Node hiện chưa mang thuộc tính nào (attributes = {}), nên câu hỏi loại này được từ chối cho tới khi dữ liệu có.
-ATTRIBUTES = [
-    # Tuổi không lưu trong graph: tính từ năm sinh (engine._age). Đứng trước "birth" để "bao nhiêu tuổi" vào đây.
-    ("age", "tuổi", r"bao nhiêu tuổi|mấy tuổi|tuổi của|tuổi bao nhiêu|tuổi mấy|tuổi là|bao nhiêu xuân",
-     ("age", "birth_year", "birth_date", "born", "year_of_birth")),
-    ("birth", "ngày hoặc năm sinh", r"sinh năm|năm sinh|sinh vào năm|sinh ngày|ngày sinh|sinh khi nào",
-     ("birth_year", "birth_date", "born", "year_of_birth")),
-    ("birth_place", "nơi sinh", r"nơi sinh|sinh ra ở|sinh ra tại|quê quán|quê ở|quê", ("birth_place", "hometown")),
-    ("revenue", "doanh thu", r"doanh thu|doanh số|lợi nhuận", ("revenue", "profit")),
-    ("wealth", "tài sản", r"tài sản|vốn hóa|vốn điều lệ|giá cổ phiếu", ("net_worth", "market_cap", "capital")),
-    ("contact", "thông tin liên hệ", r"số điện thoại|điện thoại|email|địa chỉ|website", ("phone", "email", "address")),
-    ("salary", "thu nhập", r"lương|thu nhập", ("salary", "income")),
-]
-OVERVIEW = (r"là ai|là gì|là người nào|là công ty nào|liên quan|thông tin|giới thiệu|kể về|quan hệ của|quan hệ với"
-            r"|cho (?:tôi|mình|em) biết về|nói (?:cho (?:tôi|mình) )?về|tìm hiểu về")
-
+# Tuổi không lưu trong graph: tính từ năm sinh (engine._age). Nguồn: src/graph/lexicon.yaml.
+ATTRIBUTES = semantic.ATTRIBUTES
+OVERVIEW = semantic.OVERVIEW
 
 def attribute_label(key):
     return next((label for k, label, _, _ in ATTRIBUTES if k == key), key)
@@ -103,12 +81,14 @@ class Plan:
     attribute: str = None          # intent attribute: thuộc tính của thực thể; intent relation: thuộc tính hiện trên mỗi kết quả
     unused: list = field(default_factory=list)  # từ chỉ quan hệ (HINT_WORDS) luật thấy mà không dùng vào chuỗi
     filters: list = field(default_factory=list)  # [{"step": 0, "attribute": "role", "value": "chủ tịch"}], xem edgefilter.py
+    # Lọc theo thuộc tính của node sau một bước: [{"step": 0, "attribute": "gender", "value": "nữ"}], xem query.NODE_FILTER_*
+    node_filters: list = field(default_factory=list)
 
     def as_dict(self):
         return {"entity": self.entity, "chain": self.chain, "parser": self.parser,
                 "entity_types": self.entity_types, "explanation": self.explanation, "notes": self.notes,
                 "alternatives": self.alternatives, "intent": self.intent, "attribute": self.attribute,
-                "unused": self.unused, "filters": self.filters}
+                "unused": self.unused, "filters": self.filters, "node_filters": self.node_filters}
 
 
 def check_chain(chain, ontology, start_types=None):
@@ -125,65 +105,31 @@ def check_chain(chain, ontology, start_types=None):
     return None
 
 
+def canonical_chain(chain, ontology):
+    """Bỏ dấu ^ ở bước của quan hệ đối xứng (hoặc hỏi cả hai chiều, semantic.is_symmetric): query.py duyệt hai chiều nên "^spouse_of" và "spouse_of" cho cùng kết quả, chỉ khác cách viết."""
+    return [step.lstrip("^") if (step.lstrip("^") in ontology.relations
+                                 and semantic.is_symmetric(step.lstrip("^"), ontology)) else step for step in chain]
+
+
 # ---------------------------------------------------------------------------------------------------
 # Bộ phân tích bằng luật
 
-# Cụm danh từ chỉ quan hệ, chuỗi cố định bất kể vị trí ("đồng đội của X", "công ty con của X").
-NOUNS = [
-    (r"đồng nghiệp(?:\s+\w+){0,3}?\s+cùng\s+(?:làm việc|làm|công tác)(?:\s+(?:tại|ở|với))?"
-     r"|đồng nghiệp|cùng (?:làm việc|công tác) với|làm cùng công ty với", [["works_for", "^works_for"]]),
-    (r"đồng đội|cùng (?:câu lạc bộ|đội|clb) với|chơi cùng đội với", [["plays_for", "^plays_for"]]),
-    (r"(?:học )?cùng trường(?: với)?|bạn học|bạn cùng trường", [["studied_at", "^studied_at"]]),
-    (r"công ty con|công ty thành viên|đơn vị thành viên|thành viên của tập đoàn", [["^subsidiary_of"]]),
-    (r"công ty mẹ|tập đoàn mẹ", [["subsidiary_of"]]),
-    (r"(?:người )?(?:vợ|chồng)(?: của)?", [["spouse_of"]]),
-    # Cùng làm một việc với X: hai bước, đi qua nơi/sự kiện chung rồi về phía người.
-    (r"(?:chơi|đá|thi đấu) cùng(?: với)?|cùng (?:thi đấu|chơi|đá)(?: với)?", [["plays_for", "^plays_for"]]),
-    (r"cùng (?:tham gia|tham dự|góp mặt|dự)(?: (?:sự kiện|giải đấu|giải|cuộc thi|chương trình))?(?: với)?",
-     [["participates_in", "^participates_in"]]),
-    (r"(?:cùng|chung) (?:tập đoàn|hệ thống|công ty mẹ)(?: với)?", [["subsidiary_of", "^subsidiary_of"]]),
-    # Vòng 2 (thêm sau khi đã xem lỗi của tập test mockb; xem eval/graph/bench/README.md)
-    (r"(?:(?:làm việc|làm|công tác) )?cùng (?:nơi|cơ quan|đơn vị|chỗ)(?: làm việc)?(?: với)?",
-     [["works_for", "^works_for"]]),
-    (r"(?:(?:tham gia|tham dự|góp mặt|dự thi|dự) )?cùng (?:sự kiện|giải đấu|giải|cuộc thi|chương trình)(?: với)?",
-     [["participates_in", "^participates_in"]]),
-    (r"đồng môn|bạn đồng khóa", [["studied_at", "^studied_at"]]),
-    (r"(?:nhân sự|nhân viên)(?: của)?", [["^works_for"], []]),
-    (r"đội hình(?: của)?", [["^plays_for"], []]),
-    # Danh từ chỉ vai đứng trước tên tổ chức ("cầu thủ Hà Nội FC", "cựu sinh viên Đại học Y"): tập người của tổ chức.
-    # Option [] ở cuối: đứng trước tên người thì là chức danh ("cầu thủ Bùi Tiến Dũng"), bỏ qua.
-    (r"cầu thủ(?: của)?", [["^plays_for"], []]),
-    (r"cựu (?:sinh viên|học sinh|học viên)(?: của)?", [["^studied_at"], []]),
-]
-
-# Động từ chỉ quan hệ: chiều theo vị trí (thực thể đứng trước -> xuôi, đứng sau -> ngược).
-VERBS = [
-    (r"làm việc|làm (?:ở|tại|cho)|công tác|giữ chức(?: vụ)?|đảm nhiệm|giữ vị trí|lãnh đạo|điều hành"
-     r"|giảng dạy|dạy (?:ở|tại)|làm (?:tổng giám đốc|giám đốc|chủ tịch|ceo|huấn luyện viên)", ["works_for"]),
-    (r"thi đấu|khoác áo|chơi cho|đá cho|chơi bóng cho", ["plays_for"]),
-    # "học" đứng một mình mới là động từ; trong "đại học", "trung học", "khoa học" thì là danh từ.
-    (r"tốt nghiệp|theo học|được đào tạo|(?<!đại )(?<!trung )(?<!tiểu )(?<!cao )(?<!khoa )(?<!nhập )học", ["studied_at"]),
-    (r"sở hữu|là chủ(?: sở hữu)?(?!\s+tịch)", ["owns"]),
-    (r"tham gia|tham dự|góp mặt|có mặt|dự thi", ["participates_in"]),
-    (r"phát triển|xây dựng|thực hiện|triển khai", ["develops"]),
-    (r"(?:đứng ra )?tổ chức(?= (?:sự kiện|hội|lễ|chương trình|giải|cuộc|những|các))|do \w+(?: \w+)? tổ chức",
-     ["organizes"]),
-    (r"có (?:những |các )?(?:hoạt động|sự kiện)|diễn ra", ["hosts"]),
-    (r"trực thuộc|thuộc(?: về)?|là thành viên của", ["subsidiary_of", "part_of"]),
-]
-# Từ gần như chắc chắn mang ý quan hệ ("học chung trường với", "cùng ... với"). Luật có nhận ra chuỗi mà còn sót
-# một từ này thì chuỗi có thể thiếu bước: auto hỏi thêm LLM (xem parse). Không đưa "còn", "khác", "nữa" vào đây:
-# "đồng đội của X còn thi đấu cho ... nào" luật hiểu đúng dù "còn" không thuộc cụm nào.
-HINT_WORDS = {"cung", "chung", "dong"}
+# Cụm danh từ chỉ quan hệ người–tổ chức, chuỗi cố định bất kể vị trí ("đồng đội của X", "công ty con của X");
+# động từ chỉ quan hệ: chiều theo vị trí (thực thể đứng trước -> xuôi, đứng sau -> ngược). Nguồn: src/graph/lexicon.yaml.
+NOUNS = semantic.ORG_NOUNS
+VERBS = semantic.ORG_VERBS
+# Từ gần như chắc chắn mang ý quan hệ ("học chung trường với"): luật còn sót từ này thì auto hỏi thêm LLM (xem parse).
+HINT_WORDS = semantic.HINT_WORDS
 CONJUNCTION = re.compile(r"^[\s,/]*(?:(?:hoặc|và|hay|cũng như|hoặc là)[\s,/]*)*$")
 WORD = re.compile(r"\w+", re.UNICODE)
-STOP = set("""ai những các nào gì đâu ở tại cho của với là có đã đang từng hiện còn người ông bà anh chị cô
-em hãy biết liệt kê tìm bao nhiêu mấy không vậy thì được và hoặc hay cùng một mà nơi vào đó này kia ra
-công ty tập đoàn câu lạc bộ clb đội trường dự án sự kiện hoạt động tổ chức hệ thống thống""".split())
+STOP = semantic.STOPWORDS_ENTITY
 
 
 def _norm(text):
     return unicodedata.normalize("NFC", text).lower()
+
+
+STOP_FOLDED = {resolve.fold(w) for w in STOP}
 
 
 @dataclass
@@ -192,6 +138,12 @@ class _Segment:
     end: int
     options: list      # các phương án chuỗi (list[list[str]]) theo thứ tự ưu tiên
     text: str
+    # Song song với options: bộ lọc node của từng phương án, bước đếm từ đầu phương án ({"step", "attribute", "value"}).
+    node_filters: list = None
+    notes: tuple = ()
+
+    def filters_of(self, i):
+        return (self.node_filters[i] if self.node_filters else []) or []
 
 
 def _mask(text, spans):
@@ -201,10 +153,12 @@ def _mask(text, spans):
     return "".join(chars)
 
 
-def find_entity_span(question, index, levels=resolve.LEVELS):
+def find_entity_span(question, index, levels=resolve.LEVELS, avoid=()):
     """Cụm từ dài nhất trong câu có node khớp tên. Trả (start, end, cụm, ứng viên) hoặc None.
 
     levels: các mức khớp được tính (mặc định cả ba; bỏ "folded" thì chỉ nhận tên gõ đúng dấu).
+    avoid: các đoạn (start, end) của cụm chỉ quan hệ. Hai cụm dài bằng nhau thì cụm không chồng lên đó thắng: data thật có người
+    tên "Đồng", "Gia", "Nhân", nên "Đồng đội của Xrê" không được lấy "Đồng" làm thực thể chỉ vì nó đứng trước.
     """
     words = list(WORD.finditer(question))
     spans = {}
@@ -222,7 +176,11 @@ def find_entity_span(question, index, levels=resolve.LEVELS):
     for key, candidates in found.items():
         level = key.split(":", 1)[0]
         for start, end, text, length in spans[key]:
-            score = (length, -LEVEL_RANK[level], -start)
+            if any(a <= start and end <= b for a, b in avoid):
+                continue  # nằm trọn trong cụm chỉ quan hệ ("gia" trong "cùng tham gia"): không phải tên
+            words_ = [_folded(w.group()) for w in WORD.finditer(text)]
+            clear = not any(start < b and end > a for a, b in avoid) and not all(w in STOP_FOLDED for w in words_)
+            score = (length, clear, -LEVEL_RANK[level], -start)
             if best is None or score > best[0]:
                 best = (score, start, end, text, level)
     if best is None:
@@ -234,7 +192,7 @@ def find_entity_span(question, index, levels=resolve.LEVELS):
 
 def _partial_entity(question, masked, index):
     """Không cụm nào khớp đúng tên: thử tìm theo từng từ trên phần còn lại của câu."""
-    words = [m for m in WORD.finditer(masked) if _norm(m.group()) not in STOP]
+    words = [m for m in WORD.finditer(masked) if _folded(m.group()) not in STOP_FOLDED]
     chunks, current = [], []
     for w in words:
         if current and masked[current[-1].end():w.start()].strip():
@@ -258,14 +216,83 @@ def _folded(text):
     return folded
 
 
-def _segments(question, entity_start, entity_end):
-    # So khớp trên câu đã bỏ dấu với mẫu đã bỏ dấu: gõ "lam viec o dau" vẫn nhận ra quan hệ.
+@functools.lru_cache(maxsize=None)
+def _accent_pattern(pattern):
+    """Mẫu cụm từ (viết có dấu) thành regex so theo dấu trên câu đã chuẩn hóa (_norm), độ dài giữ nguyên.
+
+    Chữ có dấu trong mẫu khớp chính nó hoặc chữ đã bỏ dấu (người gõ không dấu); chữ không dấu trong mẫu chỉ khớp chữ không dấu.
+    Nên câu có dấu được so có dấu: "vô địch" không còn khớp "vợ", "bà" không khớp "ba" (cha), "lầy" không khớp "lấy"; còn câu gõ
+    không dấu ("vo cua X") vẫn khớp như trước.
+    """
+    out, in_class, escaped = [], False, False
+    for ch in _norm(pattern):
+        if escaped:
+            out.append(ch)
+            escaped = False
+            continue
+        if ch == "\\":
+            escaped = True
+        elif ch == "[" and not in_class:
+            in_class = True
+        elif ch == "]" and in_class:
+            in_class = False
+        base = resolve.fold(ch)
+        if ch.isalpha() and base != ch:
+            out.append(ch + base if in_class else f"[{ch}{base}]")
+        else:
+            out.append(ch)
+    return re.compile(rf"(?<!\w)(?:{''.join(out)})(?!\w)")
+
+
+def _find_terms(pattern, text):
+    """Các chỗ khớp mẫu trong text (đã _norm, có thể đã che), so theo dấu như _accent_pattern."""
+    return _accent_pattern(pattern).finditer(text)
+
+
+def _has_term(pattern, question):
+    return _accent_pattern(pattern).search(_norm(question))
+
+
+GENDER_AFTER = re.compile(r"\s+(nam|n[ữu])(?!\w)")
+
+
+def _social_segments(lower, question, taken, entity_end, ontology, has_gender):
+    """Cụm quan hệ người–người (social.py) kèm bộ lọc giới tính. Chạy trước NOUNS và VERBS: cụm ở đây che cụm chung của nó."""
+    symmetric = {name for name in ontology.relations if semantic.is_symmetric(name, ontology)}
+    low = _norm(question)
+    out = []
+    for term in social.lexicon(ontology):
+        for m in _find_terms(term.pattern, _mask(low, taken)):
+            if not m.group().strip():
+                continue
+            anchor_before = m.start() >= entity_end
+            inverse = social.is_inverse(term, anchor_before, lower[entity_end:m.start()] if anchor_before else "")
+            steps, genders = social.orient(term.hops, inverse, symmetric)
+            end = m.end()
+            after = GENDER_AFTER.match(low, end) if term.kind != "verb" else None
+            if after:
+                end = after.end()
+                genders = social.with_gender(genders, {"nu": "nữ", "nam": "nam"}[resolve.fold(after.group(1))])
+            notes = [term.note] if term.note else []
+            if not has_gender and any(genders):
+                notes.append(f'graph chưa ghi giới tính của node nên "{question[m.start():end]}" không lọc theo giới tính')
+                genders = [None] * len(genders)
+            filters = [{"step": i, "attribute": "gender", "value": g} for i, g in enumerate(genders) if g]
+            out.append(_Segment(m.start(), end, [steps], question[m.start():end], [filters], tuple(notes)))
+            taken.append((m.start(), end))
+    return out
+
+
+def _segments(question, entity_start, entity_end, ontology=None, has_gender=False, avoid=()):
+    # So khớp theo dấu (_accent_pattern): gõ "lam viec o dau" vẫn nhận ra quan hệ, còn chữ có dấu chỉ khớp đúng chữ đó.
+    # avoid: đoạn đã là giá trị lọc có trong dữ liệu ("vo dich" gõ không dấu là thành tích, không phải "vợ").
     lower = _folded(question)
-    taken = [(entity_start, entity_end)]
-    segments = []
+    taken = [(entity_start, entity_end), *avoid]
+    segments = _social_segments(lower, question, taken, entity_end, ontology, has_gender) if ontology else []
+    low = _norm(question)
     for patterns, is_noun in ((NOUNS, True), (VERBS, False)):
         for pattern, options in patterns:
-            for m in re.finditer(rf"(?<!\w)(?:{_folded(pattern)})(?!\w)", _mask(lower, taken)):
+            for m in _find_terms(pattern, _mask(low, taken)):
                 if not m.group().strip():
                     continue
                 if is_noun:
@@ -290,7 +317,10 @@ def _merge_alternatives(segments, question):
     for seg in segments:
         joined = merged and bool(CONJUNCTION.match(_norm(question[merged[-1].end:seg.start])))
         if joined and merged[-1].options == seg.options:
-            merged[-1] = _Segment(merged[-1].start, seg.end, seg.options, question[merged[-1].start:seg.end])
+            # Hai giới tính nối bằng "hoặc" ("vợ hoặc chồng") là hợp của hai tập: chỉ giữ bộ lọc hai bên cùng có.
+            both = [[f for f in merged[-1].filters_of(i) if f in seg.filters_of(i)] for i in range(len(seg.options))]
+            merged[-1] = _Segment(merged[-1].start, seg.end, seg.options, question[merged[-1].start:seg.end],
+                                  both if any(both) else None, tuple(dict.fromkeys(merged[-1].notes + seg.notes)))
         elif joined:
             raise ParseError(f'câu hỏi gộp hai quan hệ khác nhau ("{merged[-1].text}", "{seg.text}"); '
                              "chuỗi quan hệ chỉ đi một đường, hãy hỏi từng quan hệ")
@@ -312,16 +342,27 @@ def _context_order(segments, question):
 
 def _attribute(question):
     """(khóa, nhãn) của thuộc tính được hỏi, hoặc None. So khớp trên chữ đã bỏ dấu để gõ không dấu vẫn nhận ra."""
-    lower = _folded(question)
     for key, label, pattern, _ in ATTRIBUTES:
-        if re.search(rf"(?<!\w)(?:{_folded(pattern)})(?!\w)", lower):
+        if _has_term(pattern, question):
             return key, label
     return None
 
 
+# Cách gọi chung cả nhóm họ hàng: graph có nhiều quan hệ họ hàng riêng biệt nên không có một chuỗi nào đúng cho "người thân".
+VAGUE_KIN = semantic.VAGUE_KIN
+
+
+def _phrase_spans(question):
+    """Vị trí các cụm hỏi thuộc tính ("sinh năm nào", "bao nhiêu tuổi"), hỏi chung ("là ai") và gọi chung họ hàng ("người thân"):
+    chữ trong đó không phải tên thực thể thứ hai ("năm", "thân" là tên một người trong data thật)."""
+    low = _norm(question)
+    patterns = [pattern for _, _, pattern, _ in ATTRIBUTES] + [OVERVIEW, VAGUE_KIN]
+    return [m.span() for pattern in patterns for m in _find_terms(pattern, low)]
+
+
 def _is_overview(question, start, end):
     """Câu chỉ nêu thực thể ("Vingroup"), hoặc hỏi chung ("X là ai?"), không kèm yêu cầu nào khác."""
-    if re.search(rf"(?<!\w)(?:{_folded(OVERVIEW)})(?!\w)", _folded(question)):
+    if _has_term(OVERVIEW, question):
         return True
     rest = _mask(question, [(start, end)])
     return not [m for m in WORD.finditer(rest) if _norm(m.group()) not in STOP]
@@ -333,10 +374,9 @@ def _after_role_noun(question, start, end):
     Chỉ số mức clean coi "cầu thủ", "cựu sinh viên" là chức danh nên cụm dài nhất nuốt luôn từ này; ở đây tách ra để
     nó thành một cụm quan hệ (xem NOUNS, mục có option []).
     """
-    folded = _folded(question)
     for pattern, options in NOUNS:
         if [] in options:
-            m = re.match(rf"(?:{_folded(pattern)})\s+", folded[start:end])
+            m = re.match(rf"(?:{_accent_pattern(pattern).pattern})\s+", _norm(question)[start:end])
             if m and start + m.end() < end:
                 return start + m.end()
     return start
@@ -471,10 +511,11 @@ def _filter_for_chain(chain, hit, ontology):
 
 def rule_parse(question, index, ontology):
     question = unicodedata.normalize("NFC", question.strip())
-    hit = find_entity_span(question, index)
     notes = []
+    has_gender = bool(getattr(index, "has_gender", lambda: False)())
+    relation_words = [(s.start, s.end) for s in _segments(question, 0, 0, ontology, has_gender)]
+    hit = find_entity_span(question, index, avoid=relation_words + _question_tail_spans(question))
     if hit is None:
-        relation_words = [(s.start, s.end) for s in _segments(question, 0, 0)]
         hit = _partial_entity(question, _mask(question, relation_words), index)
         if hit:
             notes.append(f'không có tên nào khớp đúng; tìm theo từng từ "{hit[2]}"')
@@ -488,12 +529,16 @@ def rule_parse(question, index, ontology):
         # Lọc theo chức vụ cần một node xuất phát chắc chắn: "chủ tịch nước của Việt Nam" không được trả về chủ tịch của
         # đội tuyển hay hội nào đó có chữ "Việt Nam" trong tên.
         raise ParseError(f'"{flt["text"]}" cần một thực thể xác định, nhưng "{text}" không khớp đúng tên node nào')
-    segments = _context_order(_merge_alternatives(_segments(question, start, end), question), question)
+    filter_span = [(flt["start"], flt["end"])] if flt else []
+    segments = _context_order(_merge_alternatives(_segments(question, start, end, ontology, has_gender, filter_span), question),
+                              question)
     # Chuỗi quan hệ chỉ đi từ một node. Câu nêu thêm một thực thể khác ("so sánh FPT và Vingroup", "A và B có quen
     # nhau không") mà bỏ qua nó thì trả lời lệch ý: báo lỗi để auto hỏi LLM hoặc từ chối.
     spans = [(start, end), *((s.start, s.end) for s in segments), *([(flt["start"], flt["end"])] if flt else [])]
-    rest = _mask(question, spans)
+    rest = _mask(question, [*spans, *_phrase_spans(question)])
     other = find_entity_span(rest, index, levels=("exact", "clean"))
+    if other and all(_folded(w.group()) in STOP_FOLDED for w in WORD.finditer(other[2])):
+        other = None  # "những", "nào", "sự kiện": từ hỏi thông thường tình cờ trùng tên một người trong data thật
     if other and {c["node_id"] for c in other[3]}.isdisjoint(c["node_id"] for c in candidates):
         raise ParseError(f'câu hỏi nêu từ hai thực thể ("{text}" và "{other[2]}"); chuỗi quan hệ chỉ đi từ một node')
     before = sorted((s for s in segments if s.end <= start), key=lambda s: start - s.end)
@@ -514,6 +559,14 @@ def rule_parse(question, index, ontology):
                     explanation=f'"{flt["text"]}" → {edgefilter.label(filters[0]["attribute"], chain[0].lstrip("^"))} trên cạnh {chain[0]}'
                                 + (f"; hiển thị {shown[1]} của kết quả" if shown else ""))
     if not ordered:
+        vague = _has_term(VAGUE_KIN, question)
+        if vague and any(r in ontology.relations for r in ("parent_of", "sibling_of", "relative_of")):
+            raise ParseError(f'"{question[vague.start():vague.end()]}" gồm nhiều quan hệ họ hàng riêng (cha mẹ, con, vợ chồng, anh chị em ruột, '
+                             "họ hàng): hỏi từng quan hệ một, ví dụ con của X, vợ của X")
+        kin = _accent_pattern(rf"({social.UNSUPPORTED_KIN})\s+của\s*$").search(_norm(question[:start]))
+        if kin and any(r in ontology.relations for r in ("parent_of", "sibling_of", "relative_of")):
+            raise ParseError(f'"{question[kin.start(1):kin.end(1)]} của ..." chưa rõ là quan hệ nào trong graph (cha mẹ, con, vợ chồng, '
+                             "anh chị em ruột, họ hàng): hỏi cụ thể hơn, ví dụ ông nội, bà ngoại, con trai")
         attribute = _attribute(_mask(question, [(start, end)]))
         if attribute:
             return Plan(text, [], "rules", candidates=candidates, notes=notes, intent="attribute",
@@ -523,35 +576,43 @@ def rule_parse(question, index, ontology):
                         explanation="hỏi chung về thực thể: xem các quan hệ quanh nó")
         raise ParseError("không nhận ra câu hỏi cần quan hệ nào hay thuộc tính nào của thực thể")
     last_error, valid = None, []
-    for combo in itertools.islice(itertools.product(*(s.options for s in ordered)), 256):
+    for picks in itertools.islice(itertools.product(*(range(len(s.options)) for s in ordered)), 256):
+        combo = [s.options[i] for s, i in zip(ordered, picks)]
         chain = [step for option in combo for step in option]
         if not chain:  # mọi cụm đều là option bỏ qua: không còn quan hệ nào
             continue
         last_error = check_chain(chain, ontology, start_types)
+        node_filters, offset = [], 0
+        for s, i, option in zip(ordered, picks, combo):  # bước của bộ lọc node đếm từ đầu cụm: dời về đầu chuỗi
+            node_filters += [{**f, "step": f["step"] + offset} for f in s.filters_of(i)]
+            offset += len(option)
         filters = []
         if last_error is None and flt:
             filters = _filter_for_chain(chain, flt, ontology)
             if filters is None:
                 last_error = f'không có bước nào của chuỗi mang giá trị "{flt["text"]}"'
-        if last_error is None and chain not in [c[0] for c in valid]:
+        if last_error is None and (chain, node_filters) not in [(c[0], c[4]) for c in valid]:
             explanation = "; ".join(f'"{s.text}" → {", ".join(o) or "(chức danh, bỏ qua)"}'
                                     for s, o in zip(ordered, combo))
             if filters:
                 step = filters[0]["step"]
                 explanation += (f'; "{flt["text"]}" → {edgefilter.label(filters[0]["attribute"], chain[step].lstrip("^"))} '
                                 f'ở bước {step + 1}')
-            valid.append((chain, explanation, sum(1 for o in combo if not o), filters))
+            for f in node_filters:
+                explanation += f'; {query.NODE_FILTER_ATTRIBUTES[f["attribute"]]} "{f["value"]}" ở bước {f["step"] + 1}'
+            valid.append((chain, explanation, sum(1 for o in combo if not o), filters, node_filters))
     if not valid:
         raise ParseError(f"cụm từ quan hệ trong câu không ghép được thành chuỗi hợp lệ: {last_error}")
     # Phương án khác chỉ tính khi khác tên quan hệ ("thuộc": subsidiary_of / part_of), không tính đảo chiều, và không
     # tính cách đọc bỏ thêm một cụm: "cầu thủ Sông Lam Nghệ An làm việc ở đâu" không được rơi về "ai làm việc ở Sông Lam
     # Nghệ An" khi cách đọc đúng cho kết quả rỗng.
-    (chain, explanation, dropped, filters) = valid[0]
+    (chain, explanation, dropped, filters, node_filters) = valid[0]
     names = [s.lstrip("^") for s in chain]
-    others = [c for c, _, d, _ in valid[1:] if d <= dropped and [s.lstrip("^") for s in c] != names][:2]
-    if filters:  # phương án khác của câu có bộ lọc cũng phải mang bộ lọc của chính nó
-        others = [{"chain": c, "filters": f} for c, _, d, f in valid[1:]
-                  if d <= dropped and [s.lstrip("^") for s in c] != names][:2]
+    others = [(c, f, nf) for c, _, d, f, nf in valid[1:] if d <= dropped and [s.lstrip("^") for s in c] != names][:2]
+    # phương án khác của câu có bộ lọc cũng phải mang bộ lọc của chính nó
+    others = [{"chain": c, "filters": f, "node_filters": nf} for c, f, nf in others] if filters or node_filters or any(
+        f or nf for _, f, nf in others) else [c for c, _, _ in others]
+    notes += [n for s in ordered for n in s.notes if n not in notes]
     unused = [m.group() for m in WORD.finditer(_mask(question, spans)) if _folded(m.group()) in HINT_WORDS]
     # "tuổi của chủ tịch X": chuỗi tìm ra người, thuộc tính hiện trên từng người. Bỏ tên thực thể và cụm chức vụ trước khi tìm:
     # "Nhà hát Cải lương" không được thành thuộc tính "lương".
@@ -559,7 +620,8 @@ def rule_parse(question, index, ontology):
     if shown:
         explanation += f"; hiển thị {shown[1]} của kết quả"
     return Plan(text, chain, "rules", candidates=candidates, explanation=explanation, notes=notes,
-                alternatives=others, unused=unused, filters=filters, attribute=shown[0] if shown else None)
+                alternatives=others, unused=unused, filters=filters, node_filters=node_filters,
+                attribute=shown[0] if shown else None)
 
 
 # ---------------------------------------------------------------------------------------------------
@@ -572,6 +634,7 @@ Không viết Cypher. Chỉ trả về một object JSON:
  "entity_type": "<một loại node trong danh sách hoặc null>",
  "chain": ["<quan hệ>", ...],
  "filter": null | {"attribute": "role" | "position", "value": "<cụm chức vụ, thành tích hoặc vị trí, chép đúng như trong câu>"},
+ "gender": null | [{"step": <số bước đếm từ 1>, "value": "nam" | "nữ"}],
  "attribute": "<thuộc tính được hỏi: với intent attribute là của thực thể; với intent relation là thuộc tính cần hiện cho mỗi kết quả, ví dụ \"tuổi của chủ tịch X\"; không hỏi thì null>",
  "explanation": "<một câu ngắn>"}
 
@@ -596,12 +659,22 @@ chức vụ ("chủ tịch", "giám đốc"), thành tích ("huy chương vàng"
 mang thuộc tính đó. KHÔNG biến chức vụ thành quan hệ khác: chủ tịch của công ty là "^works_for" kèm role "chủ tịch", không phải
 "owns". value chép đúng cụm trong câu (không thêm "tập đoàn", "công ty"); không có giới hạn như vậy thì filter là null.
 
+Giới tính (gender): node người có thể mang giới tính "nam" hoặc "nữ". Câu hỏi nói rõ giới tính của người cần tìm ở một bước (con trai,
+con gái, vợ, chồng, mẹ, cha, bạn gái, anh trai, chị gái...) thì chọn quan hệ có chiều đúng và đặt gender với step là bước cho ra người đó
+(ông nội = cha của cha: hai bước, cả hai "nam"; bà ngoại = mẹ của mẹ: hai bước, cả hai "nữ"). "X là con trai của ai?" hỏi CHA MẸ của X:
+giới tính của X là điều đã biết, KHÔNG đặt gender. Câu không nói giới tính thì gender là null.
+Từ chỉ người nào có giới tính cũng phải đặt gender, kể cả cha, bố, mẹ, má, anh, chị, em ruột (cha/bố/anh/em trai = "nam", mẹ/má/chị/em gái = "nữ"):
+"cha của X" là chain ["^parent_of"] KÈM gender nam, không phải chain trần.
+
 Ví dụ:
 "Ai làm việc tại công ty A?" -> {"intent": "relation", "entity": "công ty A", "entity_type": "Company", "chain": ["^works_for"], "explanation": "A là đích của works_for"}
 "B làm việc ở đâu?" -> {"intent": "relation", "entity": "B", "entity_type": "Person", "chain": ["works_for"], "explanation": "B là người, nguồn của works_for"}
 "B học cùng trường với những ai?" -> {"intent": "relation", "entity": "B", "entity_type": "Person", "chain": ["studied_at", "^studied_at"], "explanation": "trường của B rồi người học trường đó"}
 "Những người làm ở công ty con của C?" -> {"intent": "relation", "entity": "C", "entity_type": "Company", "chain": ["^subsidiary_of", "^works_for"], "explanation": "công ty con của C rồi người làm ở đó"}
 "Ai là chủ tịch của công ty A?" -> {"intent": "relation", "entity": "A", "entity_type": "Company", "chain": ["^works_for"], "filter": {"attribute": "role", "value": "chủ tịch"}, "explanation": "người làm việc ở A, giữ chức vụ chủ tịch"}
+"Bố của B là ai?" -> {"intent": "relation", "entity": "B", "entity_type": "Person", "chain": ["^parent_of"], "gender": [{"step": 1, "value": "nam"}], "explanation": "cha mẹ của B, chỉ lấy người nam"}
+"Danh sách con gái của B" -> {"intent": "relation", "entity": "B", "entity_type": "Person", "chain": ["parent_of"], "gender": [{"step": 1, "value": "nữ"}], "explanation": "con của B, chỉ lấy người nữ"}
+"Chị ruột của B là ai?" -> {"intent": "relation", "entity": "B", "entity_type": "Person", "chain": ["sibling_of"], "gender": [{"step": 1, "value": "nữ"}], "explanation": "anh chị em ruột của B, chỉ lấy người nữ"}
 "B là ai?" -> {"intent": "overview", "entity": "B", "entity_type": null, "chain": [], "explanation": "hỏi chung về B"}
 "B sinh năm nào?" -> {"intent": "attribute", "entity": "B", "entity_type": "Person", "chain": [], "attribute": "birth", "explanation": "hỏi năm sinh"}
 "B bao nhiêu tuổi?" -> {"intent": "attribute", "entity": "B", "entity_type": "Person", "chain": [], "attribute": "age", "explanation": "hỏi tuổi"}
@@ -637,7 +710,7 @@ def ontology_prompt(ontology, hints=None):
     lines = ["Loại node: " + ", ".join(sorted(ontology.node_types)), "Quan hệ (nguồn -> đích):"]
     for name, rel in sorted(ontology.relations.items()):
         meaning = RELATION_LABELS.get(name, (rel.get("meaning") or "",))[0] or rel.get("meaning") or ""
-        sym = " (đối xứng)" if rel.get("symmetric") else ""
+        sym = " (đối xứng)" if semantic.is_symmetric(name, ontology) else ""
         filterable = filter_phrase(name, ontology, hints)
         lines.append(f"- {name}: {'|'.join(rel['source']['types'])} -> {'|'.join(rel['target']['types'])}"
                      f"{sym}; nghĩa: {meaning}" + (f"; lọc được theo: {filterable}" if filterable else ""))
@@ -688,6 +761,140 @@ def filters_field(data, chain, ontology):
     return ([], error) if error else (filters, None)
 
 
+GENDER_VALUES = {"nam": "nam", "nữ": "nữ", "nu": "nữ", "male": "nam", "female": "nữ", "m": "nam", "f": "nữ"}
+
+
+def node_filters_field(data, chain):
+    """(bộ lọc node, lỗi): đọc trường gender của LLM: [{"step": 1, "value": "nữ"}] (step đếm từ 1; thiếu thì lấy bước cuối).
+
+    Chấp nhận cả một object đơn lẻ và các cách viết giới tính thường gặp (female, nu). Trả ([], None) khi không có.
+    """
+    raw = data.get("gender")
+    if raw in (None, "", {}, []):
+        return [], None
+    if not chain:
+        return [], "gender chỉ dùng với intent relation (chain không rỗng)"
+    items = [raw] if isinstance(raw, (dict, str)) else raw
+    if not isinstance(items, list):
+        return [], 'trường gender phải là null hoặc danh sách [{"step": 1, "value": "nữ"}]'
+    out = []
+    for item in items:
+        if isinstance(item, str):
+            item = {"value": item}
+        if not isinstance(item, dict):
+            return [], 'mỗi phần tử của gender phải là {"step": số, "value": "nam" | "nữ"}'
+        value = GENDER_VALUES.get(str(item.get("value", "")).strip().lower())
+        if value is None:
+            return [], 'gender.value phải là "nam" hoặc "nữ"'
+        step = item.get("step")
+        if step is not None and (isinstance(step, bool) or not isinstance(step, int)):
+            return [], "gender.step phải là số nguyên đếm từ 1"
+        out.append({"step": len(chain) - 1 if step is None else step - 1, "attribute": "gender", "value": value})
+    error = query.check_node_filters(chain, out)
+    return ([], error) if error else (out, None)
+
+
+DYNAMIC_MAX = 4
+
+
+_QUESTION_TAIL = re.compile(
+    r"(?<!\w)(?:l[àa]\s+(?:nh[ữửu]ng\s+)?ai|l[àa]\s+ng[ườu][ờo]i\s+n[àa]o|l[àa]\s+g[ìi]|g[ồo]m\s+(?:nh[ữửu]ng\s+)?ai)(?!\w)",
+    re.UNICODE,
+)
+
+
+def _question_tail_spans(question):
+    """Đuôi câu hỏi ("là những ai", "là ai", "gồm những ai"): không cho nối dính vào tên riêng ở câu không dấu."""
+    return [m.span() for m in _QUESTION_TAIL.finditer(_norm(question))]
+
+
+def entity_hint(question, index, ontology=None):
+    """(cụm tên trong câu, ứng viên) mà bộ tra tên tìm được, hoặc None: để LLM chép đúng tên (nhất là câu gõ không dấu).
+
+    Tránh các cụm quan hệ (khi có ontology) và đuôi câu hỏi ("là những ai") để tên người trùng từ thường không che tên thật.
+    """
+    if index is None:
+        return None
+    avoid = list(_question_tail_spans(question))
+    if ontology is not None:
+        avoid += [(s.start, s.end) for s in _segments(question, 0, 0, ontology, False)]
+    hit = find_entity_span(question, index, avoid=avoid)
+    if not hit or all(_folded(w.group()) in STOP_FOLDED for w in WORD.finditer(hit[2])):
+        return None
+    return hit
+
+
+def _has_filter_cue(question, hit, index):
+    """Kiểm nhanh câu hỏi có cụm giá trị lọc (chức vụ/vị trí/thành tích) có trong DB không, không ném lỗi."""
+    if index is None:
+        return False
+    span = (hit[0], hit[1]) if hit else (0, 0)
+    try:
+        return _find_filter(question, span[0], span[1], index) is not None
+    except ParseError:
+        return False
+
+
+def dynamic_examples(question, ontology, span=None, k=DYNAMIC_MAX, resolved_types=None, has_edge_filter_cue=False,
+                     selector="semantic"):
+    """Chọn tối đa `k` ví dụ few-shot động bằng bộ chọn ViR² (src/graph/vir2.py).
+
+    selector: "fixed" | "semantic" | "vir2" | "graph_vir2", hoặc một đối tượng vir2.ViR2Config.
+    """
+    config = selector if isinstance(selector, vir2.ViR2Config) else vir2.ViR2Config(mode=selector, k=k)
+    selected = vir2.select_examples(
+        question, ontology, span=span, resolved_types=resolved_types,
+        has_edge_filter_cue=has_edge_filter_cue, config=config)
+    out = []
+    for ex in selected:
+        if ex.chain:
+            canon = tuple(canonical_chain(list(ex.chain), ontology))
+            if canon != ex.chain:
+                ex = vir2.Example(**{**ex.__dict__, "chain": canon})
+        out.append(ex)
+    return out
+
+
+def render_llm_example(example):
+    """Dựng dòng ví dụ theo định dạng JSON của chế độ `llm` (nhận vir2.Example hoặc tuple 4 phần tử kiểu cũ)."""
+    if isinstance(example, vir2.Example):
+        payload = {"intent": example.intent, "entity": example.entity, "entity_type": example.entity_type,
+                   "chain": list(example.chain)}
+        if example.filters:
+            payload["filter"] = dict(example.filters[0])
+        if example.genders:
+            payload["gender"] = [{"step": s, "value": v} for s, v in example.genders]
+        if example.attribute:
+            payload["attribute"] = example.attribute
+        payload["explanation"] = example.explanation
+        return f'"{example.question}" -> {json.dumps(payload, ensure_ascii=False)}'
+    text, chain, genders, why = example
+    gender = (', "gender": [' + ", ".join(f'{{"step": {s}, "value": "{v}"}}' for s, v in genders) + "]") if genders else ""
+    return (f'"{text}" -> {{"intent": "relation", "entity": "B", "entity_type": "Person", "chain": {json.dumps(chain)}'
+            f'{gender}, "explanation": "{why}"}}')
+
+
+def question_context(question, index, ontology, render=render_llm_example, selector="semantic"):
+    """Phần prompt riêng của từng câu: tên đã tra được trong graph và vài ví dụ chọn theo ViR² ("" nếu không có gì)."""
+    lines = []
+    hit = entity_hint(question, index, ontology)
+    if hit:
+        names = list(dict.fromkeys(c["name"] for c in hit[3]))[:3]
+        types = sorted({c["node_type"] for c in hit[3]})
+        lines.append(f'Tên riêng trong câu đã tra được trong graph: "{hit[2]}" (khớp node {", ".join(f"{n!r}" for n in names)}; '
+                     f'loại {", ".join(types)}). Đặt entity đúng bằng "{hit[2]}", chép nguyên chữ trong câu.')
+    resolved_types = {c["node_type"] for c in hit[3]} if hit else None
+    examples = dynamic_examples(
+        question, ontology, (hit[0], hit[1]) if hit else None,
+        resolved_types=resolved_types, has_edge_filter_cue=_has_filter_cue(question, hit, index),
+        selector=selector)
+    rendered = [line for line in (render(e) for e in examples) if line]
+    if rendered:
+        lines.append("Ví dụ gần với câu này (B, A, C là tên thực thể giả; xét chiều và bộ lọc theo vai của thực thể):")
+        lines += rendered
+    return "\n".join(lines)
+
+
 def _entity_from_question(question, entity, index):
     """LLM chép thừa chữ vào tên ("tập đoàn Vingroup" cho "Vingroup"): lấy cụm dài nhất trong câu có node khớp tên, nếu
     cụm đó nằm trong chuỗi LLM trả. Trả (cụm, ứng viên) hoặc None. Không nằm trong chuỗi LLM trả thì không đoán."""
@@ -697,7 +904,8 @@ def _entity_from_question(question, entity, index):
     return None
 
 
-def llm_parse(question, client, ontology, index=None, system=None, context=None, decode=None, parser="llm"):
+def llm_parse(question, client, ontology, index=None, system=None, context=None, decode=None, parser="llm", render=None,
+              selector="semantic"):
     """Kế hoạch do LLM đề xuất, kiểm theo ontology và theo loại node thật của thực thể (tra trên index).
 
     Chuỗi rỗng chỉ hợp lệ với intent overview hoặc attribute; LLM không chắc thì phải nói out_of_scope chứ không
@@ -705,10 +913,14 @@ def llm_parse(question, client, ontology, index=None, system=None, context=None,
 
     system, context, decode, parser: để bộ phân tích khác (pick.py) dùng chung vòng kiểm tra và thử lại.
     decode(data) -> (chuỗi quan hệ, lỗi hoặc None) đổi câu trả lời của LLM thành chuỗi; mặc định đọc trường chain.
+    render(ví dụ) -> dòng ví dụ theo định dạng trả lời của bộ phân tích (question_context).
+    selector: chế độ chọn ví dụ ViR² ("fixed" | "semantic" | "vir2" | "graph_vir2" hoặc vir2.ViR2Config).
     """
     system = system or SYSTEM
     decode = decode or _chain_field
-    user = f"{context or ontology_prompt(ontology, filter_hints(index))}\n\nCâu hỏi: {question.strip()}"
+    extra = question_context(question, index, ontology, render or render_llm_example, selector=selector)
+    user = (f"{context or ontology_prompt(ontology, filter_hints(index))}\n\n" + (f"{extra}\n\n" if extra else "")
+            + f"Câu hỏi: {question.strip()}")
     data = client.complete_json(system, user)
     for attempt in range(2):
         entity = (data.get("entity") or "").strip()
@@ -739,12 +951,18 @@ def llm_parse(question, client, ontology, index=None, system=None, context=None,
                 error = f'không có node nào tên "{entity}"; chép đúng tên riêng như trong câu hỏi'
         start_types = {c["node_type"] for c in candidates} if candidates else types
         error = error or check_chain(chain, ontology, start_types)
-        filters = []
+        filters, node_filters, notes = [], [], []
         if error is None:
+            chain = canonical_chain(chain, ontology)
             filters, error = filters_field(data, chain, ontology)
         if error is None:
-            return Plan(entity, chain, parser, entity_types=types, candidates=candidates,
-                        explanation=data.get("explanation") or "", intent=intent, filters=filters,
+            node_filters, error = node_filters_field(data, chain)
+        if error is None and node_filters and index is not None and not getattr(index, "has_gender", lambda: True)():
+            node_filters = []  # database không có giới tính: lọc sẽ loại hết, nên bỏ và nói rõ
+            notes.append("graph chưa ghi giới tính của node nên không lọc theo giới tính")
+        if error is None:
+            return Plan(entity, chain, parser, entity_types=types, candidates=candidates, notes=notes,
+                        explanation=data.get("explanation") or "", intent=intent, filters=filters, node_filters=node_filters,
                         attribute=(data.get("attribute") or None) if intent in ("attribute", "relation") else None)
         if attempt == 0:
             data = client.complete_json(system, f"{user}\n\nLần trước bạn trả {json.dumps(data, ensure_ascii=False)}"
@@ -758,13 +976,14 @@ def _from_llm(question, plan, index, ontology):
     return reconcile_filters(question, check_former_holder(question, plan), index, ontology)
 
 
-def parse(question, index, ontology, client=None, mode="auto"):
+def parse(question, index, ontology, client=None, mode="auto", selector="semantic"):
     """(Plan, [lỗi của bộ phân tích đã thử trước]). mode: auto | llm | pick | rules.
 
     pick: LLM chọn từng bước trong danh sách bước có chiều (pick.py) thay vì tự viết chuỗi có dấu ^.
 
     auto: luật chạy trước (nhanh, ổn định, không tốn LLM); luật không nhận ra câu hỏi thì mới hỏi LLM.
     LLM nói câu hỏi ngoài phạm vi thì dừng, không quay lại luật.
+    selector: chế độ chọn ví dụ ViR² cho nhánh LLM ("fixed" | "semantic" | "vir2" | "graph_vir2").
     """
     if mode == "rules":
         return rule_parse(question, index, ontology), []
@@ -773,8 +992,8 @@ def parse(question, index, ontology, client=None, mode="auto"):
             raise ParseError("chưa cấu hình LLM (CLOUD_BASE_URL, CLOUD_API_KEY, CLOUD_MODEL)")
         if mode == "pick":
             from src.graph import pick  # nhập muộn: pick.py nhập lại nl.py
-            return _from_llm(question, pick.pick_parse(question, client, ontology, index), index, ontology), []
-        return _from_llm(question, llm_parse(question, client, ontology, index), index, ontology), []
+            return _from_llm(question, pick.pick_parse(question, client, ontology, index, selector=selector), index, ontology), []
+        return _from_llm(question, llm_parse(question, client, ontology, index, selector=selector), index, ontology), []
     try:  # auto
         plan = rule_parse(question, index, ontology)
     except OutOfScope:
@@ -788,13 +1007,13 @@ def parse(question, index, ontology, client=None, mode="auto"):
             return plan, []
         # Luật ra chuỗi nhưng còn sót từ chỉ quan hệ: hỏi LLM, dùng kế hoạch của LLM nếu hợp lệ; không thì giữ của luật.
         try:
-            return (_from_llm(question, llm_parse(question, client, ontology, index), index, ontology),
+            return (_from_llm(question, llm_parse(question, client, ontology, index, selector=selector), index, ontology),
                     [f'luật: chưa dùng từ "{", ".join(plan.unused)}"'])
         except Exception:  # noqa: BLE001 - OutOfScope, ParseError, lỗi mạng: luật vẫn có kế hoạch dùng được
             plan.notes.append(f'chưa dùng từ "{", ".join(plan.unused)}" trong câu hỏi; kết quả có thể thiếu bước')
             return plan, []
     try:
-        return _from_llm(question, llm_parse(question, client, ontology, index), index, ontology), errors
+        return _from_llm(question, llm_parse(question, client, ontology, index, selector=selector), index, ontology), errors
     except OutOfScope:
         raise
     except Exception as error:  # LLMError, ParseError, lỗi mạng

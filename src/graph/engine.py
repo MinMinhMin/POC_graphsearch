@@ -7,18 +7,26 @@ import datetime
 import json
 import re
 
-from src.graph import edgefilter, latency, nl, query, resolve
+from src.graph import edgefilter, latency, nl, query, resolve, semantic
 from src.graph.store import identifier
 
 DEFAULT_LIMIT = 50
 DEFAULT_PATHS = 5
+# Cạnh dưới ngưỡng này bị ẩn khỏi kết quả (và được đếm trong ghi chú). Cạnh thật do model trích có độ tin cậy từ 0,2: khoảng nửa số cạnh
+# dưới 0,5 mà tác giả đọc thử là sai (docs/query-scope/real-data-audit-and-plan.md mục 3.3). Cạnh của mock luôn từ 0,7 nên không bị ảnh hưởng.
+DEFAULT_MIN_CONFIDENCE = 0.5
 
 NEIGHBOURHOOD_CYPHER = (
     "MATCH p = (s:Entity {node_id: $node_id})-[r]-(o:Entity)\n"
+    "WHERE coalesce(r.max_confidence, 1.0) >= $min_confidence\n"
     "RETURN o.node_id AS node_id, o.name AS name, o.node_type AS node_type,\n"
-    "       type(r) AS relation, startNode(r) = s AS outgoing, [p] AS paths\n"
+    "       type(r) AS relation, startNode(r) = s AS outgoing, coalesce(r.max_confidence, 1.0) AS confidence, [p] AS paths\n"
     "ORDER BY relation, name\n"
     "LIMIT $limit")
+NEIGHBOURHOOD_HIDDEN_CYPHER = (
+    "MATCH (s:Entity {node_id: $node_id})-[r]-(:Entity)\n"
+    "WHERE coalesce(r.max_confidence, 1.0) < $min_confidence\n"
+    "RETURN count(r) AS hidden")
 
 
 class StaleDatabase(RuntimeError):
@@ -42,7 +50,7 @@ def _node(node):
     props = dict(node)
     return {"node_id": props.get("node_id"), "name": props.get("name"), "node_type": props.get("node_type"),
             "external": bool(props.get("external")), "aliases": list(props.get("aliases") or []),
-            "attributes": json.loads(props.get("attributes_json") or "{}")}
+            "attributes": json.loads(props.get("profile_json") or props.get("attributes_json") or "{}")}
 
 
 def _edge(rel):
@@ -77,21 +85,26 @@ def _finish(graph):
 
 
 def run_chain(store, chain, node_id, ontology, limit=DEFAULT_LIMIT, paths=DEFAULT_PATHS, filters=None, attribute=None,
-              today=None):
+              today=None, node_filters=None, min_confidence=0):
     """Chạy chuỗi quan hệ từ một node: Cypher, kết quả và đồ thị đường đi.
 
     filters: bộ lọc theo thuộc tính của cạnh (xem edgefilter.py). Mỗi dòng kết quả có thêm "filter_values": giá trị thật
     trên cạnh đã chọn, theo từng bộ lọc, để thấy vì sao node được giữ lại.
     attribute: khóa thuộc tính của node kết quả cần hiện ("age", "birth"): mỗi dòng có thêm "attribute" (None nếu node không
     có), và result["shown"] ghi nhãn, số node có giá trị, có tính từ năm sinh không.
+    node_filters: bộ lọc theo thuộc tính của node sau một bước (giới tính, xem query.py). min_confidence: ẩn đường đi có cạnh dưới
+    ngưỡng; khi có một trong hai, result["hidden"] đếm số kết quả theo từng lớp (query.chain_to_count_cypher).
     """
     _require_cypher(store)
     filters = filters or []
     if filters:
         check_filter_columns(store)
     params = {query.NODE_ID_PARAM: node_id}
-    cypher = query.chain_to_path_cypher(chain, params, ontology, filters, with_attributes=bool(attribute))
-    run_params = {**params, "limit": limit, "paths": paths, **query.filter_params(filters)}
+    node_filters = node_filters or []
+    cypher = query.chain_to_path_cypher(chain, params, ontology, filters, with_attributes=bool(attribute),
+                                        node_filters=node_filters, min_confidence=min_confidence)
+    run_params = {**params, "limit": limit, "paths": paths, **query.filter_params(filters),
+                  **query.node_filter_params(node_filters), **query.confidence_params(min_confidence)}
     # Lấy thêm một dòng để biết còn kết quả bị cắt hay không; tham số hiển thị vẫn là limit người dùng đặt.
     records = store.read(cypher, {**run_params, "limit": limit + 1})
     truncated = len(records) > limit
@@ -101,7 +114,7 @@ def run_chain(store, chain, node_id, ontology, limit=DEFAULT_LIMIT, paths=DEFAUL
     shown_derived = False
     for record in records:
         row = {"node_id": record["node_id"], "name": record["name"], "node_type": record["node_type"],
-               "support": record["support"]}
+               "support": record["support"], "confidence": record["confidence"]}
         if columns:
             row["filter_values"] = {f["attribute"]: sorted(record[alias], key=str)
                                     for f, (alias, _) in zip(filters, columns)}
@@ -111,26 +124,36 @@ def run_chain(store, chain, node_id, ontology, limit=DEFAULT_LIMIT, paths=DEFAUL
             shown_derived = shown_derived or (derived and row["attribute"] is not None)
         rows.append(row)
         _merge(graph, paths_to_graph(record["paths"]))
-    answer_params = {**params, **query.filter_params(filters)}
+    answer_params = {**params, **query.filter_params(filters), **query.node_filter_params(node_filters),
+                     **query.confidence_params(min_confidence)}
+    hidden = None
+    if node_filters or min_confidence:
+        count = store.read(query.chain_to_count_cypher(chain, params, ontology, filters, node_filters, min_confidence),
+                           answer_params)[0]
+        hidden = {k: count[k] for k in ("n_all", "n_conf", "n_kept", "n_unknown")}
     return {"cypher": cypher, "params": run_params, "rows": rows, "graph": _finish(graph), "truncated": truncated,
-            "answer_cypher": query.chain_to_cypher(chain, params, ontology, filters), "answer_params": answer_params,
+            "answer_cypher": query.chain_to_cypher(chain, params, ontology, filters, node_filters, min_confidence),
+            "answer_params": answer_params, "node_filters": node_filters, "min_confidence": min_confidence, "hidden": hidden,
             "types": query.position_types(chain, ontology), "filters": filters,
             "shown": {"key": attribute, "label": nl.attribute_label(attribute),
                       "found": sum(1 for r in rows if r["attribute"] is not None), "derived": shown_derived,
                       "as_of_year": (today or datetime.date.today()).year} if attribute else None}
 
 
-def neighbourhood(store, node_id, limit=DEFAULT_LIMIT):
+def neighbourhood(store, node_id, limit=DEFAULT_LIMIT, min_confidence=0):
     """Các quan hệ trực tiếp quanh một node (dùng khi câu hỏi không nêu quan hệ, và để khám phá)."""
     _require_cypher(store)
-    params = {"node_id": node_id, "limit": limit}
+    params = {"node_id": node_id, "limit": limit, "min_confidence": float(min_confidence)}
     records = store.read(NEIGHBOURHOOD_CYPHER, {**params, "limit": limit + 1})
     truncated = len(records) > limit
     records = records[:limit]
+    hidden = store.read(NEIGHBOURHOOD_HIDDEN_CYPHER, {"node_id": node_id, "min_confidence": float(min_confidence)})[0]["hidden"] \
+        if min_confidence else 0
     rows, graph = [], {"nodes": {}, "edges": {}}
     for record in records:
         rows.append({"node_id": record["node_id"], "name": record["name"], "node_type": record["node_type"],
-                     "relation": record["relation"], "direction": "out" if record["outgoing"] else "in"})
+                     "relation": record["relation"], "direction": "out" if record["outgoing"] else "in",
+                     "confidence": record["confidence"]})
         _merge(graph, paths_to_graph(record["paths"]))
     if not records:  # node không có quan hệ: vẫn vẽ chính nó
         single = store.read("MATCH (n:Entity {node_id: $node_id}) RETURN n", {"node_id": node_id})
@@ -138,11 +161,11 @@ def neighbourhood(store, node_id, limit=DEFAULT_LIMIT):
             data = _node(record["n"])
             graph["nodes"][data["node_id"]] = data
     return {"cypher": NEIGHBOURHOOD_CYPHER, "params": params, "rows": rows, "graph": _finish(graph),
-            "truncated": truncated}
+            "truncated": truncated, "hidden_edges": hidden, "min_confidence": min_confidence}
 
 
 def answer(question, store, ontology, client=None, mode="auto", node_id=None,
-           limit=DEFAULT_LIMIT, paths=DEFAULT_PATHS):
+           limit=DEFAULT_LIMIT, paths=DEFAULT_PATHS, min_confidence=DEFAULT_MIN_CONFIDENCE, selector="semantic"):
     """Một câu hỏi -> dict kết quả. status:
       answered    đã chạy truy vấn (rows có thể rỗng), hoặc node có thuộc tính được hỏi (result["attribute"])
       choose      tên khớp nhiều node, kể cả khi một node khớp đúng tên mà còn node khác trùng tên gốc
@@ -152,24 +175,29 @@ def answer(question, store, ontology, client=None, mode="auto", node_id=None,
       no_info     hỏi một thuộc tính (sinh năm nào, doanh thu) mà node không có: không đoán, không trả lời bừa
       error       không phân tích được câu hỏi, hoặc câu hỏi ngoài phạm vi
     timings: thời gian từng bước, ms (xem src/graph/latency.py).
+    min_confidence: cạnh có độ tin cậy dưới ngưỡng bị ẩn và được đếm trong ghi chú (0: không ẩn).
     """
     _require_cypher(store)
     timer = latency.Timer()
     timed_store = latency.TimedStore(store, timer)
     timed_client = latency.TimedClient(client, timer) if client is not None else None
     with timer.stage("total_ms"):
-        out = _answer(question, timed_store, ontology, timed_client, mode, node_id, limit, paths, timer)
+        out = _answer(question, timed_store, ontology, timed_client, mode, node_id, limit, paths, timer, min_confidence,
+                      selector)
     out["timings"] = timer.result()
     return out
 
 
-def _answer(question, store, ontology, client, mode, node_id, limit, paths, timer):
+def _answer(question, store, ontology, client, mode, node_id, limit, paths, timer, min_confidence=0, selector="semantic"):
     out = {"question": question, "status": "error", "plan": None, "parse_errors": [], "candidates": [],
            "homonyms": [], "start": None, "result": None, "error": None, "notes": []}
     index = resolve.StoreIndex(store)
+    counts = getattr(store, "schema_counts", None)
+    if counts is not None:  # hiểu câu hỏi trong phạm vi quan hệ và loại node CÓ trong graph (semantic.grounded)
+        ontology = semantic.grounded(ontology, *counts(ontology))
     try:
         with timer.stage("parse_ms"):
-            plan, errors = nl.parse(question, index, ontology, client, mode)
+            plan, errors = nl.parse(question, index, ontology, client, mode, selector=selector)
     except Exception as error:  # ParseError, LLMError khi mode = llm
         out["error"] = str(error)
         return out
@@ -185,7 +213,7 @@ def _answer(question, store, ontology, client, mode, node_id, limit, paths, time
     store.server_stage = "neo4j_server_ms"
     try:
         with timer.stage("cypher_ms"):
-            _run_plan(out, plan, store, ontology, node_id, limit, paths)
+            _run_plan(out, plan, store, ontology, node_id, limit, paths, min_confidence)
     except StaleDatabase as error:
         out["error"] = str(error)
         return out
@@ -322,28 +350,47 @@ def filter_hint(store, ontology, plan, node_id):
 
 
 def _alternative(other):
-    """(chuỗi, bộ lọc) của một phương án khác: dạng cũ là chuỗi trơn (không lọc), dạng mới là {"chain", "filters"}."""
+    """(chuỗi, bộ lọc cạnh, bộ lọc node) của một phương án khác: dạng cũ là chuỗi trơn (không lọc), dạng mới là dict."""
     if isinstance(other, dict):
-        return other["chain"], other.get("filters") or []
-    return other, []
+        return other["chain"], other.get("filters") or [], other.get("node_filters") or []
+    return other, [], []
 
 
-def _run_plan(out, plan, store, ontology, node_id, limit, paths):
+def _hidden_notes(out, result):
+    """Ghi chú về kết quả bị ẩn: dưới ngưỡng độ tin cậy, hoặc chưa rõ giới tính (không đoán)."""
+    hidden = result.get("hidden")
+    if not hidden:
+        return
+    below = hidden["n_all"] - hidden["n_conf"]
+    if below > 0:
+        out["notes"].append(f'{below} kết quả bị ẩn vì cạnh có độ tin cậy dưới {result["min_confidence"]:g} '
+                            "(cạnh do model trích; đọc thử 9 cạnh dưới 0,5 thì khoảng nửa sai hoặc yếu; hạ ngưỡng để xem)")
+    if hidden["n_unknown"] > 0:
+        what = " và ".join(f'{query.NODE_FILTER_ATTRIBUTES[f["attribute"]]} "{f["value"]}"' for f in result["node_filters"])
+        out["notes"].append(f'{hidden["n_unknown"]} kết quả khác chưa rõ {query.NODE_FILTER_ATTRIBUTES["gender"]} '
+                            f'(graph chỉ ghi khi mô tả nói rõ) nên không tính vào {what}')
+
+
+def _run_plan(out, plan, store, ontology, node_id, limit, paths, min_confidence=0):
     if plan.chain:
-        result = run_chain(store, plan.chain, node_id, ontology, limit, paths, plan.filters, plan.attribute)
+        result = run_chain(store, plan.chain, node_id, ontology, limit, paths, plan.filters, plan.attribute,
+                           node_filters=plan.node_filters, min_confidence=min_confidence)
         for other in plan.alternatives if not result["rows"] else []:
-            chain, filters = _alternative(other)
+            chain, filters, node_filters = _alternative(other)
             if nl.check_chain(chain, ontology, {out["start"]["node_type"]}) is None:
-                second = run_chain(store, chain, node_id, ontology, limit, paths, filters, plan.attribute)
+                second = run_chain(store, chain, node_id, ontology, limit, paths, filters, plan.attribute,
+                                   node_filters=node_filters, min_confidence=min_confidence)
                 if second["rows"]:
                     out["notes"].append(f"chuỗi {' → '.join(plan.chain)} không có kết quả; "
                                         f"dùng cách hiểu khác {' → '.join(chain)}")
                     out["plan"]["chain"], out["plan"]["filters"], result = chain, filters, second
+                    out["plan"]["node_filters"] = node_filters
                     break
         if plan.filters and not result["rows"] and out["plan"]["chain"] == plan.chain:
             hint = filter_hint(store, ontology, plan, node_id)
             if hint:
                 out["notes"].append(hint)
+        _hidden_notes(out, result)
         shown = result.get("shown")
         if shown and result["rows"]:
             if not shown["found"]:
@@ -354,4 +401,9 @@ def _run_plan(out, plan, store, ontology, node_id, limit, paths):
             result["graph"]["nodes"].insert(0, out["start"])  # không có đường đi: vẫn vẽ node xuất phát
         out["result"] = result
     else:
-        out["result"] = neighbourhood(store, node_id, limit)
+        out["result"] = neighbourhood(store, node_id, limit, min_confidence)
+        if out["result"]["hidden_edges"]:
+            out["notes"].append(f'{out["result"]["hidden_edges"]} quan hệ bị ẩn vì độ tin cậy dưới {min_confidence:g}')
+        summary = (out["start"].get("attributes") or {}).get("description")
+        if summary:
+            out["notes"].insert(0, summary)
