@@ -42,11 +42,13 @@ def reason_kind(reason):
     return reason.split(":")[0] if reason.startswith(("source", "target")) else reason.split(";")[0]
 
 
-def load_dir(store, input_dir, ontology_dir, reset=False, records="auto"):
+def load_dir(store, input_dir, ontology_dir, reset=False, records="auto", report=None):
     """Nạp một lô (thư mục theo TASK_SPLIT mục 2) vào store.
 
     records: file bản ghi (branch_B.jsonl) để suy giới tính, năm sinh, câu giới thiệu của người đã gom (derive.py). "auto": dùng
     <lô>/branch_B.jsonl khi lô có persons.jsonl và file đó; None: giữ thuộc tính suy ra của lần nạp trước (nếu có).
+    Không reset thì NẠP TIẾP: lô được gộp vào dữ liệu đã nạp (apply_batch) và chỉ phần mới hoặc đổi được ghi vào database.
+    report: dict (tùy chọn), được điền build.diff_batch(lô so với dữ liệu đã có) trước khi gộp.
     Trả (graph, cạnh bị loại của lô này, danh sách file đã đọc); graph None khi thư mục không có file nào.
     """
     batch, found = build.read_batch(input_dir)
@@ -55,13 +57,19 @@ def load_dir(store, input_dir, ontology_dir, reset=False, records="auto"):
     ontology = load_ontology(ontology_dir)
     if reset:
         store.reset()
-    state = build.apply_batch(store.read_state(), batch)
+    before = store.read_state()
+    if report is not None:
+        report.update(build.diff_batch(before, batch))
+    state = build.apply_batch(before, batch)
     if records == "auto":
         here = Path(input_dir)
         records = here / "branch_B.jsonl" if (here / "persons.jsonl").exists() and (here / "branch_B.jsonl").exists() else None
     if records:
         from src.graph import derive
-        state = build.apply_batch(state, {k: [] for k in build.FILES}, derived=derive.derive_all(state, build.read_jsonl(records)))
+        computed = derive.derive_all(state, build.read_jsonl(records))
+        # người mà file bản ghi lần này không có bằng chứng (file chỉ chứa phần thêm) giữ thuộc tính suy ra của lần trước
+        kept = {k: v for k, v in state["derived"].items() if k in state["persons"] and k not in computed}
+        state = build.apply_batch(state, {k: [] for k in build.FILES}, derived={**kept, **computed})
         found.append(f"{Path(records).name} (thuộc tính suy ra của {len(state['derived'])} người)")
     graph, rejected, _ = build.build_graph(state, ontology, build.ontology_version(ontology_dir))
     store.write_state(state)

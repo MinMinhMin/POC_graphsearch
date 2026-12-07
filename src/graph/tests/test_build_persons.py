@@ -5,6 +5,7 @@ lô chỉ có bản gom mới; membership/persons thiếu hoặc lệch; fixture
 (profile.view), và quan hệ có hướng nhưng hỏi cả hai chiều (semantic.is_symmetric).
 """
 import json
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -113,6 +114,106 @@ class PersonGroupingTest(unittest.TestCase):
         expected = json.loads((fixtures / "graph.json").read_text(encoding="utf-8"))
         self.assertEqual(sorted(n["node_id"] for n in expected["nodes"]), [n["node_id"] for n in graph["nodes"]])
         self.assertEqual(len(expected["relationships"]), len(graph["relationships"]))
+
+
+def typed(node_id, node_type, name):
+    return {"node_id": node_id, "node_type": node_type, "name": name, "aliases": [],
+            "attributes": {"record": {"canonical_name": name}}, "source_ids": [node_id.split("~")[0]]}
+
+
+def with_places():
+    """Hai người đã gom (two_people), một tổ chức (không gộp) và một địa điểm nhắc ở hai bản ghi (gộp)."""
+    b = two_people()
+    b["nodes"] += [typed("r1~o1", "Organization", "Vin"), typed("r1~l1", "Location", "Hà Nội"),
+                   typed("r2~l1", "Location", "Hà Nội")]
+    b["id_map"] += [id_row(i, i.split("~")[0], "mentioned") for i in ("r1~o1", "r1~l1", "r2~l1")]
+    b["edges"] += [edge("works_for", "r2~p2", "r1~o1", "r2"), edge("born_in", "r1~p1", "r2~l1", "r2"),
+                   edge("located_in", "r1~o1", "r1~l1", "r1"), edge("located_in", "r1~l1", "r2~l1", "r1")]
+    b["organizations"] = [{"organization_id": "r1~o1", "name": "Vin", "aliases": [], "node_ids": ["r1~o1"], "source_ids": ["r1"]}]
+    b["membership_organization"] = [{"node_id": "r1~o1", "organization_id": "r1~o1", "status": "single", "score": None}]
+    b["locations"] = [{"location_id": "r1~l1", "name": "Hà Nội", "aliases": [], "node_ids": ["r1~l1", "r2~l1"],
+                       "source_ids": ["r1", "r2"]}]
+    b["membership_location"] = [{"node_id": n, "location_id": "r1~l1", "status": "grouped", "score": 0.9}
+                                for n in ("r1~l1", "r2~l1")]
+    return b
+
+
+class OrganizationAndLocationGroupingTest(unittest.TestCase):
+    def test_edges_move_to_the_group_of_their_endpoint_type(self):
+        graph, rejected, _ = build_from(with_places())
+        by_id = {n["node_id"]: n["node_type"] for n in graph["nodes"]}
+        self.assertEqual({"r1~p1": "Person", "r1~p2": "Person", "r1~o1": "Organization", "r1~l1": "Location"}, by_id)
+        got = {(r["relation_type"], r["source_id"], r["target_id"]) for r in graph["relationships"]}
+        self.assertEqual({("spouse_of", "r1~p1", "r1~p2"), ("works_for", "r1~p1", "r1~o1"), ("born_in", "r1~p1", "r1~l1"),
+                          ("located_in", "r1~o1", "r1~l1")}, got)
+        self.assertFalse(any(n["external"] for n in graph["nodes"]))
+        [loop] = rejected  # hai lần nhắc cùng một địa điểm: cạnh giữa chúng thành tự nối
+        self.assertEqual("source và target là cùng một địa điểm sau khi gom (locations.jsonl)", loop["reason"])
+
+    def test_type_without_grouping_files_keeps_every_node(self):
+        b = with_places()
+        b["locations"], b["membership_location"] = [], []
+        graph, rejected, _ = build_from(b)
+        self.assertEqual(2, sum(n["node_type"] == "Location" for n in graph["nodes"]))
+        self.assertEqual([], rejected)
+
+    def test_half_a_pair_of_grouping_files_is_refused(self):
+        b = with_places()
+        b["membership_organization"] = []
+        with self.assertRaises(ValueError) as caught:
+            build.apply_batch(build.empty_state(), b)
+        self.assertIn("organizations.jsonl", str(caught.exception))
+
+
+class IncrementalLoadTest(unittest.TestCase):
+    """Nạp tiếp dữ liệu mới lên dữ liệu đã nạp (không reset)."""
+
+    def test_diff_counts_new_changed_and_unchanged_rows(self):
+        state = build.apply_batch(build.empty_state(), two_people())
+        same = build.diff_batch(state, two_people())
+        self.assertEqual({"new": 0, "changed": 0, "unchanged": 4}, same["nodes"])
+        self.assertEqual({"new": 0, "changed": 0, "unchanged": 2}, same["edges"])
+
+        later = two_people()
+        later["nodes"].append(node("r3~p1", "Lan", "r3"))
+        later["edges"][0]["provenance"]["evidence"] = "bằng chứng khác"
+        later["edges"].append(edge("friend_of", "r1~p1", "r1~p2", "r1"))
+        diff = build.diff_batch(state, later)
+        self.assertEqual({"new": 1, "changed": 0, "unchanged": 4}, diff["nodes"])
+        # khóa cạnh là mã băm cả dòng: cạnh nội dung khác là cạnh MỚI (cạnh cũ vẫn ở lại), không phải "đổi"
+        self.assertEqual({"new": 2, "changed": 0, "unchanged": 1}, diff["edges"])
+        self.assertEqual(4, len(state["nodes"]))  # diff_batch không sửa state
+
+    def test_batch_with_only_new_rows_keeps_what_was_loaded(self):
+        state = build.apply_batch(build.empty_state(), two_people())
+        extra = batch([node("r3~p1", "Lan", "r3")], [id_row("r3~p1", "r3")])
+        state = build.apply_batch(state, extra)
+        self.assertEqual({"r1~p1", "r1~p2", "r2~p1", "r2~p2", "r3~p1"}, set(state["nodes"]))
+        self.assertEqual(2, len(state["edges"]))
+
+    def test_derived_attributes_survive_a_records_file_that_only_has_new_records(self):
+        from src.graph import cli, store
+        records = [{"id": "r1", "canonical_name": "Vượng", "description": "Vượng (sinh năm 1968) là nam doanh nhân."},
+                   {"id": "r2", "canonical_name": "Hương", "description": "Hương (sinh năm 1969) là nữ doanh nhân."}]
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+
+            def write(name, rows):
+                (tmp / name).write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), encoding="utf-8")
+
+            b = two_people()
+            for kind in ("nodes", "id_map", "edges", "membership", "persons"):
+                write(f"{kind}.jsonl", b[kind])
+            write("records.jsonl", records)
+            memory = store.MemoryStore()
+            cli.load_dir(memory, tmp, ROOT / "ontology", records=tmp / "records.jsonl")
+            self.assertEqual(1968, memory.ledger["derived"]["r1~p1"]["birth_year"])
+
+            write("later.jsonl", [{"id": "r9", "canonical_name": "Khác", "description": "Khác là một người."}])
+            graph, _, _ = cli.load_dir(memory, tmp, ROOT / "ontology", records=tmp / "later.jsonl")  # lô sau: file bản ghi chỉ có r9
+            self.assertEqual(1968, memory.ledger["derived"]["r1~p1"]["birth_year"])
+            vuong = next(n for n in graph["nodes"] if n["node_id"] == "r1~p1")
+            self.assertEqual(1968, profile.view(vuong["attributes"])["birth_year"])
 
 
 class DerivedAttributesTest(unittest.TestCase):

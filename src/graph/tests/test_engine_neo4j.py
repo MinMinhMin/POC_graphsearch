@@ -277,7 +277,8 @@ class EngineFilterNeo4jTest(unittest.TestCase):
         self.assertTrue(any("Không có cạnh nào ở bước 1" in n for n in out["notes"]), out["notes"])
 
     def test_old_load_without_keys_is_reported_not_silently_empty(self):
-        self.store.query("MATCH ()-[r:works_for]->() WHERE r.key_role IS NOT NULL WITH r LIMIT 1 REMOVE r.key_role")
+        # database nạp bằng bản cũ: không có khóa lọc và cũng chưa có sync_hash (nạp lại mới ghi lại cạnh đó)
+        self.store.query("MATCH ()-[r:works_for]->() WHERE r.key_role IS NOT NULL WITH r LIMIT 1 REMOVE r.key_role, r.sync_hash")
         try:
             self.assertGreater(self.store.missing_filter_keys(), 0)
             out = engine.answer("Ai là chủ tịch tập đoàn Vingroup?", self.store, self.ontology, mode="rules")

@@ -3,13 +3,16 @@
 Phần này không biết gì về database: nhận dữ liệu, trả graph và cạnh bị loại.
 Loại node, loại quan hệ đọc từ ontology, không viết cứng ở đây.
 
-State là toàn bộ đầu vào đã nạp (nodes, id_map, mention_map, edges, membership, persons, derived). Nạp thêm lô là
+State là toàn bộ đầu vào đã nạp (nodes, id_map, mention_map, edges, các bảng gom, derived). Nạp thêm lô là
 gộp lô vào state rồi dựng lại từ đầu, nên kết quả luôn bằng dựng một lần từ hợp mọi lô (mục 2.10).
 
 Người đã gom (mục 2.10, docs/handoff/graph-query.md mục 4): mỗi dòng persons.jsonl là MỘT node Person (node_id = person_id), các node
 thành viên (`record~pN`) không xuất riêng; attributes là {"members": {node_id: attributes}} và, khi nạp kèm bản ghi, {"derived": ...}
 (src/graph/derive.py). Cạnh được kiểm trên node_id TRƯỚC, đổi đầu sang person_id SAU; đổi xong mà hai đầu là một người thì loại;
 quan hệ đối xứng sắp hai đầu sau khi đổi. Lô không có membership/persons (fixtures, mockb, realb) dựng như cũ.
+
+Tổ chức và địa điểm (TASK_SPLIT.md 2.4, "Tổ chức và địa điểm đã gom") gom và đọc y như người, chỉ đổi tên file và khóa (GROUPS). Loại
+không có file gom thì mỗi node đứng riêng. Chỉ người có thuộc tính suy ra.
 """
 import hashlib
 import json
@@ -19,9 +22,17 @@ from contract import ids, merge
 from contract.make_path_groups import read_jsonl
 from contract.validate import load_ontology, validate_edge
 
+# Loại node đã gom: (khóa bảng thành viên, khóa bảng nhóm, khóa mã nhóm, tên gọi trong thông báo)
+GROUPS = {
+    "Person": ("membership", "persons", "person_id", "người"),
+    "Organization": ("membership_organization", "organizations", "organization_id", "tổ chức"),
+    "Location": ("membership_location", "locations", "location_id", "địa điểm"),
+}
 FILES = {"nodes": "nodes.jsonl", "id_map": "id_map.jsonl",
          "mention_map": "mention_map.jsonl", "edges": "edges.jsonl",
-         "membership": "membership.jsonl", "persons": "persons.jsonl"}
+         "membership": "membership.jsonl", "persons": "persons.jsonl",
+         "membership_organization": "membership.organization.jsonl", "organizations": "organizations.jsonl",
+         "membership_location": "membership.location.jsonl", "locations": "locations.jsonl"}
 # derived: person_id -> thuộc tính suy ra (derive.py), không đọc từ file của lô mà tính lúc nạp kèm bản ghi (cli load --records).
 KINDS = (*FILES, "derived")
 
@@ -61,7 +72,8 @@ def apply_batch(state, batch, derived=None):
 
     Node cũ có chung source_ids với BẤT KỲ node nào của lô bị thay (xóa một lần cho cả lô: một bản ghi có hai node người thì
     node thứ hai không được xóa node thứ nhất); id_map của các bản ghi trong lô thay toàn bộ dòng cũ của bản ghi đó;
-    mention_map thay dòng cùng khóa. membership.jsonl và persons.jsonl của lô là bản đầy đủ, thay bản cũ; phải đi cùng nhau.
+    mention_map thay dòng cùng khóa. Mỗi cặp bảng gom (GROUPS, ví dụ membership.jsonl và persons.jsonl) của lô là bản đầy đủ,
+    thay bản cũ; hai file của một cặp phải đi cùng nhau.
     derived: person_id -> thuộc tính suy ra, thay bản cũ khi có (None: giữ bản cũ).
     """
     new = {kind: dict(state.get(kind, {})) for kind in KINDS}
@@ -80,28 +92,53 @@ def apply_batch(state, batch, derived=None):
         new["mention_map"][row["mention_id"]] = row
     for edge in batch["edges"]:
         new["edges"][edge_key(edge)] = edge
-    if bool(batch.get("membership")) != bool(batch.get("persons")):
-        raise ValueError("membership.jsonl và persons.jsonl phải đi cùng nhau trong một lô")
-    if batch.get("membership"):
-        new["membership"] = {row["node_id"]: row for row in batch["membership"]}
-        new["persons"] = {row["person_id"]: row for row in batch["persons"]}
+    for members, groups, group_key, _ in GROUPS.values():
+        if bool(batch.get(members)) != bool(batch.get(groups)):
+            raise ValueError(f"{FILES[members]} và {FILES[groups]} phải đi cùng nhau trong một lô")
+        if batch.get(members):
+            new[members] = {row["node_id"]: row for row in batch[members]}
+            new[groups] = {row[group_key]: row for row in batch[groups]}
     if derived is not None:
         new["derived"] = dict(derived)
     return new
 
 
-def person_map(state):
-    """node_id thành viên -> person_id. Báo lỗi khi bảng gom không khớp nodes hoặc persons (thà không nạp còn hơn nạp sai)."""
-    person_of = {node_id: row["person_id"] for node_id, row in state.get("membership", {}).items()}
-    grouped = {}
-    for node_id, person_id in person_of.items():
-        if state["nodes"].get(node_id, {}).get("node_type") != "Person":
-            raise ValueError(f"membership: {node_id} không phải node Person trong nodes.jsonl")
-        grouped.setdefault(person_id, set()).add(node_id)
-    persons = state.get("persons", {})
-    if set(grouped) != set(persons) or any(set(persons[p]["node_ids"]) != grouped[p] for p in persons):
-        raise ValueError("membership.jsonl và persons.jsonl không khớp nhau")
-    return person_of
+BATCH_KEYS = {"nodes": lambda r: r["node_id"], "id_map": id_map_key, "mention_map": lambda r: r["mention_id"],
+              "edges": edge_key,
+              **{members: (lambda r: r["node_id"]) for members, _, _, _ in GROUPS.values()},
+              **{groups: (lambda r, key=group_key: r[key]) for _, groups, group_key, _ in GROUPS.values()}}
+
+
+def diff_batch(state, batch):
+    """Lô so với state đã nạp, theo từng loại file: {"new": số dòng chưa có, "changed": có nhưng nội dung khác, "unchanged": giống hệt}.
+
+    Để báo trước khi nạp "lần này có gì mới". Không sửa state. Chỉ so nội dung dòng; việc bản ghi nào bị thay thế là của apply_batch.
+    """
+    out = {}
+    for kind, key in BATCH_KEYS.items():
+        old, counts = state.get(kind, {}), {"new": 0, "changed": 0, "unchanged": 0}
+        for row in batch.get(kind) or []:
+            before = old.get(key(row))
+            counts["new" if before is None else "unchanged" if before == row else "changed"] += 1
+        out[kind] = counts
+    return out
+
+
+def group_map(state):
+    """node_id thành viên -> mã nhóm, cho mọi loại trong GROUPS. Báo lỗi khi bảng gom không khớp nodes hoặc bảng nhóm (thà không
+    nạp còn hơn nạp sai)."""
+    group_of = {}
+    for node_type, (members, groups, group_key, _) in GROUPS.items():
+        grouped = {}
+        for node_id, row in state.get(members, {}).items():
+            if state["nodes"].get(node_id, {}).get("node_type") != node_type:
+                raise ValueError(f"{FILES[members]}: {node_id} không phải node {node_type} trong nodes.jsonl")
+            group_of[node_id] = row[group_key]
+            grouped.setdefault(row[group_key], set()).add(node_id)
+        listed = state.get(groups, {})
+        if set(grouped) != set(listed) or any(set(listed[g]["node_ids"]) != grouped[g] for g in listed):
+            raise ValueError(f"{FILES[members]} và {FILES[groups]} không khớp nhau")
+    return group_of
 
 
 def ontology_version(directory):
@@ -137,11 +174,11 @@ def build_graph(state, ontology, version=""):
         flags.setdefault(row["record_id"], [])
         flags[row["record_id"]] += [f for f in row.get("flags", []) if f not in flags[row["record_id"]]]
     mention_map = {r["mention_id"]: r["target_id"] for r in state["mention_map"].values()}
-    person_of = person_map(state)
+    group_of = group_map(state)
 
     def final_id(endpoint):
         found = _endpoint_id(endpoint, id_map, mention_map)
-        return person_of.get(found, found)
+        return group_of.get(found, found)
 
     types = {node_id: node["node_type"] for node_id, node in nodes.items()}
 
@@ -167,7 +204,8 @@ def build_graph(state, ontology, version=""):
                 if final not in nodes and final not in represented:
                     reasons.append(f"{side}: không có node {final!r} và không có mention đại diện")
         if not reasons and final_id(edge["source"]) == final_id(edge["target"]):
-            reasons.append("source và target là cùng một người sau khi gom (persons.jsonl)")
+            _, groups, _, label = GROUPS.get(types.get(_endpoint_id(edge["source"], id_map, mention_map)), GROUPS["Person"])
+            reasons.append(f"source và target là cùng một {label} sau khi gom ({FILES[groups]})")
         edge_reasons[key] = reasons
         if not reasons:
             accepted.append(edge)
@@ -192,16 +230,17 @@ def build_graph(state, ontology, version=""):
     ]
 
     used = {r["source_id"] for r in relationships} | {r["target_id"] for r in relationships}
-    graph_nodes = {i: {**node, "external": False} for i, node in nodes.items() if i not in person_of}
+    graph_nodes = {i: {**node, "external": False} for i, node in nodes.items() if i not in group_of}
     derived = state.get("derived", {})
-    for person_id, person in state.get("persons", {}).items():
-        attributes = {"members": {i: nodes[i]["attributes"] for i in person["node_ids"]}}
-        if derived.get(person_id):
-            attributes["derived"] = derived[person_id]
-        graph_nodes[person_id] = {"node_id": person_id, "node_type": "Person", "name": person["name"],
-                                  "aliases": person["aliases"], "attributes": attributes,
-                                  "source_ids": person["source_ids"], "external": False}
-    external = sorted(used - set(graph_nodes))  # đầu cạnh không phải node của lô cũng không phải người đã gom
+    for node_type, (_, groups, _, _) in GROUPS.items():
+        for group_id, group in state.get(groups, {}).items():
+            attributes = {"members": {i: nodes[i]["attributes"] for i in group["node_ids"]}}
+            if derived.get(group_id):  # chỉ người có (derive.py)
+                attributes["derived"] = derived[group_id]
+            graph_nodes[group_id] = {"node_id": group_id, "node_type": node_type, "name": group["name"],
+                                     "aliases": group["aliases"], "attributes": attributes,
+                                     "source_ids": group["source_ids"], "external": False}
+    external = sorted(used - set(graph_nodes))  # đầu cạnh không phải node của lô cũng không phải nhóm đã gom
     graph_nodes = [node for _, node in sorted(graph_nodes.items())]
     graph_nodes += [merge.external_node(i, observations[i]) for i in external]
 

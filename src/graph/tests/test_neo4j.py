@@ -65,6 +65,36 @@ class Neo4jTest(unittest.TestCase):
             self.assertEqual(result["oracle"], result["actual"], s["id"])
             self.assertTrue(result["passed"], s["id"])
 
+    def test_second_load_writes_only_what_is_new_or_changed(self):
+        self.store.reset()
+        self.load(FIXTURES)
+        first = self.store.last_sync
+        self.assertEqual((12, 13), (first["nodes_written"], first["relationships_written"]))
+
+        self.load(FIXTURES)  # không có gì mới: ghi 0
+        again = self.store.last_sync
+        self.assertEqual((0, 0, 0, 0), (again["nodes_written"], again["relationships_written"],
+                                        again["nodes_removed"], again["relationships_removed"]))
+        self.assertEqual((12, 13), (again["nodes"], again["relationships"]))
+
+        self.load(FIXTURES / "update")  # lô cập nhật: một node và một quan hệ mới, phần còn lại không bị ghi lại
+        update = self.store.last_sync
+        self.assertLess(update["nodes_written"], 12)
+        self.assertEqual((13, 14), (update["nodes"], update["relationships"]))
+        self.assertEqual(self.count(), (13, 14))
+        expected = json.loads((FIXTURES / "update" / "graph.json").read_text(encoding="utf-8"))
+        self.assertEqual(normal(self.store.read_graph()), normal(expected))
+
+    def test_database_loaded_by_an_older_version_is_rewritten_once(self):
+        self.store.reset()
+        self.load(FIXTURES)
+        self.store.query("MATCH (n:Entity) REMOVE n.sync_hash")
+        self.store.query("MATCH (:Entity)-[r]->(:Entity) REMOVE r.sync_hash")
+        self.load(FIXTURES)
+        self.assertEqual((12, 13), (self.store.last_sync["nodes_written"], self.store.last_sync["relationships_written"]))
+        self.load(FIXTURES)
+        self.assertEqual(0, self.store.last_sync["nodes_written"])
+
     def test_external_nodes_get_external_label(self):
         self.store.reset()
         self.load(FIXTURES)

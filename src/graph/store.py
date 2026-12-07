@@ -15,6 +15,7 @@ Database giữ:
 
 Tìm tên và truy vấn chạy trên database; chỉ export và bản đối chiếu Python mới đọc cả graph về.
 """
+import hashlib
 import json
 import os
 import re
@@ -27,6 +28,11 @@ from src.graph.build import KINDS, canonical, empty_state, relation_id
 
 IDENTIFIER = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
 BATCH = 5000
+
+
+def content_hash(*parts):
+    """Mã băm nội dung của một node hoặc quan hệ, để lần nạp sau biết phần nào đã có trong database và không đổi."""
+    return hashlib.sha1(canonical(parts).encode("utf-8")).hexdigest()
 
 
 def identifier(name):
@@ -189,21 +195,28 @@ class Neo4jStore:
         self._run("CREATE FULLTEXT INDEX entity_name_folded IF NOT EXISTS "
                   "FOR (n:Entity) ON EACH [n.name_folded]")
 
+    _seen = None  # sổ cái vừa đọc (read_state), để write_state không đọc lại cả sổ cái chỉ để so
+
     def reset(self):
         self._forget_filters()
+        self._seen = None
         # IN TRANSACTIONS chỉ chạy được ở giao dịch tự động, không qua execute_query.
         with self.driver.session(database=self.database) as session:
             session.run("MATCH (n) CALL (n) { DETACH DELETE n } IN TRANSACTIONS OF 10000 ROWS").consume()
 
     def read_state(self):
-        state = empty_state()
+        state, seen = empty_state(), {}
         for row in self._run("MATCH (l:_Ledger) RETURN l.kind AS kind, l.key AS key, l.data AS data"):
             state[row["kind"]][row["key"]] = json.loads(row["data"])
+            seen[(row["kind"], row["key"])] = row["data"]
+        self._seen = seen
         return state
 
     def write_state(self, state):
-        current = {(r["kind"], r["key"]): r["data"] for r in self._run(
-            "MATCH (l:_Ledger) RETURN l.kind AS kind, l.key AS key, l.data AS data")}
+        current, self._seen = self._seen, None
+        if current is None:
+            current = {(r["kind"], r["key"]): r["data"] for r in self._run(
+                "MATCH (l:_Ledger) RETURN l.kind AS kind, l.key AS key, l.data AS data")}
         wanted = {(kind, key): canonical(value) for kind in KINDS for key, value in state[kind].items()}
         upserts = [{"lid": f"{k[0]}:{k[1]}", "kind": k[0], "key": k[1], "data": v}
                    for k, v in wanted.items() if current.get(k) != v]
@@ -215,20 +228,38 @@ class Neo4jStore:
             self._run("MATCH (l:_Ledger) WHERE l.lid IN $lids DELETE l", lids=deletes[i:i + BATCH])
 
     def sync_graph(self, graph, ontology):
-        """Đưa database về đúng graph: thêm, cập nhật và xóa phần không còn."""
+        """Đưa database về đúng graph: thêm, cập nhật và xóa phần không còn.
+
+        Chỉ ghi node và quan hệ MỚI hoặc ĐỔI so với database: mỗi cái mang thuộc tính sync_hash (mã băm nội dung), so với mã
+        trong database. Nạp tiếp dữ liệu mới nên chỉ tốn công cho phần mới; database nạp bằng bản cũ (chưa có sync_hash) được
+        ghi lại một lần. Mã băm tính trên thuộc tính SẼ GHI nên code đổi cách tính thuộc tính thì phần đó tự được ghi lại; sửa tay
+        thuộc tính trong database mà giữ nguyên sync_hash thì không được phát hiện (muốn sửa: load --reset).
+        Số liệu của lần ghi để ở self.last_sync.
+        """
         self._forget_filters()
         all_types = sorted(ontology.node_types)
-        by_type = {}
         for node in graph["nodes"]:
-            by_type.setdefault(node["node_type"], []).append(node)
-        for node_type in by_type:
-            identifier(node_type)
-        node_ids = [n["node_id"] for n in graph["nodes"]]
+            identifier(node["node_type"])
 
-        self._run("MATCH (n:Entity) WHERE NOT n.node_id IN $ids DETACH DELETE n", ids=node_ids)
-        for node_type, nodes in by_type.items():
+        wanted = {}
+        for node in graph["nodes"]:
+            props = node_props(node)
+            keys = [{"key": k, "matched": m} for k, m in resolve.node_keys(node["name"], node["aliases"])]
+            props["sync_hash"] = content_hash(props, node["node_type"], node["external"], keys)  # khóa tên cũng đổi được theo code
+            wanted[node["node_id"]] = {"node": node, "keys": keys,
+                                       "row": {"node_id": node["node_id"], "external": node["external"], "props": props}}
+        have = {r["id"]: r["h"] for r in self._run("MATCH (n:Entity) RETURN n.node_id AS id, n.sync_hash AS h")}
+        gone = [i for i in have if i not in wanted]
+        for i in range(0, len(gone), BATCH):
+            self._run("MATCH (n:Entity) WHERE n.node_id IN $ids DETACH DELETE n", ids=gone[i:i + BATCH])
+        changed = [w for node_id, w in wanted.items() if have.get(node_id) != w["row"]["props"]["sync_hash"]]
+
+        by_type = {}
+        for w in changed:
+            by_type.setdefault(w["node"]["node_type"], []).append(w)
+        for node_type, items in by_type.items():
             others = "".join(f":{identifier(t)}" for t in all_types if t != node_type)
-            rows = [{"node_id": n["node_id"], "external": n["external"], "props": node_props(n)} for n in nodes]
+            rows = [w["row"] for w in items]
             for i in range(0, len(rows), BATCH):
                 self._run(
                     f"UNWIND $rows AS row MERGE (n:Entity {{node_id: row.node_id}}) "
@@ -238,9 +269,7 @@ class Neo4jStore:
                       "FOREACH (_ IN CASE WHEN row.external THEN [] ELSE [1] END | REMOVE n:External)",
                     rows=rows[i:i + BATCH])
 
-        name_rows = [{"node_id": n["node_id"],
-                      "keys": [{"key": k, "matched": m} for k, m in resolve.node_keys(n["name"], n["aliases"])]}
-                     for n in graph["nodes"]]
+        name_rows = [{"node_id": w["node"]["node_id"], "keys": w["keys"]} for w in changed]
         for i in range(0, len(name_rows), BATCH):
             self._run(
                 "UNWIND $rows AS row MATCH (n:Entity {node_id: row.node_id}) "
@@ -248,16 +277,25 @@ class Neo4jStore:
                 "WITH DISTINCT n, row UNWIND row.keys AS k "
                 "MERGE (key:NameKey {key: k.key}) MERGE (key)-[r:NAMES]->(n) SET r.matched = k.matched",
                 rows=name_rows[i:i + BATCH])
-        self._run("MATCH (k:NameKey) WHERE NOT (k)-[:NAMES]->() DELETE k")
+        if changed or gone:
+            self._run("MATCH (k:NameKey) WHERE NOT (k)-[:NAMES]->() DELETE k")
 
-        keys, by_relation = [], {}
+        rels = {}
         for rel in graph["relationships"]:
             symmetric = bool(ontology.relations[rel["relation_type"]].get("symmetric"))
             props = rel_props(rel, symmetric)
-            keys.append(props["rel_key"])
-            by_relation.setdefault(rel["relation_type"], []).append(
-                {"source_id": rel["source_id"], "target_id": rel["target_id"], "props": props})
-        self._run("MATCH (:Entity)-[r]->(:Entity) WHERE NOT r.rel_key IN $keys DELETE r", keys=keys)
+            props["sync_hash"] = content_hash(props)
+            rels[props["rel_key"]] = {"type": rel["relation_type"],
+                                      "row": {"source_id": rel["source_id"], "target_id": rel["target_id"], "props": props}}
+        have_rels = {r["k"]: r["h"] for r in self._run(
+            "MATCH (:Entity)-[r]->(:Entity) RETURN r.rel_key AS k, r.sync_hash AS h")}
+        gone_rels = [k for k in have_rels if k not in rels]
+        for i in range(0, len(gone_rels), BATCH):
+            self._run("MATCH (:Entity)-[r]->(:Entity) WHERE r.rel_key IN $keys DELETE r", keys=gone_rels[i:i + BATCH])
+        by_relation = {}
+        for key, item in rels.items():
+            if have_rels.get(key) != item["row"]["props"]["sync_hash"]:
+                by_relation.setdefault(item["type"], []).append(item["row"])
         for relation_type, rows in by_relation.items():
             label = identifier(relation_type)
             for i in range(0, len(rows), BATCH):
@@ -266,6 +304,9 @@ class Neo4jStore:
                     "MATCH (a:Entity {node_id: row.source_id}) MATCH (b:Entity {node_id: row.target_id}) "
                     f"MERGE (a)-[r:{label} {{rel_key: row.props.rel_key}}]->(b) SET r = row.props",
                     rows=rows[i:i + BATCH])
+        self.last_sync = {"nodes": len(wanted), "nodes_written": len(changed), "nodes_removed": len(gone),
+                          "relationships": len(rels), "relationships_written": sum(len(r) for r in by_relation.values()),
+                          "relationships_removed": len(gone_rels)}
 
     def read_graph(self):
         nodes = [{"node_id": r["node_id"], "node_type": r["node_type"], "name": r["name"],
