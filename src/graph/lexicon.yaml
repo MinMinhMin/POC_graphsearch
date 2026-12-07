@@ -17,7 +17,7 @@ relations:
   works_for:
     label: ['làm việc, giữ chức vụ tại', có người làm việc là]
     step: [nơi làm việc, người làm việc ở đó]
-    cues: [làm việc, công tác, nhân viên, nhân sự, giữ chức, đảm nhiệm, nơi làm, cơ quan]
+    cues: [làm việc, công tác, đầu quân, nhân viên, nhân sự, cán bộ, giữ chức, đảm nhiệm, nơi làm, cơ quan]
     not_cues: [làm việc cùng, sở hữu]
   owns:
     label: [sở hữu, thuộc sở hữu của]
@@ -65,6 +65,7 @@ relations:
   superior_of:
     label: [là cấp trên của, có cấp trên là]
     step: [cấp dưới, cấp trên]
+    cues: [cấp trên, cấp dưới, thuộc cấp, thuộc hạ, dưới quyền, chỉ đạo, điều hành, lãnh đạo, quản lý, chỉ huy]
   successor_of:
     label: [kế nhiệm, được kế nhiệm bởi]
     step: [người tiền nhiệm, người kế nhiệm]
@@ -83,6 +84,7 @@ relations:
   collaborates_with:
     label: [hợp tác với, hợp tác với]
     step: [người hợp tác, người hợp tác]
+    cues: [hợp tác, cộng tác, phối hợp, cộng sự, đồng sự, cùng dự án, song ca]
   same_group_as:
     label: [cùng nhóm với, cùng nhóm với]
     step: [người cùng nhóm, người cùng nhóm]
@@ -119,7 +121,7 @@ relations:
   located_in:
     label: [đặt tại hoặc nằm trong, chứa]
     step: [địa điểm chứa nó, nơi nằm trong đó]
-    cues: [nằm ở, nằm tại, nằm trong, tọa lạc, đặt tại, trụ sở, thuộc tỉnh, thuộc huyện, địa chỉ ở]
+    cues: [nằm ở, nằm tại, nằm trong, tọa lạc, đặt tại, đóng quân, trụ sở, địa bàn, thuộc tỉnh, thuộc huyện, địa chỉ ở]
     not_cues: [sinh ra, sống ở, dưới quyền]
 
 confusable:
@@ -276,12 +278,12 @@ person_terms:
   hops:
   - [business_partner_of, null, null]
 # Thành viên của tổ chức (đứng trước "cùng nhóm": "thành viên của hội X" không phải same_group_as)
-- pattern: '(?:là )?(?:thành viên|hội viên|đảng viên|đoàn viên) (?:của|thuộc)(?: (?:tổ chức|hội|nhóm|đảng|ban nhạc|câu lạc bộ))?|gia nhập|(?:là )?(?:thành viên|hội viên) (?:tổ chức|hội|nhóm) nào'
+- pattern: '(?:là )?(?:thành viên|hội viên|đảng viên|đoàn viên) (?:của|trực thuộc|thuộc)(?: (?:tổ chức|hội|nhóm|đảng|ban nhạc|câu lạc bộ))?|gia nhập|(?:là )?(?:thành viên|hội viên) (?:tổ chức|hội|nhóm) nào'
   hops:
   - [member_of, source, null]
   kind: verb
 # Cùng nhóm
-- pattern: '(?:thành viên )?(?:cùng )?(?:nhóm|ban nhạc|tổ chức|hội)(?: với)?|đồng đội|đồng môn'
+- pattern: '(?:thành viên )?cùng (?:nhóm|ban nhạc|tổ chức|hội)(?: với)?|(?:thành viên )?(?:nhóm|ban nhạc|tổ chức|hội)(?! (?:nào|gì)\b)(?: với)?|đồng đội|đồng môn'
   hops:
   - [same_group_as, null, null]
 # Bạn
@@ -429,7 +431,7 @@ org_nouns:
 
 # Động từ quan hệ người–tổ chức (nl.py VERBS): chiều theo vị trí thực thể (đứng trước -> xuôi).
 org_verbs:
-- pattern: 'làm việc|làm (?:ở|tại|cho)|công tác|giữ chức(?: vụ)?|đảm nhiệm|giữ vị trí|lãnh đạo|điều hành|giảng dạy|dạy (?:ở|tại)|làm (?:tổng giám đốc|giám đốc|chủ tịch|ceo|huấn luyện viên)'
+- pattern: 'làm việc|làm (?:ở|tại|cho)|công tác|đầu quân|giữ chức(?: vụ)?|đảm nhiệm|giữ vị trí|lãnh đạo|điều hành|giảng dạy|dạy (?:ở|tại)|làm (?:tổng giám đốc|giám đốc|chủ tịch|ceo|huấn luyện viên)'
   relations: [works_for]
 - pattern: thi đấu|khoác áo|chơi cho|đá cho|chơi bóng cho
   relations: [plays_for]
@@ -442,7 +444,7 @@ org_verbs:
   relations: [born_in]
 - pattern: '(?:sinh )?sống (?:ở|tại)|sinh sống|cư trú(?: (?:ở|tại))?|định cư(?: (?:ở|tại))?|trú (?:ở|tại)'
   relations: [lives_in]
-- pattern: 'nằm (?:ở|tại|trong)|tọa lạc(?: (?:ở|tại))?|đặt (?:trụ sở )?(?:ở|tại)|trụ sở (?:ở|tại|đặt ở|đặt tại)|thuộc (?:tỉnh|thành phố|quận|huyện|xã) nào'
+- pattern: 'nằm (?:ở|tại|trong)|tọa lạc(?: (?:ở|tại))?|đặt (?:trụ sở )?(?:ở|tại)|đóng quân(?: (?:ở|tại))?|trụ sở (?:ở|tại|đặt ở|đặt tại)|thuộc (?:tỉnh|thành phố|quận|huyện|xã) nào'
   relations: [located_in]
 - pattern: tham gia|tham dự|góp mặt|có mặt|dự thi
   relations: [participates_in]

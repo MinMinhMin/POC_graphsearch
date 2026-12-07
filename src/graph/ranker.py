@@ -14,13 +14,19 @@ Thay vì để bộ luật làm trọng tài nhị phân ("khớp hoặc gọi L
   3. Chuẩn hóa softmax -> xác suất từng ứng viên và biên `margin = p(top1) - p(top2)`.
   4. Định tuyến: biên đủ cao và không có rủi ro ngữ nghĩa (phủ định, âm tiết không dấu nhập nhằng) -> tự quyết KHÔNG gọi LLM;
      biên thấp -> chuyển top-K ứng viên sang hướng E (`pick.choose_plan` với logprobs không lệch), và lùi về LLM đầy đủ khi cần.
+
+Tầng 1.5 (tùy chọn, rerank.py): chỉ khi biên thấp hoặc có rủi ro, cross-encoder chấm top-K ứng viên trên câu hỏi ĐÃ CHE TÊN.
+Điểm của nó được CỘNG THÊM vào điểm tầng 1, nên rule, answer_type, grammar_dir và graph vẫn còn nguyên. Hai chốt:
+  - chiều của quan hệ cùng loại hai đầu (cấp trên/cấp dưới) do tầng 1 quyết: hai chiều nhận chung một điểm chủ đề;
+  - đường không có cạnh thật không được cộng điểm khi đường khác có cạnh.
 """
 import math
 import re
+import unicodedata
 from collections import Counter
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
-from src.graph import nl, pick, query, resolve, schema_linker, semantic, vn_nlp
+from src.graph import edgefilter, nl, pick, query, rerank, resolve, schema_linker, semantic, vn_nlp
 
 # Hiệu chỉnh trên eval/graph/bench/dev_free/questions.yaml (không đụng multitype/):
 # tại 0.45, ranker tự quyết 50% câu tự do với độ chính xác 97.9% (chưa tính bằng chứng cạnh Neo4j).
@@ -28,6 +34,23 @@ DEFAULT_MARGIN_THRESHOLD = 0.45
 DEFAULT_TEMPERATURE = 0.30
 MAX_CANDIDATES = 10
 TOP_SCHEMA_RELS = 6
+RERANK_TOP_K = 6
+# Trọng số trộn điểm ở miền logit chuẩn hóa về [-1, 1] (bound=6.0); cổng min_score=0.25 loại nhiễu khi model không nhận ra
+# ứng viên nào. Tầng 1.5 chỉ chạy trên câu tiếng Việt CÓ DẤU (skip_unaccented=True).
+RERANK_WEIGHT = 0.90
+RERANK_LOGIT_BOUND = 6.0
+DEFAULT_RERANK_MIN_SCORE = 0.25
+# Hiệu chỉnh trên tập dev có dấu (dev_free): ngưỡng 0.60 giữ auto_acc >= 0.95 đồng thời tăng auto_rate rõ rệt.
+DEFAULT_RERANK_MARGIN_THRESHOLD = 0.60
+ENTITY_PLACEHOLDER = "[ENTITY]"
+_KEEP_UPPER = frozenset({
+    "CEO", "CTO", "CFO", "COO", "CIO", "CMO", "VP", "SVP", "EVP",
+    "CLB", "HLV", "VĐV", "MC", "DJ", "NSND", "NSƯT", "NSUT",
+    "GS", "PGS", "TS", "THS", "KS", "BS", "LS",
+    "TP", "UBND", "HĐND", "HĐQT", "CTCP", "TNHH", "ĐH", "THPT", "THCS",
+})
+_TYPE_NOUNS = {"Person": "người", "Organization": "tổ chức", "Company": "công ty", "School": "trường",
+               "Location": "địa điểm", "Event": "sự kiện", "Project": "dự án"}
 
 # Từ hỏi -> tập loại node đích mong đợi. Kiểm cụm cụ thể trước cụm chung ("ở đâu").
 _ORG_ASK = (
@@ -88,6 +111,7 @@ class RankResult:
     linking: schema_linker.Linking
     answer_types: frozenset
     risks: tuple = ()
+    reranked: bool = False  # tầng 1.5 đã chấm lại; candidates, margin là sau rerank
 
     @property
     def best(self):
@@ -197,11 +221,20 @@ def _distinct_alias_spans(question, span, ontology):
 
 
 def _are_distinct_spans(r1, r2, rel_spans):
-    """True nếu r1 và r2 xuất hiện ở hai đoạn không chồng lấn nhau trong câu (thật sự là 2 bước riêng)."""
+    """True nếu r1 và r2 thật sự có hai cụm riêng biệt không chồng lấn (tránh trường hợp mọi cụm của r1 đã nằm trong cụm của r2,
+    như 'đồng nghiệp cộng tác' với works_for nằm trọn trong cụm của collaborates_with)."""
     s1, s2 = rel_spans.get(r1), rel_spans.get(r2)
     if not s1 or not s2:
         return False
-    return any(e1 <= b2 or e2 <= b1 for b1, e1 in s1 for b2, e2 in s2)
+
+    def overlaps(a, b):
+        return a[0] < b[1] and b[0] < a[1]
+
+    s1_only = [a for a in s1 if not any(overlaps(a, b) for b in s2)]
+    s2_only = [b for b in s2 if not any(overlaps(a, b) for a in s1)]
+    if not s1_only or not s2_only:
+        return False
+    return any(e1 <= b2 or e2 <= b1 for b1, e1 in s1_only for b2, e2 in s2_only)
 
 
 def _segment_info(question, span, ontology):
@@ -310,6 +343,235 @@ def _cosine(u, v):
     return max(0.0, dot / (nu * nv)) if nu and nv else 0.0
 
 
+def _name_spans(question, name):
+    """Mọi lần `name` xuất hiện trọn từ trong câu (không phân biệt dấu, hoa thường). Chữ thường toàn bộ không tính là
+    một lần nhắc tên viết hoa ("Gia" không khớp "tham gia")."""
+    needle = nl._folded(unicodedata.normalize("NFC", name or "")).strip()
+    if not needle:
+        return []
+    spans = []
+    for m in re.finditer(r"(?<!\w)" + re.escape(needle) + r"(?!\w)", nl._folded(question)):
+        found = question[m.start():m.end()]
+        if name != name.lower() and found == found.lower() and not found.isdigit():
+            continue
+        spans.append(m.span())
+    return spans
+
+
+def locate_entity(question, names):
+    """Vị trí đầu tiên của một trong các tên trong câu, hoặc None."""
+    for name in names:
+        spans = _name_spans(question, name)
+        if spans:
+            return spans[0]
+    return None
+
+
+def mask_entities(question, span, names=()):
+    """Câu hỏi an toàn để gửi ra ngoài hoặc ghi log: thực thể xuất phát (mọi lần nhắc) và mọi cụm viết hoa khác thành
+    [ENTITY], giữ nguyên thứ tự từ và từ hỏi. None khi không định vị được thực thể: nơi gọi không được gửi gì.
+
+    Giới hạn: tên thứ hai gõ toàn chữ thường thì không nhận ra.
+    """
+    if span is None or span[1] <= span[0]:
+        return None
+    words = [m.span() for m in re.finditer(r"\w+", question)]
+    hits = [span]
+    for name in (question[span[0]:span[1]], *names):
+        hits += _name_spans(question, name)
+
+    def joined(i, j):
+        if any(a <= words[i][0] and words[j][1] <= b for a, b in hits):
+            return True  # cùng một lần nhắc tên: "Lệ Quyên (bolero)"
+        return not question[words[i][1]:words[j][0]].strip(" -–.")
+
+    masked = []
+    for i, (start, end) in enumerate(words):
+        word = question[start:end]
+        in_hit = any(start < b and end > a for a, b in hits)
+        keep = word.upper() in _KEEP_UPPER and word == word.upper()
+        proper = (not keep) and word[0].isupper() and (
+            i > 0 or (len(words) > 1 and question[words[1][0]].isupper() and joined(0, 1)))
+        masked.append(in_hit or proper)
+    if not any(masked):
+        return None
+    out, position, i = [], 0, 0
+    while i < len(words):
+        if not masked[i]:
+            i += 1
+            continue
+        j = i
+        while j + 1 < len(words) and masked[j + 1] and joined(j, j + 1):
+            j += 1
+        out += [question[position:words[i][0]], ENTITY_PLACEHOLDER]
+        position = words[j][1]
+        if question[position:position + 1] == ")" and "(" in question[words[i][0]:position]:
+            position += 1
+        i = j + 1
+    out.append(question[position:])
+    return " ".join("".join(out).split())
+
+
+def _type_noun(types):
+    return " hoặc ".join(dict.fromkeys(_TYPE_NOUNS.get(t, "đối tượng") for t in types)) or "đối tượng"
+
+
+def _rerank_doc(candidate, ontology, compound_labels):
+    """Mô tả CÓ CHIỀU của một ứng viên cho cross-encoder: chỗ của [ENTITY], ai làm gì với ai, và loại của đáp án.
+
+    Chuỗi ghép ngang hàng (cùng nơi làm việc, đồng hương...) diễn đạt gọn 1 mệnh đề để tránh lặp từ khóa làm thiên lệch cross-encoder;
+    chuỗi 1 bước bổ sung vài từ gợi ý ngắn từ lexicon.yaml để cross-encoder bắt được cách diễn đạt tương đương.
+    """
+    chain = tuple(candidate.chain)
+    types = query.position_types(list(chain), ontology)
+    nodes = [ENTITY_PLACEHOLDER]
+    nodes += [f"{_type_noun(types[i])} trung gian" + (f" {i}" if len(chain) > 2 else "") for i in range(1, len(chain))]
+    nodes.append("đáp án")
+    heads, facts = [], []
+    if chain in compound_labels and len(chain) == 2 and chain[1] == "^" + chain[0]:
+        name = chain[0]
+        labels = semantic.RELATION_LABELS.get(name)
+        verb = labels[0] if labels else (ontology.relations[name].get("meaning") or name)
+        facts.append(f"{ENTITY_PLACEHOLDER} và đáp án cùng {verb} một {_type_noun(types[1])}")
+    else:
+        for i, step in enumerate(chain):
+            reverse, name = step.startswith("^"), step.lstrip("^")
+            nouns = semantic.STEP_NOUNS.get(name)
+            labels = semantic.RELATION_LABELS.get(name)
+            heads.append(nouns[1 if reverse else 0] if nouns else name.replace("_", " "))
+            verb = labels[0] if labels else (ontology.relations[name].get("meaning") or name)
+            swap = reverse or semantic.is_symmetric(name, ontology)
+            subject, target = (nodes[i + 1], nodes[i]) if swap else (nodes[i], nodes[i + 1])
+            facts.append(f"{subject} {verb} {target}")
+        if len(chain) == 1:
+            name = chain[0].lstrip("^")
+            cues = semantic.LEXICON["relations"].get(name, {}).get("cues") or ()
+            if cues:
+                existing = (f"{heads[0]} {facts[0]}").lower()
+                extras = [c for c in cues if c.lower() not in existing][:4]
+                if extras:
+                    facts.append(f"từ khóa: {', '.join(extras)}")
+    head = compound_labels.get(chain) or " → ".join(heads)
+    limits = [(edgefilter.label(f["attribute"], chain[f["step"]].lstrip("^")), f["value"]) for f in candidate.filters]
+    limits += [(query.NODE_FILTER_ATTRIBUTES.get(f["attribute"], f["attribute"]), f["value"]) for f in candidate.node_filters]
+    for label, value in limits:  # giá trị lọc là cụm trong câu hỏi: che chữ viết hoa như với câu hỏi
+        safe = " ".join(ENTITY_PLACEHOLDER if w[:1].isupper() else w for w in str(value).split())
+        facts.append(f"{label}: {safe}")
+    return f"{ENTITY_PLACEHOLDER} → {head} (đáp án là {_type_noun(types[-1])}: {'; '.join(facts)})"
+
+
+def candidate_documents(candidates, ontology):
+    """Mô tả của từng ứng viên, dùng chung cho tầng 1.5 và log chưng cất (distill.py)."""
+    compound_labels = {tuple(c["steps"]): c["label"] for c in pick.compound_vocabulary(ontology)}
+    return [_rerank_doc(c, ontology, compound_labels) for c in candidates]
+
+
+def _direction_sensitive(step, ontology):
+    """Quan hệ bất đối xứng mà hai đầu cùng loại (Người-Người): đổi chiều không đổi chủ đề."""
+    name = step.lstrip("^")
+    rel = ontology.relations[name]
+    return not semantic.is_symmetric(name, ontology) and bool(set(rel["source"]["types"]) & set(rel["target"]["types"]))
+
+
+def _assign_probs(candidates, temperature):
+    """Softmax theo temperature, ghi vào .prob của từng ứng viên."""
+    temp = max(0.05, float(temperature))
+    mx = max(c.score for c in candidates)
+    exps = [math.exp((c.score - mx) / temp) for c in candidates]
+    denom = sum(exps) or 1.0
+    for c, e in zip(candidates, exps):
+        c.prob = e / denom
+
+
+def _unit_logit(score, bound=RERANK_LOGIT_BOUND):
+    """Chuyển xác suất [0, 1] về miền logit giới hạn trong [-1, 1] để tránh bão hòa sigmoid ở vùng đầu trên/dưới."""
+    p = min(max(float(score), 1e-4), 1.0 - 1e-4)
+    z = math.log(p / (1.0 - p))
+    return max(-bound, min(bound, z)) / bound
+
+
+def _fuse(head, scores, ontology, weight=None):
+    """Ứng viên top-K (bản sao) với điểm tầng 1 cộng thêm weight * (logit chủ đề - trung bình), đã xếp lại.
+
+    Điểm bằng nhau cho mọi ứng viên thì không đổi gì. Ba chốt:
+      - Chuyển điểm xác suất [0, 1] về miền logit chuẩn hóa [-1, 1] để giữ chênh lệch khi sigmoid bão hòa (vd 0.99 vs 0.89).
+      - Quan hệ bất đối xứng cùng loại: hai chiều luôn nhận chung max chủ đề nên reranker không đổi được chiều (nếu tầng 1
+        hòa chiều với grammar_dir == 0 thì vẫn giữ hòa để đẩy an toàn sang hướng E / LLM).
+      - Trung bình tính theo từng nhóm chủ đề duy nhất để cặp 2 chiều không bị đếm đôi; đường không có cạnh thật không được cộng điểm.
+    """
+    rerank_weight = RERANK_WEIGHT if weight is None else float(weight)
+    unit_scores = [_unit_logit(s) for s in scores]
+
+    def topic_key(c):
+        if not any(_direction_sensitive(s, ontology) for s in c.chain):
+            return None
+        f_key = tuple(sorted((f["step"], f["attribute"], f["value"]) for f in c.filters))
+        nf_key = tuple(sorted((f["step"], f["attribute"], f["value"]) for f in c.node_filters))
+        norm_chain = tuple(s.lstrip("^") if _direction_sensitive(s, ontology) else s for s in c.chain)
+        return norm_chain, f_key, nf_key
+
+    best = {}
+    keys = []
+    for c, u in zip(head, unit_scores):
+        key = topic_key(c)
+        keys.append(key)
+        if key is not None:
+            best[key] = max(u, best.get(key, -math.inf))
+    topics = [best[key] if key is not None else u for key, u in zip(keys, unit_scores)]
+    # Tính mean theo từng nhóm chủ đề duy nhất để tránh đếm đôi cặp khóa chiều
+    unique_topics, seen_keys = [], set()
+    for key, topic in zip(keys, topics):
+        if key is None:
+            unique_topics.append(topic)
+        elif key not in seen_keys:
+            seen_keys.add(key)
+            unique_topics.append(topic)
+    mean = sum(unique_topics) / len(unique_topics)
+    has_data = any(c.has_edge is True for c in head)
+    fused = []
+    for c, raw, topic in zip(head, scores, topics):
+        bonus = rerank_weight * (topic - mean)
+        if has_data and c.has_edge is False:
+            bonus = min(bonus, 0.0)
+        fused.append(replace(c, score=c.score + bonus, features={**c.features, "rerank": raw}))
+    fused.sort(key=lambda c: -round(c.score, 6))  # sắp ổn định: hòa điểm giữ thứ tự tầng 1
+    return fused
+
+
+def _is_unsafe(question, ontology, span, risks):
+    """Phủ định hoặc rủi ro làm đảo nghĩa: không được tự quyết."""
+    return _has_unsafe_risk(question, span, risks) or bool(_negated_relations(question, span, ontology))
+
+
+def rerank_if_needed(question, ontology, ranked, span, reranker, margin_threshold=DEFAULT_MARGIN_THRESHOLD,
+                     top_k=RERANK_TOP_K, entity_names=(), temperature=DEFAULT_TEMPERATURE,
+                     rerank_weight=None, min_score=DEFAULT_RERANK_MIN_SCORE, skip_unaccented=True) -> RankResult:
+    """Tầng 1.5: trả `ranked` nguyên vẹn nếu tầng 1 đã chắc, không có reranker, câu không dấu (khi skip_unaccented=True),
+    không che được thực thể, reranker hỏng, hoặc mọi điểm rerank đều dưới `min_score`."""
+    if reranker is None or len(ranked.candidates) < 2 or top_k < 2:
+        return ranked
+    if skip_unaccented and vn_nlp.is_unaccented(question, (span,) if span else ()):
+        return ranked
+    if ranked.margin >= margin_threshold and not _is_unsafe(question, ontology, span, ranked.risks):
+        return ranked
+    masked = mask_entities(question, span, entity_names)
+    if masked is None:
+        return ranked
+    head, tail = ranked.candidates[:top_k], ranked.candidates[top_k:]
+    scores = reranker(masked, candidate_documents(head, ontology))
+    if scores is None or len(scores) != len(head):
+        return ranked
+    if min_score is not None and max(scores) < min_score:
+        return ranked
+    ordered = _fuse(head, scores, ontology, weight=rerank_weight) + [replace(c) for c in tail]
+    # Sắp xếp lại toàn danh sách để bảo toàn bất biến ordered[0].prob >= ordered[1].prob >= ...
+    ordered.sort(key=lambda c: (-round(c.score, 6), 0 if "rerank" in c.features else 1))
+    _assign_probs(ordered, temperature)
+    top1, rest = ordered[0].prob, ordered[1].prob
+    return replace(ranked, candidates=tuple(ordered), margin=round(max(0.0, top1 - rest), 4),
+                   top1_prob=round(top1, 4), top2_prob=round(rest, 4), reranked=True)
+
+
 def generate_candidates(question, ontology, start_types=None, span=None, rule_plan=None, linking=None,
                         max_hops=2, embed=None):
     """Sinh tập đường đi ứng viên hợp kiểu (1–2 bước) từ luật, bước ghép sẵn và schema_linker."""
@@ -394,9 +656,10 @@ def generate_candidates(question, ontology, start_types=None, span=None, rule_pl
                     if s1 == s2 or s1.startswith("^") or not (mid_types & _PEER_TARGET_TYPES):
                         continue
                 else:
-                    # Chỉ ghép hai quan hệ khác nhau thành chuỗi 2 bước khi chúng xuất hiện ở hai đoạn tách biệt trong câu
-                    # (tránh ghép hai cách hiểu cạnh tranh của CÙNG một cụm từ như "đồng nghiệp" -> collaborates_with + ^works_for)
-                    if frozenset((r1, r2)) in competing_pairs or not _are_distinct_spans(r1, r2, rel_spans):
+                    # Chỉ ghép hai quan hệ khác nhau thành chuỗi 2 bước khi chúng KHÔNG phải cặp dễ nhầm/cạnh tranh
+                    # và xuất hiện ở hai đoạn tách biệt thực sự trong câu
+                    pair = frozenset((r1, r2))
+                    if pair in competing_pairs or pair in semantic.CONFUSABLE_PAIRS or not _are_distinct_spans(r1, r2, rel_spans):
                         continue
                 add([s1, s2], "schema_2hop")
 
@@ -405,8 +668,13 @@ def generate_candidates(question, ontology, start_types=None, span=None, rule_pl
 
 def rank_candidates(question, ontology, start_types=None, span=None, rule_plan=None, linking=None,
                     store=None, node_id=None, min_confidence=0.5, embed=None,
-                    max_hops=2, temperature=DEFAULT_TEMPERATURE, max_candidates=MAX_CANDIDATES) -> RankResult:
-    """Xếp hạng toàn bộ đường đi ứng viên bằng nhiều đặc trưng không huấn luyện và tính biên điểm top1 - top2."""
+                    max_hops=2, temperature=DEFAULT_TEMPERATURE, max_candidates=MAX_CANDIDATES,
+                    reranker=None, rerank_top_k=RERANK_TOP_K, margin_threshold=DEFAULT_MARGIN_THRESHOLD,
+                    entity_names=()) -> RankResult:
+    """Xếp hạng toàn bộ đường đi ứng viên bằng nhiều đặc trưng không huấn luyện và tính biên điểm top1 - top2.
+
+    reranker (rerank.Reranker hoặc hàm cùng dạng): chạy tầng 1.5 khi biên < margin_threshold hoặc câu có rủi ro.
+    """
     candidates, linking, compound_labels = generate_candidates(
         question, ontology, start_types=start_types, span=span, rule_plan=rule_plan,
         linking=linking, max_hops=max_hops, embed=embed,
@@ -537,18 +805,15 @@ def rank_candidates(question, ontology, start_types=None, span=None, rule_plan=N
     top = scored[:max_candidates]
 
     # Softmax hiệu chỉnh theo temperature -> xác suất và biên top1 - top2
-    temp = max(0.05, float(temperature))
-    mx = top[0].score
-    exps = [math.exp((c.score - mx) / temp) for c in top]
-    denom = sum(exps) or 1.0
-    for c, e in zip(top, exps):
-        c.prob = e / denom
+    _assign_probs(top, temperature)
 
     top1_prob = top[0].prob
     top2_prob = top[1].prob if len(top) > 1 else 0.0
     margin = max(0.0, top1_prob - top2_prob)
-    return RankResult(tuple(top), round(margin, 4), round(top1_prob, 4), round(top2_prob, 4),
-                      linking, answer_types, rule_risks)
+    result = RankResult(tuple(top), round(margin, 4), round(top1_prob, 4), round(top2_prob, 4),
+                        linking, answer_types, rule_risks)
+    return rerank_if_needed(question, ontology, result, span, reranker, margin_threshold, rerank_top_k,
+                            entity_names, temperature)
 
 
 def _has_unsafe_risk(question, span, risks):
@@ -563,13 +828,18 @@ def _has_unsafe_risk(question, span, risks):
 
 def rank_parse(question, index, ontology, client=None, store=None, selector=nl.DEFAULT_SELECTOR,
                subschema=nl.DEFAULT_SUBSCHEMA, auto_llm=nl.DEFAULT_AUTO_LLM,
-               margin_threshold=DEFAULT_MARGIN_THRESHOLD, min_confidence=0.5, embed=None):
-    """Định tuyến hướng B -> E -> LLM đầy đủ:
+               margin_threshold=DEFAULT_MARGIN_THRESHOLD, min_confidence=0.5, embed=None,
+               reranker=None, rerank_top_k=RERANK_TOP_K, rerank_margin_threshold=None):
+    """Định tuyến hướng B -> (tầng 1.5) -> E -> LLM đầy đủ.
+
+    reranker: None tắt tầng 1.5; "env" lấy cấu hình RERANK_* (không cấu hình thì cũng tắt); hoặc một hàm
+    (query, documents) -> list[float] | None.
 
       1. Chạy bộ luật để lấy đề cử (kể cả khi có risks), hoặc tra thực thể qua find_entity_span nếu luật không ghép được.
       2. Nếu luật nhận ra OutOfScope / overview / attribute chắc chắn -> xử lý ngay, 0 lượt gọi LLM.
       3. Xếp hạng mọi đường đi ứng viên hợp kiểu (kèm bằng chứng cạnh nếu có store & node duy nhất).
       4. Nếu margin >= margin_threshold và không có rủi ro phủ định/không dấu nguy hiểm -> tự quyết (0 lượt gọi LLM).
+      4b. Biên thấp hoặc rủi ro, có reranker -> chấm lại top-K; biên mới >= rerank_margin_threshold và an toàn thì tự quyết.
       5. Ngược lại (biên thấp): gọi hướng E `pick.choose_plan()` chọn trên top-K ứng viên (1 lượt gọi, logprobs không lệch).
          Nếu LLM chọn NONE (không ứng viên nào hợp) -> lùi về `nl._parse_llm()` đầy đủ để không mất câu hỏi ngoài menu.
     """
@@ -593,9 +863,11 @@ def rank_parse(question, index, ontology, client=None, store=None, selector=nl.D
     span = None
     if rule_plan is not None:
         entity, candidates = rule_plan.entity, rule_plan.candidates
-        pos = nl._folded(question).find(nl._folded(entity))
-        if pos >= 0:
-            span = (pos, pos + len(entity))
+        span = locate_entity(question, [entity])
+        if span is None:
+            pos = nl._folded(question).find(nl._folded(entity))
+            if pos >= 0:
+                span = (pos, pos + len(entity))
     else:
         hit = nl.find_entity_span(question, index)
         if hit:
@@ -612,9 +884,14 @@ def rank_parse(question, index, ontology, client=None, store=None, selector=nl.D
 
     start_types = {c["node_type"] for c in candidates}
     unique_node_id = candidates[0]["node_id"] if len(candidates) == 1 else None
+    if reranker == "env":
+        reranker = rerank.default_reranker()
+    if rerank_margin_threshold is None:
+        rerank_margin_threshold = DEFAULT_RERANK_MARGIN_THRESHOLD
     ranked = rank_candidates(
         question, ontology, start_types=start_types, span=span, rule_plan=rule_plan,
         store=store, node_id=unique_node_id, min_confidence=min_confidence, embed=embed,
+        reranker=reranker, rerank_top_k=rerank_top_k, margin_threshold=margin_threshold, entity_names=(entity,),
     )
 
     if not ranked.candidates:
@@ -624,33 +901,33 @@ def rank_parse(question, index, ontology, client=None, store=None, selector=nl.D
             "ranker: không có đường đi ứng viên hợp kiểu"
         ]
 
-    unsafe = _has_unsafe_risk(question, span, ranked.risks)
-    # Kiểm xem câu hỏi có phủ định một quan hệ khớp trực tiếp không
-    negated = _negated_relations(question, span, ontology)
-    if negated:
-        unsafe = True
+    unsafe = _is_unsafe(question, ontology, span, ranked.risks)
+    threshold = rerank_margin_threshold if ranked.reranked else margin_threshold
+    trace = list(ranked.candidates[:RERANK_TOP_K])
 
     top1 = ranked.best
     # 1) Biên đủ lớn và an toàn -> tự quyết KHÔNG gọi LLM
-    if (ranked.margin >= margin_threshold and not unsafe) or client is None:
+    if (ranked.margin >= threshold and not unsafe) or client is None:
         alts = [list(c.chain) for c in ranked.candidates[1:3]
                 if c.prob >= 0.22 and (top1.prob - c.prob) <= 0.18]
         plan = nl.Plan(
             entity=entity,
             chain=list(top1.chain),
-            parser="ranker",
+            parser="ranker_rerank" if ranked.reranked else "ranker",
+            ranked=trace,
             entity_types=sorted(start_types),
             candidates=candidates,
             alternatives=alts,
             filters=[dict(f) for f in top1.filters],
             node_filters=[dict(f) for f in top1.node_filters],
-            explanation=f"xếp hạng tự quyết (biên {ranked.margin:.2f}, p={top1.prob:.2f})",
+            explanation=(f"xếp hạng {'+ reranker ' if ranked.reranked else ''}tự quyết "
+                         f"(biên {ranked.margin:.2f}, p={top1.prob:.2f})"),
             notes=notes,
         )
         return nl.check_negated(question, plan, ontology), []
 
     # 2) Biên thấp hoặc có rủi ro -> chuyển top-K ứng viên sang hướng E (choose_plan + logprobs)
-    top_k = [c.as_dict() for c in ranked.candidates[:6]]
+    top_k = [c.as_dict() for c in trace]
     choice = pick.choose_plan(question, top_k, client, ontology=ontology)
     chosen = choice.get("chosen")
     if chosen is not None:
@@ -660,6 +937,7 @@ def rank_parse(question, index, ontology, client=None, store=None, selector=nl.D
             entity=entity,
             chain=list(chosen["chain"]),
             parser="ranker_e",
+            ranked=trace,
             entity_types=sorted(start_types),
             candidates=candidates,
             alternatives=alts,
@@ -669,10 +947,10 @@ def rank_parse(question, index, ontology, client=None, store=None, selector=nl.D
             notes=notes,
         )
         return nl._from_llm(question, plan, index, ontology), [
-            f"ranker biên thấp ({ranked.margin:.2f} < {margin_threshold:.2f}) -> chuyển hướng E ({choice['choice_id']})"
+            f"ranker biên thấp ({ranked.margin:.2f} < {threshold:.2f}) -> chuyển hướng E ({choice['choice_id']})"
         ]
 
     # 3) Hướng E báo NONE (không ứng viên nào phù hợp / ngoài phạm vi / thuộc tính) -> lùi về LLM đầy đủ
-    return nl._parse_llm(question, client, ontology, index, auto_llm, selector, subschema), [
-        f"ranker biên thấp ({ranked.margin:.2f}) -> hướng E chọn NONE -> chuyển {auto_llm}"
-    ]
+    plan = nl._parse_llm(question, client, ontology, index, auto_llm, selector, subschema)
+    plan.ranked = trace
+    return plan, [f"ranker biên thấp ({ranked.margin:.2f}) -> hướng E chọn NONE -> chuyển {auto_llm}"]

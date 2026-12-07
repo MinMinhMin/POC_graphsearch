@@ -373,8 +373,8 @@ def cmd_nlbench(args):
         print(f"chế độ không hợp lệ: {', '.join(bad)} (chọn trong {', '.join(nlbench.MODES)})", file=sys.stderr)
         return 2
     client = llm.ChatClient.from_env() if set(modes) - {"rules"} else None
-    if client is None and set(modes) - {"rules"}:
-        print("LLM chưa cấu hình (CLOUD_*): bỏ qua chế độ llm và auto", file=sys.stderr)
+    if client is None and set(modes) - {"rules", "rank"}:
+        print("LLM chưa cấu hình (CLOUD_*): bỏ qua các chế độ cần LLM (chỉ chạy rules/rank)", file=sys.stderr)
     store = open_store(args.backend, args.state)
     try:
         meta = store.get_meta() or {}
@@ -409,15 +409,22 @@ def cmd_nlbench(args):
 
 def cmd_retrieval(args):
     """Đo schema linking và bộ chọn ví dụ trên bộ câu hỏi, không gọi LLM, không cần Neo4j."""
-    from src.graph import embed, nlbench, retrieval
+    from src.graph import embed, nlbench, rerank, retrieval
     ontology = load_ontology(args.ontology or "ontology")
     if args.edges:
         ontology = retrieval.grounded_from_edges(ontology, args.edges)
     embedder = embed.Embedder.from_env() if args.embed else None
     if args.embed and embedder is None:
         print("chưa cấu hình CLOUD_EMBED_MODEL: đo không có embedding", file=sys.stderr)
+    reranker = rerank.Reranker.from_env() if args.rerank else None
+    if args.rerank and reranker is None:
+        print("chưa cấu hình reranker (RERANK_BASE_URL + RERANK_MODEL, hoặc RERANK_BACKEND=local): đo chỉ tầng 1",
+              file=sys.stderr)
     questions = nlbench.load_questions(args.questions, args.split)
-    print(retrieval.render(retrieval.evaluate(questions, ontology, embed=embedder)))
+    print(retrieval.render(retrieval.evaluate(questions, ontology, embed=embedder, reranker=reranker,
+                                              rerank_margin_threshold=args.rerank_margin,
+                                              rerank_weight=args.rerank_weight,
+                                              use_rules=args.with_rules)))
     return 0
 
 
@@ -564,6 +571,10 @@ def parser():
     ret.add_argument("--split", choices=("all", "dev", "test", "fresh"), default="dev")
     ret.add_argument("--edges", help="edges.jsonl để chỉ giữ quan hệ có dữ liệu")
     ret.add_argument("--embed", action="store_true", help="dùng embedding (cần CLOUD_EMBED_MODEL)")
+    ret.add_argument("--rerank", action="store_true", help="đo thêm tầng 1.5 (cần RERANK_* trong .env)")
+    ret.add_argument("--rerank-margin", type=float, help="ngưỡng biên sau rerank để hiệu chỉnh (mặc định như tầng 1)")
+    ret.add_argument("--rerank-weight", type=float, help="trọng số trộn điểm reranker (mặc định ranker.RERANK_WEIGHT)")
+    ret.add_argument("--with-rules", action="store_true", help="bật rule_parse khi đo tầng 1 để khớp luồng rank_parse thật")
     ret.set_defaults(func=cmd_retrieval)
     report = sub.add_parser("report")
     common(report, scenarios=True)

@@ -44,7 +44,9 @@ NEO4J_PASSWORD="${NEO4J_PASSWORD:-$(env_file_value NEO4J_PASSWORD)}"
 NEO4J_PASSWORD="${NEO4J_PASSWORD:-pocgraph123}"
 export NEO4J_PASSWORD
 
-if [ -x .venv/bin/python ]; then PY=.venv/bin/python; else PY=python3; fi
+if [ -x .venv/bin/python ]; then PY=.venv/bin/python
+elif [ -x .venv/Scripts/python.exe ]; then PY=.venv/Scripts/python.exe
+else PY=python3; fi
 
 pick_engine() {
   if [ -n "${ENGINE:-}" ]; then echo "$ENGINE"; return; fi

@@ -373,11 +373,11 @@ def regressions(report, baseline):
 
 
 def run(questions, store, ontology, client=None, modes=DEFAULT_MODES, progress=None, **options):
-    """Báo cáo đầy đủ: {"modes": {mode: {"summary", "results"}}, "skipped": [...]}. Thiếu LLM thì bỏ mọi chế độ trừ rules."""
+    """Báo cáo đầy đủ: {"modes": {mode: {"summary", "results"}}, "skipped": [...]}. Thiếu LLM thì chỉ chạy rules và rank."""
     cached = CachedClient(client) if client is not None else None
     report, skipped = {"modes": {}, "skipped": []}, []
     for mode in modes:
-        if mode != "rules" and cached is None:
+        if mode not in ("rules", "rank") and cached is None:
             skipped.append(mode)
             continue
         results = run_mode(questions, store, ontology, cached, mode, progress, **options)

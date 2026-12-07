@@ -4,9 +4,10 @@
 
 ```
 câu hỏi
-  └─ nl.parse (mode: auto | rules | llm | pick)
+  └─ nl.parse (mode: auto | rules | llm | pick | rank)
        ├─ rules : vn_nlp + lexicon.yaml ─> Plan (kèm Plan.risks)
        ├─ auto  : Plan của luật không có risks thì dùng luôn; còn lại hỏi LLM (--auto-llm llm | pick)
+       ├─ rank  : ranker (hướng B) ─> [reranker, tùy chọn] ─> LLM chọn ứng viên (hướng E)
        └─ llm/pick: schema_linker (gợi ý quan hệ) + vir2 (ví dụ few-shot) ─> LLM ─> Plan
                     ─> chốt của luật: người đã thôi chức, quan hệ bị phủ định, bộ lọc chức vụ
   └─ engine.answer: phân giải thực thể theo loại node (resolve.py), hỏi lại khi trùng tên
@@ -27,6 +28,9 @@ theo ontology, giá trị đi qua tham số. Neo4j bản Community không có ph
 | `schema_linker.py` | Xếp hạng quan hệ theo câu hỏi (cụm nói, BM25, loại node, embedding nếu có; gộp bằng weighted RRF), mở rộng theo đồ thị lược đồ |
 | `vir2.py`, `examples.yaml` | Chọn ví dụ few-shot: `fixed`, `semantic`, `vir2`, `graph_vir2`. Ví dụ không được trùng câu của bộ chấm (có test) |
 | `embed.py` | `/embeddings` kiểu OpenAI, bộ nhớ đệm `out/cache/embeddings.json`. Lỗi hoặc chưa cấu hình thì chỉ dùng BM25 |
+| `ranker.py` | Sinh và xếp hạng đường đi ứng viên, định tuyến theo biên; fusion điểm của tầng 1.5 và che tên thực thể |
+| `rerank.py` | Cross-encoder tùy chọn (`/rerank` hoặc local), bộ nhớ đệm `out/cache/rerank.json`. Lỗi hoặc chưa cấu hình thì bỏ tầng 1.5 |
+| `distill.py` | Log vết đã che tên cho hướng D, chỉ khi đặt `GRAPH_DISTILL_LOG` |
 | `resolve.py`, `engine.py` | Khớp tên, lọc ứng viên theo loại node hợp với chuỗi, hỏi lại khi còn nhiều người |
 | `retrieval.py` | Đo riêng phần truy hồi (ví dụ, quan hệ), không gọi LLM |
 
@@ -40,6 +44,9 @@ theo ontology, giá trị đi qua tham số. Neo4j bản Community không có ph
 
 Biến môi trường (`.env`): `CLOUD_BASE_URL`, `CLOUD_API_KEY`, `CLOUD_MODEL`; `CLOUD_EMBED_MODEL` (tùy chọn, bật embedding);
 `GRAPH_SEGMENTER=pyvi|underthesea` (tùy chọn, phải tự cài; mặc định tách từ theo từ vựng).
+
+Chỉ cho `--mode rank`: `RERANK_BASE_URL`, `RERANK_MODEL`, `RERANK_API_KEY`, `RERANK_BACKEND=local` (tầng 1.5) và
+`GRAPH_DISTILL_LOG`. Cấu hình, giới hạn và số đo: `docs/query-scope/tier15-reranker.md`.
 
 Số đo để chọn các mặc định này: `eval/graph/bench/README.md`, mục "Bản nâng cấp 07/12/2026".
 
@@ -56,6 +63,7 @@ Luật báo ngoài phạm vi thì dừng, LLM không được trả lời thay. 
 - Đặc trưng cú pháp (từ loại, bị động) là heuristic trên từ vựng, không phải phân tích phụ thuộc.
 - Embedding mới được kiểm bằng giả lập, chưa chạy với endpoint thật.
 - `pyvi`, `underthesea` chưa cài và chưa được đo.
+- Tầng 1.5 chưa được đo với reranker thật.
 - Ví dụ tĩnh trong prompt của `pick` còn dùng loại node `Company`.
 - Không trả lời được câu phủ định ("chưa cưới ai"): graph chỉ ghi quan hệ đang có.
 

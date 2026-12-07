@@ -7,7 +7,7 @@ import datetime
 import json
 import re
 
-from src.graph import edgefilter, latency, nl, query, resolve, schema_linker, semantic
+from src.graph import distill, edgefilter, latency, nl, query, resolve, schema_linker, semantic
 from src.graph.store import identifier
 
 DEFAULT_LIMIT = 50
@@ -205,6 +205,7 @@ def _answer(question, store, ontology, client, mode, node_id, limit, paths, time
             if mode == "rank":
                 parse_opts.setdefault("store", store)
                 parse_opts.setdefault("min_confidence", min_confidence)
+                parse_opts.setdefault("reranker", "env")  # tầng 1.5: chỉ chạy khi có RERANK_* (rerank.py)
             plan, errors = nl.parse(question, index, ontology, client, mode, **parse_opts)
     except Exception as error:  # ParseError, LLMError khi mode = llm
         out["error"] = str(error)
@@ -228,6 +229,7 @@ def _answer(question, store, ontology, client, mode, node_id, limit, paths, time
     finally:
         store.server_stage = None
     out["status"] = "answered"
+    distill.record(question, plan, out, ontology)  # không làm gì nếu chưa đặt GRAPH_DISTILL_LOG
     return out
 
 

@@ -88,6 +88,8 @@ class Plan:
     # Lọc theo thuộc tính của node sau một bước: [{"step": 0, "attribute": "gender", "value": "nữ"}], xem query.NODE_FILTER_*
     node_filters: list = field(default_factory=list)
     risks: list = field(default_factory=list)    # vì sao kế hoạch của luật chưa chắc (auto hỏi LLM khi không rỗng)
+    # Top ứng viên của hướng B (ranker.CandidatePlan) cho log chưng cất; không nằm trong as_dict
+    ranked: list = field(default_factory=list)
 
     def as_dict(self):
         return {"entity": self.entity, "chain": self.chain, "parser": self.parser,
@@ -1273,12 +1275,14 @@ def _parse_llm(question, client, ontology, index, which, selector, subschema):
 
 
 def parse(question, index, ontology, client=None, mode="auto", selector=DEFAULT_SELECTOR, subschema=DEFAULT_SUBSCHEMA,
-          auto_llm=DEFAULT_AUTO_LLM, store=None, min_confidence=0.5, margin_threshold=None):
+          auto_llm=DEFAULT_AUTO_LLM, store=None, min_confidence=0.5, margin_threshold=None, reranker=None,
+          rerank_margin_threshold=None):
     """(Plan, [lỗi của bộ phân tích đã thử trước]). mode: auto | llm | pick | rank | rules.
 
     pick: LLM chọn từng bước trong danh sách bước có chiều (pick.py) thay vì tự viết chuỗi có dấu ^.
     rank: hướng B -> E (ranker.py): sinh & xếp hạng đường đi ứng viên hợp kiểu; biên cao thì tự quyết (0 lượt gọi LLM),
-          biên thấp thì chuyển top-K ứng viên cho LLM chọn (choose_plan + logprobs).
+          biên thấp thì chuyển top-K ứng viên cho LLM chọn (choose_plan + logprobs). reranker bật tầng 1.5 ở giữa
+          (xem ranker.rank_parse); mặc định tắt, engine.answer bật bằng "env".
 
     auto: luật là đường nhanh khi chắc (không có Plan.risks). Luật không nhận ra câu hỏi hoặc chưa chắc thì hỏi LLM (auto_llm).
     LLM nói câu hỏi ngoài phạm vi thì dừng, không quay lại luật. LLM hỏng (mạng, kế hoạch sai) mà luật đã có kế hoạch thì
@@ -1293,7 +1297,8 @@ def parse(question, index, ontology, client=None, mode="auto", selector=DEFAULT_
     if mode == "rank":
         from src.graph import ranker  # nhập muộn: ranker.py nhập lại nl.py
         kwargs = {"store": store, "selector": selector, "subschema": subschema,
-                  "auto_llm": auto_llm, "min_confidence": min_confidence}
+                  "auto_llm": auto_llm, "min_confidence": min_confidence,
+                  "reranker": reranker, "rerank_margin_threshold": rerank_margin_threshold}
         if margin_threshold is not None:
             kwargs["margin_threshold"] = margin_threshold
         return ranker.rank_parse(question, index, ontology, client, **kwargs)

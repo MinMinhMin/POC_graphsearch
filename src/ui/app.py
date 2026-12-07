@@ -20,7 +20,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from contract.validate import load_ontology  # noqa: E402
-from src.graph import edgefilter, engine, latency, llm, nl, query, resolve  # noqa: E402
+from src.graph import edgefilter, engine, latency, llm, nl, query, rerank, resolve  # noqa: E402
 from src.graph.cli import load_dir  # noqa: E402
 from src.graph.store import Neo4jStore  # noqa: E402
 from src.ui import graph_view  # noqa: E402
@@ -34,8 +34,21 @@ DATASETS = {
     "Fixtures, lô cập nhật (nạp sau fixtures)": ("fixtures/update", "fixtures"),
     "Output pipeline (out/)": ("out", "ontology"),
 }
-MODES = {"Tự động (LLM, lỗi thì dùng luật)": "auto", "Chỉ LLM": "llm", "LLM chọn bước trong danh sách (pick)": "pick",
-         "Chỉ luật": "rules"}
+MODES = {
+    "Tự động (LLM, lỗi thì dùng luật)": "auto",
+    "Xếp hạng + Reranker (rank)": "rank",
+    "Chỉ LLM": "llm",
+    "LLM chọn bước trong danh sách (pick)": "pick",
+    "Chỉ luật": "rules",
+}
+PARSER_LABELS = {
+    "llm": "LLM",
+    "pick": "LLM (pick)",
+    "rules": "luật",
+    "ranker": "xếp hạng tầng 1 (ranker)",
+    "ranker_rerank": "xếp hạng + reranker tầng 1.5",
+    "ranker_e": "xếp hạng + hướng E (LLM chọn)",
+}
 
 st.set_page_config(page_title="Hỏi đồ thị quan hệ", page_icon=":material/hub:", layout="wide")
 
@@ -188,7 +201,13 @@ with st.sidebar:
     if llm_ok:
         st.caption(f"LLM: `{os.environ['CLOUD_MODEL']}` qua CLOUD_BASE_URL.")
     else:
-        st.caption("LLM chưa cấu hình (thiếu " + ", ".join(llm_missing) + " trong .env). Đang dùng luật.")
+        st.caption("LLM chưa cấu hình (thiếu " + ", ".join(llm_missing) + " trong .env). Chế độ `rank` và `rules` vẫn chạy offline.")
+    active_reranker = rerank.default_reranker() if mode == "rank" else None
+    if mode == "rank":
+        if active_reranker is not None:
+            st.caption(f"Reranker tầng 1.5: `{active_reranker.model}` ({active_reranker.backend})")
+        else:
+            st.caption("Reranker tầng 1.5: tắt (chưa cấu hình `RERANK_*` trong .env).")
     limit = st.slider("Số kết quả tối đa", 10, 200, 50, step=10)
     min_confidence = st.slider("Độ tin cậy tối thiểu của cạnh", 0.0, 1.0, engine.DEFAULT_MIN_CONFIDENCE, step=0.05,
                                help="Cạnh do model trích có độ tin cậy 0,2 đến 1,0; cạnh dưới ngưỡng bị ẩn và được đếm trong ghi chú. "
@@ -396,7 +415,7 @@ def show_answer(out):
 
     result, start = out["result"], out["start"]
     answer_ids = [r["node_id"] for r in result["rows"]]
-    parser = "LLM" if plan["parser"] == "llm" else "luật"
+    parser = PARSER_LABELS.get(plan["parser"], plan["parser"])
     if result.get("attribute"):
         attribute = result["attribute"]
         st.markdown(f"**{html.escape(start['name'])}**: {html.escape(attribute['label'])} "
