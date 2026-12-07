@@ -96,7 +96,20 @@ relations:
     label: [thể hiện tác phẩm của, có tác phẩm được thể hiện bởi]
     step: [tác giả có tác phẩm được thể hiện, người thể hiện tác phẩm của người đó]
 
-# Cặp quan hệ dễ nhầm: bộ chọn ví dụ (vir2) kéo cả hai vào cùng prompt.
+# Cặp quan hệ dễ nhầm: bộ chọn ví dụ (vir2) kéo cả hai vào cùng prompt.  # người, tổ chức, địa điểm (ontology nhánh spike/multi-type); mới có nhãn, chưa có cụm từ cho bộ luật
+  member_of:
+    label: [là thành viên của, có thành viên là]
+    step: [tổ chức làm thành viên, thành viên]
+  born_in:
+    label: [sinh ra tại, là nơi sinh của]
+    step: [nơi sinh, người sinh ra ở đó]
+  lives_in:
+    label: [sống hoặc làm việc tại, là nơi ở của]
+    step: [nơi ở, người sống ở đó]
+  located_in:
+    label: [đặt tại hoặc nằm trong, chứa]
+    step: [địa điểm chứa nó, nơi nằm trong đó]
+
 confusable:
 - [business_partner_of, collaborates_with]
 - [collaborates_with, same_group_as]
