@@ -242,6 +242,31 @@ def resolve(index, text, types=None):
     return ("none" if not found else "one" if len(found) == 1 else "many"), found
 
 
+# Loại node mà một thuộc tính chỉ có nghĩa với nó.
+ATTRIBUTE_TYPES = {"age": {"Person"}, "birth": {"Person"}, "birth_place": {"Person"}, "salary": {"Person"},
+                   "revenue": {"Organization", "Company"}}
+
+
+def prefer_types(candidates, types):
+    """Ứng viên đúng loại; không ứng viên nào đúng loại thì giữ nguyên (loại chỉ là gợi ý, không được làm mất tên)."""
+    return [c for c in candidates if c["node_type"] in types] or candidates if types else candidates
+
+
+def _unpunctuated(name):
+    return " ".join(PUNCTUATION.sub(" ", normalize_name(name)).split())
+
+
+def is_spelling_variant(chosen, other):
+    """other chỉ là cách viết khác dấu câu của chosen ("Tai Tzu Ying" / "Tai Tzu-ying") và KHÔNG có quan hệ nào.
+
+    Node như vậy không thể góp gì cho câu hỏi quan hệ. Mọi trường hợp khác (có phần trong ngoặc, khác loại, khác dấu tiếng
+    Việt, tên trùng hẳn, hoặc node có quan hệ) vẫn là trùng tên và phải hỏi lại.
+    """
+    return (not other.get("n_relations") and other["node_type"] == chosen["node_type"]
+            and not BRACKETS.search(other["name"]) and normalize_name(other["name"]) != normalize_name(chosen["name"])
+            and _unpunctuated(other["name"]) == _unpunctuated(chosen["name"]))
+
+
 def describe(candidate):
     """Một dòng mô tả ứng viên cho người chọn."""
     near = "; ".join(f"{n['relation']}{'→' if n['direction'] == 'out' else '←'} {n['name']}"

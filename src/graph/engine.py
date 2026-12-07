@@ -7,7 +7,7 @@ import datetime
 import json
 import re
 
-from src.graph import edgefilter, latency, nl, query, resolve, semantic
+from src.graph import edgefilter, latency, nl, query, resolve, schema_linker, semantic
 from src.graph.store import identifier
 
 DEFAULT_LIMIT = 50
@@ -140,6 +140,9 @@ def run_chain(store, chain, node_id, ontology, limit=DEFAULT_LIMIT, paths=DEFAUL
                       "as_of_year": (today or datetime.date.today()).year} if attribute else None}
 
 
+CONTEXT_LIMIT = 30  # số quan hệ quanh node xuất phát kèm theo khi chuỗi không có kết quả
+
+
 def neighbourhood(store, node_id, limit=DEFAULT_LIMIT, min_confidence=0):
     """Các quan hệ trực tiếp quanh một node (dùng khi câu hỏi không nêu quan hệ, và để khám phá)."""
     _require_cypher(store)
@@ -165,7 +168,8 @@ def neighbourhood(store, node_id, limit=DEFAULT_LIMIT, min_confidence=0):
 
 
 def answer(question, store, ontology, client=None, mode="auto", node_id=None,
-           limit=DEFAULT_LIMIT, paths=DEFAULT_PATHS, min_confidence=DEFAULT_MIN_CONFIDENCE, selector="semantic"):
+           limit=DEFAULT_LIMIT, paths=DEFAULT_PATHS, min_confidence=DEFAULT_MIN_CONFIDENCE, selector=nl.DEFAULT_SELECTOR,
+           subschema=nl.DEFAULT_SUBSCHEMA, auto_llm=nl.DEFAULT_AUTO_LLM):
     """Một câu hỏi -> dict kết quả. status:
       answered    đã chạy truy vấn (rows có thể rỗng), hoặc node có thuộc tính được hỏi (result["attribute"])
       choose      tên khớp nhiều node, kể cả khi một node khớp đúng tên mà còn node khác trùng tên gốc
@@ -183,12 +187,12 @@ def answer(question, store, ontology, client=None, mode="auto", node_id=None,
     timed_client = latency.TimedClient(client, timer) if client is not None else None
     with timer.stage("total_ms"):
         out = _answer(question, timed_store, ontology, timed_client, mode, node_id, limit, paths, timer, min_confidence,
-                      selector)
+                      {"selector": selector, "subschema": subschema, "auto_llm": auto_llm})
     out["timings"] = timer.result()
     return out
 
 
-def _answer(question, store, ontology, client, mode, node_id, limit, paths, timer, min_confidence=0, selector="semantic"):
+def _answer(question, store, ontology, client, mode, node_id, limit, paths, timer, min_confidence=0, options=None):
     out = {"question": question, "status": "error", "plan": None, "parse_errors": [], "candidates": [],
            "homonyms": [], "start": None, "result": None, "error": None, "notes": []}
     index = resolve.StoreIndex(store)
@@ -197,13 +201,17 @@ def _answer(question, store, ontology, client, mode, node_id, limit, paths, time
         ontology = semantic.grounded(ontology, *counts(ontology))
     try:
         with timer.stage("parse_ms"):
-            plan, errors = nl.parse(question, index, ontology, client, mode, selector=selector)
+            parse_opts = dict(options or {})
+            if mode == "rank":
+                parse_opts.setdefault("store", store)
+                parse_opts.setdefault("min_confidence", min_confidence)
+            plan, errors = nl.parse(question, index, ontology, client, mode, **parse_opts)
     except Exception as error:  # ParseError, LLMError khi mode = llm
         out["error"] = str(error)
         return out
     out["plan"], out["parse_errors"] = plan.as_dict(), errors
     with timer.stage("resolve_ms"):
-        start = _start_node(out, plan, store, index, ontology, node_id)
+        start = _start_node(out, plan, store, index, ontology, node_id, question, min_confidence=min_confidence)
     if start is None:
         return out
     if plan.intent == "attribute":
@@ -223,16 +231,76 @@ def _answer(question, store, ontology, client, mode, node_id, limit, paths, time
     return out
 
 
-def _start_node(out, plan, store, index, ontology, node_id):
+def _hinted_types(question, plan, ontology):
+    """(loại bắt buộc cho bước đầu hoặc None, loại gợi ý hoặc None) để chọn giữa các node trùng tên KHÁC loại."""
+    if plan.chain:
+        return set(query.position_types(plan.chain, ontology)[0]), None
+    if plan.intent == "attribute" and plan.attribute in resolve.ATTRIBUTE_TYPES:
+        return None, resolve.ATTRIBUTE_TYPES[plan.attribute]
+    position = question.lower().find((plan.entity or "").lower()) if question and plan.entity else -1
+    return None, (schema_linker.head_types(question, position) or None) if position > 0 else None
+
+
+def has_first_step_edges(store, node_ids, step, ontology, min_confidence=0):
+    """Tập node_id trong `node_ids` thật sự có ít nhất một cạnh cho bước đầu `step` (kiểu kiểm tra Falcon trên đồ thị)."""
+    if not node_ids or not step or not hasattr(store, "read"):
+        return set()
+    name = step.lstrip("^")
+    if name not in ontology.relations:
+        return set()
+    rel = identifier(name)
+    if semantic.is_symmetric(name, ontology):
+        pattern = f"-[r:{rel}]-"
+    elif step.startswith("^"):
+        pattern = f"<-[r:{rel}]-"
+    else:
+        pattern = f"-[r:{rel}]->"
+    rows = store.read(
+        f"MATCH (s:Entity){pattern}(:Entity) "
+        "WHERE s.node_id IN $ids AND coalesce(r.max_confidence, 1.0) >= $min_confidence "
+        "RETURN DISTINCT s.node_id AS node_id",
+        {"ids": list(node_ids), "min_confidence": float(min_confidence)},
+    )
+    return {r["node_id"] for r in rows}
+
+
+def verify_candidates(store, node_id, ranked_candidates, ontology, limit=DEFAULT_LIMIT, paths=DEFAULT_PATHS,
+                      attribute=None, min_confidence=DEFAULT_MIN_CONFIDENCE):
+    """Hướng E + kiểm chứng đồ thị: chạy lần lượt top-k kế hoạch ứng viên trên Neo4j, trả (chosen_candidate, result, tried).
+
+    Giữ ứng viên đầu tiên hợp kiểu và cho kết quả khác rỗng; nếu mọi ứng viên đều rỗng thì giữ ứng viên đứng đầu (không bịa).
+    """
+    _require_cypher(store)
+    tried = []
+    first_valid = None
+    for cand in ranked_candidates:
+        chain = cand["chain"] if isinstance(cand, dict) else cand
+        filters = cand.get("filters") or [] if isinstance(cand, dict) else []
+        node_filters = cand.get("node_filters") or [] if isinstance(cand, dict) else []
+        if not chain or nl.check_chain(chain, ontology) is not None:
+            continue
+        result = run_chain(store, chain, node_id, ontology, limit, paths, filters, attribute,
+                           node_filters=node_filters, min_confidence=min_confidence)
+        tried.append({"chain": list(chain), "rows": len(result["rows"])})
+        if first_valid is None:
+            first_valid = (cand, result)
+        if result["rows"]:
+            return cand, result, tried
+    if first_valid is not None:
+        return first_valid[0], first_valid[1], tried
+    return None, None, tried
+
+
+def _start_node(out, plan, store, index, ontology, node_id, question="", min_confidence=0):
     """Node xuất phát (dict) hoặc None khi phải dừng (đã ghi status vào out)."""
     if node_id is None:
         if plan.candidates is not None:
             candidates = plan.candidates
         else:
             candidates = resolve.resolve(index, plan.entity, set(plan.entity_types or []) or None)[1]
-        first = set(query.position_types(plan.chain, ontology)[0]) if plan.chain else None
-        if first:  # chỉ giữ ứng viên đúng loại cho bước đầu
-            candidates = [c for c in candidates if c["node_type"] in first] or candidates
+        first, hinted = _hinted_types(question, plan, ontology)
+        wanted = first or hinted
+        candidates = resolve.prefer_types(candidates, wanted)  # đúng loại trước khi quyết định có phải hỏi lại không
         out["candidates"] = candidates
         if not candidates:
             out["status"], out["error"] = "not_found", f'không tìm thấy node nào tên "{plan.entity}"'
@@ -242,14 +310,33 @@ def _start_node(out, plan, store, index, ontology, node_id):
         # cùng tên gốc, không thì người dùng không thể chọn node đó.
         taken = {c["node_id"] for c in candidates}
         looser = index.lookup([f"clean:{k}" for k in resolve.keys(plan.entity, "clean")])
+        if hinted and not any(c["node_type"] in hinted for c in candidates):
+            wanted = None  # gợi ý không khớp ứng viên nào: không dùng nó để giấu node cùng tên
         out["homonyms"] = sorted({c["node_id"]: c for found in looser.values() for c in found
-                                  if c["node_id"] not in taken and (not first or c["node_type"] in first)}.values(),
+                                  if c["node_id"] not in taken and (not wanted or c["node_type"] in wanted)}.values(),
                                  key=lambda c: c["name"])
         typed_qualifier = "(" in plan.entity  # đã gõ phần phân biệt trong ngoặc: không hỏi lại về node cùng tên gốc
-        if len(candidates) > 1 or (out["homonyms"] and not typed_qualifier):
+        variants_only = bool(plan.chain) and len(candidates) == 1 and out["homonyms"] and all(
+            resolve.is_spelling_variant(candidates[0], h) for h in out["homonyms"])
+        if variants_only:
+            out["notes"].append(f'còn node viết khác dấu câu, chưa có quan hệ nào: '
+                                f'{", ".join(h["name"] for h in out["homonyms"])}')
+        if len(candidates) > 1 or (out["homonyms"] and not typed_qualifier and not variants_only):
             out["status"] = "choose"
-            if not typed_qualifier:
-                out["candidates"] = candidates + out["homonyms"]
+            combined = list(candidates) if typed_qualifier else list(candidates) + list(out["homonyms"])
+            if plan.chain and combined:
+                try:
+                    with_edges = has_first_step_edges(store, [c["node_id"] for c in combined],
+                                                      plan.chain[0], ontology, min_confidence)
+                except Exception:
+                    with_edges = set()
+                if with_edges:
+                    combined = [{**c, "has_edge": c["node_id"] in with_edges} for c in combined]
+                    combined.sort(key=lambda c: (0 if c["has_edge"] else 1))
+                    if len(with_edges) < len(combined):
+                        out["notes"].append(f"{len(with_edges)}/{len(combined)} ứng viên có cạnh phù hợp với câu hỏi "
+                                            "(đã xếp lên đầu)")
+            out["candidates"] = combined
             return None
         node_id = candidates[0]["node_id"]
 
@@ -383,6 +470,8 @@ def _run_plan(out, plan, store, ontology, node_id, limit, paths, min_confidence=
                 if second["rows"]:
                     out["notes"].append(f"chuỗi {' → '.join(plan.chain)} không có kết quả; "
                                         f"dùng cách hiểu khác {' → '.join(chain)}")
+                    out["plan"]["primary_chain"] = list(plan.chain)
+                    out["plan"]["used_alternative"] = True
                     out["plan"]["chain"], out["plan"]["filters"], result = chain, filters, second
                     out["plan"]["node_filters"] = node_filters
                     break
@@ -399,6 +488,15 @@ def _run_plan(out, plan, store, ontology, node_id, limit, paths, min_confidence=
                 out["notes"].append(AGE_NOTE.format(birth="", year=shown["as_of_year"]))
         if not any(n["node_id"] == node_id for n in result["graph"]["nodes"]):
             result["graph"]["nodes"].insert(0, out["start"])  # không có đường đi: vẫn vẽ node xuất phát
+        if not result["rows"]:
+            # Không có đường khớp chuỗi: kèm các quan hệ đang có quanh node xuất phát để người dùng thấy graph có gì
+            # (giao diện vẽ phần này thay cho một node trơ trọi). Không tính là kết quả.
+            try:
+                around = neighbourhood(store, node_id, CONTEXT_LIMIT, min_confidence)
+            except Exception:  # store không chạy được Cypher (backend memory)
+                around = None
+            if around and around["rows"]:
+                result["context"] = {"rows": around["rows"], "graph": around["graph"], "truncated": around["truncated"]}
         out["result"] = result
     else:
         out["result"] = neighbourhood(store, node_id, limit, min_confidence)

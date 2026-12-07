@@ -87,6 +87,12 @@ class TimedClient:
         with self._timer.stage("llm_ms"):
             return self._client.complete_json(system, user)
 
+    def complete_json_meta(self, system, user, top_logprobs=5):
+        with self._timer.stage("llm_ms"):
+            if hasattr(self._client, "complete_json_meta"):
+                return self._client.complete_json_meta(system, user, top_logprobs=top_logprobs)
+            return self._client.complete_json(system, user), None
+
 
 def percentile(values, q):
     """Phân vị theo hạng gần nhất (nearest-rank): p95 của 20 lần đo là lần chậm thứ 19."""

@@ -17,9 +17,13 @@ relations:
   works_for:
     label: ['làm việc, giữ chức vụ tại', có người làm việc là]
     step: [nơi làm việc, người làm việc ở đó]
+    cues: [làm việc, công tác, nhân viên, nhân sự, giữ chức, đảm nhiệm, nơi làm, cơ quan]
+    not_cues: [làm việc cùng, sở hữu]
   owns:
     label: [sở hữu, thuộc sở hữu của]
     step: [công ty hoặc tổ chức sở hữu, chủ sở hữu]
+    cues: [sở hữu, chủ sở hữu, ông chủ, làm chủ]
+    not_cues: [làm việc]
   participates_in:
     label: [tham gia sự kiện, có người tham gia là]
     step: [sự kiện đã tham gia, người tham gia sự kiện đó]
@@ -96,19 +100,27 @@ relations:
     label: [thể hiện tác phẩm của, có tác phẩm được thể hiện bởi]
     step: [tác giả có tác phẩm được thể hiện, người thể hiện tác phẩm của người đó]
 
-# Cặp quan hệ dễ nhầm: bộ chọn ví dụ (vir2) kéo cả hai vào cùng prompt.  # người, tổ chức, địa điểm (ontology nhánh spike/multi-type); mới có nhãn, chưa có cụm từ cho bộ luật
+  # người, tổ chức, địa điểm (ontology nhánh spike/multi-type)
   member_of:
     label: [là thành viên của, có thành viên là]
     step: [tổ chức làm thành viên, thành viên]
+    cues: [thành viên, gia nhập, hội viên, đảng viên, đoàn viên, thuộc tổ chức]
+    not_cues: [công ty con, cùng nhóm]
   born_in:
     label: [sinh ra tại, là nơi sinh của]
     step: [nơi sinh, người sinh ra ở đó]
+    cues: [sinh ra, sinh tại, nơi sinh, quê quán, quê, chào đời, người gốc]
+    not_cues: [sinh sống, năm sinh, sinh năm]
   lives_in:
     label: [sống hoặc làm việc tại, là nơi ở của]
     step: [nơi ở, người sống ở đó]
+    cues: [sống ở, sinh sống, cư trú, định cư, trú tại, ở đâu]
+    not_cues: [sinh ra, trụ sở]
   located_in:
     label: [đặt tại hoặc nằm trong, chứa]
     step: [địa điểm chứa nó, nơi nằm trong đó]
+    cues: [nằm ở, nằm tại, nằm trong, tọa lạc, đặt tại, trụ sở, thuộc tỉnh, thuộc huyện, địa chỉ ở]
+    not_cues: [sinh ra, sống ở, dưới quyền]
 
 confusable:
 - [business_partner_of, collaborates_with]
@@ -122,6 +134,47 @@ confusable:
 - [plays_for, works_for]
 - [relative_of, sibling_of]
 - [successor_of, superior_of]
+- [born_in, lives_in]
+- [member_of, same_group_as]
+- [member_of, works_for]
+- [located_in, lives_in]
+- [member_of, subsidiary_of]
+
+# Ghi chú phân biệt đưa vào prompt khi một trong hai quan hệ nằm trong nhóm khớp nhất (schema_linker.py).
+confusable_notes:
+- pair: [spouse_of, partner_of]
+  note: đã cưới (vợ, chồng, kết hôn) là spouse_of; người yêu hoặc "chưa cưới" là partner_of
+- pair: [collaborates_with, same_group_as]
+  note: cùng làm một việc hay tác phẩm là collaborates_with; cùng thuộc một nhóm có tên là same_group_as
+- pair: [collaborates_with, business_partner_of]
+  note: cùng sáng lập, đầu tư, làm ăn là business_partner_of; cộng tác nói chung là collaborates_with
+- pair: [mentor_of, superior_of]
+  note: dạy, truyền nghề là mentor_of; chỉ huy, quản lý, vua tôi là superior_of
+- pair: [successor_of, superior_of]
+  note: kế nhiệm, kế vị, thay vào chức là successor_of; cấp trên đang quản là superior_of
+- pair: [successor_of, mentor_of]
+  note: '"thay", "thay thế" là successor_of; "thầy" là mentor_of'
+- pair: [performs_work_of, portrays]
+  note: hát, trình diễn tác phẩm CỦA ai là performs_work_of; đóng nhân vật là portrays
+- pair: [born_in, lives_in]
+  note: sinh ra, quê là born_in; đang sống, cư trú là lives_in
+- pair: [member_of, works_for]
+  note: thành viên hội, đảng, đoàn là member_of; làm việc, giữ chức ở công ty là works_for
+- pair: [member_of, same_group_as]
+  note: người với TỔ CHỨC là member_of; người với người cùng nhóm là same_group_as
+- pair: [owns, works_for]
+  note: làm chủ, sở hữu là owns; chức vụ (chủ tịch, giám đốc) là works_for kèm bộ lọc role
+- pair: [parent_of, relative_of]
+  note: cha mẹ và con là parent_of; họ hàng khác là relative_of
+- pair: [sibling_of, relative_of]
+  note: anh chị em ruột là sibling_of; anh em họ là relative_of
+
+# Danh từ đứng ngay trước tên riêng cho biết loại node của tên đó ("công ty X", "tỉnh X", "ca sĩ X"): chỉ dùng để chọn giữa các node
+# trùng tên KHÁC loại; trùng tên cùng loại vẫn phải hỏi lại.
+type_heads:
+  Person: ông|bà|anh|chị|ca sĩ|nhạc sĩ|diễn viên|đạo diễn|cầu thủ|vua|tướng|nghệ sĩ|nhà văn|nhà thơ|giáo sư|bác sĩ|doanh nhân
+  Organization: công ty|tập đoàn|tổng công ty|tổ chức|hội|đảng|đoàn|câu lạc bộ|clb|đội|ban nhạc|nhóm nhạc|ngân hàng|trường|viện|bộ|sở
+  Location: tỉnh|thành phố|quận|huyện|xã|phường|làng|thị xã|thị trấn|nước|quốc gia|vùng|đảo|sông|núi
 
 # Danh từ chỉ vai và động từ người–người (social.py). hops: [[quan hệ, bên của NGƯỜI CẦN TÌM (source|target|null nếu đối xứng),
 # giới tính (nam|nữ|null)], ...] đi từ thực thể ra. kind: noun (mặc định) | verb (chủ ngữ là nguồn) | noun_self (nói về chính
@@ -222,6 +275,11 @@ person_terms:
 - pattern: 'đối tác(?: kinh doanh| làm ăn)?|cộng sự kinh doanh'
   hops:
   - [business_partner_of, null, null]
+# Thành viên của tổ chức (đứng trước "cùng nhóm": "thành viên của hội X" không phải same_group_as)
+- pattern: '(?:là )?(?:thành viên|hội viên|đảng viên|đoàn viên) (?:của|thuộc)(?: (?:tổ chức|hội|nhóm|đảng|ban nhạc|câu lạc bộ))?|gia nhập|(?:là )?(?:thành viên|hội viên) (?:tổ chức|hội|nhóm) nào'
+  hops:
+  - [member_of, source, null]
+  kind: verb
 # Cùng nhóm
 - pattern: '(?:thành viên )?(?:cùng )?(?:nhóm|ban nhạc|tổ chức|hội)(?: với)?|đồng đội|đồng môn'
   hops:
@@ -319,6 +377,9 @@ org_nouns:
 - pattern: đồng đội|cùng (?:câu lạc bộ|đội|clb) với|chơi cùng đội với
   options:
   - [plays_for, ^plays_for]
+- pattern: 'cùng quê(?: quán)?(?: với)?|đồng hương(?: với)?|sinh cùng nơi(?: với)?|sinh ra cùng nơi(?: với)?'
+  options:
+  - [born_in, ^born_in]
 - pattern: '(?:học )?cùng trường(?: với)?|bạn học|bạn cùng trường'
   options:
   - [studied_at, ^studied_at]
@@ -374,8 +435,15 @@ org_verbs:
   relations: [plays_for]
 - pattern: tốt nghiệp|theo học|được đào tạo|(?<!đại )(?<!trung )(?<!tiểu )(?<!cao )(?<!khoa )(?<!nhập )học
   relations: [studied_at]
-- pattern: 'sở hữu|là chủ(?: sở hữu)?(?!\s+tịch)'
+- pattern: 'sở hữu|là chủ(?: sở hữu)?(?!\s+tịch)|làm chủ(?!\s+tịch)|ông chủ(?: của)?|bà chủ(?: của)?'
   relations: [owns]
+# "quê" đứng một mình ("Quê của X ở đâu?") cũng là nơi sinh; thiếu nó thì câu rơi về thuộc tính birth_place (node không có).
+- pattern: 'sinh ra (?:ở|tại)|sinh (?:ở|tại)|quê (?:quán )?(?:ở|tại)|quê quán|quê hương|quê nhà|quê|nơi sinh|chào đời (?:ở|tại)'
+  relations: [born_in]
+- pattern: '(?:sinh )?sống (?:ở|tại)|sinh sống|cư trú(?: (?:ở|tại))?|định cư(?: (?:ở|tại))?|trú (?:ở|tại)'
+  relations: [lives_in]
+- pattern: 'nằm (?:ở|tại|trong)|tọa lạc(?: (?:ở|tại))?|đặt (?:trụ sở )?(?:ở|tại)|trụ sở (?:ở|tại|đặt ở|đặt tại)|thuộc (?:tỉnh|thành phố|quận|huyện|xã) nào'
+  relations: [located_in]
 - pattern: tham gia|tham dự|góp mặt|có mặt|dự thi
   relations: [participates_in]
 - pattern: phát triển|xây dựng|thực hiện|triển khai
@@ -546,6 +614,18 @@ selector:
   - id: hosts
     relations: [hosts]
     pattern: diễn ra tại|hoạt động của dự án
+  - id: member
+    relations: [member_of]
+    pattern: thành viên|hội viên|đảng viên|đoàn viên|gia nhập
+  - id: born
+    relations: [born_in]
+    pattern: sinh ra|sinh tại|nơi sinh|quê quán|quê|chào đời
+  - id: lives
+    relations: [lives_in]
+    pattern: sinh sống|sống ở|sống tại|cư trú|định cư
+  - id: located
+    relations: [located_in]
+    pattern: nằm ở|nằm tại|nằm trong|tọa lạc|đặt tại|trụ sở|thuộc tỉnh|thuộc huyện
   tags:
   - {tag: PASS, pattern: 'được|bị|do(?=\s+\w+)'}
   - {tag: FORMER, pattern: cựu|nguyên}
@@ -562,3 +642,85 @@ selector:
   - {tag: PREP_OF, pattern: của}
   - {tag: PREP_WITH, pattern: với|cho|tại|ở|trong|từ|thành}
   - {tag: EXTRA_HOP, pattern: 'nào khác|ở đâu nữa|còn(?=\s+(?:thi đấu|làm|học|tham))'}
+
+# Xử lý ngôn ngữ (src/graph/vn_nlp.py). Chỉ là từ vựng; ngữ pháp ở trong code.
+nlp:
+  # Âm tiết không dấu có nhiều nghĩa. Mỗi khóa là chữ bỏ dấu; readings thử lần lượt: before/after là regex trên chữ BỎ DẤU
+  # đứng ngay trước/sau âm tiết. Khớp thì âm tiết được đọc đúng là `as` và chỉ khớp mẫu viết đúng chữ đó. Không cách đọc nào
+  # khớp thì lấy default; default null = mơ hồ thật: luật KHÔNG khớp âm tiết đó (auto chuyển LLM).
+  ambiguous:
+    thay:
+      default: null
+      readings:
+        - {as: thầy, after: 'day|giao|cua|thuoc|tro'}
+        - {as: thầy, before: 'la|nguoi|vi|ong|co|nhung|cac|may'}
+        - {as: thay, after: 'the|cho|ai|vi'}
+        - {as: thay, before: 'ai|da|duoc|bi|len|se|nguoi nao'}
+    ba:
+      default: null
+      readings:
+        - {as: bà, after: 'xa|noi|ngoai'}
+        - {as: ba, after: 'ruot|de'}
+        - {as: ba, before: 'nguoi'}
+    ban:
+      default: bạn
+      readings:
+        - {as: ban, after: 'nhac|to chuc|giam|quan ly|lanh dao|dieu hanh|dau|chap hanh'}
+    vo:
+      default: vợ
+      readings:
+        - {as: vô, after: 'dich|dinh|tuyen|dieu'}
+        - {as: võ, after: 'si|thuat|su|duong|sinh|co truyen'}
+    nam:
+      default: nam
+      readings:
+        - {as: năm, before: 'sinh|vao|tu|thu|mot|bao nhieu'}
+        - {as: năm, after: 'nao|bao nhieu|sinh|nay|ngoai'}
+    con:
+      default: con
+      readings:
+        - {as: còn, after: 'thi dau|lam|hoc|tham gia|dong|hat|nua|o dau|ai khac|cong tac|ket hon|co ai'}
+    ma:
+      default: null
+      readings:
+        - {as: má, after: 'cua|ruot|de'}
+    chong:
+      default: chồng
+      readings:
+        - {as: chống, after: 'lai|doi|pha'}
+  # Cụm không dấu người dùng hay gõ mà mô hình dễ hiểu sai: gợi ý có cấu trúc (prompt LLM, bộ chọn ví dụ), không quyết định kế hoạch.
+  idioms:
+    ba xa: 'bà xã = vợ (spouse_of, người cần tìm là nữ)'
+    ong xa: 'ông xã = chồng (spouse_of, người cần tìm là nam)'
+    an su: 'ân sư = thầy (mentor_of, đi ngược từ học trò về thầy)'
+    cong su: 'cộng sự = người cùng làm (collaborates_with)'
+    thay the: 'thay thế = kế nhiệm (successor_of), không phải thầy'
+    thay day: 'thầy dạy (mentor_of), không phải thay thế'
+    ban doi: 'bạn đời (spouse_of nếu đã cưới, partner_of nếu chưa cưới)'
+    con gai: 'con gái (parent_of đi xuôi, người cần tìm là nữ)'
+    bo me: 'bố mẹ (parent_of đi ngược, không lọc giới tính)'
+  # Phủ định đứng NGAY TRƯỚC cụm quan hệ ("chưa cưới"). "không", "chưa" ở cuối câu là từ hỏi, không phải phủ định.
+  # Các (?<!...) loại chữ là đuôi của từ ghép: "hàng không", "phòng không", "nước ngoài", "bên ngoài" không phải phủ định.
+  negation: 'không phải(?: là)?|chưa từng|không hề|chưa hề|chưa|(?<!hàng )(?<!phòng )(?<!chân )(?<!trên )không|chẳng|ngoại trừ|ngoài trừ|trừ|(?<!nước )(?<!bên )(?<!ra )ngoài'
+  passive: 'được|bị|do'
+  # Từ đệm, từ hỏi, trợ từ: còn lại trong câu cũng không đáng ngờ (cổng tin cậy của auto).
+  filler: >-
+    ai à ạ à ấy bạn bao biết bị bởi các câu chăng cho chứ chúng có còn của cùng danh đã đang đây đến đi đó được đâu gì giúp
+    gồm hay hãy hiện hỏi hộ khi không kê là lại làm lên liệt mà mấy mình một mọi nào này nay người nhỉ những nhiêu như nhé
+    nhà ở ơi ra rồi sách sao sau tên thế thì thôi tìm tôi trong trước từng tư với vậy về việc vị vào xem xin ông bà anh chị em
+    nam nữ chưa từ qua kể tới theo cũng đều vẫn nữa hết cả nhiều ít số lượng thằng đứa cô chú bé đời
+  # Danh từ chỉ LOẠI đáp án đi kèm động từ ("thủ vai những nhân vật nào", "thể hiện tác phẩm của X"): không tính là từ chưa dùng.
+  answer_nouns: nhân vật tác phẩm nhạc ca khúc bài hát
+  # Từ ghép để tách từ khi không cài pyvi/underthesea (khớp dài nhất). Bổ sung cho các cụm lấy từ nhãn quan hệ.
+  compounds: >-
+    là ai, là gì, người nào, những ai, ở đâu, nơi nào, bao nhiêu, mấy tuổi, năm sinh, sinh năm, quê quán, sinh ra, nơi sinh,
+    cha mẹ, bố mẹ, con trai, con gái, con cái, vợ chồng, bà xã, ông xã, anh chị em, anh em, chị em, anh trai, chị gái,
+    em trai, em gái, họ hàng, ông nội, bà nội, ông ngoại, bà ngoại, cháu nội, cháu ngoại, bạn đời, bạn gái, bạn trai,
+    người yêu, bạn bè, bạn thân, đồng nghiệp, đồng đội, đồng môn, cộng sự, đối tác, đối thủ, kẻ thù, học trò, đệ tử,
+    thầy giáo, sư phụ, ân sư, cô giáo, cấp trên, cấp dưới, thuộc cấp, dưới quyền, dưới trướng, tiền nhiệm, kế nhiệm,
+    kế vị, thay thế, nối ngôi, nhân vật, thủ vai, đóng vai, vào vai, hóa thân, ca khúc, bài hát, tác phẩm, tác giả,
+    thể hiện, biểu diễn, trình bày, chỉ huy, lãnh đạo, điều hành, dạy dỗ, đào tạo, dìu dắt, truyền nghề, kết hôn, thành hôn,
+    kết duyên, hợp tác, cộng tác, làm chung, làm cùng, làm ăn, làm việc, công tác, thi đấu, khoác áo, tham gia, tham dự,
+    thành viên, công ty, công ty con, công ty mẹ, tập đoàn, trực thuộc, sở hữu, chủ sở hữu, đặt tại, tọa lạc, nằm ở,
+    sinh sống, cư trú, định cư, trụ sở, tổ chức, địa điểm, tỉnh thành, thành phố, câu lạc bộ, đội tuyển, ban nhạc,
+    chưa cưới, không phải, đã từng, chưa từng

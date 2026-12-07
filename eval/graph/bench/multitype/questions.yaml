@@ -1,0 +1,2348 @@
+# [graph-query] Tập giữ kín nhiều loại node, sinh bằng make_multitype.py. KHÔNG chỉnh code theo lỗi trên tập này.
+- id: M001-1
+  excluded: 'trùng nguyên khung câu với một ví dụ few-shot trong examples.yaml (phát hiện bởi test chống rò rỉ SAU khi chấm)'
+  dataset: data
+  group: M001
+  split: fresh
+  kind: answer
+  variant: dau
+  question: Phan Hạp sinh ra ở đâu?
+  hops: 1
+  direction: forward
+  start:
+  - f99ee3c8-3970-4826-92f4-cff0d42e0209~p1
+  start_names:
+  - Phan Hạp
+  chain: &id001
+  - born_in
+  expected:
+  - f99ee3c8-3970-4826-92f4-cff0d42e0209~l1
+  expected_names:
+  - Điện Bàn
+  review: llm-generated
+  frame: '["born_in"]'
+- id: M001-2
+  excluded: 'trùng nguyên khung câu với một ví dụ few-shot trong examples.yaml (phát hiện bởi test chống rò rỉ SAU khi chấm)'
+  dataset: data
+  group: M001
+  split: fresh
+  kind: answer
+  variant: khong_dau
+  question: phan hap sinh ra o dau?
+  hops: 1
+  direction: forward
+  start:
+  - f99ee3c8-3970-4826-92f4-cff0d42e0209~p1
+  start_names:
+  - Phan Hạp
+  chain: *id001
+  expected:
+  - f99ee3c8-3970-4826-92f4-cff0d42e0209~l1
+  expected_names:
+  - Điện Bàn
+  review: llm-generated
+  frame: '["born_in"]'
+- id: M002-1
+  dataset: data
+  group: M002
+  split: fresh
+  kind: answer
+  variant: dau
+  question: Nơi Đặng Thị Lệ Hằng ra đời là gì?
+  hops: 1
+  direction: forward
+  start:
+  - 05a59504-8c86-4557-b998-6850d16b0579~p1
+  start_names:
+  - Đặng Thị Lệ Hằng
+  chain: *id001
+  expected:
+  - 05a59504-8c86-4557-b998-6850d16b0579~l1
+  expected_names:
+  - Đà Nẵng
+  review: llm-generated
+  frame: '["born_in"]'
+- id: M002-2
+  dataset: data
+  group: M002
+  split: fresh
+  kind: answer
+  variant: khong_dau
+  question: noi dang thi le hang ra doi la gi?
+  hops: 1
+  direction: forward
+  start:
+  - 05a59504-8c86-4557-b998-6850d16b0579~p1
+  start_names:
+  - Đặng Thị Lệ Hằng
+  chain: *id001
+  expected:
+  - 05a59504-8c86-4557-b998-6850d16b0579~l1
+  expected_names:
+  - Đà Nẵng
+  review: llm-generated
+  frame: '["born_in"]'
+- id: M003-1
+  dataset: data
+  group: M003
+  split: fresh
+  kind: answer
+  variant: dau
+  question: Những người nào sinh ra ở nơi làng Ráng?
+  hops: 1
+  direction: reverse
+  start:
+  - 3675d6af-5a49-4471-aa67-50bf5d136801~l1
+  start_names:
+  - làng Ráng
+  chain: &id002
+  - ^born_in
+  expected:
+  - 3675d6af-5a49-4471-aa67-50bf5d136801~p1
+  expected_names:
+  - Lê Ích Mộc
+  review: llm-generated
+  frame: '["^born_in"]'
+- id: M003-2
+  dataset: data
+  group: M003
+  split: fresh
+  kind: answer
+  variant: khong_dau
+  question: nhung nguoi nao sinh ra o noi lang rang?
+  hops: 1
+  direction: reverse
+  start:
+  - 3675d6af-5a49-4471-aa67-50bf5d136801~l1
+  start_names:
+  - làng Ráng
+  chain: *id002
+  expected:
+  - 3675d6af-5a49-4471-aa67-50bf5d136801~p1
+  expected_names:
+  - Lê Ích Mộc
+  review: llm-generated
+  frame: '["^born_in"]'
+- id: M004-1
+  dataset: data
+  group: M004
+  split: fresh
+  kind: answer
+  variant: dau
+  question: Ai là những người được sinh ra tại địa điểm Bằng Xá?
+  hops: 1
+  direction: reverse
+  start:
+  - 0546b607-e300-4518-a6a7-dfbf1ee610b3~l1
+  start_names:
+  - Bằng Xá
+  chain: *id002
+  expected:
+  - 0546b607-e300-4518-a6a7-dfbf1ee610b3~p1
+  expected_names:
+  - Nguyễn Nham
+  review: llm-generated
+  frame: '["^born_in"]'
+- id: M004-2
+  dataset: data
+  group: M004
+  split: fresh
+  kind: answer
+  variant: khong_dau
+  question: ai la nhung nguoi duoc sinh ra tai dia diem bang xa?
+  hops: 1
+  direction: reverse
+  start:
+  - 0546b607-e300-4518-a6a7-dfbf1ee610b3~l1
+  start_names:
+  - Bằng Xá
+  chain: *id002
+  expected:
+  - 0546b607-e300-4518-a6a7-dfbf1ee610b3~p1
+  expected_names:
+  - Nguyễn Nham
+  review: llm-generated
+  frame: '["^born_in"]'
+- id: M005-1
+  dataset: data
+  group: M005
+  split: fresh
+  kind: answer
+  variant: dau
+  question: Hoàng Anh Minh hiện đang sống ở đâu?
+  hops: 1
+  direction: forward
+  start:
+  - f7201ecc-7c83-4f90-bafb-1c9153836e13~p1
+  start_names:
+  - Hoàng Anh Minh
+  chain: &id003
+  - lives_in
+  expected:
+  - 004967de-f102-4654-a2c6-284b36142622~l1
+  expected_names:
+  - Việt Nam
+  review: llm-generated
+  frame: '["lives_in"]'
+- id: M005-2
+  dataset: data
+  group: M005
+  split: fresh
+  kind: answer
+  variant: khong_dau
+  question: hoang anh minh hien dang song o dau?
+  hops: 1
+  direction: forward
+  start:
+  - f7201ecc-7c83-4f90-bafb-1c9153836e13~p1
+  start_names:
+  - Hoàng Anh Minh
+  chain: *id003
+  expected:
+  - 004967de-f102-4654-a2c6-284b36142622~l1
+  expected_names:
+  - Việt Nam
+  review: llm-generated
+  frame: '["lives_in"]'
+- id: M006-1
+  dataset: data
+  group: M006
+  split: fresh
+  kind: answer
+  variant: dau
+  question: Nơi ở hiện tại của Young Pilot là gì?
+  hops: 1
+  direction: forward
+  start:
+  - 3bdff1e7-4c58-494e-90b2-b32f8050f008~p1
+  start_names:
+  - Young Pilot
+  chain: *id003
+  expected:
+  - 004967de-f102-4654-a2c6-284b36142622~l1
+  expected_names:
+  - Việt Nam
+  review: llm-generated
+  frame: '["lives_in"]'
+- id: M006-2
+  dataset: data
+  group: M006
+  split: fresh
+  kind: answer
+  variant: khong_dau
+  question: noi o hien tai cua young pilot la gi?
+  hops: 1
+  direction: forward
+  start:
+  - 3bdff1e7-4c58-494e-90b2-b32f8050f008~p1
+  start_names:
+  - Young Pilot
+  chain: *id003
+  expected:
+  - 004967de-f102-4654-a2c6-284b36142622~l1
+  expected_names:
+  - Việt Nam
+  review: llm-generated
+  frame: '["lives_in"]'
+- id: M007-1
+  dataset: data
+  group: M007
+  split: fresh
+  kind: answer
+  variant: dau
+  question: Những người nào sống ở nơi chợ Hàng Bè?
+  hops: 1
+  direction: reverse
+  start:
+  - b8064410-4a46-4b3f-a22b-a5225a720e56~l1
+  start_names:
+  - chợ Hàng Bè
+  chain: &id004
+  - ^lives_in
+  expected:
+  - 1bc37bd8-7b92-4b05-adf3-309fa1117ea4~p1
+  expected_names:
+  - Lan
+  review: llm-generated
+  frame: '["^lives_in"]'
+- id: M007-2
+  dataset: data
+  group: M007
+  split: fresh
+  kind: answer
+  variant: khong_dau
+  question: nhung nguoi nao song o noi cho hang be?
+  hops: 1
+  direction: reverse
+  start:
+  - b8064410-4a46-4b3f-a22b-a5225a720e56~l1
+  start_names:
+  - chợ Hàng Bè
+  chain: *id004
+  expected:
+  - 1bc37bd8-7b92-4b05-adf3-309fa1117ea4~p1
+  expected_names:
+  - Lan
+  review: llm-generated
+  frame: '["^lives_in"]'
+- id: M008-1
+  dataset: data
+  group: M008
+  split: fresh
+  kind: answer
+  variant: dau
+  question: Ai đang cư trú tại địa điểm Quận 4 TP HCM?
+  hops: 1
+  direction: reverse
+  start:
+  - 337a7152-9f2b-4cb1-962c-b6eae20c22d6~l1
+  start_names:
+  - Quận 4 TP HCM
+  chain: *id004
+  expected:
+  - 11816c6c-cbe0-4254-b2ca-26fddce8c1aa~p1
+  expected_names:
+  - Tư
+  review: llm-generated
+  frame: '["^lives_in"]'
+- id: M008-2
+  dataset: data
+  group: M008
+  split: fresh
+  kind: answer
+  variant: khong_dau
+  question: ai dang cu tru tai dia diem quan 4 tp hcm?
+  hops: 1
+  direction: reverse
+  start:
+  - 337a7152-9f2b-4cb1-962c-b6eae20c22d6~l1
+  start_names:
+  - Quận 4 TP HCM
+  chain: *id004
+  expected:
+  - 11816c6c-cbe0-4254-b2ca-26fddce8c1aa~p1
+  expected_names:
+  - Tư
+  review: llm-generated
+  frame: '["^lives_in"]'
+- id: M009-1
+  dataset: data
+  group: M009
+  split: fresh
+  kind: answer
+  variant: dau
+  question: Trường Cao đẳng Phát thanh - Truyền hình I ở đâu vậy?
+  hops: 1
+  direction: forward
+  start:
+  - 65fe8a80-e1d2-46af-9d75-1707984ca8b8~o1
+  start_names:
+  - Trường Cao đẳng Phát thanh - Truyền hình I
+  chain: &id005
+  - located_in
+  expected:
+  - 027433f9-47aa-4309-be11-991a7ae43253~l2
+  - 18623755-efd9-472c-822f-8fb751fdbce1~l1
+  - 385c4df6-9d4d-4cfb-a0d2-f69e2a2acba4~l4
+  expected_names:
+  - Hà Nam
+  - Thành phố Phủ Lý
+  - tỉnh Hà Nam
+  review: llm-generated
+  frame: '["located_in"]'
+- id: M009-2
+  dataset: data
+  group: M009
+  split: fresh
+  kind: answer
+  variant: khong_dau
+  question: truong cao dang phat thanh - truyen hinh i o dau vay?
+  hops: 1
+  direction: forward
+  start:
+  - 65fe8a80-e1d2-46af-9d75-1707984ca8b8~o1
+  start_names:
+  - Trường Cao đẳng Phát thanh - Truyền hình I
+  chain: *id005
+  expected:
+  - 027433f9-47aa-4309-be11-991a7ae43253~l2
+  - 18623755-efd9-472c-822f-8fb751fdbce1~l1
+  - 385c4df6-9d4d-4cfb-a0d2-f69e2a2acba4~l4
+  expected_names:
+  - Hà Nam
+  - Thành phố Phủ Lý
+  - tỉnh Hà Nam
+  review: llm-generated
+  frame: '["located_in"]'
+- id: M010-1
+  dataset: data
+  group: M010
+  split: fresh
+  kind: answer
+  variant: dau
+  question: Địa chỉ của Trường Trung học phổ thông Trần Hưng Đạo là gì?
+  hops: 1
+  direction: forward
+  start:
+  - 099c8c35-e56c-4e80-8ae5-01ad3d8c9ddf~o2
+  start_names:
+  - Trường Trung học phổ thông Trần Hưng Đạo
+  chain: *id005
+  expected:
+  - 099c8c35-e56c-4e80-8ae5-01ad3d8c9ddf~l2
+  expected_names:
+  - Huyện Mỹ Lộc
+  review: llm-generated
+  frame: '["located_in"]'
+- id: M010-2
+  dataset: data
+  group: M010
+  split: fresh
+  kind: answer
+  variant: khong_dau
+  question: dia chi cua truong trung hoc pho thong tran hung dao la gi?
+  hops: 1
+  direction: forward
+  start:
+  - 099c8c35-e56c-4e80-8ae5-01ad3d8c9ddf~o2
+  start_names:
+  - Trường Trung học phổ thông Trần Hưng Đạo
+  chain: *id005
+  expected:
+  - 099c8c35-e56c-4e80-8ae5-01ad3d8c9ddf~l2
+  expected_names:
+  - Huyện Mỹ Lộc
+  review: llm-generated
+  frame: '["located_in"]'
+- id: M011-1
+  dataset: data
+  group: M011
+  split: fresh
+  kind: answer
+  variant: dau
+  question: Những tổ chức nào nằm trong số 10 Hồ Xuân Hương?
+  hops: 1
+  direction: reverse
+  start:
+  - 4de6200b-5a1c-4a1b-b515-5ff952ca5938~l2
+  start_names:
+  - số 10 Hồ Xuân Hương
+  chain: &id006
+  - ^located_in
+  expected:
+  - 4de6200b-5a1c-4a1b-b515-5ff952ca5938~o1
+  expected_names:
+  - Trường THCS Colette (TP.HCM)
+  review: llm-generated
+  frame: '["^located_in"]'
+- id: M011-2
+  dataset: data
+  group: M011
+  split: fresh
+  kind: answer
+  variant: khong_dau
+  question: nhung to chuc nao nam trong so 10 ho xuan huong?
+  hops: 1
+  direction: reverse
+  start:
+  - 4de6200b-5a1c-4a1b-b515-5ff952ca5938~l2
+  start_names:
+  - số 10 Hồ Xuân Hương
+  chain: *id006
+  expected:
+  - 4de6200b-5a1c-4a1b-b515-5ff952ca5938~o1
+  expected_names:
+  - Trường THCS Colette (TP.HCM)
+  review: llm-generated
+  frame: '["^located_in"]'
+- id: M012-1
+  dataset: data
+  group: M012
+  split: fresh
+  kind: answer
+  variant: dau
+  question: Có những địa điểm nào ở trong phường Long Bình Tân?
+  hops: 1
+  direction: reverse
+  start:
+  - d5da1e95-a5fd-4a00-bd10-a5264278124a~l3
+  start_names:
+  - phường Long Bình Tân
+  chain: *id006
+  expected:
+  - d5da1e95-a5fd-4a00-bd10-a5264278124a~o1
+  expected_names:
+  - Trường THPT Nguyễn Hữu Cảnh (Đồng Nai)
+  review: llm-generated
+  frame: '["^located_in"]'
+- id: M012-2
+  dataset: data
+  group: M012
+  split: fresh
+  kind: answer
+  variant: khong_dau
+  question: co nhung dia diem nao o trong phuong long binh tan?
+  hops: 1
+  direction: reverse
+  start:
+  - d5da1e95-a5fd-4a00-bd10-a5264278124a~l3
+  start_names:
+  - phường Long Bình Tân
+  chain: *id006
+  expected:
+  - d5da1e95-a5fd-4a00-bd10-a5264278124a~o1
+  expected_names:
+  - Trường THPT Nguyễn Hữu Cảnh (Đồng Nai)
+  review: llm-generated
+  frame: '["^located_in"]'
+- id: M013-1
+  dataset: data
+  group: M013
+  split: fresh
+  kind: answer
+  variant: dau
+  question: Hải Đức thuộc tổ chức nào?
+  hops: 1
+  direction: forward
+  start:
+  - 0604889f-8999-4059-8d84-500302a185c4~p1
+  start_names:
+  - Hải Đức
+  chain: &id007
+  - member_of
+  expected:
+  - 0604889f-8999-4059-8d84-500302a185c4~o2
+  expected_names:
+  - Ninh Bình
+  review: llm-generated
+  frame: '["member_of"]'
+- id: M013-2
+  dataset: data
+  group: M013
+  split: fresh
+  kind: answer
+  variant: khong_dau
+  question: hai duc thuoc to chuc nao?
+  hops: 1
+  direction: forward
+  start:
+  - 0604889f-8999-4059-8d84-500302a185c4~p1
+  start_names:
+  - Hải Đức
+  chain: *id007
+  expected:
+  - 0604889f-8999-4059-8d84-500302a185c4~o2
+  expected_names:
+  - Ninh Bình
+  review: llm-generated
+  frame: '["member_of"]'
+- id: M014-1
+  excluded: 'trùng nguyên khung câu với một ví dụ few-shot trong examples.yaml (phát hiện bởi test chống rò rỉ SAU khi chấm)'
+  dataset: data
+  group: M014
+  split: fresh
+  kind: answer
+  variant: dau
+  question: Lê Trung Tường là thành viên của những tổ chức nào?
+  hops: 1
+  direction: forward
+  start:
+  - f9521a61-4fc6-4ae7-847f-7cdd1e6eb127~p1
+  start_names:
+  - Lê Trung Tường
+  chain: *id007
+  expected:
+  - f9521a61-4fc6-4ae7-847f-7cdd1e6eb127~o1
+  expected_names:
+  - QLVNCH
+  review: llm-generated
+  frame: '["member_of"]'
+- id: M014-2
+  excluded: 'trùng nguyên khung câu với một ví dụ few-shot trong examples.yaml (phát hiện bởi test chống rò rỉ SAU khi chấm)'
+  dataset: data
+  group: M014
+  split: fresh
+  kind: answer
+  variant: khong_dau
+  question: le trung tuong la thanh vien cua nhung to chuc nao?
+  hops: 1
+  direction: forward
+  start:
+  - f9521a61-4fc6-4ae7-847f-7cdd1e6eb127~p1
+  start_names:
+  - Lê Trung Tường
+  chain: *id007
+  expected:
+  - f9521a61-4fc6-4ae7-847f-7cdd1e6eb127~o1
+  expected_names:
+  - QLVNCH
+  review: llm-generated
+  frame: '["member_of"]'
+- id: M015-1
+  dataset: data
+  group: M015
+  split: fresh
+  kind: answer
+  variant: dau
+  question: Thành viên của tổ chức câu lạc bộ Hà Nội II là ai?
+  hops: 1
+  direction: reverse
+  start:
+  - c5bbd2d9-a6a8-4501-8836-f7be9bc35c63~o1
+  start_names:
+  - câu lạc bộ Hà Nội II
+  chain: &id008
+  - ^member_of
+  expected:
+  - c5bbd2d9-a6a8-4501-8836-f7be9bc35c63~p1
+  expected_names:
+  - Dương Thị Khánh Ly
+  review: llm-generated
+  frame: '["^member_of"]'
+- id: M015-2
+  dataset: data
+  group: M015
+  split: fresh
+  kind: answer
+  variant: khong_dau
+  question: thanh vien cua to chuc cau lac bo ha noi ii la ai?
+  hops: 1
+  direction: reverse
+  start:
+  - c5bbd2d9-a6a8-4501-8836-f7be9bc35c63~o1
+  start_names:
+  - câu lạc bộ Hà Nội II
+  chain: *id008
+  expected:
+  - c5bbd2d9-a6a8-4501-8836-f7be9bc35c63~p1
+  expected_names:
+  - Dương Thị Khánh Ly
+  review: llm-generated
+  frame: '["^member_of"]'
+- id: M016-1
+  dataset: data
+  group: M016
+  split: fresh
+  kind: answer
+  variant: dau
+  question: Ai là những người trong tổ chức Đại học York?
+  hops: 1
+  direction: reverse
+  start:
+  - 7aa22516-da25-4b6f-bf60-dda7f031c3e9~o1
+  start_names:
+  - Đại học York
+  chain: *id008
+  expected:
+  - 7aa22516-da25-4b6f-bf60-dda7f031c3e9~p1
+  expected_names:
+  - Huỳnh Ngọc Nhã Yến
+  review: llm-generated
+  frame: '["^member_of"]'
+- id: M016-2
+  dataset: data
+  group: M016
+  split: fresh
+  kind: answer
+  variant: khong_dau
+  question: ai la nhung nguoi trong to chuc dai hoc york?
+  hops: 1
+  direction: reverse
+  start:
+  - 7aa22516-da25-4b6f-bf60-dda7f031c3e9~o1
+  start_names:
+  - Đại học York
+  chain: *id008
+  expected:
+  - 7aa22516-da25-4b6f-bf60-dda7f031c3e9~p1
+  expected_names:
+  - Huỳnh Ngọc Nhã Yến
+  review: llm-generated
+  frame: '["^member_of"]'
+- id: M017-1
+  dataset: data
+  group: M017
+  split: fresh
+  kind: answer
+  variant: dau
+  question: DuongK làm việc cho tổ chức nào?
+  hops: 1
+  direction: forward
+  start:
+  - 16639ebc-bf5c-461d-8fb3-a012fe6e0d8b~p1
+  start_names:
+  - DuongK
+  chain: &id009
+  - works_for
+  expected:
+  - 16639ebc-bf5c-461d-8fb3-a012fe6e0d8b~o2
+  - ba96cab5-8a44-4251-9b28-762ffcd84553~o2
+  expected_names:
+  - 1989s Entertainment
+  - 1989s Entertainment
+  review: llm-generated
+  frame: '["works_for"]'
+- id: M017-2
+  dataset: data
+  group: M017
+  split: fresh
+  kind: answer
+  variant: khong_dau
+  question: duongk lam viec cho to chuc nao?
+  hops: 1
+  direction: forward
+  start:
+  - 16639ebc-bf5c-461d-8fb3-a012fe6e0d8b~p1
+  start_names:
+  - DuongK
+  chain: *id009
+  expected:
+  - 16639ebc-bf5c-461d-8fb3-a012fe6e0d8b~o2
+  - ba96cab5-8a44-4251-9b28-762ffcd84553~o2
+  expected_names:
+  - 1989s Entertainment
+  - 1989s Entertainment
+  review: llm-generated
+  frame: '["works_for"]'
+- id: M018-1
+  dataset: data
+  group: M018
+  split: fresh
+  kind: answer
+  variant: dau
+  question: Trần Trường Giang thuộc về cơ quan nào?
+  hops: 1
+  direction: forward
+  start:
+  - 5ec0e2ef-da0b-4f1d-84b1-3772c25b3fe8~p1
+  start_names:
+  - Trần Trường Giang
+  chain: *id009
+  expected:
+  - 5ec0e2ef-da0b-4f1d-84b1-3772c25b3fe8~o1
+  expected_names:
+  - Bình Dương
+  review: llm-generated
+  frame: '["works_for"]'
+- id: M018-2
+  dataset: data
+  group: M018
+  split: fresh
+  kind: answer
+  variant: khong_dau
+  question: tran truong giang thuoc ve co quan nao?
+  hops: 1
+  direction: forward
+  start:
+  - 5ec0e2ef-da0b-4f1d-84b1-3772c25b3fe8~p1
+  start_names:
+  - Trần Trường Giang
+  chain: *id009
+  expected:
+  - 5ec0e2ef-da0b-4f1d-84b1-3772c25b3fe8~o1
+  expected_names:
+  - Bình Dương
+  review: llm-generated
+  frame: '["works_for"]'
+- id: M019-1
+  dataset: data
+  group: M019
+  split: fresh
+  kind: answer
+  variant: dau
+  question: Ai đang làm việc cho tổ chức Tập đoàn Sun Group?
+  hops: 1
+  direction: reverse
+  start:
+  - 639d6b34-556e-4015-ad99-bdf82acd1aed~o2
+  start_names:
+  - Tập đoàn Sun Group
+  chain: &id010
+  - ^works_for
+  expected:
+  - 639d6b34-556e-4015-ad99-bdf82acd1aed~p1
+  expected_names:
+  - Đặng Minh Trường
+  review: llm-generated
+  frame: '["^works_for"]'
+- id: M019-2
+  dataset: data
+  group: M019
+  split: fresh
+  kind: answer
+  variant: khong_dau
+  question: ai dang lam viec cho to chuc tap doan sun group?
+  hops: 1
+  direction: reverse
+  start:
+  - 639d6b34-556e-4015-ad99-bdf82acd1aed~o2
+  start_names:
+  - Tập đoàn Sun Group
+  chain: *id010
+  expected:
+  - 639d6b34-556e-4015-ad99-bdf82acd1aed~p1
+  expected_names:
+  - Đặng Minh Trường
+  review: llm-generated
+  frame: '["^works_for"]'
+- id: M020-1
+  dataset: data
+  group: M020
+  split: fresh
+  kind: answer
+  variant: dau
+  question: Người nào được tuyển dụng bởi tổ chức Công ty Tài chính Dầu khí?
+  hops: 1
+  direction: reverse
+  start:
+  - 293d3ed4-c3b6-4dfd-be6b-ce1ed5fc1ade~o2
+  start_names:
+  - Công ty Tài chính Dầu khí
+  chain: *id010
+  expected:
+  - 293d3ed4-c3b6-4dfd-be6b-ce1ed5fc1ade~p1
+  expected_names:
+  - Nguyễn Xuân Sơn
+  review: llm-generated
+  frame: '["^works_for"]'
+- id: M020-2
+  dataset: data
+  group: M020
+  split: fresh
+  kind: answer
+  variant: khong_dau
+  question: nguoi nao duoc tuyen dung boi to chuc cong ty tai chinh dau khi?
+  hops: 1
+  direction: reverse
+  start:
+  - 293d3ed4-c3b6-4dfd-be6b-ce1ed5fc1ade~o2
+  start_names:
+  - Công ty Tài chính Dầu khí
+  chain: *id010
+  expected:
+  - 293d3ed4-c3b6-4dfd-be6b-ce1ed5fc1ade~p1
+  expected_names:
+  - Nguyễn Xuân Sơn
+  review: llm-generated
+  frame: '["^works_for"]'
+- id: M021-1
+  dataset: data
+  group: M021
+  split: fresh
+  kind: answer
+  variant: dau
+  question: Michelle Phan sở hữu công ty nào?
+  hops: 1
+  direction: forward
+  start:
+  - 04d3634d-f9dd-4cc9-98fc-0bf6f75ad3a6~p1
+  start_names:
+  - Michelle Phan
+  chain: &id011
+  - owns
+  expected:
+  - 04d3634d-f9dd-4cc9-98fc-0bf6f75ad3a6~o2
+  expected_names:
+  - EM Cosmetics
+  review: llm-generated
+  frame: '["owns"]'
+- id: M021-2
+  dataset: data
+  group: M021
+  split: fresh
+  kind: answer
+  variant: khong_dau
+  question: michelle phan so huu cong ty nao?
+  hops: 1
+  direction: forward
+  start:
+  - 04d3634d-f9dd-4cc9-98fc-0bf6f75ad3a6~p1
+  start_names:
+  - Michelle Phan
+  chain: *id011
+  expected:
+  - 04d3634d-f9dd-4cc9-98fc-0bf6f75ad3a6~o2
+  expected_names:
+  - EM Cosmetics
+  review: llm-generated
+  frame: '["owns"]'
+- id: M022-1
+  dataset: data
+  group: M022
+  split: fresh
+  kind: answer
+  variant: dau
+  question: Các tổ chức nào mà Lương Quỳnh Thư làm chủ?
+  hops: 1
+  direction: forward
+  start:
+  - 16e69700-82a1-4e9e-b53c-a8b4d89099ac~p1
+  start_names:
+  - Lương Quỳnh Thư
+  chain: *id011
+  expected:
+  - 16e69700-82a1-4e9e-b53c-a8b4d89099ac~o1
+  expected_names:
+  - câu lạc bộ bóng rổ Thang Long Warriors
+  review: llm-generated
+  frame: '["owns"]'
+- id: M022-2
+  dataset: data
+  group: M022
+  split: fresh
+  kind: answer
+  variant: khong_dau
+  question: cac to chuc nao ma luong quynh thu lam chu?
+  hops: 1
+  direction: forward
+  start:
+  - 16e69700-82a1-4e9e-b53c-a8b4d89099ac~p1
+  start_names:
+  - Lương Quỳnh Thư
+  chain: *id011
+  expected:
+  - 16e69700-82a1-4e9e-b53c-a8b4d89099ac~o1
+  expected_names:
+  - câu lạc bộ bóng rổ Thang Long Warriors
+  review: llm-generated
+  frame: '["owns"]'
+- id: M023-1
+  dataset: data
+  group: M023
+  split: fresh
+  kind: answer
+  variant: dau
+  question: Ai là người sở hữu tổ chức Công ty Cổ phần Vĩnh Hoàn?
+  hops: 1
+  direction: reverse
+  start:
+  - 719547a1-1b26-40ee-b437-8bbaadf9b86f~o1
+  start_names:
+  - Công ty Cổ phần Vĩnh Hoàn
+  chain: &id012
+  - ^owns
+  expected:
+  - 0bb8064b-63de-496b-b450-22826b0232fb~p1
+  expected_names:
+  - Trương Thị Lệ Khanh
+  review: llm-generated
+  frame: '["^owns"]'
+- id: M023-2
+  dataset: data
+  group: M023
+  split: fresh
+  kind: answer
+  variant: khong_dau
+  question: ai la nguoi so huu to chuc cong ty co phan vinh hoan?
+  hops: 1
+  direction: reverse
+  start:
+  - 719547a1-1b26-40ee-b437-8bbaadf9b86f~o1
+  start_names:
+  - Công ty Cổ phần Vĩnh Hoàn
+  chain: *id012
+  expected:
+  - 0bb8064b-63de-496b-b450-22826b0232fb~p1
+  expected_names:
+  - Trương Thị Lệ Khanh
+  review: llm-generated
+  frame: '["^owns"]'
+- id: M024-1
+  dataset: data
+  group: M024
+  split: fresh
+  kind: answer
+  variant: dau
+  question: Tổ chức Saiga Films thuộc về ai?
+  hops: 1
+  direction: reverse
+  start:
+  - 5ccc13aa-b92e-4904-bac1-c0014db52f26~o1
+  start_names:
+  - Saiga Films
+  chain: *id012
+  expected:
+  - 5ccc13aa-b92e-4904-bac1-c0014db52f26~p2
+  expected_names:
+  - Phạm Việt Anh Khoa
+  review: llm-generated
+  frame: '["^owns"]'
+- id: M024-2
+  dataset: data
+  group: M024
+  split: fresh
+  kind: answer
+  variant: khong_dau
+  question: to chuc saiga films thuoc ve ai?
+  hops: 1
+  direction: reverse
+  start:
+  - 5ccc13aa-b92e-4904-bac1-c0014db52f26~o1
+  start_names:
+  - Saiga Films
+  chain: *id012
+  expected:
+  - 5ccc13aa-b92e-4904-bac1-c0014db52f26~p2
+  expected_names:
+  - Phạm Việt Anh Khoa
+  review: llm-generated
+  frame: '["^owns"]'
+- id: M025-1
+  dataset: data
+  group: M025
+  split: fresh
+  kind: answer
+  variant: dau
+  question: Dục Đức kết hôn với ai?
+  hops: 1
+  direction: forward
+  start:
+  - 0225e8f3-695b-4ee6-91b7-67e241239737~p4
+  start_names:
+  - Dục Đức
+  chain: &id013
+  - spouse_of
+  expected:
+  - cd0253f3-f02c-434e-a9bf-8e2df66843ac~p1
+  expected_names:
+  - Phan Thị Điều
+  review: llm-generated
+  frame: '["spouse_of"]'
+- id: M025-2
+  dataset: data
+  group: M025
+  split: fresh
+  kind: answer
+  variant: khong_dau
+  question: duc duc ket hon voi ai?
+  hops: 1
+  direction: forward
+  start:
+  - 0225e8f3-695b-4ee6-91b7-67e241239737~p4
+  start_names:
+  - Dục Đức
+  chain: *id013
+  expected:
+  - cd0253f3-f02c-434e-a9bf-8e2df66843ac~p1
+  expected_names:
+  - Phan Thị Điều
+  review: llm-generated
+  frame: '["spouse_of"]'
+- id: M026-1
+  dataset: data
+  group: M026
+  split: fresh
+  kind: answer
+  variant: dau
+  question: Ai là vợ/chồng của Võ Nguyên Giáp?
+  hops: 1
+  direction: forward
+  start:
+  - 026f0684-95b4-4f3d-96b8-b702f0a2fb9e~p3
+  start_names:
+  - Võ Nguyên Giáp
+  chain: *id013
+  expected:
+  - 62f062ae-b4bc-4043-9a2f-61ccd9d7bf0d~p2
+  - 8d030121-44d2-427a-99af-6d2a6298f893~p3
+  expected_names:
+  - Đặng Bích Hà
+  - Nguyễn Thị Quang Thái
+  review: llm-generated
+  frame: '["spouse_of"]'
+- id: M026-2
+  dataset: data
+  group: M026
+  split: fresh
+  kind: answer
+  variant: khong_dau
+  question: ai la vo/chong cua vo nguyen giap?
+  hops: 1
+  direction: forward
+  start:
+  - 026f0684-95b4-4f3d-96b8-b702f0a2fb9e~p3
+  start_names:
+  - Võ Nguyên Giáp
+  chain: *id013
+  expected:
+  - 62f062ae-b4bc-4043-9a2f-61ccd9d7bf0d~p2
+  - 8d030121-44d2-427a-99af-6d2a6298f893~p3
+  expected_names:
+  - Đặng Bích Hà
+  - Nguyễn Thị Quang Thái
+  review: llm-generated
+  frame: '["spouse_of"]'
+- id: M027-1
+  dataset: data
+  group: M027
+  split: fresh
+  kind: answer
+  variant: dau
+  question: Toni Nadal đã dạy ai?
+  hops: 1
+  direction: forward
+  start:
+  - 7264ad75-d633-4d56-b133-29ce6d3fb184~p1
+  start_names:
+  - Toni Nadal
+  chain: &id014
+  - mentor_of
+  expected:
+  - 7264ad75-d633-4d56-b133-29ce6d3fb184~p2
+  expected_names:
+  - Rafael Nadal
+  review: llm-generated
+  frame: '["mentor_of"]'
+- id: M027-2
+  dataset: data
+  group: M027
+  split: fresh
+  kind: answer
+  variant: khong_dau
+  question: toni nadal da day ai?
+  hops: 1
+  direction: forward
+  start:
+  - 7264ad75-d633-4d56-b133-29ce6d3fb184~p1
+  start_names:
+  - Toni Nadal
+  chain: *id014
+  expected:
+  - 7264ad75-d633-4d56-b133-29ce6d3fb184~p2
+  expected_names:
+  - Rafael Nadal
+  review: llm-generated
+  frame: '["mentor_of"]'
+- id: M028-1
+  dataset: data
+  group: M028
+  split: fresh
+  kind: answer
+  variant: dau
+  question: Ai là người mà Lê Văn Tĩnh đã huấn luyện?
+  hops: 1
+  direction: forward
+  start:
+  - 4f8a5fc7-e3a2-4271-9fad-cce35fce3f8e~p1
+  start_names:
+  - Lê Văn Tĩnh
+  chain: *id014
+  expected:
+  - 06c68363-1ac7-490a-bfbd-ba524d5aaa27~p4
+  - 1df8b0ad-34d0-4406-98cc-26a2f641962a~p1
+  - 4f8a5fc7-e3a2-4271-9fad-cce35fce3f8e~p2
+  - 4f8a5fc7-e3a2-4271-9fad-cce35fce3f8e~p3
+  expected_names:
+  - Hồng Vân
+  - Thành Lộc
+  - Trịnh Kim Chi
+  - Trung Dân
+  review: llm-generated
+  frame: '["mentor_of"]'
+- id: M028-2
+  dataset: data
+  group: M028
+  split: fresh
+  kind: answer
+  variant: khong_dau
+  question: ai la nguoi ma le van tinh da huan luyen?
+  hops: 1
+  direction: forward
+  start:
+  - 4f8a5fc7-e3a2-4271-9fad-cce35fce3f8e~p1
+  start_names:
+  - Lê Văn Tĩnh
+  chain: *id014
+  expected:
+  - 06c68363-1ac7-490a-bfbd-ba524d5aaa27~p4
+  - 1df8b0ad-34d0-4406-98cc-26a2f641962a~p1
+  - 4f8a5fc7-e3a2-4271-9fad-cce35fce3f8e~p2
+  - 4f8a5fc7-e3a2-4271-9fad-cce35fce3f8e~p3
+  expected_names:
+  - Hồng Vân
+  - Thành Lộc
+  - Trịnh Kim Chi
+  - Trung Dân
+  review: llm-generated
+  frame: '["mentor_of"]'
+- id: M029-1
+  dataset: data
+  group: M029
+  split: fresh
+  kind: answer
+  variant: dau
+  question: Ai đã dạy Phelps?
+  hops: 1
+  direction: reverse
+  start:
+  - cd86fcc9-cf76-4466-9980-665c835bebe8~p2
+  start_names:
+  - Phelps
+  chain: &id015
+  - ^mentor_of
+  expected:
+  - cd86fcc9-cf76-4466-9980-665c835bebe8~p1
+  expected_names:
+  - Bob Bowman
+  review: llm-generated
+  frame: '["^mentor_of"]'
+- id: M029-2
+  dataset: data
+  group: M029
+  split: fresh
+  kind: answer
+  variant: khong_dau
+  question: ai da day phelps?
+  hops: 1
+  direction: reverse
+  start:
+  - cd86fcc9-cf76-4466-9980-665c835bebe8~p2
+  start_names:
+  - Phelps
+  chain: *id015
+  expected:
+  - cd86fcc9-cf76-4466-9980-665c835bebe8~p1
+  expected_names:
+  - Bob Bowman
+  review: llm-generated
+  frame: '["^mentor_of"]'
+- id: M030-1
+  dataset: data
+  group: M030
+  split: fresh
+  kind: answer
+  variant: dau
+  question: Chúa Sãi được ai huấn luyện?
+  hops: 1
+  direction: reverse
+  start:
+  - 07d0b7e9-1921-4e82-9af9-93b36a6d0513~p4
+  start_names:
+  - Chúa Sãi
+  chain: *id015
+  expected:
+  - 07d0b7e9-1921-4e82-9af9-93b36a6d0513~p1
+  expected_names:
+  - Đào Duy Từ
+  review: llm-generated
+  frame: '["^mentor_of"]'
+- id: M030-2
+  dataset: data
+  group: M030
+  split: fresh
+  kind: answer
+  variant: khong_dau
+  question: chua sai duoc ai huan luyen?
+  hops: 1
+  direction: reverse
+  start:
+  - 07d0b7e9-1921-4e82-9af9-93b36a6d0513~p4
+  start_names:
+  - Chúa Sãi
+  chain: *id015
+  expected:
+  - 07d0b7e9-1921-4e82-9af9-93b36a6d0513~p1
+  expected_names:
+  - Đào Duy Từ
+  review: llm-generated
+  frame: '["^mentor_of"]'
+- id: M031-1
+  dataset: data
+  group: M031
+  split: fresh
+  kind: answer
+  variant: dau
+  question: Ai là người phục vụ dưới quyền của Chúa Nguyễn?
+  hops: 1
+  direction: forward
+  start:
+  - d9c04429-099f-46b1-aed3-3083a0174b1b~p2
+  start_names:
+  - Chúa Nguyễn
+  chain: &id016
+  - superior_of
+  expected:
+  - 07d0b7e9-1921-4e82-9af9-93b36a6d0513~p1
+  expected_names:
+  - Đào Duy Từ
+  review: llm-generated
+  frame: '["superior_of"]'
+- id: M031-2
+  dataset: data
+  group: M031
+  split: fresh
+  kind: answer
+  variant: khong_dau
+  question: ai la nguoi phuc vu duoi quyen cua chua nguyen?
+  hops: 1
+  direction: forward
+  start:
+  - d9c04429-099f-46b1-aed3-3083a0174b1b~p2
+  start_names:
+  - Chúa Nguyễn
+  chain: *id016
+  expected:
+  - 07d0b7e9-1921-4e82-9af9-93b36a6d0513~p1
+  expected_names:
+  - Đào Duy Từ
+  review: llm-generated
+  frame: '["superior_of"]'
+- id: M032-1
+  dataset: data
+  group: M032
+  split: fresh
+  kind: answer
+  variant: dau
+  question: Những ai làm việc dưới sự chỉ huy của Lã thái hậu?
+  hops: 1
+  direction: forward
+  start:
+  - d3a63a34-45c3-4f77-800c-42b5875ee6e1~p6
+  start_names:
+  - Lã thái hậu
+  chain: *id016
+  expected:
+  - d3a63a34-45c3-4f77-800c-42b5875ee6e1~p7
+  expected_names:
+  - Triệu vương Lưu Hữu
+  review: llm-generated
+  frame: '["superior_of"]'
+- id: M032-2
+  dataset: data
+  group: M032
+  split: fresh
+  kind: answer
+  variant: khong_dau
+  question: nhung ai lam viec duoi su chi huy cua la thai hau?
+  hops: 1
+  direction: forward
+  start:
+  - d3a63a34-45c3-4f77-800c-42b5875ee6e1~p6
+  start_names:
+  - Lã thái hậu
+  chain: *id016
+  expected:
+  - d3a63a34-45c3-4f77-800c-42b5875ee6e1~p7
+  expected_names:
+  - Triệu vương Lưu Hữu
+  review: llm-generated
+  frame: '["superior_of"]'
+- id: M033-1
+  dataset: data
+  group: M033
+  split: fresh
+  kind: answer
+  variant: dau
+  question: Vũ Hoán phục vụ dưới ai?
+  hops: 1
+  direction: reverse
+  start:
+  - d2be6542-807d-4c9b-a926-294f862771e9~p1
+  start_names:
+  - Vũ Hoán
+  chain: &id017
+  - ^superior_of
+  expected:
+  - 02d14160-3ddb-441c-bf21-6cfb289aa7db~p4
+  expected_names:
+  - Lê Trung Tông
+  review: llm-generated
+  frame: '["^superior_of"]'
+- id: M033-2
+  dataset: data
+  group: M033
+  split: fresh
+  kind: answer
+  variant: khong_dau
+  question: vu hoan phuc vu duoi ai?
+  hops: 1
+  direction: reverse
+  start:
+  - d2be6542-807d-4c9b-a926-294f862771e9~p1
+  start_names:
+  - Vũ Hoán
+  chain: *id017
+  expected:
+  - 02d14160-3ddb-441c-bf21-6cfb289aa7db~p4
+  expected_names:
+  - Lê Trung Tông
+  review: llm-generated
+  frame: '["^superior_of"]'
+- id: M034-1
+  dataset: data
+  group: M034
+  split: fresh
+  kind: answer
+  variant: dau
+  question: Ai là người mà Đặng Lộ phục vụ?
+  hops: 1
+  direction: reverse
+  start:
+  - acb294ac-6378-4549-ac31-ac7a8e61ef9f~p1
+  start_names:
+  - Đặng Lộ
+  chain: *id017
+  expected:
+  - 3ec428b3-b75b-41b5-9f40-fae8a2cfee60~p5
+  - acb294ac-6378-4549-ac31-ac7a8e61ef9f~p3
+  expected_names:
+  - Trần Minh Tông
+  - Trần Hiến Tông
+  review: llm-generated
+  frame: '["^superior_of"]'
+- id: M034-2
+  dataset: data
+  group: M034
+  split: fresh
+  kind: answer
+  variant: khong_dau
+  question: ai la nguoi ma dang lo phuc vu?
+  hops: 1
+  direction: reverse
+  start:
+  - acb294ac-6378-4549-ac31-ac7a8e61ef9f~p1
+  start_names:
+  - Đặng Lộ
+  chain: *id017
+  expected:
+  - 3ec428b3-b75b-41b5-9f40-fae8a2cfee60~p5
+  - acb294ac-6378-4549-ac31-ac7a8e61ef9f~p3
+  expected_names:
+  - Trần Minh Tông
+  - Trần Hiến Tông
+  review: llm-generated
+  frame: '["^superior_of"]'
+- id: M035-1
+  dataset: data
+  group: M035
+  split: fresh
+  kind: answer
+  variant: dau
+  question: Jaya Simhavarman II kế nhiệm ai trong vị trí này?
+  hops: 1
+  direction: forward
+  start:
+  - 0506d8ea-1387-46c5-a328-3a312b8e915a~p1
+  start_names:
+  - Jaya Simhavarman II
+  chain: &id018
+  - successor_of
+  expected:
+  - 0506d8ea-1387-46c5-a328-3a312b8e915a~p3
+  expected_names:
+  - Vikrantavarman IV
+  review: llm-generated
+  frame: '["successor_of"]'
+- id: M035-2
+  dataset: data
+  group: M035
+  split: fresh
+  kind: answer
+  variant: khong_dau
+  question: jaya simhavarman ii ke nhiem ai trong vi tri nay?
+  hops: 1
+  direction: forward
+  start:
+  - 0506d8ea-1387-46c5-a328-3a312b8e915a~p1
+  start_names:
+  - Jaya Simhavarman II
+  chain: *id018
+  expected:
+  - 0506d8ea-1387-46c5-a328-3a312b8e915a~p3
+  expected_names:
+  - Vikrantavarman IV
+  review: llm-generated
+  frame: '["successor_of"]'
+- id: M036-1
+  dataset: data
+  group: M036
+  split: fresh
+  kind: answer
+  variant: dau
+  question: Ai là người mà Nguyễn Phúc Dung đã tiếp quản vị trí từ trước?
+  hops: 1
+  direction: forward
+  start:
+  - 0d3bd857-9dfa-4ade-93b1-90f4bec91533~p1
+  start_names:
+  - Nguyễn Phúc Dung
+  chain: *id018
+  expected:
+  - 0d3bd857-9dfa-4ade-93b1-90f4bec91533~p4
+  expected_names:
+  - Minh Mạng
+  review: llm-generated
+  frame: '["successor_of"]'
+- id: M036-2
+  dataset: data
+  group: M036
+  split: fresh
+  kind: answer
+  variant: khong_dau
+  question: ai la nguoi ma nguyen phuc dung da tiep quan vi tri tu truoc?
+  hops: 1
+  direction: forward
+  start:
+  - 0d3bd857-9dfa-4ade-93b1-90f4bec91533~p1
+  start_names:
+  - Nguyễn Phúc Dung
+  chain: *id018
+  expected:
+  - 0d3bd857-9dfa-4ade-93b1-90f4bec91533~p4
+  expected_names:
+  - Minh Mạng
+  review: llm-generated
+  frame: '["successor_of"]'
+- id: M037-1
+  dataset: data
+  group: M037
+  split: fresh
+  kind: answer
+  variant: dau
+  question: Ai đã làm việc cùng với Jaykii trong một hoạt động nào đó?
+  hops: 1
+  direction: forward
+  start:
+  - 29e55c77-1af3-4b5c-9f17-d9a3d6196990~p1
+  start_names:
+  - Jaykii
+  chain: &id019
+  - collaborates_with
+  expected:
+  - 9be2d98a-cae9-46b2-a813-c91c0793bb7d~p3
+  expected_names:
+  - Sara Lưu
+  review: llm-generated
+  frame: '["collaborates_with"]'
+- id: M037-2
+  dataset: data
+  group: M037
+  split: fresh
+  kind: answer
+  variant: khong_dau
+  question: ai da lam viec cung voi jaykii trong mot hoat dong nao do?
+  hops: 1
+  direction: forward
+  start:
+  - 29e55c77-1af3-4b5c-9f17-d9a3d6196990~p1
+  start_names:
+  - Jaykii
+  chain: *id019
+  expected:
+  - 9be2d98a-cae9-46b2-a813-c91c0793bb7d~p3
+  expected_names:
+  - Sara Lưu
+  review: llm-generated
+  frame: '["collaborates_with"]'
+- id: M038-1
+  dataset: data
+  group: M038
+  split: fresh
+  kind: answer
+  variant: dau
+  question: Những ai đã hợp tác với Sơn Tuyền trong công việc?
+  hops: 1
+  direction: forward
+  start:
+  - 53454487-a23c-4f93-bb61-49db394bc73f~p5
+  start_names:
+  - Sơn Tuyền
+  chain: *id019
+  expected:
+  - 53454487-a23c-4f93-bb61-49db394bc73f~p1
+  expected_names:
+  - Tuấn Vũ
+  review: llm-generated
+  frame: '["collaborates_with"]'
+- id: M038-2
+  dataset: data
+  group: M038
+  split: fresh
+  kind: answer
+  variant: khong_dau
+  question: nhung ai da hop tac voi son tuyen trong cong viec?
+  hops: 1
+  direction: forward
+  start:
+  - 53454487-a23c-4f93-bb61-49db394bc73f~p5
+  start_names:
+  - Sơn Tuyền
+  chain: *id019
+  expected:
+  - 53454487-a23c-4f93-bb61-49db394bc73f~p1
+  expected_names:
+  - Tuấn Vũ
+  review: llm-generated
+  frame: '["collaborates_with"]'
+- id: M039-1
+  dataset: data
+  group: M039
+  split: fresh
+  kind: answer
+  variant: dau
+  question: Ai là người cùng nhóm với Ngô Quỳnh Anh?
+  hops: 1
+  direction: forward
+  start:
+  - 156dff0a-b5e1-4b88-a40d-a6a315db5fe9~p8
+  start_names:
+  - Ngô Quỳnh Anh
+  chain: &id020
+  - same_group_as
+  expected:
+  - 7dc8038f-9809-476b-8070-cc3ddff51f2d~p1
+  expected_names:
+  - Lê Thanh Ngọc
+  review: llm-generated
+  frame: '["same_group_as"]'
+- id: M039-2
+  dataset: data
+  group: M039
+  split: fresh
+  kind: answer
+  variant: khong_dau
+  question: ai la nguoi cung nhom voi ngo quynh anh?
+  hops: 1
+  direction: forward
+  start:
+  - 156dff0a-b5e1-4b88-a40d-a6a315db5fe9~p8
+  start_names:
+  - Ngô Quỳnh Anh
+  chain: *id020
+  expected:
+  - 7dc8038f-9809-476b-8070-cc3ddff51f2d~p1
+  expected_names:
+  - Lê Thanh Ngọc
+  review: llm-generated
+  frame: '["same_group_as"]'
+- id: M040-1
+  dataset: data
+  group: M040
+  split: fresh
+  kind: answer
+  variant: dau
+  question: Thanh Hoài có những ai trong nhóm nhạc?
+  hops: 1
+  direction: forward
+  start:
+  - 1db9b8c0-f561-4dfe-9b52-801f9514e5ed~p1
+  start_names:
+  - Thanh Hoài
+  chain: *id020
+  expected:
+  - 580043f9-8c2a-43d4-9f3e-c1d6287d1a75~p1
+  - a313b1ab-91f2-48d7-9ef6-07a0b1b7d4eb~p1
+  - a3806968-c66d-435e-a0b8-340a5f5dfd8f~p4
+  - a3806968-c66d-435e-a0b8-340a5f5dfd8f~p5
+  - a3806968-c66d-435e-a0b8-340a5f5dfd8f~p7
+  expected_names:
+  - Thanh Việt
+  - La Thoại Tân
+  - Tùng Lâm
+  - Xuân Phát
+  - Khả Năng
+  review: llm-generated
+  frame: '["same_group_as"]'
+- id: M040-2
+  dataset: data
+  group: M040
+  split: fresh
+  kind: answer
+  variant: khong_dau
+  question: thanh hoai co nhung ai trong nhom nhac?
+  hops: 1
+  direction: forward
+  start:
+  - 1db9b8c0-f561-4dfe-9b52-801f9514e5ed~p1
+  start_names:
+  - Thanh Hoài
+  chain: *id020
+  expected:
+  - 580043f9-8c2a-43d4-9f3e-c1d6287d1a75~p1
+  - a313b1ab-91f2-48d7-9ef6-07a0b1b7d4eb~p1
+  - a3806968-c66d-435e-a0b8-340a5f5dfd8f~p4
+  - a3806968-c66d-435e-a0b8-340a5f5dfd8f~p5
+  - a3806968-c66d-435e-a0b8-340a5f5dfd8f~p7
+  expected_names:
+  - Thanh Việt
+  - La Thoại Tân
+  - Tùng Lâm
+  - Xuân Phát
+  - Khả Năng
+  review: llm-generated
+  frame: '["same_group_as"]'
+- id: M041-1
+  dataset: data
+  group: M041
+  split: fresh
+  kind: answer
+  variant: dau
+  question: Ai đã từng đấu với Hayakawa Ren?
+  hops: 1
+  direction: forward
+  start:
+  - 065852fb-12ed-4653-a0c0-e899af843aff~p3
+  start_names:
+  - Hayakawa Ren
+  chain: &id021
+  - confronts
+  expected:
+  - 065852fb-12ed-4653-a0c0-e899af843aff~p1
+  expected_names:
+  - Đỗ Thị Ánh Nguyệt
+  review: llm-generated
+  frame: '["confronts"]'
+- id: M041-2
+  dataset: data
+  group: M041
+  split: fresh
+  kind: answer
+  variant: khong_dau
+  question: ai da tung dau voi hayakawa ren?
+  hops: 1
+  direction: forward
+  start:
+  - 065852fb-12ed-4653-a0c0-e899af843aff~p3
+  start_names:
+  - Hayakawa Ren
+  chain: *id021
+  expected:
+  - 065852fb-12ed-4653-a0c0-e899af843aff~p1
+  expected_names:
+  - Đỗ Thị Ánh Nguyệt
+  review: llm-generated
+  frame: '["confronts"]'
+- id: M042-1
+  dataset: data
+  group: M042
+  split: fresh
+  kind: answer
+  variant: dau
+  question: Những ai đã thi đấu với Vương Thông?
+  hops: 1
+  direction: forward
+  start:
+  - 66af0e37-6e83-4011-af59-cf3d2c231e76~p4
+  start_names:
+  - Vương Thông
+  chain: *id021
+  expected:
+  - 36d8d4a9-0f2e-4fe1-85e5-182eca46fcb4~p4
+  - 50e35d05-b7ac-4eb3-aec0-f4cec4bb154d~p1
+  expected_names:
+  - Đinh Lễ
+  - Nguyễn Xí
+  review: llm-generated
+  frame: '["confronts"]'
+- id: M042-2
+  dataset: data
+  group: M042
+  split: fresh
+  kind: answer
+  variant: khong_dau
+  question: nhung ai da thi dau voi vuong thong?
+  hops: 1
+  direction: forward
+  start:
+  - 66af0e37-6e83-4011-af59-cf3d2c231e76~p4
+  start_names:
+  - Vương Thông
+  chain: *id021
+  expected:
+  - 36d8d4a9-0f2e-4fe1-85e5-182eca46fcb4~p4
+  - 50e35d05-b7ac-4eb3-aec0-f4cec4bb154d~p1
+  expected_names:
+  - Đinh Lễ
+  - Nguyễn Xí
+  review: llm-generated
+  frame: '["confronts"]'
+- id: M043-1
+  dataset: data
+  group: M043
+  split: fresh
+  kind: answer
+  variant: dau
+  question: Diễn viên Băng Di đã đóng những nhân vật nào?
+  hops: 1
+  direction: forward
+  start:
+  - b13d6c09-5e49-43e5-b7c3-c84366da2bb6~p1
+  start_names:
+  - Băng Di
+  chain: &id022
+  - portrays
+  expected:
+  - b13d6c09-5e49-43e5-b7c3-c84366da2bb6~p3
+  - b13d6c09-5e49-43e5-b7c3-c84366da2bb6~p4
+  expected_names:
+  - Nhi
+  - Tư Mắm
+  review: llm-generated
+  frame: '["portrays"]'
+- id: M043-2
+  dataset: data
+  group: M043
+  split: fresh
+  kind: answer
+  variant: khong_dau
+  question: dien vien bang di da dong nhung nhan vat nao?
+  hops: 1
+  direction: forward
+  start:
+  - b13d6c09-5e49-43e5-b7c3-c84366da2bb6~p1
+  start_names:
+  - Băng Di
+  chain: *id022
+  expected:
+  - b13d6c09-5e49-43e5-b7c3-c84366da2bb6~p3
+  - b13d6c09-5e49-43e5-b7c3-c84366da2bb6~p4
+  expected_names:
+  - Nhi
+  - Tư Mắm
+  review: llm-generated
+  frame: '["portrays"]'
+- id: M044-1
+  dataset: data
+  group: M044
+  split: fresh
+  kind: answer
+  variant: dau
+  question: Các nhân vật mà diễn viên Hà Phạm Thăng Long từng thể hiện là gì?
+  hops: 1
+  direction: forward
+  start:
+  - 2dee55e0-dca6-4d50-b0a3-c8a85aec5407~p1
+  start_names:
+  - Hà Phạm Thăng Long
+  chain: *id022
+  expected:
+  - 2dee55e0-dca6-4d50-b0a3-c8a85aec5407~p2
+  expected_names:
+  - A Sao
+  review: llm-generated
+  frame: '["portrays"]'
+- id: M044-2
+  dataset: data
+  group: M044
+  split: fresh
+  kind: answer
+  variant: khong_dau
+  question: cac nhan vat ma dien vien ha pham thang long tung the hien la gi?
+  hops: 1
+  direction: forward
+  start:
+  - 2dee55e0-dca6-4d50-b0a3-c8a85aec5407~p1
+  start_names:
+  - Hà Phạm Thăng Long
+  chain: *id022
+  expected:
+  - 2dee55e0-dca6-4d50-b0a3-c8a85aec5407~p2
+  expected_names:
+  - A Sao
+  review: llm-generated
+  frame: '["portrays"]'
+- id: M045-1
+  dataset: data
+  group: M045
+  split: fresh
+  kind: answer
+  variant: dau
+  question: Diễn viên nào đã đóng vai Khuê?
+  hops: 1
+  direction: reverse
+  start:
+  - 073e283c-b004-4e49-9723-e940719c7a88~p3
+  start_names:
+  - Khuê
+  chain: &id023
+  - ^portrays
+  expected:
+  - 073e283c-b004-4e49-9723-e940719c7a88~p1
+  expected_names:
+  - Hồng Diễm
+  review: llm-generated
+  frame: '["^portrays"]'
+- id: M045-2
+  dataset: data
+  group: M045
+  split: fresh
+  kind: answer
+  variant: khong_dau
+  question: dien vien nao da dong vai khue?
+  hops: 1
+  direction: reverse
+  start:
+  - 073e283c-b004-4e49-9723-e940719c7a88~p3
+  start_names:
+  - Khuê
+  chain: *id023
+  expected:
+  - 073e283c-b004-4e49-9723-e940719c7a88~p1
+  expected_names:
+  - Hồng Diễm
+  review: llm-generated
+  frame: '["^portrays"]'
+- id: M046-1
+  dataset: data
+  group: M046
+  split: fresh
+  kind: answer
+  variant: dau
+  question: Ai là những người đã vào vai Lưu Kim Đính?
+  hops: 1
+  direction: reverse
+  start:
+  - 04ac94c8-7f21-4d8c-9fc0-decdb64648d3~p4
+  start_names:
+  - Lưu Kim Đính
+  chain: *id023
+  expected:
+  - 04ac94c8-7f21-4d8c-9fc0-decdb64648d3~p1
+  expected_names:
+  - Bạch Mai
+  review: llm-generated
+  frame: '["^portrays"]'
+- id: M046-2
+  dataset: data
+  group: M046
+  split: fresh
+  kind: answer
+  variant: khong_dau
+  question: ai la nhung nguoi da vao vai luu kim dinh?
+  hops: 1
+  direction: reverse
+  start:
+  - 04ac94c8-7f21-4d8c-9fc0-decdb64648d3~p4
+  start_names:
+  - Lưu Kim Đính
+  chain: *id023
+  expected:
+  - 04ac94c8-7f21-4d8c-9fc0-decdb64648d3~p1
+  expected_names:
+  - Bạch Mai
+  review: llm-generated
+  frame: '["^portrays"]'
+- id: M047-1
+  dataset: data
+  group: M047
+  split: fresh
+  kind: answer
+  variant: dau
+  question: Ca sĩ Cao Việt Bách đã biểu diễn tác phẩm của ai?
+  hops: 1
+  direction: forward
+  start:
+  - 0cb30a3b-5ece-46f8-b5a4-08ca69bbb0ac~p1
+  start_names:
+  - Cao Việt Bách
+  chain: &id024
+  - performs_work_of
+  expected:
+  - 026f0684-95b4-4f3d-96b8-b702f0a2fb9e~p2
+  expected_names:
+  - Hồ Chí Minh
+  review: llm-generated
+  frame: '["performs_work_of"]'
+- id: M047-2
+  dataset: data
+  group: M047
+  split: fresh
+  kind: answer
+  variant: khong_dau
+  question: ca si cao viet bach da bieu dien tac pham cua ai?
+  hops: 1
+  direction: forward
+  start:
+  - 0cb30a3b-5ece-46f8-b5a4-08ca69bbb0ac~p1
+  start_names:
+  - Cao Việt Bách
+  chain: *id024
+  expected:
+  - 026f0684-95b4-4f3d-96b8-b702f0a2fb9e~p2
+  expected_names:
+  - Hồ Chí Minh
+  review: llm-generated
+  frame: '["performs_work_of"]'
+- id: M048-1
+  dataset: data
+  group: M048
+  split: fresh
+  kind: answer
+  variant: dau
+  question: Những tác phẩm của ai được ca sĩ Hoàng Chí Bảo thể hiện?
+  hops: 1
+  direction: forward
+  start:
+  - 6554dee8-f5b1-4e24-85dd-acdc2e58b481~p1
+  start_names:
+  - Hoàng Chí Bảo
+  chain: *id024
+  expected:
+  - 026f0684-95b4-4f3d-96b8-b702f0a2fb9e~p2
+  - 2ffa67ea-8879-432e-9a61-c182bba471be~p2
+  expected_names:
+  - Hồ Chí Minh
+  - Bác Hồ
+  review: llm-generated
+  frame: '["performs_work_of"]'
+- id: M048-2
+  dataset: data
+  group: M048
+  split: fresh
+  kind: answer
+  variant: khong_dau
+  question: nhung tac pham cua ai duoc ca si hoang chi bao the hien?
+  hops: 1
+  direction: forward
+  start:
+  - 6554dee8-f5b1-4e24-85dd-acdc2e58b481~p1
+  start_names:
+  - Hoàng Chí Bảo
+  chain: *id024
+  expected:
+  - 026f0684-95b4-4f3d-96b8-b702f0a2fb9e~p2
+  - 2ffa67ea-8879-432e-9a61-c182bba471be~p2
+  expected_names:
+  - Hồ Chí Minh
+  - Bác Hồ
+  review: llm-generated
+  frame: '["performs_work_of"]'
+- id: M049-1
+  dataset: data
+  group: M049
+  split: fresh
+  kind: answer
+  variant: dau
+  question: Ai là người đã thể hiện các tác phẩm của tác giả Dương Thụ?
+  hops: 1
+  direction: reverse
+  start:
+  - 28d904f2-e7f4-439c-b904-010e973e0124~p1
+  start_names:
+  - Dương Thụ
+  chain: &id025
+  - ^performs_work_of
+  expected:
+  - 0497ab38-a7e1-443d-8505-cbf3dc30679d~p3
+  - 20e9bedb-c7fa-4227-9928-e66b3b5582f9~p1
+  - 2aae6a41-73b3-4633-9fa6-77887820f10c~p2
+  expected_names:
+  - Mỹ Linh
+  - Thanh Lam
+  - Hồng Nhung
+  review: llm-generated
+  frame: '["^performs_work_of"]'
+- id: M049-2
+  dataset: data
+  group: M049
+  split: fresh
+  kind: answer
+  variant: khong_dau
+  question: ai la nguoi da the hien cac tac pham cua tac gia duong thu?
+  hops: 1
+  direction: reverse
+  start:
+  - 28d904f2-e7f4-439c-b904-010e973e0124~p1
+  start_names:
+  - Dương Thụ
+  chain: *id025
+  expected:
+  - 0497ab38-a7e1-443d-8505-cbf3dc30679d~p3
+  - 20e9bedb-c7fa-4227-9928-e66b3b5582f9~p1
+  - 2aae6a41-73b3-4633-9fa6-77887820f10c~p2
+  expected_names:
+  - Mỹ Linh
+  - Thanh Lam
+  - Hồng Nhung
+  review: llm-generated
+  frame: '["^performs_work_of"]'
+- id: M050-1
+  dataset: data
+  group: M050
+  split: fresh
+  kind: answer
+  variant: dau
+  question: Những ai đã trình diễn các tác phẩm của tác giả Lôi Vũ?
+  hops: 1
+  direction: reverse
+  start:
+  - 6e6399f1-93ac-4135-a7d4-2537c17dc449~p1
+  start_names:
+  - Lôi Vũ
+  chain: *id025
+  expected:
+  - a50b5f7c-8e2c-4ae0-b850-0e7e5ca0c463~p2
+  expected_names:
+  - Tào Nhu
+  review: llm-generated
+  frame: '["^performs_work_of"]'
+- id: M050-2
+  dataset: data
+  group: M050
+  split: fresh
+  kind: answer
+  variant: khong_dau
+  question: nhung ai da trinh dien cac tac pham cua tac gia loi vu?
+  hops: 1
+  direction: reverse
+  start:
+  - 6e6399f1-93ac-4135-a7d4-2537c17dc449~p1
+  start_names:
+  - Lôi Vũ
+  chain: *id025
+  expected:
+  - a50b5f7c-8e2c-4ae0-b850-0e7e5ca0c463~p2
+  expected_names:
+  - Tào Nhu
+  review: llm-generated
+  frame: '["^performs_work_of"]'
+- id: M051-1
+  dataset: data
+  group: M051
+  split: fresh
+  kind: answer
+  variant: dau
+  question: Trọng Đài kết hôn với ai và nơi sinh của người đó là ở đâu?
+  hops: 2
+  direction: forward
+  start:
+  - 12b538db-e1b0-4076-8fef-3c083355a41c~p1
+  start_names:
+  - Trọng Đài
+  chain: &id026
+  - spouse_of
+  - born_in
+  expected:
+  - 20fc9f29-2f67-48bf-86b6-a92195203031~l1
+  expected_names:
+  - Hà Nam
+  review: llm-generated
+  frame: '["spouse_of", "born_in"]'
+- id: M051-2
+  dataset: data
+  group: M051
+  split: fresh
+  kind: answer
+  variant: khong_dau
+  question: trong dai ket hon voi ai va noi sinh cua nguoi do la o dau?
+  hops: 2
+  direction: forward
+  start:
+  - 12b538db-e1b0-4076-8fef-3c083355a41c~p1
+  start_names:
+  - Trọng Đài
+  chain: *id026
+  expected:
+  - 20fc9f29-2f67-48bf-86b6-a92195203031~l1
+  expected_names:
+  - Hà Nam
+  review: llm-generated
+  frame: '["spouse_of", "born_in"]'
+- id: M052-1
+  dataset: data
+  group: M052
+  split: fresh
+  kind: answer
+  variant: dau
+  question: Chiêu Thánh công lấy vợ/chồng ở đâu, nơi sinh của người đó là gì?
+  hops: 2
+  direction: forward
+  start:
+  - 8675ebdd-a90e-4561-a803-2822e9a2b4b6~p6
+  start_names:
+  - Chiêu Thánh công
+  chain: *id026
+  expected:
+  - 8675ebdd-a90e-4561-a803-2822e9a2b4b6~l1
+  expected_names:
+  - Ái Châu
+  review: llm-generated
+  frame: '["spouse_of", "born_in"]'
+- id: M052-2
+  dataset: data
+  group: M052
+  split: fresh
+  kind: answer
+  variant: khong_dau
+  question: chieu thanh cong lay vo/chong o dau, noi sinh cua nguoi do la gi?
+  hops: 2
+  direction: forward
+  start:
+  - 8675ebdd-a90e-4561-a803-2822e9a2b4b6~p6
+  start_names:
+  - Chiêu Thánh công
+  chain: *id026
+  expected:
+  - 8675ebdd-a90e-4561-a803-2822e9a2b4b6~l1
+  expected_names:
+  - Ái Châu
+  review: llm-generated
+  frame: '["spouse_of", "born_in"]'
+- id: M053-1
+  excluded: 'hỏi nơi X làm việc (tổ chức), không hỏi địa chỉ của tổ chức như chuỗi works_for > located_in'
+  dataset: data
+  group: M053
+  split: fresh
+  kind: answer
+  variant: dau
+  question: Bùi Vũ Thanh làm việc ở đâu?
+  hops: 2
+  direction: forward
+  start:
+  - 2ba32a82-8187-45be-985d-11ad48b3f3da~p1
+  start_names:
+  - Bùi Vũ Thanh
+  chain: &id027
+  - works_for
+  - located_in
+  expected:
+  - 009939cd-0208-43b9-86f4-c3a5c9e00bc5~l2
+  expected_names:
+  - Thành phố Hồ Chí Minh
+  review: llm-generated
+  frame: '["works_for", "located_in"]'
+- id: M053-2
+  excluded: 'hỏi nơi X làm việc (tổ chức), không hỏi địa chỉ của tổ chức như chuỗi works_for > located_in'
+  dataset: data
+  group: M053
+  split: fresh
+  kind: answer
+  variant: khong_dau
+  question: bui vu thanh lam viec o dau?
+  hops: 2
+  direction: forward
+  start:
+  - 2ba32a82-8187-45be-985d-11ad48b3f3da~p1
+  start_names:
+  - Bùi Vũ Thanh
+  chain: *id027
+  expected:
+  - 009939cd-0208-43b9-86f4-c3a5c9e00bc5~l2
+  expected_names:
+  - Thành phố Hồ Chí Minh
+  review: llm-generated
+  frame: '["works_for", "located_in"]'
+- id: M054-1
+  excluded: 'hỏi nơi X làm việc (tổ chức), không hỏi địa chỉ của tổ chức như chuỗi works_for > located_in'
+  dataset: data
+  group: M054
+  split: fresh
+  kind: answer
+  variant: dau
+  question: Nơi làm việc của Vương Quốc Nam là ở đâu?
+  hops: 2
+  direction: forward
+  start:
+  - 04b3221d-a6ca-418e-baa6-021cc785bb2c~p1
+  start_names:
+  - Vương Quốc Nam
+  chain: *id027
+  expected:
+  - 04b3221d-a6ca-418e-baa6-021cc785bb2c~l1
+  expected_names:
+  - Sóc Trăng
+  review: llm-generated
+  frame: '["works_for", "located_in"]'
+- id: M054-2
+  excluded: 'hỏi nơi X làm việc (tổ chức), không hỏi địa chỉ của tổ chức như chuỗi works_for > located_in'
+  dataset: data
+  group: M054
+  split: fresh
+  kind: answer
+  variant: khong_dau
+  question: noi lam viec cua vuong quoc nam la o dau?
+  hops: 2
+  direction: forward
+  start:
+  - 04b3221d-a6ca-418e-baa6-021cc785bb2c~p1
+  start_names:
+  - Vương Quốc Nam
+  chain: *id027
+  expected:
+  - 04b3221d-a6ca-418e-baa6-021cc785bb2c~l1
+  expected_names:
+  - Sóc Trăng
+  review: llm-generated
+  frame: '["works_for", "located_in"]'
+- id: M055-1
+  dataset: data
+  group: M055
+  split: fresh
+  kind: answer
+  variant: dau
+  question: Những người nào có cùng nơi sinh với Liên Bạt?
+  hops: 2
+  direction: mixed
+  start:
+  - 7f4de2d5-8e0e-443c-a517-58164cc941c9~p1
+  start_names:
+  - Liên Bạt
+  chain: &id028
+  - born_in
+  - ^born_in
+  expected:
+  - 06d44dc2-14cb-4168-9059-67ec40a1c60f~p1
+  expected_names:
+  - Bùi Bằng Phấn
+  review: llm-generated
+  frame: '["born_in", "^born_in"]'
+- id: M055-2
+  dataset: data
+  group: M055
+  split: fresh
+  kind: answer
+  variant: khong_dau
+  question: nhung nguoi nao co cung noi sinh voi lien bat?
+  hops: 2
+  direction: mixed
+  start:
+  - 7f4de2d5-8e0e-443c-a517-58164cc941c9~p1
+  start_names:
+  - Liên Bạt
+  chain: *id028
+  expected:
+  - 06d44dc2-14cb-4168-9059-67ec40a1c60f~p1
+  expected_names:
+  - Bùi Bằng Phấn
+  review: llm-generated
+  frame: '["born_in", "^born_in"]'
+- id: M056-1
+  dataset: data
+  group: M056
+  split: fresh
+  kind: answer
+  variant: dau
+  question: Ai là những người sinh ra cùng nơi với Trần Khánh Hội?
+  hops: 2
+  direction: mixed
+  start:
+  - 08f7966b-4659-47c0-87b8-0503a1b31bcf~p1
+  start_names:
+  - Trần Khánh Hội
+  chain: *id028
+  expected:
+  - 108c8c0c-4d88-4080-bfdc-8d2ca3f4bed1~p1
+  expected_names:
+  - Phan Văn Khải
+  review: llm-generated
+  frame: '["born_in", "^born_in"]'
+- id: M056-2
+  dataset: data
+  group: M056
+  split: fresh
+  kind: answer
+  variant: khong_dau
+  question: ai la nhung nguoi sinh ra cung noi voi tran khanh hoi?
+  hops: 2
+  direction: mixed
+  start:
+  - 08f7966b-4659-47c0-87b8-0503a1b31bcf~p1
+  start_names:
+  - Trần Khánh Hội
+  chain: *id028
+  expected:
+  - 108c8c0c-4d88-4080-bfdc-8d2ca3f4bed1~p1
+  expected_names:
+  - Phan Văn Khải
+  review: llm-generated
+  frame: '["born_in", "^born_in"]'

@@ -419,9 +419,15 @@ def show_answer(out):
                 run_question(out["question"], candidate["node_id"])
                 st.rerun()
 
+    context = result.get("context") if not result["rows"] else None
     left, right = st.columns([3, 2], gap="large")
     with left:
-        show_graph(result["graph"], start["node_id"], answer_ids)
+        if context:
+            st.caption(f"Không có đường nào khớp chuỗi. Hình dưới là các quan hệ đang có quanh "
+                       f"{start['name']} (không phải đáp án).")
+            show_graph(context["graph"], start["node_id"], [])
+        else:
+            show_graph(result["graph"], start["node_id"], answer_ids)
     with right:
         st.markdown(f"#### {len(result['rows'])} kết quả" + ("+" if result.get("truncated") else ""))
         if result.get("truncated"):
@@ -437,6 +443,12 @@ def show_answer(out):
             st.dataframe(rows, hide_index=True, width="stretch")
         else:
             st.caption("Graph không có đường đi nào khớp chuỗi quan hệ này.")
+            if context:
+                st.markdown(f"**Quan hệ đang có quanh {html.escape(start['name'])}**"
+                            + (f" ({len(context['rows'])} đầu tiên)" if context["truncated"] else ""))
+                st.dataframe([{"Quan hệ": f"{r['relation']} {'→' if r['direction'] == 'out' else '←'}",
+                               "Tên": r["name"], "Loại": r["node_type"]} for r in context["rows"]],
+                             hide_index=True, width="stretch")
 
     st.markdown("#### Cypher đã chạy trên Neo4j")
     show_cypher(result["cypher"], result["params"], start)

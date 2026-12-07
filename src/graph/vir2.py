@@ -12,6 +12,9 @@ Lấy cảm hứng từ:
         nhầm lẫn (spouse_of vs partner_of, collaborates_with vs same_group_as) vào cùng một prompt.
 
 Hoạt động thuần Python (in-memory, không cần GPU/JVM hay vector DB ngoài), độ trễ cỡ vài ms cho kho ~60-200 ví dụ.
+Từ ghép và từ loại lấy từ vn_nlp.py; vectơ nhúng (embed.py) là tùy chọn: chỉ dùng khi .env có CLOUD_EMBED_MODEL, kho ví dụ nhúng
+một lần và lưu đĩa; thiếu hoặc lỗi thì dùng BM25 + char n-gram + khái niệm.
+Kho ví dụ = ví dụ viết trong code bên dưới + examples.yaml (kiểm lúc nạp).
 Hỗ trợ 4 chế độ cấu hình độc lập để chạy ablation trên nlbench:
   fixed       không chèn ví dụ động (chỉ giữ ví dụ tĩnh trong prompt gốc)
   semantic    chỉ chọn theo độ tương đồng ngữ nghĩa (BM25 + char 3-gram + khái niệm đồng nghĩa tiếng Việt)
@@ -26,8 +29,11 @@ import re
 import unicodedata
 from collections import Counter
 from dataclasses import dataclass
+from pathlib import Path
 
-from src.graph import resolve, semantic
+import yaml
+
+from src.graph import embed, resolve, semantic, vn_nlp
 
 SELECTOR_MODES = ("fixed", "semantic", "vir2", "graph_vir2")
 ENTITY_TOKEN = "[ENTITY]"
@@ -186,13 +192,16 @@ class SyntacticFeatures:
     candidate_relations: frozenset[str]
     content_tokens: frozenset[tuple[str, str]]    # (có dấu, bỏ dấu)
     char_ngrams: frozenset[str]
+    pos_seq: tuple[str, ...] = ()                 # từ loại của câu đã tách từ ghép (vn_nlp)
+    idioms: frozenset[str] = frozenset()          # cụm không dấu dễ hiểu sai
 
 
 def _extract_concepts(masked: str) -> tuple[frozenset[str], frozenset[str]]:
     low = _norm(masked.replace(ENTITY_TOKEN, " "))
     concepts, relations = set(), set()
+    accented = not vn_nlp.is_unaccented(masked.replace(ENTITY_TOKEN, " "))
     for cid, rels, pattern in SEMANTIC_CONCEPTS:
-        if _accent_regex(pattern).search(low):
+        if vn_nlp.search(pattern, low, accented):
             concepts.add(cid)
             relations.update(rels)
     return frozenset(concepts), frozenset(relations)
@@ -219,6 +228,31 @@ def _char_ngrams(masked: str, n: int = 3) -> frozenset[str]:
     return frozenset(padded[i:i + n] for i in range(len(padded) - n + 1))
 
 
+def _pos_sequence(masked: str) -> tuple[str, ...]:
+    text = masked.replace(ENTITY_TOKEN, "ENTITY")
+    unaccented = vn_nlp.is_unaccented(masked.replace(ENTITY_TOKEN, " "))
+    words = vn_nlp.segment(text)
+    # chữ hoa đầu câu không phải tên riêng: tên đã được che
+    return tuple(vn_nlp.pos_tag(w if w == "ENTITY" else w.lower(), unaccented) for w in words)
+
+
+def _negated(masked: str) -> bool:
+    """Có phủ định đứng trước một từ khác ("chưa cưới"); "... không?" cuối câu là từ hỏi."""
+    return bool(vn_nlp.analyze(masked.replace(ENTITY_TOKEN, " ")).negations)
+
+
+# Ví dụ lệch phủ định ("chưa từng hợp tác" cho câu khẳng định) hoặc dạy một cụm không dấu mà câu không có: hạ điểm ở MỌI chế độ,
+# không thì chúng chiếm chỗ ví dụ đúng chỉ vì trùng chữ.
+POLARITY_PENALTY = 0.6
+IDIOM_PENALTY = 0.75
+POS_WEIGHT = 0.25   # phần điểm cú pháp lấy từ chuỗi từ loại (hiệu chỉnh trên dev)
+
+
+def _mismatch_factor(q: SyntacticFeatures, e: SyntacticFeatures) -> float:
+    factor = 1.0 if q.has_negation == e.has_negation else POLARITY_PENALTY
+    return factor * (IDIOM_PENALTY if e.idioms and not q.idioms else 1.0)
+
+
 def extract_features(masked_question: str) -> SyntacticFeatures:
     """Trích chuỗi nhãn cú pháp + đặc trưng cấu trúc + khái niệm ngữ nghĩa từ câu đã che [ENTITY]."""
     normed = _norm(masked_question)
@@ -237,9 +271,10 @@ def extract_features(masked_question: str) -> SyntacticFeatures:
         taken.append((pos, end))
         pos = normed.find(ent_token_low, end)
 
-    # 2. Gán nhãn từ ghép theo thứ tự ưu tiên
+    # 2. Gán nhãn từ ghép theo thứ tự ưu tiên (an toàn chính tả: câu có dấu so đúng dấu)
+    accented = not vn_nlp.is_unaccented(masked_question.replace(ENTITY_TOKEN, " "))
     for tag, pattern in _TAG_PATTERNS:
-        for m in _accent_regex(pattern).finditer(normed):
+        for m in vn_nlp.finditer(pattern, normed, accented):
             if not _overlaps(m.start(), m.end()):
                 spans.append((m.start(), m.end(), tag))
                 taken.append((m.start(), m.end()))
@@ -306,7 +341,7 @@ def extract_features(masked_question: str) -> SyntacticFeatures:
         has_gender_f=has_gender_f,
         has_attr=has_attr,
         has_overview=has_overview,
-        has_negation="NEG" in tag_seq,
+        has_negation="NEG" in tag_seq or _negated(masked_question),
         has_former="FORMER" in tag_seq,
         has_extra_hop=has_extra_hop,
         accented=_has_vietnamese_diacritics(masked_question.replace(ENTITY_TOKEN, "")),
@@ -315,6 +350,8 @@ def extract_features(masked_question: str) -> SyntacticFeatures:
         candidate_relations=cand_rels,
         content_tokens=_content_tokens(masked_question),
         char_ngrams=_char_ngrams(masked_question),
+        pos_seq=_pos_sequence(masked_question),
+        idioms=frozenset(p for p, _ in vn_nlp.idioms(masked_question.replace(ENTITY_TOKEN, " "))),
     )
 
 
@@ -357,7 +394,9 @@ def syntactic_similarity(q: SyntacticFeatures, e: SyntacticFeatures) -> float:
         + 0.15 * (1.0 if q.has_copula_before_rel == e.has_copula_before_rel else 0.0)
         + 0.15 * (1.0 if q.of_depth == e.of_depth else (0.4 if abs(q.of_depth - e.of_depth) == 1 else 0.0))
     )
-    return min(1.0, 0.45 * seq_sim + 0.25 * bi_sim + 0.30 * structural * (0.4 + 0.6 * seq_sim))
+    base = 0.45 * seq_sim + 0.25 * bi_sim + 0.30 * structural * (0.4 + 0.6 * seq_sim)
+    # Cấu trúc từ loại trên câu đã tách từ ghép.
+    return min(1.0, (1.0 - POS_WEIGHT) * base + POS_WEIGHT * _lcs_ratio(q.pos_seq, e.pos_seq))
 
 
 class _BM25Index:
@@ -410,9 +449,10 @@ def semantic_similarity(
     """Độ tương đồng ngữ nghĩa trong [0, 1]: kết hợp BM25 theo dấu + khái niệm đồng nghĩa tiếng Việt + char 3-gram (+ embedding tùy chọn)."""
     concept_sim = _jaccard(q.concepts, e.concepts)
     char_sim = _jaccard(q.char_ngrams, e.char_ngrams)
+    idiom = 0.1 if q.idioms & e.idioms else 0.0
     if embed_sim is not None:
-        return min(1.0, 0.35 * embed_sim + 0.30 * bm25_norm + 0.25 * concept_sim + 0.10 * char_sim)
-    return min(1.0, 0.45 * bm25_norm + 0.40 * concept_sim + 0.15 * char_sim)
+        return min(1.0, 0.35 * embed_sim + 0.30 * bm25_norm + 0.25 * concept_sim + 0.10 * char_sim + idiom)
+    return min(1.0, 0.45 * bm25_norm + 0.40 * concept_sim + 0.15 * char_sim + idiom)
 
 
 def schema_compatibility(
@@ -682,7 +722,46 @@ def _build_default_bank() -> tuple[Example, ...]:
     )
 
 
-DEFAULT_BANK: tuple[Example, ...] = _build_default_bank()
+EXAMPLES_PATH = Path(__file__).with_name("examples.yaml")
+
+
+def load_bank(path=EXAMPLES_PATH) -> tuple[Example, ...]:
+    """Ví dụ khai trong yaml, kiểm từng mục: lỗi làm import thất bại kèm id, không lặng lẽ đưa ví dụ sai vào prompt."""
+    out, known = [], set(semantic.RELATION_LABELS)
+    for raw in yaml.safe_load(Path(path).read_text(encoding="utf-8")) or []:
+        where = f"examples.yaml {raw.get('id')!r}"
+        intent = raw.get("intent", "relation")
+        chain = tuple(raw.get("chain") or ())
+        entity = raw.get("entity", "B")
+        genders = tuple((int(step), value) for step, value in raw.get("genders") or ())
+        if not raw.get("id") or not raw.get("question") or not raw.get("explanation"):
+            raise ValueError(f"{where}: thiếu id, question hoặc explanation")
+        if intent not in ("relation", "overview", "attribute", "out_of_scope") or (intent == "relation") != bool(chain):
+            raise ValueError(f"{where}: intent {intent!r} và chain không khớp nhau")
+        if any(step.lstrip("^") not in known for step in chain):
+            raise ValueError(f"{where}: quan hệ lạ trong chain {list(chain)}")
+        if entity and entity not in raw["question"]:
+            raise ValueError(f"{where}: câu hỏi không chứa thực thể {entity!r}")
+        if any(not 1 <= step <= len(chain) or value not in ("nam", "nữ") for step, value in genders):
+            raise ValueError(f"{where}: genders không hợp lệ")
+        out.append(Example(
+            raw["id"], raw["question"], intent=intent, entity=entity, entity_type=raw.get("entity_type", "Person"),
+            chain=chain, answer_type=raw.get("answer_type", "Person"), genders=genders,
+            filters=tuple(dict(f) for f in raw.get("filters") or ()), attribute=raw.get("attribute"),
+            explanation=raw["explanation"], pattern=raw.get("pattern", "single_forward"), accented=raw.get("accented", True),
+            requires_absent=tuple(raw.get("requires_absent") or ())))
+    return tuple(out)
+
+
+def _merge_banks(*banks) -> tuple[Example, ...]:
+    merged = tuple(ex for bank in banks for ex in bank)
+    repeated = [i for i, n in Counter(ex.id for ex in merged).items() if n > 1]
+    if repeated:
+        raise ValueError(f"id ví dụ bị trùng: {', '.join(repeated)}")
+    return merged
+
+
+DEFAULT_BANK: tuple[Example, ...] = _merge_banks(_build_default_bank(), load_bank())
 
 
 def filter_bank_for_ontology(bank: tuple[Example, ...] | list[Example], ontology) -> list[Example]:
@@ -704,7 +783,8 @@ def filter_bank_for_ontology(bank: tuple[Example, ...] | list[Example], ontology
 class ViR2Selector:
     """Bộ chọn ví dụ few-shot theo ViR² (semantic + syntactic + graph-aware + beam diversity).
 
-    embed_fn (tùy chọn): hàm nhận list[str] -> list[list[float]] nếu muốn kết hợp dense embedding ngoài BM25.
+    embed_fn (tùy chọn): hàm nhận list[str] -> list[list[float]] | None nếu muốn kết hợp dense embedding ngoài BM25.
+    "env": dựng embed.Embedder từ .env ở lần dùng đầu (None nếu chưa cấu hình CLOUD_EMBED_MODEL).
     """
 
     def __init__(self, bank: tuple[Example, ...] | list[Example] = DEFAULT_BANK, embed_fn=None):
@@ -718,6 +798,8 @@ class ViR2Selector:
             usable = filter_bank_for_ontology(self.bank, ontology)
             feats = [extract_features(ex.masked_question) for ex in usable]
             bm25 = _BM25Index(feats)
+            if self.embed_fn == "env":
+                self.embed_fn = embed.Embedder.from_env()
             vecs = self.embed_fn([ex.masked_question for ex in usable]) if (self.embed_fn and usable) else None
             self._cache[key] = (usable, feats, bm25, vecs)
         return self._cache[key]
@@ -746,7 +828,8 @@ class ViR2Selector:
 
         masked = mask_entity(question, span)
         qf = extract_features(masked)
-        q_vec = self.embed_fn([masked])[0] if (self.embed_fn and vecs is not None) else None
+        embedded = self.embed_fn([masked]) if (self.embed_fn and vecs is not None) else None
+        q_vec = embedded[0] if embedded else None  # lỗi mạng: câu này dùng BM25
 
         raw_bm25 = [bm25.score(qf.content_tokens, i) for i in range(len(usable))]
         max_bm25 = max(raw_bm25) if raw_bm25 else 0.0
@@ -769,6 +852,7 @@ class ViR2Selector:
                 denom = max(1e-9, cfg.alpha + cfg.beta + cfg.gamma + cfg.delta)
                 rel = (cfg.alpha * sem + cfg.beta * syn + cfg.gamma * sch + cfg.delta * gst) / denom
 
+            rel *= _mismatch_factor(qf, ef)
             scored.append({
                 "index": i, "example": ex, "features": ef, "relevance": rel,
                 "semantic": sem, "syntactic": syn, "schema": sch, "graph": gst,
@@ -856,7 +940,7 @@ class ViR2Selector:
             question, ontology, span, resolved_types, has_edge_filter_cue, config)]
 
 
-DEFAULT_SELECTOR = ViR2Selector()
+DEFAULT_SELECTOR = ViR2Selector(embed_fn="env")
 
 
 def select_examples(

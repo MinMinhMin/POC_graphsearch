@@ -238,7 +238,7 @@ def cmd_nl(args):
         # Ontology đi cùng dữ liệu: lấy thư mục ghi lúc nạp, trừ khi chỉ định --ontology.
         ontology = load_ontology(args.ontology or (store.get_meta() or {}).get("ontology_dir") or "ontology")
         out = engine.answer(args.question, store, ontology, client, args.mode, args.node_id, args.limit,
-                            min_confidence=args.min_confidence, selector=args.selector)
+                            min_confidence=args.min_confidence, **llm_settings(args))
     finally:
         store.close()
     if args.json:
@@ -382,11 +382,11 @@ def cmd_nlbench(args):
         ontology = load_ontology(args.ontology or meta.get("ontology_dir") or "ontology")
         report = nlbench.run(questions, store, ontology, client, modes,
                              progress=lambda m, i, n: print(f"\r{m}: {i}/{n}", end="", file=sys.stderr),
-                             selector=args.selector)
+                             **llm_settings(args))
         print(file=sys.stderr)
     finally:
         store.close()
-    info = {"dataset": meta.get("dataset"), "split": args.split, "selector": args.selector, "commit": git_commit(),
+    info = {"dataset": meta.get("dataset"), "split": args.split, **llm_settings(args), "commit": git_commit(),
             "llm_model": os.environ.get("CLOUD_MODEL") if client else None}
     print(nlbench.render_markdown(report, {k: v for k, v in info.items() if v}))
     if args.save:
@@ -395,12 +395,30 @@ def cmd_nlbench(args):
     status = 0
     if args.baseline:
         baseline = json.loads(Path(args.baseline).read_text(encoding="utf-8"))
+        for mode, mc in nlbench.compare_reports(report, baseline).items():
+            verdict = "có ý nghĩa (p < 0,05)" if mc["significant"] else "chưa đủ khác biệt"
+            print(f"MCNEMAR [{mode}] {mc['a_passed']}/{mc['n']} vs {mc['b_passed']}/{mc['n']} "
+                  f"(+{mc['a_only']}/-{mc['b_only']}, p={mc['p_value']:.4f}, {verdict})", file=sys.stderr)
         for mode, items in nlbench.regressions(report, baseline).items():
             for item in items:
                 print(f"HỒI QUY [{mode}] {item['id']}: {item['question']} ({', '.join(item['labels'])})",
                       file=sys.stderr)
                 status = 1
     return status
+
+
+def cmd_retrieval(args):
+    """Đo schema linking và bộ chọn ví dụ trên bộ câu hỏi, không gọi LLM, không cần Neo4j."""
+    from src.graph import embed, nlbench, retrieval
+    ontology = load_ontology(args.ontology or "ontology")
+    if args.edges:
+        ontology = retrieval.grounded_from_edges(ontology, args.edges)
+    embedder = embed.Embedder.from_env() if args.embed else None
+    if args.embed and embedder is None:
+        print("chưa cấu hình CLOUD_EMBED_MODEL: đo không có embedding", file=sys.stderr)
+    questions = nlbench.load_questions(args.questions, args.split)
+    print(retrieval.render(retrieval.evaluate(questions, ontology, embed=embedder)))
+    return 0
 
 
 def git_commit():
@@ -445,6 +463,22 @@ def cmd_report(args):
                                ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"đã ghi {path}")
     return 0
+
+
+def llm_options(sp):
+    """Công tắc của nhánh LLM, dùng chung cho nl và nlbench (và để chạy ablation)."""
+    from src.graph import nl
+    sp.add_argument("--selector", choices=("fixed", "semantic", "vir2", "graph_vir2"), default=nl.DEFAULT_SELECTOR,
+                    help="bộ chọn ví dụ few-shot cho LLM/pick (mặc định %(default)s)")
+    sp.add_argument("--subschema", choices=("off", "hints", "prune"), default=nl.DEFAULT_SUBSCHEMA,
+                    help="schema linking trong prompt: off không gợi ý; hints gợi ý quan hệ khớp; prune thêm cắt lược đồ khi "
+                         "đủ chắc (mặc định %(default)s)")
+    sp.add_argument("--auto-llm", choices=nl.AUTO_LLM, default=nl.DEFAULT_AUTO_LLM,
+                    help="bộ phân tích LLM mà auto dùng khi luật chưa chắc (mặc định %(default)s)")
+
+
+def llm_settings(args):
+    return {"selector": args.selector, "subschema": args.subschema, "auto_llm": args.auto_llm}
 
 
 def parser():
@@ -494,14 +528,13 @@ def parser():
     nlp = sub.add_parser("nl", help=cmd_nl.__doc__)
     common(nlp)
     nlp.add_argument("question")
-    nlp.add_argument("--mode", choices=("auto", "llm", "pick", "rules"), default="auto",
-                     help="auto: LLM nếu đã cấu hình CLOUD_*, lỗi thì dùng luật")
+    nlp.add_argument("--mode", choices=("auto", "llm", "pick", "rank", "rules"), default="auto",
+                     help="auto: luật + LLM; rank: hướng B xếp hạng ứng viên theo biên -> hướng E")
     nlp.add_argument("--node-id", help="chọn node xuất phát khi tên khớp nhiều node")
     nlp.add_argument("--limit", type=int, default=50)
     nlp.add_argument("--min-confidence", type=float, default=0.5,
                      help="ẩn kết quả có cạnh dưới ngưỡng độ tin cậy này (mặc định 0,5 là tạm; 0 để xem tất cả)")
-    nlp.add_argument("--selector", choices=("fixed", "semantic", "vir2", "graph_vir2"), default="semantic",
-                     help="bộ chọn ví dụ few-shot cho LLM (mặc định semantic: ngang graph_vir2 trên fresh vòng 3, đơn giản hơn; eval/graph/bench/realb/fresh2-once)")
+    llm_options(nlp)
     nlp.add_argument("--json", action="store_true")
     nlp.set_defaults(func=cmd_nl)
     bench = sub.add_parser("bench", help=cmd_bench.__doc__)
@@ -511,7 +544,7 @@ def parser():
     bench.add_argument("--question", action="append", default=[], help="câu hỏi cần đo (lặp được)")
     bench.add_argument("--repeats", type=int, default=10)
     bench.add_argument("--warmup", type=int, default=1)
-    bench.add_argument("--mode", choices=("auto", "llm", "pick", "rules"), default="rules")
+    bench.add_argument("--mode", choices=("auto", "llm", "pick", "rank", "rules"), default="rules")
     bench.add_argument("--limit", type=int, default=50)
     bench.add_argument("--save", action="store_true", help="ghi <out>/reports/latency.json")
     bench.set_defaults(func=cmd_bench)
@@ -520,12 +553,18 @@ def parser():
     nlb.add_argument("--questions", default="eval/graph/bench/questions.yaml")
     nlb.add_argument("--split", choices=("all", "dev", "test", "fresh"), default="all",
                      help="dev để chỉnh luật và prompt, test chỉ để chấm; mặc định chạy cả hai")
-    nlb.add_argument("--modes", default="rules,llm,auto", help="các chế độ cách nhau bằng dấu phẩy: rules, llm, auto, pick (pick: LLM chọn bước trong danh sách)")
-    nlb.add_argument("--selector", choices=("fixed", "semantic", "vir2", "graph_vir2"), default="semantic",
-                     help="bộ chọn ví dụ few-shot cho nhánh LLM/pick (để chạy ablation: fixed | semantic | vir2 | graph_vir2)")
+    nlb.add_argument("--modes", default="rules,llm,auto", help="các chế độ cách nhau bằng dấu phẩy: rules, llm, auto, pick, rank")
+    llm_options(nlb)
     nlb.add_argument("--save", metavar="THƯ_MỤC", help="ghi nlbench.json và nlbench.md vào thư mục này")
     nlb.add_argument("--baseline", metavar="FILE", help="nlbench.json cũ: thoát mã 1 nếu câu từng đạt nay không đạt")
     nlb.set_defaults(func=cmd_nlbench)
+    ret = sub.add_parser("retrieval", help=cmd_retrieval.__doc__)
+    common(ret)
+    ret.add_argument("--questions", default="eval/graph/bench/contract/questions.yaml")
+    ret.add_argument("--split", choices=("all", "dev", "test", "fresh"), default="dev")
+    ret.add_argument("--edges", help="edges.jsonl để chỉ giữ quan hệ có dữ liệu")
+    ret.add_argument("--embed", action="store_true", help="dùng embedding (cần CLOUD_EMBED_MODEL)")
+    ret.set_defaults(func=cmd_retrieval)
     report = sub.add_parser("report")
     common(report, scenarios=True)
     report.set_defaults(func=cmd_report)

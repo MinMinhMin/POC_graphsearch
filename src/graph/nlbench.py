@@ -30,6 +30,7 @@ phản hồi trong một lần chạy. auto chạy luật trước và chỉ h�
 trong danh sách có chiều thay vì tự viết chuỗi (src/graph/pick.py).
 """
 import json
+import math
 from collections import Counter, defaultdict
 from pathlib import Path
 
@@ -37,7 +38,7 @@ import yaml
 
 from src.graph import edgefilter, engine, latency, nl
 
-MODES = ("rules", "llm", "auto", "pick")
+MODES = ("rules", "llm", "auto", "pick", "rank")
 DEFAULT_MODES = ("rules", "llm", "auto")  # pick chỉ chạy khi gọi tên (--modes ...,pick)
 REFUSED = ("error", "not_found", "no_info")  # trạng thái engine tính là từ chối trả lời
 LABELS = ("no_plan", "wrong_node", "wrong_chain", "wrong_filter", "attribute", "ambiguity", "scope", "extra_results",
@@ -98,13 +99,26 @@ class CachedClient:
         self._client, self.cache, self.calls, self.hits = client, {}, 0, 0
 
     def complete_json(self, system, user):
-        key = (system, user)
+        key = ("json", system, user)
         if key in self.cache:
             self.hits += 1
         else:
             self.calls += 1
             self.cache[key] = self._client.complete_json(system, user)
         return json.loads(json.dumps(self.cache[key]))  # bản sao: nơi gọi có thể sửa dict
+
+    def complete_json_meta(self, system, user, top_logprobs=5):
+        key = ("meta", top_logprobs, system, user)
+        if key in self.cache:
+            self.hits += 1
+        else:
+            self.calls += 1
+            if hasattr(self._client, "complete_json_meta"):
+                self.cache[key] = self._client.complete_json_meta(system, user, top_logprobs=top_logprobs)
+            else:
+                self.cache[key] = (self._client.complete_json(system, user), None)
+        data, meta = self.cache[key]
+        return json.loads(json.dumps(data)), json.loads(json.dumps(meta))
 
 
 def _names(out_rows, ids):
@@ -211,14 +225,14 @@ def classify(q, out):
     return {"passed": not labels, "labels": labels, "primary": primary, "detail": detail}
 
 
-def run_question(q, store, ontology, client, mode, selector="semantic"):
+def run_question(q, store, ontology, client, mode, **options):
     """Chạy một câu, trả bản ghi kết quả (đã gồm nhãn). Lỗi bất ngờ của engine tính là no_plan, không dừng cả lượt."""
     hits_before = getattr(client, "hits", 0)
     used_before = hits_before + getattr(client, "calls", 0)
     try:
         # limit riêng của câu (nếu có): hub của mockb sau khi dọn trùng không còn vượt 50, nên câu kiểm việc báo "bị cắt" đặt giới hạn thấp hơn
         out = engine.answer(q["question"], store, ontology, client, mode, limit=q.get("limit") or engine.DEFAULT_LIMIT,
-                            min_confidence=q.get("min_confidence", engine.DEFAULT_MIN_CONFIDENCE), selector=selector)
+                            min_confidence=q.get("min_confidence", engine.DEFAULT_MIN_CONFIDENCE), **options)
         crash = None
     except Exception as error:  # noqa: BLE001 - một câu văng lỗi không được làm mất cả báo cáo
         out, crash = {"status": "crash", "plan": None, "error": f"{type(error).__name__}: {error}"}, str(error)
@@ -235,17 +249,68 @@ def run_question(q, store, ontology, client, mode, selector="semantic"):
         "error": out.get("error") or crash, "total_ms": timings.get("total_ms"), "llm_ms": timings.get("llm_ms"),
         "llm_cached": getattr(client, "hits", 0) > hits_before,  # phản hồi LLM lấy từ bộ nhớ đệm: không đo latency
         "llm_used": getattr(client, "hits", 0) + getattr(client, "calls", 0) > used_before,  # câu này có hỏi LLM
+        "used_alternative": bool(plan.get("used_alternative")),
         **verdict,
     }
 
 
-def run_mode(questions, store, ontology, client, mode, progress=None, selector="semantic"):
+def run_mode(questions, store, ontology, client, mode, progress=None, **options):
     results = []
     for i, q in enumerate(questions):
-        results.append(run_question(q, store, ontology, client if mode != "rules" else None, mode, selector=selector))
+        results.append(run_question(q, store, ontology, client if mode != "rules" else None, mode, **options))
         if progress:
             progress(mode, i + 1, len(questions))
     return results
+
+
+def wilson_ci(passed, n, z=1.959963984540054):
+    """Khoảng tin cậy Wilson 95% cho tỉ lệ passed/n: (low, high) hoặc None khi n = 0."""
+    if not n:
+        return None
+    p = passed / n
+    denom = 1.0 + z * z / n
+    center = (p + z * z / (2 * n)) / denom
+    half = z * math.sqrt((p * (1 - p) + z * z / (4 * n)) / n) / denom
+    return (round(max(0.0, center - half), 3), round(min(1.0, center + half), 3))
+
+
+def mcnemar(results_a, results_b):
+    """Kiểm định cặp McNemar hai phía (nhị thức chính xác) giữa hai kết quả trên cùng các câu hỏi (ghép theo id).
+
+    Trả dict: n, a_passed, b_passed, a_only (A đúng B sai), b_only (A sai B đúng), both, neither,
+    diff (tỉ lệ A - B), p_value, significant (p < 0.05).
+    """
+    by_a = {r["id"]: bool(r["passed"]) for r in results_a}
+    by_b = {r["id"]: bool(r["passed"]) for r in results_b}
+    common = sorted(set(by_a) & set(by_b))
+    a_only = sum(1 for i in common if by_a[i] and not by_b[i])
+    b_only = sum(1 for i in common if not by_a[i] and by_b[i])
+    both = sum(1 for i in common if by_a[i] and by_b[i])
+    neither = len(common) - a_only - b_only - both
+    discordant = a_only + b_only
+    if discordant == 0:
+        p_value = 1.0
+    else:
+        tail = min(a_only, b_only)
+        p_value = min(1.0, 2.0 * sum(math.comb(discordant, k) for k in range(tail + 1)) / (2 ** discordant))
+    n = len(common)
+    a_passed, b_passed = both + a_only, both + b_only
+    return {
+        "n": n, "a_passed": a_passed, "b_passed": b_passed,
+        "a_only": a_only, "b_only": b_only, "both": both, "neither": neither,
+        "diff": round((a_passed - b_passed) / n, 4) if n else None,
+        "p_value": round(p_value, 4), "significant": p_value < 0.05,
+    }
+
+
+def compare_reports(report, baseline):
+    """Kiểm định McNemar (bản mới vs baseline) cho mọi chế độ có mặt ở cả hai báo cáo."""
+    out = {}
+    for mode, data in report["modes"].items():
+        old = baseline.get("modes", {}).get(mode)
+        if old:
+            out[mode] = mcnemar(data["results"], old["results"])
+    return out
 
 
 def _rate(results):
@@ -269,8 +334,11 @@ def summarize(results, mode):
     for r in results:
         by_group[r["group"]].append(r["passed"])
     inconsistent = sorted(g for g, v in by_group.items() if any(v) and not all(v))
+    empty_rows = [r for r in results if r["kind"] == "empty"]
+    empty_false = sum(1 for r in empty_rows if r.get("status") == "answered" and r.get("got"))
+    rate = _rate(results)
     return {
-        "mode": mode, **_rate(results),
+        "mode": mode, **rate, "ci95": wilson_ci(rate["passed"], rate["n"]),
         "by_split": _by(results, "split"), "by_kind": _by(results, "kind"),
         "by_hops": _by([r for r in results if r["kind"] in ("answer", "empty")], "hops"),
         "by_variant": _by(results, "variant"),
@@ -279,6 +347,11 @@ def summarize(results, mode):
         "groups": {"n": len(by_group), "all_pass": sum(all(v) for v in by_group.values()),
                    "inconsistent": inconsistent},
         "llm_asked": sum(r["llm_used"] for r in results),
+        "alt_used": sum(1 for r in results if r.get("used_alternative")),
+        "empty_false_answers": {"n": len(empty_rows), "false_answers": empty_false,
+                                "rate": round(empty_false / len(empty_rows), 3) if empty_rows else None},
+        "ambiguity_rate": round(sum(r.get("status") == "choose" for r in results) / len(results), 3) if results else None,
+        "out_of_scope": _rate([r for r in results if r["kind"] == "out_of_scope"]),
         "latency_ms": {"total": latency.summarize([r["total_ms"] for r in results
                                                    if r["total_ms"] is not None and not r["llm_cached"]]),
                        "llm": latency.summarize([r["llm_ms"] for r in results if r["llm_ms"] and not r["llm_cached"]])},
@@ -299,7 +372,7 @@ def regressions(report, baseline):
     return out
 
 
-def run(questions, store, ontology, client=None, modes=DEFAULT_MODES, progress=None, selector="semantic"):
+def run(questions, store, ontology, client=None, modes=DEFAULT_MODES, progress=None, **options):
     """Báo cáo đầy đủ: {"modes": {mode: {"summary", "results"}}, "skipped": [...]}. Thiếu LLM thì bỏ mọi chế độ trừ rules."""
     cached = CachedClient(client) if client is not None else None
     report, skipped = {"modes": {}, "skipped": []}, []
@@ -307,7 +380,7 @@ def run(questions, store, ontology, client=None, modes=DEFAULT_MODES, progress=N
         if mode != "rules" and cached is None:
             skipped.append(mode)
             continue
-        results = run_mode(questions, store, ontology, cached, mode, progress, selector=selector)
+        results = run_mode(questions, store, ontology, cached, mode, progress, **options)
         report["modes"][mode] = {"summary": summarize(results, mode), "results": results}
     report["skipped"] = skipped
     report["llm_calls"] = cached.calls if cached else 0
@@ -356,13 +429,32 @@ def render_markdown(report, meta=None):
                   "hoặc llm-generated (đường đi lấy mẫu từ graph, câu do LLM viết).", ""]
 
     splits = ["dev", "test"] + (["fresh"] if fresh else [])
+    ci_text = lambda s: "-" if not s.get("ci95") else f"{s['ci95'][0]:.0%}–{s['ci95'][1]:.0%}"
     lines += ["## Tổng quan", "", _table(
-        ["Chế độ", "Đạt", "Tỉ lệ", *(sp.capitalize() for sp in splits), "Nhóm đạt đủ mọi biến thể", "p50 ms", "p95 ms"],
-        [[m, _pct(s), f"{s['rate']:.0%}", *(_pct(s["by_split"].get(sp)) for sp in splits),
+        ["Chế độ", "Đạt", "Tỉ lệ", "CI 95%", *(sp.capitalize() for sp in splits), "Nhóm đạt đủ mọi biến thể", "p50 ms", "p95 ms"],
+        [[m, _pct(s), f"{s['rate']:.0%}", ci_text(s), *(_pct(s["by_split"].get(sp)) for sp in splits),
           f"{s['groups']['all_pass']}/{s['groups']['n']}", _ms(s, "p50"), _ms(s, "p95")]
          for m, s in summaries.items()]),
               "", "p50, p95: thời gian cả câu hỏi (phân tích + tra node + Cypher). Câu có phản hồi LLM lấy từ bộ nhớ "
               "đệm không được tính; \"-\" là không còn câu nào để đo.", ""]
+    if len(modes) >= 2:
+        pairs = []
+        for i, a in enumerate(modes):
+            for b in modes[i + 1:]:
+                mc = mcnemar(report["modes"][a]["results"], report["modes"][b]["results"])
+                verdict = "khác có ý nghĩa (p < 0,05)" if mc["significant"] else "chưa đủ khác biệt"
+                pairs.append([f"{a} vs {b}", mc["n"], mc["a_only"], mc["b_only"],
+                              f"{mc['a_passed'] - mc['b_passed']:+d}", f"{mc['p_value']:.4f}", verdict])
+        lines += ["## So sánh cặp (kiểm định McNemar)", "",
+                  _table(["Cặp", "Số câu", "A thắng riêng", "B thắng riêng", "Chênh", "p-value", "Nhận xét"], pairs), ""]
+    if any((s.get("empty_false_answers") or {}).get("n") for s in summaries.values()):
+        lines += ["## Độ thiên lệch trả lời trên câu đáp án rỗng", "",
+                  _table(["Chế độ", "Câu đáp án rỗng", "Trả nhầm kết quả", "Tỉ lệ trả nhầm", "Dùng phương án dự phòng"],
+                         [[m, (s.get("empty_false_answers") or {}).get("n", 0),
+                           (s.get("empty_false_answers") or {}).get("false_answers", 0),
+                           "-" if (s.get("empty_false_answers") or {}).get("rate") is None
+                           else f"{s['empty_false_answers']['rate']:.0%}",
+                           s.get("alt_used", 0)] for m, s in summaries.items()]), ""]
 
     for title, key, texts in (("Theo loại câu", "by_kind", KIND_TEXT), ("Theo kiểu biến thể", "by_variant", VARIANT_TEXT)):
         values = sorted({k for s in summaries.values() for k in s[key]})

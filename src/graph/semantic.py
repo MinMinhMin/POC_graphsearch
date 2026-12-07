@@ -10,6 +10,7 @@ Nạp một lần lúc import. Lỗi trong file (quan hệ chưa khai, mẫu kh�
 bại ngay, kèm vị trí, thay vì để luật lặng lẽ không khớp.
 """
 import re
+import unicodedata
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -47,6 +48,33 @@ def _relation(name, relations, where):
     if name not in relations:
         raise LexiconError(f"{where}: quan hệ {name!r} chưa khai ở mục relations")
     return name
+
+
+def _nlp(raw):
+    """Mục nlp của file từ vựng (vn_nlp.py): kiểm mẫu biên dịch được và mỗi cách đọc có chữ `as` cùng dạng bỏ dấu với khóa."""
+    ambiguous = {}
+    for key, entry in raw["ambiguous"].items():
+        where = f"nlp.ambiguous.{key}"
+        readings = []
+        for r in entry["readings"]:
+            if _fold(r["as"]) != key:
+                raise LexiconError(f"{where}: cách đọc {r['as']!r} không cùng dạng bỏ dấu với khóa")
+            readings.append((r["as"], _compile(r["before"], where) if r.get("before") else None,
+                             _compile(r["after"], where) if r.get("after") else None))
+        if entry["default"] is not None and _fold(entry["default"]) != key:
+            raise LexiconError(f"{where}: default {entry['default']!r} không cùng dạng bỏ dấu với khóa")
+        ambiguous[key] = (entry["default"], tuple(readings))
+    for key in ("negation", "passive"):
+        _compile(raw[key], f"nlp.{key}")
+    return {"ambiguous": ambiguous, "idioms": dict(raw["idioms"]), "negation": raw["negation"], "passive": raw["passive"],
+            "filler": frozenset(raw["filler"].split()),
+            "answer_nouns": frozenset(raw["answer_nouns"].split()),
+            "compounds": frozenset(c.strip() for c in raw["compounds"].split(",") if c.strip())}
+
+
+def _fold(text):
+    text = unicodedata.normalize("NFD", text.replace("đ", "d").replace("Đ", "D"))
+    return "".join(c for c in text if unicodedata.category(c) != "Mn")
 
 
 def load(path=PATH):
@@ -94,6 +122,12 @@ def load(path=PATH):
     tags = [(t["tag"], _compile(t["pattern"], f"selector.tags.{t['tag']}")) for t in raw["selector"]["tags"]]
     for key in ("unsupported_kin", "vague_kin", "overview"):
         _compile(raw[key], key)
+    nlp = _nlp(raw["nlp"])
+    confusable_notes = []
+    for i, entry in enumerate(raw["confusable_notes"]):
+        pair = tuple(_relation(r, relations, f"confusable_notes[{i}]") for r in entry["pair"])
+        confusable_notes.append((pair, entry["note"]))
+    type_heads = {t: _compile(pattern, f"type_heads.{t}") for t, pattern in raw["type_heads"].items()}
 
     return {
         "relations": relations,
@@ -117,6 +151,9 @@ def load(path=PATH):
         "stopwords_selector": set(raw["stopwords"]["selector"].split()),
         "concepts": concepts,
         "tags": tags,
+        "nlp": nlp,
+        "confusable_notes": confusable_notes,
+        "type_heads": type_heads,
     }
 
 
@@ -141,6 +178,9 @@ STOPWORDS_ENTITY = LEXICON["stopwords_entity"]
 STOPWORDS_SELECTOR = LEXICON["stopwords_selector"]
 CONCEPTS = LEXICON["concepts"]
 TAGS = LEXICON["tags"]
+NLP = LEXICON["nlp"]
+CONFUSABLE_NOTES = LEXICON["confusable_notes"]
+TYPE_HEADS = LEXICON["type_heads"]
 
 
 def is_symmetric(name, ontology):

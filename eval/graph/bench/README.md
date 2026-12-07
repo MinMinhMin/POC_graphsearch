@@ -258,6 +258,108 @@ không phải số mới chưa nhiễm. Cột realb: cùng các câu (đã bỏ 
 - llm, pick: chênh ±2 câu nằm trong dao động giữa các lần chạy (fresh vòng 3 trên realb: llm 54–55, pick 55–57). llm/pick fresh vòng 2 tăng
   5–6 câu, phù hợp với việc prompt chỉ còn 16 quan hệ có dữ liệu thay vì 23, nhưng chỉ một lần chạy.
 
+## Bản nâng cấp 07/12/2026: dữ liệu nhiều loại node (`multitype/`)
+
+Neo4j nạp `data/` (133.049 node: người, tổ chức, địa điểm, khác). Code mới: `vn_nlp.py`, `schema_linker.py`, `embed.py`,
+`examples.yaml`, cổng tin cậy của `auto` (kiến trúc: `src/graph/README.md`). Mốc "trước" là HEAD `5ccf2e5`. Mọi số LLM dùng
+gpt-4o-mini, **một lần chạy** mỗi cấu hình, nên chênh vài câu có thể chỉ là dao động.
+
+### Tập giữ kín `multitype/` (104 câu được chấm)
+
+Sinh bằng `multitype/make_multitype.py` **sau khi đóng băng code**, chấm một lần trước và một lần sau, không sửa code theo lỗi trên
+tập này. Node xuất phát có tên không trùng; đáp án bằng Cypher viết thẳng; gpt-4o-mini viết câu từ mô tả tiếng Anh, chỉ thấy chữ `X`.
+
+- 112 câu sinh ra; 4 câu loại **trước** khi chấm (không hỏi đúng ý chuỗi `works_for > located_in`) nên chuỗi đó không còn câu nào.
+  `^successor_of` không sinh được câu.
+- 4 câu loại **sau** khi chấm vì trùng khung với ví dụ few-shot (test chống rò rỉ phát hiện; `llm` và `pick` đúng cả 4 ở cả bản cũ lẫn
+  mới). Không sửa bank.
+- File trong `multitype/baseline/` là nguyên bản lần chạy (108 câu); bảng dưới tính trên 104 câu.
+
+| Chế độ | Trước (mặc định HEAD, `semantic`) | Trước (HEAD, `graph_vir2`) | Sau | Sau: có dấu / không dấu (mỗi loại 52) | Sau: 1 bước (96) / 2 bước (8) |
+|---|---|---|---|---|---|
+| rules | 25 (24%) | 25 (24%) | **50 (48%)** | 25 / 25 | 46 / 4 |
+| llm | 71 (68%) | 77 (74%) | **87 (84%)** | 44 / 43 | 80 / 7 |
+| auto | 61 (59%) | 67 (64%) | **86 (83%)** | 44 / 42 | 81 / 5 |
+| pick | 77 (74%) | 75 (72%) | **83 (80%)** | 44 / 39 | 77 / 6 |
+
+- So với mặc định HEAD, tính trên cả 108 câu: rules sửa 27, lùi 0; llm sửa 18, lùi 2; auto sửa 28, lùi 1; pick sửa 7, lùi 1.
+- `auto` gọi LLM 80/104 câu (77%; HEAD 61/104). Trên 108 câu, số câu `auto` tin luật mà sai giảm từ 22/45 xuống 5/26.
+- Độ trễ p50/p95: rules 20/95 ms, llm 1,3/1,9 s, pick 1,5/2,3 s (ba lượt chạy song song). Độ trễ `auto` ở lượt này không đại diện vì
+  dùng chung bộ nhớ đệm với `llm`.
+- Tỉ lệ hỏi lại 0% và không có câu ngoài phạm vi: tập này **không đo** hai việc đó (xem số dev).
+- Còn yếu: luật 0/4 ở `located_in`, `works_for`, `member_of` chiều xuôi; llm yếu ở `superior_of`, `performs_work_of`; pick 0/4 ở
+  `works_for` và `successor_of` (cũng 0/4 trước nâng cấp). Muốn sửa thì viết câu dev mới, không lấy câu của tập này.
+- Thiên lệch: cùng một model viết câu và phân tích (lợi cho llm, pick); đáp án theo cạnh model trích, chưa người duyệt; mỗi chuỗi chỉ
+  2 nhóm.
+
+### Dev bộ contract (312 câu, câu người–người theo khung cố định)
+
+| Bước | Cấu hình | rules | pick | llm | auto |
+|---|---|---|---|---|---|
+| E0 trước | HEAD, rules | 308 | | | |
+| E0 sau | rules mới | 311 (sửa 3, lùi 0) | | | |
+| E1 | HEAD, `--selector fixed` | | 222 | 228 | |
+| – | HEAD, `graph_vir2` | | 270 | 289 | 308 (7 lượt LLM) |
+| E2 | `fixed` + `hints` | | 230 | | |
+| E3 | `semantic` + `hints` (BM25) | | 274 | | |
+| E4 | `vir2` + `hints` | | 271 | | |
+| E5 | `graph_vir2` + `hints` | | 280 | 293 | |
+| – | `graph_vir2` + `off` | | 267 | 289 | |
+| – | `graph_vir2` + `prune` | | 280 | 288 | |
+| E6 | `auto`, `--auto-llm llm` (mặc định) | | | | 307 (21 lượt, 6,7%) |
+| E6 | `auto`, `--auto-llm pick` | | | | 307 (21 lượt) |
+
+- Mặc định chọn theo bảng này: `graph_vir2`, `hints`, `--auto-llm llm`.
+- **Cổng tin cậy làm `auto` mất điểm trên dev**: 307 so với 311 của luật thuần. 17 câu bị chuyển sang LLM vì "chưa chắc" đều là câu
+  không dấu có `vo`/`thay`, và luật đúng cả 17. Giữ cổng vì yêu cầu là không đoán ở các âm tiết này; trên tập giữ kín thì `auto` hơn
+  luật 36 câu.
+- E5: pick có dấu 97/109, không dấu 86/102; llm 104/109, 95/102. 2 bước 9/9, ngoài phạm vi 3/3, hỏi lại 2,2% (pick) và 1,3% (llm).
+- E6 (`llm`): p50 15 ms, p95 1,3 s (hơn 5% câu gọi LLM nên p95 rơi vào thời gian của LLM).
+- E2–E5 chạy trước các sửa cuối của phần phủ định; chốt phủ định mới không từ chối kế hoạch nào trong 2.521 kế hoạch của các lượt đó.
+- E3 với embedding **chưa đo**: `.env` chưa có `CLOUD_EMBED_MODEL`.
+
+### Truy hồi, không gọi LLM (dev; thực thể lấy từ đáp án)
+
+`chain@1` của ví dụ few-shot, trước → sau:
+
+| Bộ | Câu | `semantic` | `vir2` | `graph_vir2` |
+|---|---|---|---|---|
+| contract | 283 | 0,901 → 0,883 | 0,834 → 0,806 | 0,915 → 0,912 |
+| realb | 325 | 0,911 → 0,898 | 0,837 → 0,812 | 0,923 → 0,935 |
+| mockb | 13 | 0,385 → 0,615 | 0,462 → 0,692 | 0,462 → 0,692 |
+
+Trên khung câu người–người, kho ví dụ lớn hơn thêm nhiễu: `semantic` và `vir2` giảm nhẹ, `graph_vir2` gần như đi ngang. `chain@4`
+của contract vẫn 1,0 (`vir2`: 0,986, và `gender@4` còn 0,952). Schema linking trên contract dev: recall@1/4/8 = 1,0, lược đồ con trung
+bình 4,2 quan hệ (câu theo khung, nên số này lạc quan).
+
+### Tập cũ đã nhiễm (chỉ để kiểm không lùi)
+
+`contract/fresh_round2.yaml` rules 36 → 41/50; `fresh_round3.yaml` 53 → 64/72; không câu nào lùi. Cả hai đã chạy từ trước và đề bài nâng
+cấp nêu lỗi lấy từ chúng, nên **không còn là tập giữ kín** và các số này không đo khả năng tổng quát.
+
+### Chạy lại
+
+Cần Neo4j đang chứa `data/` (`./run.sh load data --reset` xóa database đang có) và `CLOUD_*` trong `.env`.
+
+```bash
+export PYTHONUTF8=1 PYTHONHASHSEED=0
+Q=eval/graph/bench/contract/questions.yaml
+python -m src.graph nlbench --questions $Q --split dev --modes rules                                       # E0
+python -m src.graph nlbench --questions $Q --split dev --modes pick,llm --selector fixed --subschema off   # E1 (code mới)
+python -m src.graph nlbench --questions $Q --split dev --modes pick --selector fixed --subschema hints     # E2
+python -m src.graph nlbench --questions $Q --split dev --modes pick --selector semantic                    # E3
+python -m src.graph nlbench --questions $Q --split dev --modes pick --selector vir2                        # E4
+python -m src.graph nlbench --questions $Q --split dev --modes pick,llm --selector graph_vir2              # E5
+python -m src.graph nlbench --questions $Q --split dev --modes auto --auto-llm llm                         # E6
+python -m src.graph retrieval --questions $Q --split dev --edges data/edges.jsonl    # thêm --embed nếu có CLOUD_EMBED_MODEL
+
+# tập giữ kín đã chạy rồi; chạy lại chỉ để kiểm không lùi
+python -m src.graph nlbench --questions eval/graph/bench/multitype/questions.yaml --split fresh --modes rules,llm,auto,pick
+```
+
+Mốc "trước" cần checkout HEAD `5ccf2e5` vào một thư mục riêng rồi chạy cùng lệnh. E1 trong bảng là số của HEAD; chạy bằng code mới sẽ
+khác.
+
 ## Bộ phân tích `pick` (`src/graph/pick.py`)
 
 Lỗi còn lại của chế độ `llm` (mockb: 14 sai chuỗi, 6 kế hoạch vẫn không hợp lệ sau một lần thử lại, 0/8 ở câu 3 bước)

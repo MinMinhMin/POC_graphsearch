@@ -17,11 +17,23 @@ Danh sách bước và ví dụ trong prompt sinh từ ontology; chỉ nhãn dan
 dòng (quan hệ mới chưa có dòng thì dùng RELATION_LABELS). Không có cụm từ nào của câu hỏi nằm trong code.
 """
 import json
+import math
+import re
 
 from src.graph import edgefilter, nl, query, semantic, vir2
 
 # (kết quả của bước đi xuôi, kết quả của bước đi ngược) cho từng quan hệ. Nguồn: src/graph/lexicon.yaml (relations.*.step).
 STEP_NOUNS = semantic.STEP_NOUNS
+
+# Bước ghép có tên (kiểu Pangu): biến các quan hệ 2 bước hay bị hiểu nhầm ("đồng nghiệp", "đồng hương", "bạn học"...)
+# thành một lựa chọn C1, C2... trong menu để LLM chọn trực tiếp thay vì phải tự ghép hai bước.
+COMPOUND_SPECS = (
+    (("works_for", "^works_for"), "đồng nghiệp (cùng nơi làm việc)"),
+    (("member_of", "^member_of"), "người cùng tổ chức"),
+    (("born_in", "^born_in"), "đồng hương (cùng nơi sinh)"),
+    (("studied_at", "^studied_at"), "bạn học (cùng trường)"),
+    (("plays_for", "^plays_for"), "đồng đội (cùng đội)"),
+)
 
 SYSTEM = """Bạn chuyển câu hỏi tiếng Việt thành đường đi trên knowledge graph. Không viết Cypher.
 Graph có các node (người, công ty, tổ chức, trường, sự kiện...) nối với nhau. Câu hỏi bắt đầu từ MỘT thực thể có tên riêng
@@ -34,6 +46,7 @@ Trả về một object JSON, các trường theo đúng thứ tự này:
  "entity_type": "<một loại node trong danh sách hoặc null>",
  "reading": "<đường đi bằng lời: nhãn từng bước nối bằng ' → ', ví dụ: trường đã học → người từng học ở trường đó>",
  "steps": ["<mã bước>", ...],
+ "alt_steps": [["<mã bước>", ...]],
  "answer_type": "<loại node mà câu hỏi đang hỏi, đúng tên loại trong danh sách; null nếu không phải câu quan hệ>",
  "filter": null | {"attribute": "role" | "position", "value": "<cụm chức vụ, thành tích hoặc vị trí, chép đúng như trong câu>"},
  "gender": null | [{"step": <số bước đếm từ 1>, "value": "nam" | "nữ"}],
@@ -66,7 +79,10 @@ Cách chọn bước:
    "cha" liên tiếp, cả hai "nam"; bà ngoại: hai bước "cha hoặc mẹ", cả hai "nữ"). "X là con trai của ai?" hỏi CHA MẸ của X: giới tính của X
    là điều đã biết, KHÔNG đặt gender. Không nêu giới tính thì gender là null.
    Mọi từ chỉ người có giới tính đều phải đặt gender, kể cả cha, bố, mẹ, má, anh, chị, em ruột (cha/bố/anh/em trai "nam"; mẹ/má/chị/em gái
-   "nữ"): "cha của X" là bước "cha hoặc mẹ" KÈM gender nam, không phải bước trần."""
+   "nữ"): "cha của X" là bước "cha hoặc mẹ" KÈM gender nam, không phải bước trần.
+9. Bước ghép sẵn (C1, C2...): có thể chọn trực tiếp một mã C thay vì ghép hai bước S. Nếu cụm từ trong câu thật sự có hai
+   cách hiểu hợp lệ khác nhau trong danh sách (ví dụ "đồng nghiệp" có thể là cùng nơi làm việc hoặc người hợp tác), đặt cách hiểu
+   chính vào steps và tối đa 1–2 cách hiểu dự phòng hợp kiểu vào alt_steps; khi câu hỏi đã rõ một nghĩa thì để alt_steps là []."""
 
 
 def _labels(name, ontology):
@@ -87,13 +103,29 @@ def vocabulary(ontology):
     steps, n = [], 0
     for name, rel in sorted(ontology.relations.items()):
         forward, backward = _labels(name, ontology)
-        source, target = list(rel["source"]["types"]), list(rel["target"]["types"])
+        known = set(ontology.node_types)
+        source = [t for t in rel["source"]["types"] if t in known] or list(rel["source"]["types"])
+        target = [t for t in rel["target"]["types"] if t in known] or list(rel["target"]["types"])
         n += 1
         steps.append({"id": f"S{n}", "step": name, "label": forward, "src": source, "dst": target})
         if not semantic.is_symmetric(name, ontology):
             n += 1
             steps.append({"id": f"S{n}", "step": "^" + name, "label": backward, "src": target, "dst": source})
     return steps
+
+
+def compound_vocabulary(ontology):
+    """Các bước ghép sẵn (C1, C2...) có đủ mọi quan hệ trong ontology hiện tại."""
+    out, n = [], 0
+    for steps, label in COMPOUND_SPECS:
+        if all(s.lstrip("^") in ontology.relations for s in steps):
+            try:
+                pos = query.position_types(list(steps), ontology)
+            except ValueError:
+                continue
+            n += 1
+            out.append({"id": f"C{n}", "steps": list(steps), "label": label, "src": list(pos[0]), "dst": list(pos[-1])})
+    return out
 
 
 def _continuations(vocab, types):
@@ -117,10 +149,18 @@ def vocabulary_prompt(ontology, hints=None):
         if group:
             lines.append(f"Đang ở {node_type}:")
             lines += [f"  {v['id']} | {v['label']} | → {'/'.join(v['dst'])}{_filter_note(v, ontology, hints)}" for v in group]
+    compounds = compound_vocabulary(ontology)
+    if compounds:
+        lines.append("Bước ghép sẵn (chọn 1 mã C thay vì ghép 2 bước):")
+        lines += [f"  {c['id']} | {c['label']} | từ {'/'.join(c['src'])} → {'/'.join(c['dst'])}" for c in compounds]
     by_step = {v["step"]: v for v in vocab}
+    by_compound = {tuple(c["steps"]): c for c in compounds}
     shots = []
 
-    def shot(question, entity, entity_type, steps, answer_type, why, filter_value=None, attribute=None, genders=None):
+    def shot(question, entity, entity_type, steps, answer_type, why, filter_value=None, attribute=None, genders=None,
+             alt_steps=None):
+        if entity_type not in ontology.node_types or answer_type not in ontology.node_types:
+            return
         if all(s in by_step for s in steps):
             reading = " → ".join(by_step[s]["label"] for s in steps)
             ids = ", ".join(f'"{by_step[s]["id"]}"' for s in steps)
@@ -131,14 +171,36 @@ def vocabulary_prompt(ontology, hints=None):
             shown = f'"attribute": "{attribute}", ' if attribute else ""
             if genders:
                 where += '"gender": [' + ", ".join(f'{{"step": {n}, "value": "{g}"}}' for n, g in genders) + "], "
+            alts = ""
+            if alt_steps:
+                alt_items = []
+                for alt in alt_steps:
+                    if tuple(alt) in by_compound:
+                        alt_items.append(f'["{by_compound[tuple(alt)]["id"]}"]')
+                    elif all(s in by_step for s in alt):
+                        alt_items.append("[" + ", ".join(f'"{by_step[s]["id"]}"' for s in alt) + "]")
+                if alt_items:
+                    alts = f'"alt_steps": [{", ".join(alt_items)}], '
             shots.append(f'"{question}" -> {{"intent": "relation", "entity": "{entity}", "entity_type": "{entity_type}", '
-                         f'"reading": "{reading}", "steps": [{ids}], "answer_type": "{answer_type}", {where}{shown}'
+                         f'"reading": "{reading}", "steps": [{ids}], {alts}"answer_type": "{answer_type}", {where}{shown}'
                          f'"explanation": "{why}"}}')
 
-    shot("Ai làm việc tại công ty A?", "công ty A", "Company", ["^works_for"], "Person", "đáp án là người, từ công ty đi tới người")
-    shot("B làm việc ở đâu?", "B", "Person", ["works_for"], "Company", "từ người đi tới nơi làm việc")
-    shot("Ai là chủ tịch của công ty A?", "A", "Company", ["^works_for"], "Person",
-         "người làm việc ở A, giữ chức vụ chủ tịch", filter_value="chủ tịch")
+    org_type = "Company" if "Company" in ontology.node_types else ("Organization" if "Organization" in ontology.node_types else None)
+    org_name = "công ty A" if org_type == "Company" else "tổ chức A"
+    if org_type:
+        shot(f"Ai làm việc tại {org_name}?", org_name, org_type, ["^works_for"], "Person", "đáp án là người, đi ngược tới người làm việc")
+        shot("B làm việc ở đâu?", "B", "Person", ["works_for"], org_type, "từ người đi tới nơi làm việc")
+        if "works_for" in ontology.relations and edgefilter.relation_attributes("works_for", ontology):
+            shot(f"Ai là chủ tịch của {org_name}?", "A", org_type, ["^works_for"], "Person",
+                 "người làm việc ở A, giữ chức vụ chủ tịch", filter_value="chủ tịch")
+            shot(f"Tuổi của chủ tịch {org_name}?", "A", org_type, ["^works_for"], "Person",
+                 "người giữ chức chủ tịch ở A, hiện tuổi của họ", filter_value="chủ tịch", attribute="age")
+    if ("works_for", "^works_for") in by_compound and "collaborates_with" in by_step:
+        c = by_compound[("works_for", "^works_for")]
+        collab = by_step["collaborates_with"]
+        shots.append(f'"Ai là đồng nghiệp của B?" -> {{"intent": "relation", "entity": "B", "entity_type": "Person", '
+                     f'"reading": "{c["label"]}", "steps": ["{c["id"]}"], "alt_steps": [["{collab["id"]}"]], '
+                     f'"answer_type": "Person", "explanation": "ưu tiên cùng nơi làm việc, dự phòng người hợp tác"}}')
     shot("B học cùng trường với những ai?", "B", "Person", ["studied_at", "^studied_at"], "Person",
          "trường của B, rồi những người cùng học trường đó")
     shot("Những người làm ở công ty con của C?", "C", "Company", ["^subsidiary_of", "^works_for"], "Person",
@@ -154,8 +216,6 @@ def vocabulary_prompt(ontology, hints=None):
     shot("B là con trai của ai?", "B", "Person", ["^parent_of"], "Person", "cha mẹ của B (giới tính của B là điều đã biết, không lọc)")
     shots.append('"B là ai?" -> {"intent": "overview", "entity": "B", "entity_type": null, "reading": "", "steps": [], '
                  '"answer_type": null, "explanation": "hỏi chung về B"}')
-    shot("Tuổi của chủ tịch công ty A?", "A", "Company", ["^works_for"], "Person",
-         "người giữ chức chủ tịch ở A, hiện tuổi của họ", filter_value="chủ tịch", attribute="age")
     shots.append('"B sinh năm nào?" -> {"intent": "attribute", "entity": "B", "entity_type": "Person", "reading": "", '
                  '"steps": [], "answer_type": null, "attribute": "birth", "explanation": "hỏi năm sinh"}')
     shots.append('"Hôm nay trời có mưa không?" -> {"intent": "out_of_scope", "entity": "", "entity_type": null, '
@@ -164,23 +224,32 @@ def vocabulary_prompt(ontology, hints=None):
 
 
 def decoder(ontology):
-    """decode(data) cho nl.llm_parse: (chuỗi quan hệ, lỗi). Đổi mã bước thành chuỗi và kiểm loại node đáp án."""
+    """decode(data) cho nl.llm_parse: (chuỗi quan hệ, lỗi). Đổi mã bước (S1.., C1..) thành chuỗi và kiểm loại node đáp án."""
     vocab = vocabulary(ontology)
-    by_id = {v["id"].lower(): v["step"] for v in vocab}
-    by_step = {v["step"]: v["step"] for v in vocab}
+    compounds = compound_vocabulary(ontology)
+    by_id = {v["id"].lower(): [v["step"]] for v in vocab}
+    by_id.update({c["id"].lower(): list(c["steps"]) for c in compounds})
+    by_step = {v["step"]: [v["step"]] for v in vocab}
     by_vocab = {v["step"]: v for v in vocab}
 
-    def decode(data):
-        raw = data.get("steps") or []
+    def expand(raw):
         if isinstance(raw, str):
             raw = [raw]
+        if not isinstance(raw, list):
+            return [], "steps phải là danh sách mã bước"
         chain = []
         for item in raw:
             key = str(item).strip()
-            step = by_id.get(key.lower()) or by_step.get(key)
-            if step is None:
-                return [], f'bước {key!r} không có trong danh sách; chọn mã bước (S1, S2, ...) trong danh sách'
-            chain.append(step)
+            steps = by_id.get(key.lower()) or by_step.get(key)
+            if steps is None:
+                return [], f'bước {key!r} không có trong danh sách; chọn mã bước (S1, S2, ... hoặc C1, ...) trong danh sách'
+            chain.extend(steps)
+        return chain, None
+
+    def decode(data):
+        chain, err = expand(data.get("steps") or [])
+        if err:
+            return [], err
         start = data.get("entity_type")
         if chain and isinstance(start, str) and start in ontology.node_types:
             types = {start}
@@ -202,7 +271,138 @@ def decoder(ontology):
                                "kiểm lại chiều của từng bước và xem có thiếu hoặc thừa bước không")
         return chain, None
 
+    decode.alternatives = lambda data: _decode_alternatives(data, expand)
     return decode
+
+
+def _decode_alternatives(data, expand):
+    raw = data.get("alt_steps")
+    if not isinstance(raw, list):
+        return []
+    out = []
+    for item in raw[:3]:
+        chain, err = expand(item)
+        if not err and chain:
+            out.append(chain)
+    return out
+
+
+# ---------------------------------------------------------------------------------------------------
+# Hướng E: LLM chọn một mã kế hoạch ứng viên đặt ngay trường đầu tiên để đọc phân phối logprobs không lệch
+
+CHOICE_SYSTEM = """Bạn chọn ĐÚNG MỘT kế hoạch truy vấn khớp nghĩa nhất với câu hỏi tiếng Việt từ danh sách ứng viên P1, P2, ...
+Trả về JSON với khóa "choice" ĐỨNG ĐẦU TIÊN (để đo xác suất lựa chọn không bị lệch):
+{"choice": "P1", "reason": "<một câu ngắn>"}
+Nếu không ứng viên nào đúng nghĩa (hoặc câu hỏi ngoài phạm vi/phủ định), trả {"choice": "NONE", "reason": "..."}."""
+
+
+def _choice_probs(token_logprobs, valid_ids):
+    """Trích phân phối xác suất (từ top_logprobs của token giá trị `choice`) cho tập mã hợp lệ (P1..Pk, NONE)."""
+    if not token_logprobs:
+        return None
+    valid = {vid.upper(): vid for vid in valid_ids}
+    # Tìm vị trí ngay sau khóa "choice" (hoặc giá trị chuỗi đầu tiên khớp một mã hợp lệ)
+    seen_choice = False
+    for idx, item in enumerate(token_logprobs):
+        tok = item.get("token") or ""
+        if "choice" in tok.lower():
+            seen_choice = True
+            continue
+        if not seen_choice:
+            continue
+        cleaned = re.sub(r'[^A-Za-z0-9]', '', tok).upper()
+        if cleaned in valid:
+            # Trường hợp mã ứng viên là một token trọn vẹn (vd "P1", "P2", "NONE")
+            raw_scores = {}
+            for cand_tok, lp in item.get("top") or [(tok, item.get("logprob", 0.0))]:
+                key = re.sub(r'[^A-Za-z0-9]', '', cand_tok).upper()
+                if key in valid:
+                    raw_scores[valid[key]] = max(raw_scores.get(valid[key], -1e9), float(lp))
+            if raw_scores:
+                mx = max(raw_scores.values())
+                exps = {k: math.exp(v - mx) for k, v in raw_scores.items()}
+                total = sum(exps.values()) or 1.0
+                return {k: round(v / total, 4) for k, v in sorted(exps.items(), key=lambda kv: -kv[1])}
+        elif cleaned == "P" and idx + 1 < len(token_logprobs):
+            # Trường hợp tokenizer tách "P" và số "1", "2"...: đọc top_logprobs ở token số liền sau
+            nxt = token_logprobs[idx + 1]
+            raw_scores = {}
+            for cand_tok, lp in nxt.get("top") or [(nxt.get("token", ""), nxt.get("logprob", 0.0))]:
+                num = re.sub(r'[^0-9]', '', cand_tok)
+                key = f"P{num}" if num else ""
+                if key in valid:
+                    raw_scores[valid[key]] = max(raw_scores.get(valid[key], -1e9), float(lp))
+            if raw_scores:
+                mx = max(raw_scores.values())
+                exps = {k: math.exp(v - mx) for k, v in raw_scores.items()}
+                total = sum(exps.values()) or 1.0
+                return {k: round(v / total, 4) for k, v in sorted(exps.items(), key=lambda kv: -kv[1])}
+    return None
+
+
+def describe_candidate(candidate, ontology=None):
+    """Mô tả tiếng Việt ngắn, rõ chiều của một kế hoạch ứng viên (dict có chain/label/entity/has_edge)."""
+    if candidate.get("label"):
+        base = candidate["label"]
+    else:
+        chain = candidate.get("chain") or []
+        if ontology is not None:
+            by_step = {v["step"]: v["label"] for v in vocabulary(ontology)}
+            base = " → ".join(by_step.get(s, nl.step_label(s)) for s in chain) or "(tổng quan)"
+        else:
+            base = " → ".join(nl.step_label(s) for s in chain) or "(tổng quan)"
+    extras = []
+    if candidate.get("entity"):
+        extras.append(f'thực thể "{candidate["entity"]}"')
+    if candidate.get("has_edge") is True:
+        extras.append("có cạnh thật trên graph")
+    elif candidate.get("has_edge") is False:
+        extras.append("chưa thấy cạnh trên graph")
+    return f"{base} ({'; '.join(extras)})" if extras else base
+
+
+def choose_plan(question, candidates, client, ontology=None, top_logprobs=5):
+    """Hướng E: cho LLM chọn 1 mã ứng viên P1..Pk (đặt đầu JSON) và trả xếp hạng kèm xác suất logprobs & biên top1-top2.
+
+    candidates: list dict (ít nhất có "chain" hoặc "label").
+    Trả dict: {"choice_id", "chosen", "ranked": [(candidate, prob), ...], "margin", "reason", "used_logprobs"}.
+    """
+    if not candidates:
+        return {"choice_id": "NONE", "chosen": None, "ranked": [], "margin": 0.0, "reason": "không có ứng viên",
+                "used_logprobs": False}
+    indexed = [(f"P{i}", cand) for i, cand in enumerate(candidates, 1)]
+    valid_ids = [cid for cid, _ in indexed] + ["NONE"]
+    by_cid = {cid: cand for cid, cand in indexed}
+    menu = "\n".join(f"{cid}: {describe_candidate(cand, ontology)}" for cid, cand in indexed)
+    user = f"Danh sách ứng viên:\n{menu}\n\nCâu hỏi: {question.strip()}"
+    if hasattr(client, "complete_json_meta"):
+        data, token_logprobs = client.complete_json_meta(CHOICE_SYSTEM, user, top_logprobs=top_logprobs)
+    else:
+        data, token_logprobs = client.complete_json(CHOICE_SYSTEM, user), None
+    choice_id = str(data.get("choice") or "NONE").strip().upper()
+    if choice_id not in by_cid and choice_id != "NONE":
+        choice_id = "NONE"
+    probs = _choice_probs(token_logprobs, valid_ids)
+    used_logprobs = bool(probs)
+    if probs:
+        # Đảm bảo lựa chọn chính của JSON luôn có mặt và xếp theo xác suất giảm dần
+        ranked = [(by_cid[cid], probs.get(cid, 0.0)) for cid, _ in indexed]
+        ranked.sort(key=lambda pair: (-pair[1], 0 if pair[0] is by_cid.get(choice_id) else 1))
+        top1 = ranked[0][1]
+        top2 = ranked[1][1] if len(ranked) > 1 else probs.get("NONE", 0.0)
+        margin = round(max(0.0, top1 - top2), 4)
+    else:
+        ranked = [(cand, 1.0 if cid == choice_id else 0.0) for cid, cand in indexed]
+        ranked.sort(key=lambda pair: -pair[1])
+        margin = 1.0 if choice_id in by_cid else 0.0
+    return {
+        "choice_id": choice_id,
+        "chosen": by_cid.get(choice_id),
+        "ranked": ranked,
+        "margin": margin,
+        "reason": data.get("reason") or "",
+        "used_logprobs": used_logprobs,
+    }
 
 
 def example_renderer(ontology):
@@ -244,7 +444,9 @@ def example_renderer(ontology):
     return render
 
 
-def pick_parse(question, client, ontology, index=None, selector="semantic"):
+def pick_parse(question, client, ontology, index=None, selector="semantic", subschema="off"):
     """Kế hoạch do LLM chọn bước (xem docstring đầu file). Cùng vòng kiểm tra và thử lại với nl.llm_parse."""
-    return nl.llm_parse(question, client, ontology, index, system=SYSTEM, context=vocabulary_prompt(ontology, nl.filter_hints(index)),
-                        decode=decoder(ontology), parser="pick", render=example_renderer(ontology), selector=selector)
+    view, hints = nl.schema_view(question, index, ontology, subschema)  # mã bước đánh theo view: dựng, giải mã, ví dụ cùng view
+    return nl.llm_parse(question, client, ontology, index, system=SYSTEM, context=vocabulary_prompt(view, nl.filter_hints(index)),
+                        decode=decoder(view), parser="pick", render=example_renderer(view), selector=selector, view=view,
+                        hints=hints)

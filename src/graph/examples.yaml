@@ -1,0 +1,52 @@
+# Ví dụ few-shot bổ sung cho bộ chọn ViR² (src/graph/vir2.py nạp và kiểm lúc import; cùng nhóm với DEFAULT_BANK viết trong code).
+# Mọi tên là tên giả (B, công ty A, tổ chức C, tỉnh D). KHÔNG chép câu hỏi từ bộ benchmark nào (test_vir2 kiểm), và không viết câu
+# theo lỗi nhìn thấy trên tập test/fresh. Trường: id, question, chain, entity (mặc định B), entity_type (Person), answer_type
+# (Person), intent (relation), genders [[bước, giới tính]], filters, attribute, pattern, accented, explanation, requires_absent.
+
+# --- người - tổ chức - địa điểm ---
+- {id: mt_mem_fwd, question: 'B là thành viên của những tổ chức nào?', chain: [member_of], answer_type: Organization, pattern: single_forward, explanation: 'B là người (nguồn của member_of): đi xuôi tới tổ chức'}
+- {id: mt_mem_rev, question: 'Thành viên của tổ chức C gồm những ai?', entity: tổ chức C, entity_type: Organization, chain: [^member_of], pattern: single_reverse, explanation: 'C là đích của member_of: đi ngược tới thành viên'}
+- {id: mt_mem_rev_na, question: 'nhung ai gia nhap to chuc C', entity: C, entity_type: Organization, chain: [^member_of], pattern: single_reverse, accented: false, explanation: 'gõ không dấu: người gia nhập tổ chức C'}
+- {id: mt_born_fwd, question: 'B sinh ra ở đâu?', chain: [born_in], answer_type: Location, pattern: single_forward, explanation: 'nơi sinh của B: born_in đi xuôi tới địa điểm'}
+- {id: mt_born_rev, question: 'Những ai sinh ra tại tỉnh D?', entity: tỉnh D, entity_type: Location, chain: [^born_in], pattern: single_reverse, explanation: 'D là nơi sinh: đi ngược tới người'}
+- {id: mt_born_na, question: 'que quan cua B o dau', chain: [born_in], answer_type: Location, pattern: single_forward, accented: false, explanation: 'gõ không dấu: quê quán của B là born_in'}
+- {id: mt_live_fwd, question: 'B đang cư trú ở đâu?', chain: [lives_in], answer_type: Location, pattern: single_forward, explanation: 'nơi ở của B: lives_in (không phải born_in)'}
+- {id: mt_live_rev, question: 'Ai đang sinh sống tại tỉnh D?', entity: tỉnh D, entity_type: Location, chain: [^lives_in], pattern: single_reverse, explanation: 'D là nơi ở: đi ngược tới người'}
+- {id: mt_loc_fwd, question: 'Tổ chức C đặt trụ sở ở đâu?', entity: Tổ chức C, entity_type: Organization, chain: [located_in], answer_type: Location, pattern: single_forward, explanation: 'C đặt tại địa điểm: located_in đi xuôi'}
+- {id: mt_loc_rev, question: 'Những gì nằm trong tỉnh D?', entity: tỉnh D, entity_type: Location, chain: [^located_in], answer_type: Organization, pattern: single_reverse, explanation: 'D chứa chúng: đi ngược located_in'}
+- {id: mt_own_fwd, question: 'B làm chủ những công ty nào?', chain: [owns], answer_type: Organization, pattern: single_forward, explanation: 'B là chủ sở hữu (nguồn): đi xuôi'}
+- {id: mt_own_rev, question: 'Ai sở hữu công ty A?', entity: công ty A, entity_type: Organization, chain: [^owns], pattern: single_reverse, explanation: 'công ty A bị sở hữu (đích): đi ngược tới chủ'}
+- {id: mt_wrk_fwd_na, question: 'B cong tac o co quan nao', chain: [works_for], answer_type: Organization, pattern: single_forward, accented: false, explanation: 'gõ không dấu: nơi B công tác'}
+- {id: mt_wrk_rev, question: 'Nhân viên của công ty A là những ai?', entity: công ty A, entity_type: Organization, chain: [^works_for], pattern: single_reverse, explanation: 'công ty A là đích của works_for: đi ngược'}
+- {id: mt_sub_fwd, question: 'Công ty mẹ của công ty A là gì?', entity: công ty A, entity_type: Company, chain: [subsidiary_of], answer_type: Company, pattern: single_forward, explanation: 'A là công ty con (nguồn): đi xuôi tới công ty mẹ'}
+- {id: mt_sub_rev, question: 'Các đơn vị con trực thuộc Công ty A gồm những gì?', entity: Công ty A, entity_type: Company, chain: [^subsidiary_of], answer_type: Company, pattern: single_reverse, explanation: 'A là công ty mẹ (đích): đi ngược'}
+- {id: mt_part_fwd, question: 'Trường B thuộc hệ thống nào?', entity: Trường B, entity_type: School, chain: [part_of], answer_type: Company, pattern: single_forward, explanation: 'trường thuộc hệ thống: part_of đi xuôi'}
+- {id: mt_part_in, question: 'B đã dự những sự kiện nào?', chain: [participates_in], answer_type: Event, pattern: single_forward, explanation: 'sự kiện B tham gia'}
+- {id: mt_dev, question: 'Công ty A phát triển những dự án nào?', entity: Công ty A, entity_type: Company, chain: [develops], answer_type: Project, pattern: single_forward, explanation: 'A là chủ đầu tư (nguồn của develops)'}
+- {id: mt_org, question: 'Đơn vị nào tổ chức sự kiện C?', entity: C, entity_type: Event, chain: [^organizes], answer_type: Company, pattern: single_reverse, explanation: 'C là sự kiện (đích): đi ngược tới đơn vị tổ chức'}
+- {id: mt_hosts, question: 'Dự án C có những hoạt động nào?', entity: Dự án C, entity_type: Project, chain: [hosts], answer_type: Event, pattern: single_forward, explanation: 'sự kiện diễn ra trong dự án'}
+
+# --- nhiều bước: người -> tổ chức -> địa điểm, người -> người -> người ---
+- {id: mt_2hop_work_loc, question: 'Nơi B làm việc đặt ở tỉnh nào?', chain: [works_for, located_in], answer_type: Location, pattern: two_hop_chain, explanation: 'cơ quan của B rồi địa điểm của cơ quan đó'}
+- {id: mt_2hop_member_peer, question: 'Ai cùng là hội viên một tổ chức với B?', chain: [member_of, ^member_of], pattern: shared_neighbor, explanation: 'tổ chức của B rồi các thành viên khác'}
+- {id: mt_2hop_born_peer, question: 'Những ai cùng quê với B?', chain: [born_in, ^born_in], pattern: shared_neighbor, explanation: 'quê của B rồi những người cùng sinh ở đó'}
+- {id: mt_2hop_spouse_born, question: 'Vợ của B sinh ra ở đâu?', chain: [spouse_of, born_in], answer_type: Location, genders: [[1, nữ]], pattern: two_hop_chain, explanation: 'vợ của B rồi nơi sinh của người đó'}
+- {id: mt_2hop_mentor, question: 'Học trò của học trò B là ai?', chain: [mentor_of, mentor_of], pattern: two_hop_chain, explanation: 'học trò của B rồi học trò của họ'}
+- {id: mt_2hop_child_spouse, question: 'Con dâu của B là ai?', chain: [parent_of, spouse_of], genders: [[1, nam], [2, nữ]], pattern: two_hop_chain, explanation: 'con trai của B rồi vợ của người đó'}
+- {id: mt_3hop_loc, question: 'Con của B làm ở cơ quan đặt tại đâu?', chain: [parent_of, works_for, located_in], answer_type: Location, pattern: three_hop_chain, explanation: 'con của B, cơ quan của họ, địa điểm cơ quan'}
+
+# --- người - người: cách nói và cụm không dấu dễ hiểu sai ---
+- {id: id_baxa, question: 'ba xa cua B ten gi', chain: [spouse_of], genders: [[1, nữ]], pattern: gender_filter, accented: false, explanation: 'ba xa = bà xã = vợ, không phải ba (cha)'}
+- {id: id_ongxa, question: 'ong xa nha B la ai vay', chain: [spouse_of], genders: [[1, nam]], pattern: gender_filter, accented: false, explanation: 'ong xa = ông xã = chồng, không phải ông'}
+- {id: id_ansu, question: 'vi an su tung kem cap B ten gi', chain: [^mentor_of], pattern: single_reverse, accented: false, explanation: 'an su = ân sư = thầy: đi ngược mentor_of'}
+- {id: id_congsu, question: 'cong su cua B gom nhung ai', chain: [collaborates_with], pattern: single_symmetric, accented: false, explanation: 'cong su = cộng sự = người cùng làm'}
+- {id: id_thaythe, question: 'ai la nguoi thay the B', chain: [^successor_of], pattern: single_reverse, accented: false, explanation: 'thay the = thay thế (kế nhiệm), không phải thầy'}
+- {id: id_thayday, question: 'B tung duoc thay nao day', chain: [^mentor_of], pattern: single_reverse, accented: false, explanation: 'thay ... day = thầy dạy: đi ngược mentor_of'}
+- {id: ng_unmarried, question: 'Bạn đời chưa cưới của B là ai?', chain: [partner_of], pattern: single_symmetric, explanation: '"chưa cưới" phủ định hôn nhân: partner_of, không phải spouse_of'}
+- {id: ng_not_spouse, question: 'B đang yêu ai mà chưa kết hôn?', chain: [partner_of], pattern: single_symmetric, explanation: 'người yêu chưa kết hôn: partner_of'}
+- {id: nm_dir_under, question: 'Những ai nằm dưới sự quản lý của B?', chain: [superior_of], pattern: single_forward, explanation: '"sự quản lý của B": B là người quản, đi xuôi tới cấp dưới'}
+
+# --- ngoài phạm vi: có thực thể nhưng hỏi điều graph không ghi ---
+- {id: oos_opinion, question: 'B hay là C giỏi hơn?', intent: out_of_scope, entity: '', entity_type: null, answer_type: null, pattern: out_of_scope, explanation: 'so sánh, đánh giá: graph không có'}
+- {id: oos_price, question: 'Vé xem B diễn giá bao nhiêu?', intent: out_of_scope, entity: '', entity_type: null, answer_type: null, pattern: out_of_scope, explanation: 'giá vé không phải quan hệ hay thuộc tính trong graph'}
+- {id: oos_negation, question: 'Ai chưa từng hợp tác với B?', intent: out_of_scope, entity: '', entity_type: null, answer_type: null, pattern: out_of_scope, explanation: 'phủ định "chưa từng": graph chỉ ghi quan hệ đang có'}

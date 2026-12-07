@@ -804,3 +804,38 @@ class EngineFilterTest(Mockb):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class EmptyResultContextTest(unittest.TestCase):
+    """Chuỗi không có kết quả: engine kèm các quan hệ đang có quanh node xuất phát (để vẽ), không tính là đáp án."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.ontology = load_ontology(Path(__file__).resolve().parents[3] / "ontology")
+
+    def run_plan(self, neighbours):
+        plan = nl.Plan(intent="relation", entity="A", chain=["spouse_of"], parser="rules")
+
+        class Store:
+            def read(self, cypher, params=None):
+                if "hidden" in cypher:
+                    return [{"hidden": 0}]
+                if "spouse_of" in cypher:
+                    return []
+                if "RETURN n" in cypher:
+                    return []
+                return neighbours
+
+        out = {"plan": plan.as_dict(), "start": {"node_type": "Person", "node_id": "a", "name": "A"}, "notes": []}
+        engine._run_plan(out, plan, Store(), self.ontology, "a", 50, 3)
+        return out["result"]
+
+    def test_empty_chain_result_carries_the_neighbourhood(self):
+        neighbour = {"node_id": "o", "name": "Công ty O", "node_type": "Organization", "relation": "works_for",
+                     "outgoing": True, "confidence": 0.9, "paths": []}
+        result = self.run_plan([neighbour])
+        self.assertEqual(result["rows"], [])
+        self.assertEqual([r["name"] for r in result["context"]["rows"]], ["Công ty O"])
+
+    def test_no_context_when_the_node_has_no_relation(self):
+        self.assertNotIn("context", self.run_plan([]))

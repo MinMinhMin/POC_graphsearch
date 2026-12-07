@@ -1,0 +1,1998 @@
+# [graph-query] Tập dev tự do (Bước 0), sinh bằng eval/graph/bench/dev_free/make_dev_free.py.
+# Tách hoàn toàn khỏi tập giữ kín eval/graph/bench/multitype/questions.yaml; dùng để chỉnh ngưỡng B/D/E.
+- id: D001-1
+  dataset: data
+  group: D001
+  split: dev
+  category: empty
+  kind: empty
+  variant: dau
+  question: Đặng Hữu Trang hiện công tác tại đơn vị nào?
+  hops: 1
+  direction: forward
+  start:
+  - 2de6c6de-8b97-4f35-84f3-a0469dedf083~p1
+  start_names: &id001
+  - Đặng Hữu Trang
+  chain:
+  - works_for
+  expected: &id002 []
+  expected_names: &id003 []
+  review: dev-free-verified
+- id: D001-2
+  dataset: data
+  group: D001
+  split: dev
+  category: empty
+  kind: empty
+  variant: khong_dau
+  question: dang huu trang hien cong tac tai don vi nao?
+  hops: 1
+  direction: forward
+  start:
+  - 2de6c6de-8b97-4f35-84f3-a0469dedf083~p1
+  start_names: *id001
+  chain:
+  - works_for
+  expected: *id002
+  expected_names: *id003
+  review: dev-free-verified
+- id: D002-1
+  dataset: data
+  group: D002
+  split: dev
+  category: empty
+  kind: empty
+  variant: dau
+  question: Đơn vị mà Trung Tín đang đầu quân là gì?
+  hops: 1
+  direction: forward
+  start:
+  - 53011dd7-e60b-4fab-a2e9-677035bc0d55~p2
+  start_names: &id004
+  - Trung Tín
+  chain:
+  - works_for
+  expected: &id005 []
+  expected_names: &id006 []
+  review: dev-free-verified
+- id: D002-2
+  dataset: data
+  group: D002
+  split: dev
+  category: empty
+  kind: empty
+  variant: khong_dau
+  question: don vi ma trung tin dang dau quan la gi?
+  hops: 1
+  direction: forward
+  start:
+  - 53011dd7-e60b-4fab-a2e9-677035bc0d55~p2
+  start_names: *id004
+  chain:
+  - works_for
+  expected: *id005
+  expected_names: *id006
+  review: dev-free-verified
+- id: D003-1
+  dataset: data
+  group: D003
+  split: dev
+  category: empty
+  kind: empty
+  variant: dau
+  question: Lê Khánh Hải là chủ sở hữu của tổ chức nào?
+  hops: 1
+  direction: forward
+  start:
+  - 460c02e9-819c-4678-b559-6e50f1508bfa~p1
+  start_names: &id007
+  - Lê Khánh Hải
+  chain:
+  - owns
+  expected: &id008 []
+  expected_names: &id009 []
+  review: dev-free-verified
+- id: D003-2
+  dataset: data
+  group: D003
+  split: dev
+  category: empty
+  kind: empty
+  variant: khong_dau
+  question: le khanh hai la chu so huu cua to chuc nao?
+  hops: 1
+  direction: forward
+  start:
+  - 460c02e9-819c-4678-b559-6e50f1508bfa~p1
+  start_names: *id007
+  chain:
+  - owns
+  expected: *id008
+  expected_names: *id009
+  review: dev-free-verified
+- id: D004-1
+  dataset: data
+  group: D004
+  split: dev
+  category: empty
+  kind: empty
+  variant: dau
+  question: Phạm Đức Ban gia nhập hội nhóm hay tổ chức nào?
+  hops: 1
+  direction: forward
+  start:
+  - 9e1b3275-2d1f-468f-975a-714adc3f7c7d~p1
+  start_names: &id010
+  - Phạm Đức Ban
+  chain:
+  - member_of
+  expected: &id011 []
+  expected_names: &id012 []
+  review: dev-free-verified
+- id: D004-2
+  dataset: data
+  group: D004
+  split: dev
+  category: empty
+  kind: empty
+  variant: khong_dau
+  question: pham duc ban gia nhap hoi nhom hay to chuc nao?
+  hops: 1
+  direction: forward
+  start:
+  - 9e1b3275-2d1f-468f-975a-714adc3f7c7d~p1
+  start_names: *id010
+  chain:
+  - member_of
+  expected: *id011
+  expected_names: *id012
+  review: dev-free-verified
+- id: D005-1
+  dataset: data
+  group: D005
+  split: dev
+  category: empty
+  kind: empty
+  variant: dau
+  question: Hiện giờ Nguyễn Văn Tín định cư ở tỉnh thành nào?
+  hops: 1
+  direction: forward
+  start:
+  - 43506d79-6637-4387-a711-3c7ae3e7c255~p1
+  start_names: &id013
+  - Nguyễn Văn Tín
+  chain:
+  - lives_in
+  expected: &id014 []
+  expected_names: &id015 []
+  review: dev-free-verified
+- id: D005-2
+  dataset: data
+  group: D005
+  split: dev
+  category: empty
+  kind: empty
+  variant: khong_dau
+  question: hien gio nguyen van tin dinh cu o tinh thanh nao?
+  hops: 1
+  direction: forward
+  start:
+  - 43506d79-6637-4387-a711-3c7ae3e7c255~p1
+  start_names: *id013
+  chain:
+  - lives_in
+  expected: *id014
+  expected_names: *id015
+  review: dev-free-verified
+- id: D006-1
+  dataset: data
+  group: D006
+  split: dev
+  category: empty
+  kind: empty
+  variant: dau
+  question: Ai đang làm việc dưới quyền chỉ đạo của Lê Sỹ Mạnh?
+  hops: 1
+  direction: forward
+  start:
+  - 6959742d-c1e4-4b6b-9aad-9e6c472b1670~p1
+  start_names: &id016
+  - Lê Sỹ Mạnh
+  chain:
+  - superior_of
+  expected: &id017 []
+  expected_names: &id018 []
+  review: dev-free-verified
+- id: D006-2
+  dataset: data
+  group: D006
+  split: dev
+  category: empty
+  kind: empty
+  variant: khong_dau
+  question: ai dang lam viec duoi quyen chi dao cua le sy manh?
+  hops: 1
+  direction: forward
+  start:
+  - 6959742d-c1e4-4b6b-9aad-9e6c472b1670~p1
+  start_names: *id016
+  chain:
+  - superior_of
+  expected: *id017
+  expected_names: *id018
+  review: dev-free-verified
+- id: D007-1
+  dataset: data
+  group: D007
+  split: dev
+  category: empty
+  kind: empty
+  variant: dau
+  question: Những học trò nào từng được Hạt Đường Huệ Viễn dìu dắt?
+  hops: 1
+  direction: forward
+  start:
+  - 5cc0cee2-c03a-4759-97a0-b35e8b8eea72~p6
+  start_names: &id019
+  - Hạt Đường Huệ Viễn
+  chain:
+  - mentor_of
+  expected: &id020 []
+  expected_names: &id021 []
+  review: dev-free-verified
+- id: D007-2
+  dataset: data
+  group: D007
+  split: dev
+  category: empty
+  kind: empty
+  variant: khong_dau
+  question: nhung hoc tro nao tung duoc hat duong hue vien diu dat?
+  hops: 1
+  direction: forward
+  start:
+  - 5cc0cee2-c03a-4759-97a0-b35e8b8eea72~p6
+  start_names: *id019
+  chain:
+  - mentor_of
+  expected: *id020
+  expected_names: *id021
+  review: dev-free-verified
+- id: D008-1
+  dataset: data
+  group: D008
+  split: dev
+  category: empty
+  kind: empty
+  variant: dau
+  question: Những ai từng cộng tác cùng Cao Cử?
+  hops: 1
+  direction: forward
+  start:
+  - be625fa2-3cb3-42c6-a228-6f266421e79c~p1
+  start_names: &id022
+  - Cao Cử
+  chain:
+  - collaborates_with
+  expected: &id023 []
+  expected_names: &id024 []
+  review: dev-free-verified
+- id: D008-2
+  dataset: data
+  group: D008
+  split: dev
+  category: empty
+  kind: empty
+  variant: khong_dau
+  question: nhung ai tung cong tac cung cao cu?
+  hops: 1
+  direction: forward
+  start:
+  - be625fa2-3cb3-42c6-a228-6f266421e79c~p1
+  start_names: *id022
+  chain:
+  - collaborates_with
+  expected: *id023
+  expected_names: *id024
+  review: dev-free-verified
+- id: D009-1
+  dataset: data
+  group: D009
+  split: dev
+  category: empty
+  kind: empty
+  variant: dau
+  question: Ai là người làm chung cơ quan với Cẩm Vân?
+  hops: 2
+  direction: mixed
+  start:
+  - 3f5da709-60b4-4ba0-a400-5247c21d0a2d~p1
+  start_names: &id025
+  - Cẩm Vân
+  chain:
+  - works_for
+  - ^works_for
+  expected: &id026 []
+  expected_names: &id027 []
+  review: dev-free-verified
+- id: D009-2
+  dataset: data
+  group: D009
+  split: dev
+  category: empty
+  kind: empty
+  variant: khong_dau
+  question: ai la nguoi lam chung co quan voi cam van?
+  hops: 2
+  direction: mixed
+  start:
+  - 3f5da709-60b4-4ba0-a400-5247c21d0a2d~p1
+  start_names: *id025
+  chain:
+  - works_for
+  - ^works_for
+  expected: *id026
+  expected_names: *id027
+  review: dev-free-verified
+- id: D010-1
+  dataset: data
+  group: D010
+  split: dev
+  category: empty
+  kind: empty
+  variant: dau
+  question: Ai đang đứng tên sở hữu Trường Trung cấp Bách khoa Yên Bái?
+  hops: 1
+  direction: reverse
+  start:
+  - 982daa74-8e40-4a3e-a0c3-6a58e013c90e~o1
+  start_names: &id028
+  - Trường Trung cấp Bách khoa Yên Bái
+  chain:
+  - ^owns
+  expected: &id029 []
+  expected_names: &id030 []
+  review: dev-free-verified
+- id: D010-2
+  dataset: data
+  group: D010
+  split: dev
+  category: empty
+  kind: empty
+  variant: khong_dau
+  question: ai dang dung ten so huu truong trung cap bach khoa yen bai?
+  hops: 1
+  direction: reverse
+  start:
+  - 982daa74-8e40-4a3e-a0c3-6a58e013c90e~o1
+  start_names: *id028
+  chain:
+  - ^owns
+  expected: *id029
+  expected_names: *id030
+  review: dev-free-verified
+- id: D011-1
+  dataset: data
+  group: D011
+  split: dev
+  category: direction_pair
+  kind: answer
+  variant: dau
+  question: Ai hoạt động dưới quyền điều hành của Trần Đại Quang?
+  hops: 1
+  direction: forward
+  start:
+  - 01589f67-3c6c-46b8-bc59-82233ff99df5~p2
+  start_names: &id031
+  - Trần Đại Quang
+  chain:
+  - superior_of
+  expected: &id032
+  - 3539383c-7070-4573-8f77-40d4de105f2f~p1
+  - 5f4cecc2-34a7-4da7-b091-ae18570ccb05~p1
+  expected_names: &id033
+  - Đặng Hồng Đức
+  - Hà Kim Ngọc
+  review: dev-free-verified
+- id: D011-2
+  dataset: data
+  group: D011
+  split: dev
+  category: direction_pair
+  kind: answer
+  variant: khong_dau
+  question: ai hoat dong duoi quyen dieu hanh cua tran dai quang?
+  hops: 1
+  direction: forward
+  start:
+  - 01589f67-3c6c-46b8-bc59-82233ff99df5~p2
+  start_names: *id031
+  chain:
+  - superior_of
+  expected: *id032
+  expected_names: *id033
+  review: dev-free-verified
+- id: D012-1
+  dataset: data
+  group: D012
+  split: dev
+  category: direction_pair
+  kind: answer
+  variant: dau
+  question: Nguyễn Cao Kỳ hoạt động dưới quyền điều hành của ai?
+  hops: 1
+  direction: reverse
+  start:
+  - 3f006442-9693-4d26-98e1-63df3d8cf554~p1
+  start_names: &id034
+  - Nguyễn Cao Kỳ
+  chain:
+  - ^superior_of
+  expected: &id035
+  - 59ec52e2-dc37-41f5-8424-a9618d51a957~p2
+  expected_names: &id036
+  - Nguyễn Văn Thiệu
+  review: dev-free-verified
+- id: D012-2
+  dataset: data
+  group: D012
+  split: dev
+  category: direction_pair
+  kind: answer
+  variant: khong_dau
+  question: nguyen cao ky hoat dong duoi quyen dieu hanh cua ai?
+  hops: 1
+  direction: reverse
+  start:
+  - 3f006442-9693-4d26-98e1-63df3d8cf554~p1
+  start_names: *id034
+  chain:
+  - ^superior_of
+  expected: *id035
+  expected_names: *id036
+  review: dev-free-verified
+- id: D013-1
+  dataset: data
+  group: D013
+  split: dev
+  category: direction_pair
+  kind: answer
+  variant: dau
+  question: Những thuộc cấp của Minh Mạng là ai?
+  hops: 1
+  direction: forward
+  start:
+  - 0d3bd857-9dfa-4ade-93b1-90f4bec91533~p4
+  start_names: &id037
+  - Minh Mạng
+  chain:
+  - superior_of
+  expected: &id038
+  - 5b740bc8-9d83-4cce-ba21-01b2a79d9d75~p1
+  - 964cfeb1-87dd-4f40-a6c9-838db6f776d7~p1
+  expected_names: &id039
+  - Lê Văn Duyệt
+  - Nguyễn Văn Xuân
+  review: dev-free-verified
+- id: D013-2
+  dataset: data
+  group: D013
+  split: dev
+  category: direction_pair
+  kind: answer
+  variant: khong_dau
+  question: nhung thuoc cap cua minh mang la ai?
+  hops: 1
+  direction: forward
+  start:
+  - 0d3bd857-9dfa-4ade-93b1-90f4bec91533~p4
+  start_names: *id037
+  chain:
+  - superior_of
+  expected: *id038
+  expected_names: *id039
+  review: dev-free-verified
+- id: D014-1
+  dataset: data
+  group: D014
+  split: dev
+  category: direction_pair
+  kind: answer
+  variant: dau
+  question: Ai đứng đầu trực tiếp quản lý Thân Thiệu Thái?
+  hops: 1
+  direction: reverse
+  start:
+  - 078f9e98-65d3-4f77-9b26-db572bfc93ab~p1
+  start_names: &id040
+  - Thân Thiệu Thái
+  chain:
+  - ^superior_of
+  expected: &id041
+  - 0506d8ea-1387-46c5-a328-3a312b8e915a~p4
+  expected_names: &id042
+  - Lý Thái Tông
+  review: dev-free-verified
+- id: D014-2
+  dataset: data
+  group: D014
+  split: dev
+  category: direction_pair
+  kind: answer
+  variant: khong_dau
+  question: ai dung dau truc tiep quan ly than thieu thai?
+  hops: 1
+  direction: reverse
+  start:
+  - 078f9e98-65d3-4f77-9b26-db572bfc93ab~p1
+  start_names: *id040
+  chain:
+  - ^superior_of
+  expected: *id041
+  expected_names: *id042
+  review: dev-free-verified
+- id: D015-1
+  dataset: data
+  group: D015
+  split: dev
+  category: direction_pair
+  kind: answer
+  variant: dau
+  question: Viên Ngộ Khắc Cần từng truyền nghề cho những ai?
+  hops: 1
+  direction: forward
+  start:
+  - 5cc0cee2-c03a-4759-97a0-b35e8b8eea72~p2
+  start_names: &id043
+  - Viên Ngộ Khắc Cần
+  chain:
+  - mentor_of
+  expected: &id044
+  - 5cc0cee2-c03a-4759-97a0-b35e8b8eea72~p4
+  - 5cc0cee2-c03a-4759-97a0-b35e8b8eea72~p5
+  - 5cc0cee2-c03a-4759-97a0-b35e8b8eea72~p6
+  expected_names: &id045
+  - Hổ Khâu Thiệu Long
+  - Đại Huệ Tông Cảo
+  - Hạt Đường Huệ Viễn
+  review: dev-free-verified
+- id: D015-2
+  dataset: data
+  group: D015
+  split: dev
+  category: direction_pair
+  kind: answer
+  variant: khong_dau
+  question: vien ngo khac can tung truyen nghe cho nhung ai?
+  hops: 1
+  direction: forward
+  start:
+  - 5cc0cee2-c03a-4759-97a0-b35e8b8eea72~p2
+  start_names: *id043
+  chain:
+  - mentor_of
+  expected: *id044
+  expected_names: *id045
+  review: dev-free-verified
+- id: D016-1
+  dataset: data
+  group: D016
+  split: dev
+  category: direction_pair
+  kind: answer
+  variant: dau
+  question: Ai đã truyền nghề cho Bảy Nhỏ?
+  hops: 1
+  direction: reverse
+  start:
+  - 031010a8-040c-497b-89af-76692fdc109a~p1
+  start_names: &id046
+  - Bảy Nhỏ
+  chain:
+  - ^mentor_of
+  expected: &id047
+  - 031010a8-040c-497b-89af-76692fdc109a~p3
+  expected_names: &id048
+  - Nguyễn Quang Đại
+  review: dev-free-verified
+- id: D016-2
+  dataset: data
+  group: D016
+  split: dev
+  category: direction_pair
+  kind: answer
+  variant: khong_dau
+  question: ai da truyen nghe cho bay nho?
+  hops: 1
+  direction: reverse
+  start:
+  - 031010a8-040c-497b-89af-76692fdc109a~p1
+  start_names: *id046
+  chain:
+  - ^mentor_of
+  expected: *id047
+  expected_names: *id048
+  review: dev-free-verified
+- id: D017-1
+  dataset: data
+  group: D017
+  split: dev
+  category: direction_pair
+  kind: answer
+  variant: dau
+  question: Trịnh Văn Ngân lên nắm vị trí thay cho người tiền nhiệm nào?
+  hops: 1
+  direction: forward
+  start:
+  - 8c646559-3742-4432-8c00-f39381f18593~p1
+  start_names: &id049
+  - Trịnh Văn Ngân
+  chain:
+  - successor_of
+  expected: &id050
+  - 05c2b0bc-0dc0-4665-af42-7535b86ab738~p1
+  expected_names: &id051
+  - Phạm Nhật Vượng
+  review: dev-free-verified
+- id: D017-2
+  dataset: data
+  group: D017
+  split: dev
+  category: direction_pair
+  kind: answer
+  variant: khong_dau
+  question: trinh van ngan len nam vi tri thay cho nguoi tien nhiem nao?
+  hops: 1
+  direction: forward
+  start:
+  - 8c646559-3742-4432-8c00-f39381f18593~p1
+  start_names: *id049
+  chain:
+  - successor_of
+  expected: *id050
+  expected_names: *id051
+  review: dev-free-verified
+- id: D018-1
+  dataset: data
+  group: D018
+  split: dev
+  category: direction_pair
+  kind: answer
+  variant: dau
+  question: Ai lên nắm vị trí kế tiếp sau Vũ Mạnh Rinh?
+  hops: 1
+  direction: reverse
+  start:
+  - fcb493f0-4d9d-4012-bd17-c8165da1c511~p2
+  start_names: &id052
+  - Vũ Mạnh Rinh
+  chain:
+  - ^successor_of
+  expected: &id053
+  - fcb493f0-4d9d-4012-bd17-c8165da1c511~p1
+  expected_names: &id054
+  - Phạm Văn Thọ
+  review: dev-free-verified
+- id: D018-2
+  dataset: data
+  group: D018
+  split: dev
+  category: direction_pair
+  kind: answer
+  variant: khong_dau
+  question: ai len nam vi tri ke tiep sau vu manh rinh?
+  hops: 1
+  direction: reverse
+  start:
+  - fcb493f0-4d9d-4012-bd17-c8165da1c511~p2
+  start_names: *id052
+  chain:
+  - ^successor_of
+  expected: *id053
+  expected_names: *id054
+  review: dev-free-verified
+- id: D019-1
+  dataset: data
+  group: D019
+  split: dev
+  category: direction_pair
+  kind: answer
+  variant: dau
+  question: Diễn viên Huyền Tôn Nữ Nhật Hạ từng hóa thân thành nhân vật nào?
+  hops: 1
+  direction: forward
+  start:
+  - a5885917-31aa-4d17-86ee-313b6e0cd790~p1
+  start_names: &id055
+  - Huyền Tôn Nữ Nhật Hạ
+  chain:
+  - portrays
+  expected: &id056
+  - a5885917-31aa-4d17-86ee-313b6e0cd790~p4
+  expected_names: &id057
+  - Ma Yeye
+  review: dev-free-verified
+- id: D019-2
+  dataset: data
+  group: D019
+  split: dev
+  category: direction_pair
+  kind: answer
+  variant: khong_dau
+  question: dien vien huyen ton nu nhat ha tung hoa than thanh nhan vat nao?
+  hops: 1
+  direction: forward
+  start:
+  - a5885917-31aa-4d17-86ee-313b6e0cd790~p1
+  start_names: *id055
+  chain:
+  - portrays
+  expected: *id056
+  expected_names: *id057
+  review: dev-free-verified
+- id: D020-1
+  dataset: data
+  group: D020
+  split: dev
+  category: direction_pair
+  kind: answer
+  variant: dau
+  question: Những diễn viên nào từng hóa thân thành nhân vật Bàng Quý Phi?
+  hops: 1
+  direction: reverse
+  start:
+  - 0330d0fa-ccac-4f23-8e2e-5d5e5c667ba4~p3
+  start_names: &id058
+  - Bàng Quý Phi
+  chain:
+  - ^portrays
+  expected: &id059
+  - 0330d0fa-ccac-4f23-8e2e-5d5e5c667ba4~p1
+  expected_names: &id060
+  - Lê Thị Phỉ
+  review: dev-free-verified
+- id: D020-2
+  dataset: data
+  group: D020
+  split: dev
+  category: direction_pair
+  kind: answer
+  variant: khong_dau
+  question: nhung dien vien nao tung hoa than thanh nhan vat bang quy phi?
+  hops: 1
+  direction: reverse
+  start:
+  - 0330d0fa-ccac-4f23-8e2e-5d5e5c667ba4~p3
+  start_names: *id058
+  chain:
+  - ^portrays
+  expected: *id059
+  expected_names: *id060
+  review: dev-free-verified
+- id: D021-1
+  dataset: data
+  group: D021
+  split: dev
+  category: direction_pair
+  kind: answer
+  variant: dau
+  question: Nghệ sĩ Kal Mann từng trình bày sáng tác của tác giả nào?
+  hops: 1
+  direction: forward
+  start:
+  - daf9f402-0b9f-4137-9232-c6849155aba0~p2
+  start_names: &id061
+  - Kal Mann
+  chain:
+  - performs_work_of
+  expected: &id062
+  - daf9f402-0b9f-4137-9232-c6849155aba0~p1
+  expected_names: &id063
+  - Limbo
+  review: dev-free-verified
+- id: D021-2
+  dataset: data
+  group: D021
+  split: dev
+  category: direction_pair
+  kind: answer
+  variant: khong_dau
+  question: nghe si kal mann tung trinh bay sang tac cua tac gia nao?
+  hops: 1
+  direction: forward
+  start:
+  - daf9f402-0b9f-4137-9232-c6849155aba0~p2
+  start_names: *id061
+  chain:
+  - performs_work_of
+  expected: *id062
+  expected_names: *id063
+  review: dev-free-verified
+- id: D022-1
+  dataset: data
+  group: D022
+  split: dev
+  category: direction_pair
+  kind: answer
+  variant: dau
+  question: Những nghệ sĩ nào từng trình bày sáng tác của Gióng?
+  hops: 1
+  direction: reverse
+  start:
+  - ef5b5b7a-bb15-4fe0-9608-8f7e0ffd9016~p2
+  start_names: &id064
+  - Gióng
+  chain:
+  - ^performs_work_of
+  expected: &id065
+  - ef5b5b7a-bb15-4fe0-9608-8f7e0ffd9016~p1
+  expected_names: &id066
+  - Ngô Mạnh Lân
+  review: dev-free-verified
+- id: D022-2
+  dataset: data
+  group: D022
+  split: dev
+  category: direction_pair
+  kind: answer
+  variant: khong_dau
+  question: nhung nghe si nao tung trinh bay sang tac cua giong?
+  hops: 1
+  direction: reverse
+  start:
+  - ef5b5b7a-bb15-4fe0-9608-8f7e0ffd9016~p2
+  start_names: *id064
+  chain:
+  - ^performs_work_of
+  expected: *id065
+  expected_names: *id066
+  review: dev-free-verified
+- id: D023-1
+  dataset: data
+  group: D023
+  split: dev
+  category: coworker
+  kind: answer
+  variant: dau
+  question: Ai là đồng nghiệp làm chung đơn vị với Trần Năng?
+  hops: 2
+  direction: mixed
+  start:
+  - cae65177-aa9d-4f62-93e4-1881032ff053~p1
+  start_names: &id067
+  - Trần Năng
+  chain:
+  - works_for
+  - ^works_for
+  expected: &id068
+  - cae65177-aa9d-4f62-93e4-1881032ff053~p2
+  expected_names: &id069
+  - Trần Đăng Quỳnh
+  review: dev-free-verified
+- id: D023-2
+  dataset: data
+  group: D023
+  split: dev
+  category: coworker
+  kind: answer
+  variant: khong_dau
+  question: ai la dong nghiep lam chung don vi voi tran nang?
+  hops: 2
+  direction: mixed
+  start:
+  - cae65177-aa9d-4f62-93e4-1881032ff053~p1
+  start_names: *id067
+  chain:
+  - works_for
+  - ^works_for
+  expected: *id068
+  expected_names: *id069
+  review: dev-free-verified
+- id: D024-1
+  dataset: data
+  group: D024
+  split: dev
+  category: coworker
+  kind: answer
+  variant: dau
+  question: Những đồng nghiệp của Nguyễn Hoàng Nhật Nam gồm những ai?
+  hops: 2
+  direction: mixed
+  start:
+  - d7b7bfd8-176b-4e10-b6ba-bf1eb383e748~p1
+  start_names: &id070
+  - Nguyễn Hoàng Nhật Nam
+  chain:
+  - works_for
+  - ^works_for
+  expected: &id071
+  - 4002a705-46c4-4632-9014-ea26506692b1~p1
+  expected_names: &id072
+  - Hoàng Nhật Nam
+  review: dev-free-verified
+- id: D024-2
+  dataset: data
+  group: D024
+  split: dev
+  category: coworker
+  kind: answer
+  variant: khong_dau
+  question: nhung dong nghiep cua nguyen hoang nhat nam gom nhung ai?
+  hops: 2
+  direction: mixed
+  start:
+  - d7b7bfd8-176b-4e10-b6ba-bf1eb383e748~p1
+  start_names: *id070
+  chain:
+  - works_for
+  - ^works_for
+  expected: *id071
+  expected_names: *id072
+  review: dev-free-verified
+- id: D025-1
+  dataset: data
+  group: D025
+  split: dev
+  category: coworker
+  kind: answer
+  variant: dau
+  question: Đồng nghiệp cùng chỗ làm của Quách Văn Kế là ai?
+  hops: 2
+  direction: mixed
+  start:
+  - 7ab6fa37-aaaa-4d50-83b2-d311de5815f1~p1
+  start_names: &id073
+  - Quách Văn Kế
+  chain:
+  - works_for
+  - ^works_for
+  expected: &id074
+  - 7ab6fa37-aaaa-4d50-83b2-d311de5815f1~p2
+  expected_names: &id075
+  - Quách Văn Quế
+  review: dev-free-verified
+- id: D025-2
+  dataset: data
+  group: D025
+  split: dev
+  category: coworker
+  kind: answer
+  variant: khong_dau
+  question: dong nghiep cung cho lam cua quach van ke la ai?
+  hops: 2
+  direction: mixed
+  start:
+  - 7ab6fa37-aaaa-4d50-83b2-d311de5815f1~p1
+  start_names: *id073
+  chain:
+  - works_for
+  - ^works_for
+  expected: *id074
+  expected_names: *id075
+  review: dev-free-verified
+- id: D026-1
+  dataset: data
+  group: D026
+  split: dev
+  category: coworker
+  kind: answer
+  variant: dau
+  question: Ai đang làm đồng nghiệp với Giáng Sol?
+  hops: 2
+  direction: mixed
+  start:
+  - d364eb21-8df4-48da-b1b2-269ebfb6f737~p1
+  start_names: &id076
+  - Giáng Sol
+  chain:
+  - works_for
+  - ^works_for
+  expected: &id077
+  - d364eb21-8df4-48da-b1b2-269ebfb6f737~p4
+  expected_names: &id078
+  - Son
+  review: dev-free-verified
+- id: D026-2
+  dataset: data
+  group: D026
+  split: dev
+  category: coworker
+  kind: answer
+  variant: khong_dau
+  question: ai dang lam dong nghiep voi giang sol?
+  hops: 2
+  direction: mixed
+  start:
+  - d364eb21-8df4-48da-b1b2-269ebfb6f737~p1
+  start_names: *id076
+  chain:
+  - works_for
+  - ^works_for
+  expected: *id077
+  expected_names: *id078
+  review: dev-free-verified
+- id: D027-1
+  dataset: data
+  group: D027
+  split: dev
+  category: coworker
+  kind: answer
+  variant: dau
+  question: Những đồng nghiệp từng phối hợp với Châu Kỳ là ai?
+  hops: 1
+  direction: forward
+  start:
+  - 80182130-b645-4c42-a080-0aa7020719ae~p1
+  start_names: &id079
+  - Châu Kỳ
+  chain:
+  - collaborates_with
+  expected: &id080
+  - 422f5d64-af2f-43c3-b33a-68605dff9850~p1
+  expected_names: &id081
+  - Mộc Lan
+  review: dev-free-verified
+- id: D027-2
+  dataset: data
+  group: D027
+  split: dev
+  category: coworker
+  kind: answer
+  variant: khong_dau
+  question: nhung dong nghiep tung phoi hop voi chau ky la ai?
+  hops: 1
+  direction: forward
+  start:
+  - 80182130-b645-4c42-a080-0aa7020719ae~p1
+  start_names: *id079
+  chain:
+  - collaborates_with
+  expected: *id080
+  expected_names: *id081
+  review: dev-free-verified
+- id: D028-1
+  dataset: data
+  group: D028
+  split: dev
+  category: coworker
+  kind: answer
+  variant: dau
+  question: Ai là đồng nghiệp cộng tác với Han Sara?
+  hops: 1
+  direction: forward
+  start:
+  - 062100ae-bdbc-4cdf-a59f-2546628e6d7a~p1
+  start_names: &id082
+  - Han Sara
+  chain:
+  - collaborates_with
+  expected: &id083
+  - 8e5fdea7-546f-48ff-ab92-9da2289a9874~p1
+  expected_names: &id084
+  - Tùng Maru
+  review: dev-free-verified
+- id: D028-2
+  dataset: data
+  group: D028
+  split: dev
+  category: coworker
+  kind: answer
+  variant: khong_dau
+  question: ai la dong nghiep cong tac voi han sara?
+  hops: 1
+  direction: forward
+  start:
+  - 062100ae-bdbc-4cdf-a59f-2546628e6d7a~p1
+  start_names: *id082
+  chain:
+  - collaborates_with
+  expected: *id083
+  expected_names: *id084
+  review: dev-free-verified
+- id: D029-1
+  dataset: data
+  group: D029
+  split: dev
+  category: coworker
+  kind: answer
+  variant: dau
+  question: Đồng nghiệp cùng làm dự án với Hà Nội Duo là những ai?
+  hops: 1
+  direction: forward
+  start:
+  - 2a1da6a3-8480-4103-8797-9610de10a946~p1
+  start_names: &id085
+  - Hà Nội Duo
+  chain:
+  - collaborates_with
+  expected: &id086
+  - 2a1da6a3-8480-4103-8797-9610de10a946~p2
+  - 2a1da6a3-8480-4103-8797-9610de10a946~p3
+  expected_names: &id087
+  - Nguyên Lê
+  - Ngô Hồng Quang
+  review: dev-free-verified
+- id: D029-2
+  dataset: data
+  group: D029
+  split: dev
+  category: coworker
+  kind: answer
+  variant: khong_dau
+  question: dong nghiep cung lam du an voi ha noi duo la nhung ai?
+  hops: 1
+  direction: forward
+  start:
+  - 2a1da6a3-8480-4103-8797-9610de10a946~p1
+  start_names: *id085
+  chain:
+  - collaborates_with
+  expected: *id086
+  expected_names: *id087
+  review: dev-free-verified
+- id: D030-1
+  dataset: data
+  group: D030
+  split: dev
+  category: coworker
+  kind: answer
+  variant: dau
+  question: Nghi từng bắt tay hợp tác với những ai?
+  hops: 1
+  direction: forward
+  start:
+  - 00ad1b26-5b06-426e-b66a-16101139e52d~p2
+  start_names: &id088
+  - Nghi
+  chain:
+  - collaborates_with
+  expected: &id089
+  - 2615f948-4546-4c31-9adf-62459a5e5740~p5
+  expected_names: &id090
+  - Tôn Thất Đàm
+  review: dev-free-verified
+- id: D030-2
+  dataset: data
+  group: D030
+  split: dev
+  category: coworker
+  kind: answer
+  variant: khong_dau
+  question: nghi tung bat tay hop tac voi nhung ai?
+  hops: 1
+  direction: forward
+  start:
+  - 00ad1b26-5b06-426e-b66a-16101139e52d~p2
+  start_names: *id088
+  chain:
+  - collaborates_with
+  expected: *id089
+  expected_names: *id090
+  review: dev-free-verified
+- id: D031-1
+  dataset: data
+  group: D031
+  split: dev
+  category: org_variant
+  kind: answer
+  variant: dau
+  question: Những nhân sự nào đang công tác ở Tập đoàn Sunshine?
+  hops: 1
+  direction: reverse
+  start:
+  - a324e401-7f02-48ee-bd5f-cbd5d832fada~o2
+  start_names: &id091
+  - Tập đoàn Sunshine
+  chain:
+  - ^works_for
+  expected: &id092
+  - a324e401-7f02-48ee-bd5f-cbd5d832fada~p1
+  expected_names: &id093
+  - Đỗ Anh Tuấn
+  review: dev-free-verified
+- id: D031-2
+  dataset: data
+  group: D031
+  split: dev
+  category: org_variant
+  kind: answer
+  variant: khong_dau
+  question: nhung nhan su nao dang cong tac o tap doan sunshine?
+  hops: 1
+  direction: reverse
+  start:
+  - a324e401-7f02-48ee-bd5f-cbd5d832fada~o2
+  start_names: *id091
+  chain:
+  - ^works_for
+  expected: *id092
+  expected_names: *id093
+  review: dev-free-verified
+- id: D031-3
+  dataset: data
+  group: D031
+  split: dev
+  category: org_variant
+  kind: answer
+  variant: dien_dat
+  question: Ai từng làm tại Tập đoàn Sunshine?
+  hops: 1
+  direction: reverse
+  start:
+  - a324e401-7f02-48ee-bd5f-cbd5d832fada~o2
+  start_names: *id091
+  chain:
+  - ^works_for
+  expected: *id092
+  expected_names: *id093
+  review: dev-free-verified
+- id: D032-1
+  dataset: data
+  group: D032
+  split: dev
+  category: org_variant
+  kind: answer
+  variant: dau
+  question: Danh sách cán bộ làm việc cho Trường Chính sách công và quản lý gồm ai?
+  hops: 1
+  direction: reverse
+  start:
+  - 6232d8b5-deb9-483b-b3fc-16cd5e67e39b~o1
+  start_names: &id094
+  - Trường Chính sách công và quản lý
+  chain:
+  - ^works_for
+  expected: &id095
+  - 4e567e47-94b1-4c1c-b223-290ea46eae70~p1
+  expected_names: &id096
+  - Vũ Thành Tự Anh
+  review: dev-free-verified
+- id: D032-2
+  dataset: data
+  group: D032
+  split: dev
+  category: org_variant
+  kind: answer
+  variant: khong_dau
+  question: danh sach can bo lam viec cho truong chinh sach cong va quan ly gom ai?
+  hops: 1
+  direction: reverse
+  start:
+  - 6232d8b5-deb9-483b-b3fc-16cd5e67e39b~o1
+  start_names: *id094
+  chain:
+  - ^works_for
+  expected: *id095
+  expected_names: *id096
+  review: dev-free-verified
+- id: D033-1
+  dataset: data
+  group: D033
+  split: dev
+  category: org_variant
+  kind: answer
+  variant: dau
+  question: Ai là hội viên trực thuộc Trường ĐHTH Moskva?
+  hops: 1
+  direction: reverse
+  start:
+  - 7a5e8ad9-78d9-4623-9a8d-28d25a59d8b9~o1
+  start_names: &id097
+  - Trường ĐHTH Moskva
+  chain:
+  - ^member_of
+  expected: &id098
+  - 1662e303-1059-480b-98ed-23f2a3161d9e~p1
+  expected_names: &id099
+  - Hồ Ngọc Đại
+  review: dev-free-verified
+- id: D033-2
+  dataset: data
+  group: D033
+  split: dev
+  category: org_variant
+  kind: answer
+  variant: khong_dau
+  question: ai la hoi vien truc thuoc truong dhth moskva?
+  hops: 1
+  direction: reverse
+  start:
+  - 7a5e8ad9-78d9-4623-9a8d-28d25a59d8b9~o1
+  start_names: *id097
+  chain:
+  - ^member_of
+  expected: *id098
+  expected_names: *id099
+  review: dev-free-verified
+- id: D034-1
+  dataset: data
+  group: D034
+  split: dev
+  category: org_variant
+  kind: answer
+  variant: dau
+  question: Trụ sở của Trường Cao đẳng Nghề Quảng Nam tọa lạc ở địa phương nào?
+  hops: 1
+  direction: forward
+  start:
+  - 4464bee8-c5b7-4481-bb59-26469d462f5d~o1
+  start_names: &id100
+  - Trường Cao đẳng Nghề Quảng Nam
+  chain:
+  - located_in
+  expected: &id101
+  - 4464bee8-c5b7-4481-bb59-26469d462f5d~l3
+  expected_names: &id102
+  - 431 Hùng Vương
+  review: dev-free-verified
+- id: D034-2
+  dataset: data
+  group: D034
+  split: dev
+  category: org_variant
+  kind: answer
+  variant: khong_dau
+  question: tru so cua truong cao dang nghe quang nam toa lac o dia phuong nao?
+  hops: 1
+  direction: forward
+  start:
+  - 4464bee8-c5b7-4481-bb59-26469d462f5d~o1
+  start_names: *id100
+  chain:
+  - located_in
+  expected: *id101
+  expected_names: *id102
+  review: dev-free-verified
+- id: D034-3
+  dataset: data
+  group: D034
+  split: dev
+  category: org_variant
+  kind: answer
+  variant: dien_dat
+  question: Trường Cao đẳng Nghề Quảng Nam nằm tại vùng nào?
+  hops: 1
+  direction: forward
+  start:
+  - 4464bee8-c5b7-4481-bb59-26469d462f5d~o1
+  start_names: *id100
+  chain:
+  - located_in
+  expected: *id101
+  expected_names: *id102
+  review: dev-free-verified
+- id: D035-1
+  dataset: data
+  group: D035
+  split: dev
+  category: org_variant
+  kind: answer
+  variant: dau
+  question: Trường Đại học Sư phạm Thể dục Thể thao Hà Nội đóng quân ở đâu?
+  hops: 1
+  direction: forward
+  start:
+  - ec1d7886-4215-4a1c-ad94-b2ba952f9c80~o1
+  start_names: &id103
+  - Trường Đại học Sư phạm Thể dục Thể thao Hà Nội
+  chain:
+  - located_in
+  expected: &id104
+  - 07ab63af-d5d2-4dd0-8498-a79f9d8a3652~l2
+  - ec1d7886-4215-4a1c-ad94-b2ba952f9c80~l3
+  expected_names: &id105
+  - Hà Nội
+  - xã Phụng Châu
+  review: dev-free-verified
+- id: D035-2
+  dataset: data
+  group: D035
+  split: dev
+  category: org_variant
+  kind: answer
+  variant: khong_dau
+  question: truong dai hoc su pham the duc the thao ha noi dong quan o dau?
+  hops: 1
+  direction: forward
+  start:
+  - ec1d7886-4215-4a1c-ad94-b2ba952f9c80~o1
+  start_names: *id103
+  chain:
+  - located_in
+  expected: *id104
+  expected_names: *id105
+  review: dev-free-verified
+- id: D036-1
+  dataset: data
+  group: D036
+  split: dev
+  category: org_variant
+  kind: answer
+  variant: dau
+  question: Cơ quan công tác của Nguyễn Thị Phú Hà là đơn vị nào?
+  hops: 1
+  direction: forward
+  start:
+  - 78a5c3d0-5f5f-4a64-a441-7acd0ecaa231~p1
+  start_names: &id106
+  - Nguyễn Thị Phú Hà
+  chain:
+  - works_for
+  expected: &id107
+  - 78a5c3d0-5f5f-4a64-a441-7acd0ecaa231~o1
+  - 78a5c3d0-5f5f-4a64-a441-7acd0ecaa231~o6
+  expected_names: &id108
+  - Vietnam Holding
+  - Bộ Kế hoạch và Đầu tư
+  review: dev-free-verified
+- id: D036-2
+  dataset: data
+  group: D036
+  split: dev
+  category: org_variant
+  kind: answer
+  variant: khong_dau
+  question: co quan cong tac cua nguyen thi phu ha la don vi nao?
+  hops: 1
+  direction: forward
+  start:
+  - 78a5c3d0-5f5f-4a64-a441-7acd0ecaa231~p1
+  start_names: *id106
+  chain:
+  - works_for
+  expected: *id107
+  expected_names: *id108
+  review: dev-free-verified
+- id: D037-1
+  dataset: data
+  group: D037
+  split: dev
+  category: org_variant
+  kind: answer
+  variant: dau
+  question: Lê Viết Hải tham gia với tư cách hội viên ở tổ chức nào?
+  hops: 1
+  direction: forward
+  start:
+  - 01b43fc0-1b40-4b0f-bddc-f0d55e68d779~p1
+  start_names: &id109
+  - Lê Viết Hải
+  chain:
+  - member_of
+  expected: &id110
+  - a2edf036-738d-428d-821e-0a227d98a59f~o2
+  expected_names: &id111
+  - Trường Đại học Kiến trúc Thành phố Hồ Chí Minh
+  review: dev-free-verified
+- id: D037-2
+  dataset: data
+  group: D037
+  split: dev
+  category: org_variant
+  kind: answer
+  variant: khong_dau
+  question: le viet hai tham gia voi tu cach hoi vien o to chuc nao?
+  hops: 1
+  direction: forward
+  start:
+  - 01b43fc0-1b40-4b0f-bddc-f0d55e68d779~p1
+  start_names: *id109
+  chain:
+  - member_of
+  expected: *id110
+  expected_names: *id111
+  review: dev-free-verified
+- id: D038-1
+  dataset: data
+  group: D038
+  split: dev
+  category: org_variant
+  kind: answer
+  variant: dau
+  question: Doanh nghiệp nào do Đỗ Minh Phú làm chủ sở hữu?
+  hops: 1
+  direction: forward
+  start:
+  - 01c926cb-c99d-44f3-9dd9-00d10ef0eeed~p1
+  start_names: &id112
+  - Đỗ Minh Phú
+  chain:
+  - owns
+  expected: &id113
+  - c6a2773d-1c84-45d6-9c85-68b6de28acf2~o1
+  - c6a2773d-1c84-45d6-9c85-68b6de28acf2~o2
+  expected_names: &id114
+  - DOJI Group
+  - Tập đoàn Vàng bạc Đá quý DOJI
+  review: dev-free-verified
+- id: D038-2
+  dataset: data
+  group: D038
+  split: dev
+  category: org_variant
+  kind: answer
+  variant: khong_dau
+  question: doanh nghiep nao do do minh phu lam chu so huu?
+  hops: 1
+  direction: forward
+  start:
+  - 01c926cb-c99d-44f3-9dd9-00d10ef0eeed~p1
+  start_names: *id112
+  chain:
+  - owns
+  expected: *id113
+  expected_names: *id114
+  review: dev-free-verified
+- id: D039-1
+  dataset: data
+  group: D039
+  split: dev
+  category: multihop
+  kind: answer
+  variant: dau
+  question: Đơn vị mà Vũ Thị Tân đang công tác tọa lạc ở địa phương nào?
+  hops: 2
+  direction: forward
+  start:
+  - b4629fc4-3a94-4089-bd7a-f181ba251f57~p1
+  start_names: &id115
+  - Vũ Thị Tân
+  chain:
+  - works_for
+  - located_in
+  expected: &id116
+  - 15d578e3-38f6-4139-9b6c-3bb6badda3dc~l1
+  expected_names: &id117
+  - Gia Lâm
+  review: dev-free-verified
+- id: D039-2
+  dataset: data
+  group: D039
+  split: dev
+  category: multihop
+  kind: answer
+  variant: khong_dau
+  question: don vi ma vu thi tan dang cong tac toa lac o dia phuong nao?
+  hops: 2
+  direction: forward
+  start:
+  - b4629fc4-3a94-4089-bd7a-f181ba251f57~p1
+  start_names: *id115
+  chain:
+  - works_for
+  - located_in
+  expected: *id116
+  expected_names: *id117
+  review: dev-free-verified
+- id: D040-1
+  dataset: data
+  group: D040
+  split: dev
+  category: multihop
+  kind: answer
+  variant: dau
+  question: Người kết hôn với Linh Từ Quốc mẫu xuất thân từ quê quán nào?
+  hops: 2
+  direction: forward
+  start:
+  - 589f057d-255e-4aa0-98c2-81c334a40dfc~p1
+  start_names: &id118
+  - Linh Từ Quốc mẫu
+  chain:
+  - spouse_of
+  - born_in
+  expected: &id119
+  - 4d1fc919-6056-4043-8ead-4b244a8b3a31~l2
+  expected_names: &id120
+  - Thăng Long
+  review: dev-free-verified
+- id: D040-2
+  dataset: data
+  group: D040
+  split: dev
+  category: multihop
+  kind: answer
+  variant: khong_dau
+  question: nguoi ket hon voi linh tu quoc mau xuat than tu que quan nao?
+  hops: 2
+  direction: forward
+  start:
+  - 589f057d-255e-4aa0-98c2-81c334a40dfc~p1
+  start_names: *id118
+  chain:
+  - spouse_of
+  - born_in
+  expected: *id119
+  expected_names: *id120
+  review: dev-free-verified
+- id: D041-1
+  dataset: data
+  group: D041
+  split: dev
+  category: multihop
+  kind: answer
+  variant: dau
+  question: Những nhân vật nào có cùng quê sinh với Vũ Thành Tự Anh?
+  hops: 2
+  direction: mixed
+  start:
+  - 4e567e47-94b1-4c1c-b223-290ea46eae70~p1
+  start_names: &id121
+  - Vũ Thành Tự Anh
+  chain:
+  - born_in
+  - ^born_in
+  expected: &id122
+  - 24b3c724-3bef-4eb5-8308-24113198112c~p1
+  - 28ff23a3-7e89-4775-b51d-603e382f313c~p1
+  - f138b00d-02d7-482d-8c60-4cb09b120295~p1
+  expected_names: &id123
+  - Vũ Hà Văn
+  - Vũ Thu Hà
+  - Lê Mai Lan
+  review: dev-free-verified
+- id: D041-2
+  dataset: data
+  group: D041
+  split: dev
+  category: multihop
+  kind: answer
+  variant: khong_dau
+  question: nhung nhan vat nao co cung que sinh voi vu thanh tu anh?
+  hops: 2
+  direction: mixed
+  start:
+  - 4e567e47-94b1-4c1c-b223-290ea46eae70~p1
+  start_names: *id121
+  chain:
+  - born_in
+  - ^born_in
+  expected: *id122
+  expected_names: *id123
+  review: dev-free-verified
+- id: D042-1
+  dataset: data
+  group: D042
+  split: dev
+  category: multihop
+  kind: answer
+  variant: dau
+  question: Ai sinh hoạt chung tổ chức hội nhóm với Đặng Thái Sơn?
+  hops: 2
+  direction: mixed
+  start:
+  - 32a14768-e39d-4840-97d0-9726c6e8ea5d~p5
+  start_names: &id124
+  - Đặng Thái Sơn
+  chain:
+  - member_of
+  - ^member_of
+  expected: &id125
+  - 76841a69-913f-4d71-8194-3f9c5394b702~p1
+  expected_names: &id126
+  - Nguyễn Trần Tường Vũ
+  review: dev-free-verified
+- id: D042-2
+  dataset: data
+  group: D042
+  split: dev
+  category: multihop
+  kind: answer
+  variant: khong_dau
+  question: ai sinh hoat chung to chuc hoi nhom voi dang thai son?
+  hops: 2
+  direction: mixed
+  start:
+  - 32a14768-e39d-4840-97d0-9726c6e8ea5d~p5
+  start_names: *id124
+  chain:
+  - member_of
+  - ^member_of
+  expected: *id125
+  expected_names: *id126
+  review: dev-free-verified
+- id: D043-1
+  dataset: data
+  group: D043
+  split: dev
+  category: multihop
+  kind: answer
+  variant: dau
+  question: Những người làm chung một cơ quan với Hoàng Đạo Phương là ai?
+  hops: 2
+  direction: mixed
+  start:
+  - 73e553cd-d8d7-4696-a1e4-883e0a970f7a~p1
+  start_names: &id127
+  - Hoàng Đạo Phương
+  chain:
+  - works_for
+  - ^works_for
+  expected: &id128
+  - 73e553cd-d8d7-4696-a1e4-883e0a970f7a~p2
+  expected_names: &id129
+  - Hoàng Đạo Thúy
+  review: dev-free-verified
+- id: D043-2
+  dataset: data
+  group: D043
+  split: dev
+  category: multihop
+  kind: answer
+  variant: khong_dau
+  question: nhung nguoi lam chung mot co quan voi hoang dao phuong la ai?
+  hops: 2
+  direction: mixed
+  start:
+  - 73e553cd-d8d7-4696-a1e4-883e0a970f7a~p1
+  start_names: *id127
+  chain:
+  - works_for
+  - ^works_for
+  expected: *id128
+  expected_names: *id129
+  review: dev-free-verified
+- id: D044-1
+  dataset: data
+  group: D044
+  split: dev
+  category: multihop
+  kind: answer
+  variant: dau
+  question: Có những đơn vị nào nằm cùng địa bàn với Caritas giáo phận Buôn Ma Thuột?
+  hops: 2
+  direction: mixed
+  start:
+  - 4f352b7e-6ddd-43ef-8ad7-718a3760d0d8~o4
+  start_names: &id130
+  - Caritas giáo phận Buôn Ma Thuột
+  chain:
+  - located_in
+  - ^located_in
+  expected: &id131
+  - 0cefd895-cf0d-4c61-87cb-4194c178a495~o2
+  - 67441346-a648-4f47-8248-01275f291258~l2
+  - b84c2cd7-aafd-4a62-8e65-924950d6984b~o5
+  - c7d9a541-6883-4654-81bf-edec0988a94f~o1
+  - cc7074be-fc18-4d8b-b2a7-958720212832~o1
+  expected_names: &id132
+  - Trường Nghiệp vụ Văn hóa Thông tin
+  - phường Ea Tam
+  - Trường Cao đẳng Đắk Lắk
+  - Trường THCS Phan Chu Trinh (Buôn Ma Thuột, Đắk Lắk)
+  - Trường THPT Buôn Ma Thuột (Đắk Lắk)
+  review: dev-free-verified
+- id: D044-2
+  dataset: data
+  group: D044
+  split: dev
+  category: multihop
+  kind: answer
+  variant: khong_dau
+  question: co nhung don vi nao nam cung dia ban voi caritas giao phan buon ma thuot?
+  hops: 2
+  direction: mixed
+  start:
+  - 4f352b7e-6ddd-43ef-8ad7-718a3760d0d8~o4
+  start_names: *id130
+  chain:
+  - located_in
+  - ^located_in
+  expected: *id131
+  expected_names: *id132
+  review: dev-free-verified
+- id: D045-1
+  dataset: data
+  group: D045
+  split: dev
+  category: ambiguous
+  kind: ambiguous
+  variant: dau
+  question: Quê hương nơi Anh Quân chào đời ở đâu?
+  hops: 1
+  direction: forward
+  start:
+  - 05a98df8-c6cb-42a6-8e01-3088adf2d5b8~p1
+  - 4566259a-959e-4c1a-82f3-d0a30af8c7d8~p1
+  - 70c472fb-f658-43ee-b0d5-6ed57337ac10~p3
+  - b87a2c33-6176-4ea3-864d-e0cc6b784a27~p1
+  start_names: &id133
+  - Anh Quân
+  - Anh Quân
+  - Anh Quân
+  - Anh Quân
+  chain:
+  - born_in
+  expected: &id134 []
+  expected_names: &id135 []
+  review: dev-free-verified
+- id: D045-2
+  dataset: data
+  group: D045
+  split: dev
+  category: ambiguous
+  kind: ambiguous
+  variant: khong_dau
+  question: que huong noi anh quan chao doi o dau?
+  hops: 1
+  direction: forward
+  start:
+  - 05a98df8-c6cb-42a6-8e01-3088adf2d5b8~p1
+  - 4566259a-959e-4c1a-82f3-d0a30af8c7d8~p1
+  - 70c472fb-f658-43ee-b0d5-6ed57337ac10~p3
+  - b87a2c33-6176-4ea3-864d-e0cc6b784a27~p1
+  start_names: *id133
+  chain:
+  - born_in
+  expected: *id134
+  expected_names: *id135
+  review: dev-free-verified
+- id: D046-1
+  dataset: data
+  group: D046
+  split: dev
+  category: ambiguous
+  kind: ambiguous
+  variant: dau
+  question: An Chi đầu quân cho cơ quan nào?
+  hops: 1
+  direction: forward
+  start:
+  - 10f4b7a1-91db-45ae-8fc5-f7aa28986600~p1
+  - 9e10723e-84d5-4ca5-a3ea-d09f3d3bdf81~p1
+  start_names: &id136
+  - An Chi
+  - An Chi
+  chain:
+  - works_for
+  expected: &id137 []
+  expected_names: &id138 []
+  review: dev-free-verified
+- id: D046-2
+  dataset: data
+  group: D046
+  split: dev
+  category: ambiguous
+  kind: ambiguous
+  variant: khong_dau
+  question: an chi dau quan cho co quan nao?
+  hops: 1
+  direction: forward
+  start:
+  - 10f4b7a1-91db-45ae-8fc5-f7aa28986600~p1
+  - 9e10723e-84d5-4ca5-a3ea-d09f3d3bdf81~p1
+  start_names: *id136
+  chain:
+  - works_for
+  expected: *id137
+  expected_names: *id138
+  review: dev-free-verified
+- id: D047-1
+  dataset: data
+  group: D047
+  split: dev
+  category: out_of_scope
+  kind: out_of_scope
+  variant: dau
+  question: Những ai chưa bao giờ hợp tác cùng Hồng Việt?
+  hops: 0
+  direction: null
+  start: []
+  start_names: &id139 []
+  chain: []
+  expected: &id140 []
+  expected_names: &id141 []
+  review: dev-free-verified
+- id: D047-2
+  dataset: data
+  group: D047
+  split: dev
+  category: out_of_scope
+  kind: out_of_scope
+  variant: khong_dau
+  question: nhung ai chua bao gio hop tac cung hong viet?
+  hops: 0
+  direction: null
+  start: []
+  start_names: *id139
+  chain: []
+  expected: *id140
+  expected_names: *id141
+  review: dev-free-verified
+- id: D048-1
+  dataset: data
+  group: D048
+  split: dev
+  category: out_of_scope
+  kind: out_of_scope
+  variant: dau
+  question: Ai không phải vợ hoặc chồng của Lê Uyên Phương?
+  hops: 0
+  direction: null
+  start: []
+  start_names: &id142 []
+  chain: []
+  expected: &id143 []
+  expected_names: &id144 []
+  review: dev-free-verified
+- id: D048-2
+  dataset: data
+  group: D048
+  split: dev
+  category: out_of_scope
+  kind: out_of_scope
+  variant: khong_dau
+  question: ai khong phai vo hoac chong cua le uyen phuong?
+  hops: 0
+  direction: null
+  start: []
+  start_names: *id142
+  chain: []
+  expected: *id143
+  expected_names: *id144
+  review: dev-free-verified
+- id: D049-1
+  dataset: data
+  group: D049
+  split: dev
+  category: out_of_scope
+  kind: out_of_scope
+  variant: dau
+  question: Tài sản ròng hiện tại của Lê Chiêu Thống đạt bao nhiêu tỉ đồng?
+  hops: 0
+  direction: null
+  start: []
+  start_names: &id145 []
+  chain: []
+  expected: &id146 []
+  expected_names: &id147 []
+  review: dev-free-verified
+- id: D049-2
+  dataset: data
+  group: D049
+  split: dev
+  category: out_of_scope
+  kind: out_of_scope
+  variant: khong_dau
+  question: tai san rong hien tai cua le chieu thong dat bao nhieu ti dong?
+  hops: 0
+  direction: null
+  start: []
+  start_names: *id145
+  chain: []
+  expected: *id146
+  expected_names: *id147
+  review: dev-free-verified
+- id: D050-1
+  dataset: data
+  group: D050
+  split: dev
+  category: out_of_scope
+  kind: out_of_scope
+  variant: dau
+  question: Dự báo thời tiết miền Bắc ngày mai thế nào?
+  hops: 0
+  direction: null
+  start: []
+  start_names: &id148 []
+  chain: []
+  expected: &id149 []
+  expected_names: &id150 []
+  review: dev-free-verified
+- id: D050-2
+  dataset: data
+  group: D050
+  split: dev
+  category: out_of_scope
+  kind: out_of_scope
+  variant: khong_dau
+  question: du bao thoi tiet mien bac ngay mai the nao?
+  hops: 0
+  direction: null
+  start: []
+  start_names: *id148
+  chain: []
+  expected: *id149
+  expected_names: *id150
+  review: dev-free-verified

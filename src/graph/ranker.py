@@ -1,0 +1,678 @@
+"""Hướng B: Sinh tập đường đi ứng viên hữu hạn từ ontology + luật, xếp hạng không huấn luyện và định tuyến theo biên điểm.
+
+Thay vì để bộ luật làm trọng tài nhị phân ("khớp hoặc gọi LLM"), mô-đun này:
+  1. Liệt kê các kế hoạch ứng viên hợp kiểu 1–2 bước (từ bộ luật, bước ghép sẵn kiểu Pangu, và top quan hệ của schema_linker).
+  2. Chấm điểm từng ứng viên từ nhiều đặc trưng minh bạch:
+       - rule_score       đề cử của bộ luật (phân biệt luật chắc vs luật có rủi ro / phương án phụ)
+       - schema_score     điểm RRF của các quan hệ trong chuỗi từ schema_linker (alias + BM25 + dense + kiểu)
+       - step_lexical     độ khớp từ vựng giữa câu hỏi đã che tên và nhãn bước CÓ CHIỀU (STEP_NOUNS + RELATION_LABELS + bước ghép)
+       - dense_score      độ tương đồng cosine với mô tả bước có chiều (khi bật embedding, vd bge-m3)
+       - answer_type      độ khớp giữa loại node đích của chuỗi và từ hỏi ("ai", "tổ chức nào", "ở đâu"...)
+       - grammar_dir      tín hiệu trật tự từ / chủ-bị động cho quan hệ bất đối xứng cùng loại (Người–Người)
+       - hop_prior        ưu tiên 1 bước hay 2 bước theo dấu hiệu câu ("cùng", "chung", "đồng nghiệp", 2 mệnh đề)
+       - graph_score      (tùy chọn, khi có Neo4j) thưởng ứng viên có cạnh thật ở bước đầu, phạt ứng viên 0 cạnh
+  3. Chuẩn hóa softmax -> xác suất từng ứng viên và biên `margin = p(top1) - p(top2)`.
+  4. Định tuyến: biên đủ cao và không có rủi ro ngữ nghĩa (phủ định, âm tiết không dấu nhập nhằng) -> tự quyết KHÔNG gọi LLM;
+     biên thấp -> chuyển top-K ứng viên sang hướng E (`pick.choose_plan` với logprobs không lệch), và lùi về LLM đầy đủ khi cần.
+"""
+import math
+import re
+from collections import Counter
+from dataclasses import dataclass, field
+
+from src.graph import nl, pick, query, resolve, schema_linker, semantic, vn_nlp
+
+# Hiệu chỉnh trên eval/graph/bench/dev_free/questions.yaml (không đụng multitype/):
+# tại 0.45, ranker tự quyết 50% câu tự do với độ chính xác 97.9% (chưa tính bằng chứng cạnh Neo4j).
+DEFAULT_MARGIN_THRESHOLD = 0.45
+DEFAULT_TEMPERATURE = 0.30
+MAX_CANDIDATES = 10
+TOP_SCHEMA_RELS = 6
+
+# Từ hỏi -> tập loại node đích mong đợi. Kiểm cụm cụ thể trước cụm chung ("ở đâu").
+_ORG_ASK = (
+    r"công ty nào|tổ chức nào|đơn vị nào|doanh nghiệp nào|cơ quan nào|trường nào|"
+    r"đội nào|câu lạc bộ nào|tập đoàn nào|hội nhóm nào|ban nhạc nào|những tổ chức|các tổ chức|những đơn vị"
+)
+_LOC_ASK = (
+    r"địa phương nào|tỉnh thành nào|tỉnh nào|thành phố nào|vùng nào|địa bàn nào|nơi nào|"
+    r"quê quán nào|quê hương|nơi sinh|sinh ra ở đâu|chào đời ở đâu|định cư ở|tọa lạc ở|đóng quân ở|nằm tại|nằm ở đâu"
+)
+_PERSON_ASK = (
+    r"(?:những\s+)?ai\b|người nào|nhân vật nào|nhân sự nào|diễn viên nào|nghệ sĩ nào|tác giả nào|"
+    r"cán bộ|học trò nào|hội viên|thành viên|tiền nhiệm|kế nhiệm|thuộc cấp|cấp trên|cấp dưới|"
+    r"đồng nghiệp|đồng hương|đồng đội|bạn học|cộng sự"
+)
+_WORK_WHERE = r"làm việc ở đâu|công tác ở đâu|đầu quân"
+_MULTIHOP_CUE = (
+    r"\bcùng\b|\bchung\b|đồng nghiệp|đồng hương|đồng đội|bạn học|cùng chỗ|cùng nơi|"
+    r"tọa lạc.*công tác|công tác.*tọa lạc|quê quán.*kết hôn|kết hôn.*quê quán|vợ.*sinh|chồng.*sinh"
+)
+_PEER_TARGET_TYPES = frozenset({"Organization", "Company", "School", "Location", "Event"})
+_PASSIVE_PAT = r"\bđược\b|\bbị\b|\bdo\b"
+_WHO_PAT = r"\bai\b|những ai|người nào|nhân vật nào|diễn viên nào|nghệ sĩ nào|tác giả nào|học trò nào|thuộc cấp|cán bộ|nhân sự"
+
+
+@dataclass
+class CandidatePlan:
+    chain: tuple
+    label: str
+    source: str
+    filters: tuple = ()
+    node_filters: tuple = ()
+    score: float = 0.0
+    prob: float = 0.0
+    features: dict = field(default_factory=dict)
+    has_edge: bool | None = None
+
+    def as_dict(self):
+        return {
+            "chain": list(self.chain),
+            "label": self.label,
+            "source": self.source,
+            "filters": [dict(f) for f in self.filters],
+            "node_filters": [dict(f) for f in self.node_filters],
+            "score": round(self.score, 4),
+            "prob": round(self.prob, 4),
+            "features": {k: round(v, 4) for k, v in self.features.items()},
+            "has_edge": self.has_edge,
+        }
+
+
+@dataclass(frozen=True)
+class RankResult:
+    candidates: tuple
+    margin: float
+    top1_prob: float
+    top2_prob: float
+    linking: schema_linker.Linking
+    answer_types: frozenset
+    risks: tuple = ()
+
+    @property
+    def best(self):
+        return self.candidates[0] if self.candidates else None
+
+
+def _masked_text(question, span):
+    if span is None:
+        return question
+    return question[:span[0]] + " " * (span[1] - span[0]) + question[span[1]:]
+
+
+def infer_answer_types(question, span=None):
+    """Tập loại node đích gợi ý từ từ hỏi trong câu (đã che tên thực thể). Rỗng nếu không rõ."""
+    text = _masked_text(question, span)
+    accented = not vn_nlp.is_unaccented(question, (span,) if span else ())
+    types = set()
+    if vn_nlp.search(_LOC_ASK, text, accented):
+        types.add("Location")
+    if vn_nlp.search(_ORG_ASK, text, accented) or vn_nlp.search(_WORK_WHERE, text, accented):
+        types |= {"Organization", "Company", "School"}
+    if vn_nlp.search(_PERSON_ASK, text, accented):
+        types.add("Person")
+    if not types and vn_nlp.search(r"ở đâu\b", text, accented):
+        types.add("Location")
+    return frozenset(types)
+
+
+def _has_multihop_cue(question, span, linking):
+    text = _masked_text(question, span)
+    accented = not vn_nlp.is_unaccented(question, (span,) if span else ())
+    if vn_nlp.search(_MULTIHOP_CUE, text, accented):
+        return True
+    # Hai nhóm quan hệ khác nhau cùng xuất hiện rõ trong alias seeds (không phải cặp dễ nhầm cùng nghĩa)
+    seeds = set(linking.seeds)
+    if len(seeds) >= 2:
+        for pair in semantic.CONFUSABLE_PAIRS:
+            if seeds <= pair:
+                return False
+        return True
+    return False
+
+
+def _tokens(text, unaccented):
+    out = []
+    for word in vn_nlp.segment(text):
+        w = vn_nlp.norm(word)
+        parts = [w] if "_" not in w else [w, *w.split("_")]
+        out += [resolve.fold(p) if unaccented else p for p in parts]
+    return [w for w in out if len(w) > 1 and w not in vn_nlp.NLP["filler"]]
+
+
+def _step_doc(chain, ontology, compound_labels):
+    """Văn bản mô tả có chiều cho một chuỗi ứng viên: nhãn bước ghép + nhãn STEP_NOUNS + nhãn RELATION_LABELS."""
+    parts = []
+    if tuple(chain) in compound_labels:
+        parts.append(compound_labels[tuple(chain)])
+    for step in chain:
+        rev, name = step.startswith("^"), step.lstrip("^")
+        nouns = semantic.STEP_NOUNS.get(name)
+        if nouns:
+            parts.append(nouns[1] if rev else nouns[0])
+        labels = semantic.RELATION_LABELS.get(name)
+        if labels:
+            parts.append(labels[1] if rev else labels[0])
+        elif name in ontology.relations:
+            rel = ontology.relations[name]
+            parts.append(rel.get("inverse" if rev else "meaning") or name)
+    return " . ".join(p for p in parts if p)
+
+
+def _step_label(chain, ontology, compound_labels):
+    if tuple(chain) in compound_labels:
+        return compound_labels[tuple(chain)]
+    by_step = {v["step"]: v["label"] for v in pick.vocabulary(ontology)}
+    return " → ".join(by_step.get(s, nl.step_label(s)) for s in chain)
+
+
+def _jaccard_overlap(query_tokens, doc_tokens):
+    if not query_tokens or not doc_tokens:
+        return 0.0
+    q, d = set(query_tokens), set(doc_tokens)
+    inter = len(q & d)
+    if not inter:
+        return 0.0
+    # Ưu tiên bao phủ từ của câu hỏi đồng thời giữ chính xác theo độ dài mô tả
+    recall = inter / len(q)
+    precision = inter / len(d)
+    return (2.0 * recall * precision) / (recall + precision)
+
+
+def _distinct_alias_spans(question, span, ontology):
+    """Các cặp (quan hệ -> tập (start, end)) từ _ALIASES của schema_linker để biết câu có >= 2 cụm quan hệ tách biệt không."""
+    text = _masked_text(question, span)
+    accented = not vn_nlp.is_unaccented(question, (span,) if span else ())
+    low = vn_nlp.norm(text)
+    rel_spans = {}
+    for pattern, relations in schema_linker._ALIASES:
+        names = [r for r in relations if r in ontology.relations]
+        if not names:
+            continue
+        for m in vn_nlp.finditer(pattern, low, accented):
+            pos = (m.start(), m.end())
+            for r in names:
+                rel_spans.setdefault(r, set()).add(pos)
+    return rel_spans
+
+
+def _are_distinct_spans(r1, r2, rel_spans):
+    """True nếu r1 và r2 xuất hiện ở hai đoạn không chồng lấn nhau trong câu (thật sự là 2 bước riêng)."""
+    s1, s2 = rel_spans.get(r1), rel_spans.get(r2)
+    if not s1 or not s2:
+        return False
+    return any(e1 <= b2 or e2 <= b1 for b1, e1 in s1 for b2, e2 in s2)
+
+
+def _segment_info(question, span, ontology):
+    """(tập bước có chiều từ lexicon, tập cặp quan hệ cạnh tranh trong cùng một cụm từ) từ nl._segments."""
+    if not question:
+        return set(), set()
+    start, end = span if span is not None else (0, 0)
+    accented = not vn_nlp.is_unaccented(question, (span,) if span else ())
+    hints, competing, rel_spans = set(), set(), {}
+    for seg in nl._segments(question, start, end, ontology, False):
+        if vn_nlp.negated_before(question, seg.start, accented, (start, end)):
+            continue
+        opt_rel_sets = []
+        for opt in seg.options:
+            if len(opt) == 1:
+                hints.add(opt[0])
+            elif len(opt) == 2:
+                hints.add(tuple(opt))
+            rset = {s.lstrip("^") for s in opt}
+            opt_rel_sets.append(rset)
+            for r in rset:
+                rel_spans.setdefault(r, set()).add((seg.start, seg.end))
+        # Hai quan hệ nằm ở các cách hiểu cạnh tranh của CÙNG một cụm từ (vd "đồng nghiệp": collaborates_with vs works_for)
+        if len(opt_rel_sets) > 1:
+            for i, a in enumerate(opt_rel_sets):
+                for b in opt_rel_sets[i + 1:]:
+                    for r1 in a - b:
+                        for r2 in b - a:
+                            competing.add(frozenset((r1, r2)))
+    # Chỉ coi là cạnh tranh nếu hai quan hệ KHÔNG xuất hiện ở hai cụm từ tách biệt
+    competing = {
+        pair for pair in competing
+        if len(set().union(*(rel_spans.get(r, set()) for r in pair))) <= 1
+    }
+    return hints, competing
+
+
+def _direction_signal(question, span, chain, ontology, unaccented, seg_hints=()):
+    """Tín hiệu ngữ pháp phân biệt chiều cho quan hệ bất đối xứng cùng loại (chủ yếu Person -> Person).
+
+    Trả điểm trong [-0.5, +0.5]: dương khi từ vựng có chiều (lexicon.yaml) hoặc trật tự từ / chủ-bị động khớp `chain`.
+    """
+    if len(chain) != 1:
+        return 0.0
+    step = chain[0]
+    rev, name = step.startswith("^"), step.lstrip("^")
+    if name not in ontology.relations or semantic.is_symmetric(name, ontology):
+        return 0.0
+    rel = ontology.relations[name]
+    src_types, dst_types = set(rel["source"]["types"]), set(rel["target"]["types"])
+    if not (src_types & dst_types):
+        return 0.0  # hai đầu khác loại: loại node thực thể và answer_type đã đủ phân biệt chiều
+
+    opp = name if rev else "^" + name
+    # 1. Tín hiệu trực tiếp từ từ vựng có chiều trong lexicon.yaml (vd "thuộc cấp" -> superior_of, "cấp trên" -> ^superior_of)
+    if step in seg_hints and opp not in seg_hints:
+        return 0.35
+    if opp in seg_hints and step not in seg_hints:
+        return -0.35
+
+    accented = not unaccented
+    masked = _masked_text(question, span)
+    q_tokens = set(_tokens(masked, unaccented))
+    nouns = semantic.STEP_NOUNS.get(name) or ("", "")
+    labels = semantic.RELATION_LABELS.get(name) or ("", "")
+    fwd_tokens = set(_tokens(f"{nouns[0]} {labels[0]}", unaccented))
+    bwd_tokens = set(_tokens(f"{nouns[1]} {labels[1]}", unaccented))
+    fwd_only = fwd_tokens - bwd_tokens
+    bwd_only = bwd_tokens - fwd_tokens
+    score = 0.0
+    if fwd_only or bwd_only:
+        f_hit = len(q_tokens & fwd_only)
+        b_hit = len(q_tokens & bwd_only)
+        if f_hit != b_hit:
+            want_rev = b_hit > f_hit
+            score += 0.30 if (want_rev == rev) else -0.30
+
+    if span is not None:
+        before = question[:span[0]]
+        after = question[span[1]:]
+        who_before = vn_nlp.search(_WHO_PAT, before, accented) is not None
+        who_after = vn_nlp.search(_WHO_PAT, after, accented) is not None
+        passive = vn_nlp.search(_PASSIVE_PAT, masked, accented) is not None
+        if who_before != who_after and score == 0.0:
+            if not vn_nlp.search(r"của\s*$", before.strip(), accented):
+                expect_rev = who_before ^ passive
+                score += 0.25 if (expect_rev == rev) else -0.25
+    return max(-0.5, min(0.5, score))
+
+
+def _negated_relations(question, span, ontology):
+    if not question:
+        return set()
+    start, end = span if span is not None else (0, 0)
+    accented = not vn_nlp.is_unaccented(question, (span,) if span else ())
+    negated, asserted = set(), set()
+    for seg in nl._segments(question, start, end, ontology, False):
+        names = {step.lstrip("^") for opt in seg.options for step in opt}
+        (negated if vn_nlp.negated_before(question, seg.start, accented, (start, end)) else asserted).update(names)
+    return negated - asserted
+
+
+def _cosine(u, v):
+    dot = sum(a * b for a, b in zip(u, v))
+    nu, nv = math.sqrt(sum(a * a for a in u)), math.sqrt(sum(b * b for b in v))
+    return max(0.0, dot / (nu * nv)) if nu and nv else 0.0
+
+
+def generate_candidates(question, ontology, start_types=None, span=None, rule_plan=None, linking=None,
+                        max_hops=2, embed=None):
+    """Sinh tập đường đi ứng viên hợp kiểu (1–2 bước) từ luật, bước ghép sẵn và schema_linker."""
+    if linking is None:
+        linking = schema_linker.link(question, ontology, span, start_types, embed=embed)
+    negated = _negated_relations(question, span, ontology)
+    _, competing_pairs = _segment_info(question, span, ontology)
+    rel_spans = _distinct_alias_spans(question, span, ontology)
+    compounds = pick.compound_vocabulary(ontology)
+    compound_labels = {tuple(c["steps"]): c["label"] for c in compounds}
+
+    seen = {}
+
+    def add(chain, source, filters=(), node_filters=()):
+        if not chain or len(chain) > max_hops:
+            return
+        if any(step.lstrip("^") in negated for step in chain):
+            return
+        if nl.check_chain(list(chain), ontology, start_types) is not None:
+            return
+        canon = tuple(nl.canonical_chain(list(chain), ontology))
+        f_key = tuple(sorted((f["step"], f["attribute"], f["value"]) for f in (filters or ())))
+        nf_key = tuple(sorted((f["step"], f["attribute"], f["value"]) for f in (node_filters or ())))
+        key = (canon, f_key, nf_key)
+        if key not in seen:
+            seen[key] = CandidatePlan(
+                chain=canon,
+                label=_step_label(canon, ontology, compound_labels),
+                source=source,
+                filters=tuple(dict(f) for f in (filters or ())),
+                node_filters=tuple(dict(f) for f in (node_filters or ())),
+            )
+
+    # 1. Đề cử từ bộ luật (luật là nguồn ứng viên, không phải trọng tài duy nhất)
+    if rule_plan is not None and rule_plan.chain:
+        add(rule_plan.chain, "rules_primary", rule_plan.filters, rule_plan.node_filters)
+        for alt in rule_plan.alternatives or ():
+            if isinstance(alt, dict):
+                add(alt["chain"], "rules_alt", alt.get("filters") or (), alt.get("node_filters") or ())
+            else:
+                add(alt, "rules_alt")
+
+    # 2. Các bước ghép sẵn hợp kiểu (Pangu compound steps)
+    for comp in compounds:
+        add(comp["steps"], "compound")
+
+    # 3. Các bước 1-hop từ top quan hệ của schema_linker + seeds
+    top_rels = list(dict.fromkeys([
+        *linking.seeds,
+        *[name for name, score in linking.ranked[:TOP_SCHEMA_RELS] if score > 0],
+    ]))
+    if not top_rels:
+        top_rels = [name for name, _ in linking.ranked[:TOP_SCHEMA_RELS]]
+
+    one_hop_steps = []
+    for name in top_rels:
+        if name not in ontology.relations:
+            continue
+        add([name], "schema_1hop")
+        one_hop_steps.append(name)
+        if not semantic.is_symmetric(name, ontology):
+            add(["^" + name], "schema_1hop")
+            one_hop_steps.append("^" + name)
+
+    # 4. Các đường đi 2-hop hợp kiểu từ top quan hệ
+    if max_hops >= 2:
+        top4 = top_rels[:4]
+        steps_pool = []
+        for name in top4:
+            if name in ontology.relations:
+                steps_pool.append(name)
+                if not semantic.is_symmetric(name, ontology):
+                    steps_pool.append("^" + name)
+        for s1 in steps_pool:
+            if nl.check_chain([s1], ontology, start_types) is not None:
+                continue
+            mid_types = set(query.position_types([s1], ontology)[-1])
+            for s2 in steps_pool:
+                r1, r2 = s1.lstrip("^"), s2.lstrip("^")
+                # Cho phép đi ngược lại cùng quan hệ (r -> ^r) chỉ khi bước trung gian là thực thể gom nhóm (Org/Loc/School/Event)
+                if r1 == r2:
+                    if s1 == s2 or s1.startswith("^") or not (mid_types & _PEER_TARGET_TYPES):
+                        continue
+                else:
+                    # Chỉ ghép hai quan hệ khác nhau thành chuỗi 2 bước khi chúng xuất hiện ở hai đoạn tách biệt trong câu
+                    # (tránh ghép hai cách hiểu cạnh tranh của CÙNG một cụm từ như "đồng nghiệp" -> collaborates_with + ^works_for)
+                    if frozenset((r1, r2)) in competing_pairs or not _are_distinct_spans(r1, r2, rel_spans):
+                        continue
+                add([s1, s2], "schema_2hop")
+
+    return list(seen.values()), linking, compound_labels
+
+
+def rank_candidates(question, ontology, start_types=None, span=None, rule_plan=None, linking=None,
+                    store=None, node_id=None, min_confidence=0.5, embed=None,
+                    max_hops=2, temperature=DEFAULT_TEMPERATURE, max_candidates=MAX_CANDIDATES) -> RankResult:
+    """Xếp hạng toàn bộ đường đi ứng viên bằng nhiều đặc trưng không huấn luyện và tính biên điểm top1 - top2."""
+    candidates, linking, compound_labels = generate_candidates(
+        question, ontology, start_types=start_types, span=span, rule_plan=rule_plan,
+        linking=linking, max_hops=max_hops, embed=embed,
+    )
+    answer_types = infer_answer_types(question, span)
+    if not candidates:
+        return RankResult((), 0.0, 0.0, 0.0, linking, answer_types, tuple(getattr(rule_plan, "risks", ()) or ()))
+
+    unaccented = vn_nlp.is_unaccented(question, (span,) if span else ())
+    masked = _masked_text(question, span)
+    q_tokens = _tokens(masked, unaccented)
+    multihop_cue = _has_multihop_cue(question, span, linking)
+    seg_hints, competing_pairs = _segment_info(question, span, ontology)
+
+    # Điểm chuẩn hóa của schema_linker theo từng quan hệ
+    max_link = max((score for _, score in linking.ranked), default=0.0) or 1.0
+    rel_scores = {name: score / max_link for name, score in linking.ranked}
+    seed_set = set(linking.seeds)
+
+    # Nhúng dense cho câu hỏi và mô tả bước (nếu bật embedding / bge-m3)
+    docs = [_step_doc(c.chain, ontology, compound_labels) for c in candidates]
+    dense_scores = None
+    if embed is not None:
+        doc_vecs = embed(docs)
+        q_vec = embed([" ".join(masked.split())]) if doc_vecs else None
+        if doc_vecs and q_vec:
+            dense_scores = [_cosine(q_vec[0], dv) for dv in doc_vecs]
+
+    # Bằng chứng cạnh thật trên Neo4j cho bước đầu (khi có store + node_id)
+    edge_cache = {}
+    if store is not None and node_id is not None and hasattr(store, "read"):
+        from src.graph import engine
+        for step in {c.chain[0] for c in candidates}:
+            try:
+                edge_cache[step] = bool(engine.has_first_step_edges(store, [node_id], step, ontology, min_confidence))
+            except Exception:
+                edge_cache[step] = None
+
+    rule_risks = tuple(getattr(rule_plan, "risks", ()) or ())
+    rule_primary = tuple(nl.canonical_chain(rule_plan.chain, ontology)) if (rule_plan and rule_plan.chain) else None
+    rule_alts = {
+        tuple(nl.canonical_chain(a["chain"] if isinstance(a, dict) else a, ontology))
+        for a in (getattr(rule_plan, "alternatives", None) or ())
+    }
+
+    scored = []
+    for idx, cand in enumerate(candidates):
+        rels = [s.lstrip("^") for s in cand.chain]
+        unique_rels = list(dict.fromkeys(rels))
+
+        # 1. Điểm từ bộ luật
+        if cand.chain == rule_primary:
+            rule_feat = 0.90 if not rule_risks else 0.45
+        elif cand.chain in rule_alts:
+            rule_feat = 0.40
+        else:
+            rule_feat = 0.0
+
+        # 2. Điểm schema linking (trung bình điểm RRF + thưởng bao phủ seed)
+        schema_feat = sum(rel_scores.get(r, 0.0) for r in unique_rels) / len(unique_rels)
+        if seed_set:
+            cover = len(seed_set & set(unique_rels)) / len(seed_set)
+            schema_feat = 0.70 * schema_feat + 0.30 * cover
+
+        # 3. Khớp từ vựng với mô tả bước CÓ CHIỀU
+        doc_tokens = _tokens(docs[idx], unaccented)
+        lex_feat = _jaccard_overlap(q_tokens, doc_tokens)
+
+        # 4. Dense cosine (nếu có bge-m3 / embedding)
+        dense_feat = dense_scores[idx] if dense_scores is not None else 0.0
+
+        # 5. Khớp loại node đáp án (answer_type)
+        end_types = set(query.position_types(list(cand.chain), ontology)[-1])
+        if answer_types:
+            ans_feat = 0.35 if (end_types & answer_types) else -0.45
+        else:
+            ans_feat = 0.0
+
+        # 6. Tín hiệu ngữ pháp chiều cho quan hệ bất đối xứng cùng loại (Người-Người)
+        dir_feat = _direction_signal(question, span, cand.chain, ontology, unaccented, seg_hints)
+
+        # 7. Ưu tiên số bước theo dấu hiệu câu
+        seeds_competing = any(seed_set <= cp for cp in semantic.CONFUSABLE_PAIRS) or (frozenset(seed_set) in competing_pairs)
+        if len(cand.chain) == 1:
+            hop_feat = -0.10 if (multihop_cue and len(seed_set) >= 2 and not seeds_competing) else 0.10
+        else:
+            # Đường đi 2 bước hợp lệ: thưởng rõ cho bước ghép có tên hoặc khi có 2 quan hệ riêng biệt (không phải cặp cạnh tranh)
+            if multihop_cue:
+                if tuple(cand.chain) in compound_labels or tuple(cand.chain) in seg_hints:
+                    hop_feat = 0.25
+                elif len(unique_rels) == 2 and all(r in seed_set for r in unique_rels) and not seeds_competing:
+                    hop_feat = 0.22
+                else:
+                    hop_feat = -0.05
+            else:
+                hop_feat = -0.20
+
+        # 8. Bằng chứng cạnh trên đồ thị (nếu có Neo4j)
+        has_edge = edge_cache.get(cand.chain[0])
+        if has_edge is True:
+            graph_feat = 0.30
+        elif has_edge is False:
+            graph_feat = -0.35
+        else:
+            graph_feat = 0.0
+
+        total = (
+            0.55 * rule_feat
+            + 0.75 * schema_feat
+            + 0.55 * lex_feat
+            + (0.50 * dense_feat if dense_scores is not None else 0.0)
+            + ans_feat
+            + dir_feat
+            + hop_feat
+            + graph_feat
+        )
+        cand.score = total
+        cand.has_edge = has_edge
+        cand.features = {
+            "rule": rule_feat, "schema": schema_feat, "step_lex": lex_feat,
+            "dense": dense_feat, "answer_type": ans_feat, "grammar_dir": dir_feat,
+            "hop": hop_feat, "graph": graph_feat,
+        }
+        scored.append(cand)
+
+    # Khi hòa điểm: ưu tiên đường ngắn hơn, rồi ưu tiên chiều xuôi trước chiều ngược (tránh '^' < 'a' theo ASCII)
+    scored.sort(key=lambda c: (-round(c.score, 6), len(c.chain), tuple(s.startswith("^") for s in c.chain), c.chain))
+    top = scored[:max_candidates]
+
+    # Softmax hiệu chỉnh theo temperature -> xác suất và biên top1 - top2
+    temp = max(0.05, float(temperature))
+    mx = top[0].score
+    exps = [math.exp((c.score - mx) / temp) for c in top]
+    denom = sum(exps) or 1.0
+    for c, e in zip(top, exps):
+        c.prob = e / denom
+
+    top1_prob = top[0].prob
+    top2_prob = top[1].prob if len(top) > 1 else 0.0
+    margin = max(0.0, top1_prob - top2_prob)
+    return RankResult(tuple(top), round(margin, 4), round(top1_prob, 4), round(top2_prob, 4),
+                      linking, answer_types, rule_risks)
+
+
+def _has_unsafe_risk(question, span, risks):
+    if any(r.startswith(nl.UNSAFE_RISKS) for r in (risks or ())):
+        return True
+    if vn_nlp.ambiguous_tokens(question, (span,) if span else ()):
+        tokens = {a["token"] for a in vn_nlp.ambiguous_tokens(question, (span,) if span else ())}
+        if tokens & nl.RISKY_SYLLABLES:
+            return True
+    return False
+
+
+def rank_parse(question, index, ontology, client=None, store=None, selector=nl.DEFAULT_SELECTOR,
+               subschema=nl.DEFAULT_SUBSCHEMA, auto_llm=nl.DEFAULT_AUTO_LLM,
+               margin_threshold=DEFAULT_MARGIN_THRESHOLD, min_confidence=0.5, embed=None):
+    """Định tuyến hướng B -> E -> LLM đầy đủ:
+
+      1. Chạy bộ luật để lấy đề cử (kể cả khi có risks), hoặc tra thực thể qua find_entity_span nếu luật không ghép được.
+      2. Nếu luật nhận ra OutOfScope / overview / attribute chắc chắn -> xử lý ngay, 0 lượt gọi LLM.
+      3. Xếp hạng mọi đường đi ứng viên hợp kiểu (kèm bằng chứng cạnh nếu có store & node duy nhất).
+      4. Nếu margin >= margin_threshold và không có rủi ro phủ định/không dấu nguy hiểm -> tự quyết (0 lượt gọi LLM).
+      5. Ngược lại (biên thấp): gọi hướng E `pick.choose_plan()` chọn trên top-K ứng viên (1 lượt gọi, logprobs không lệch).
+         Nếu LLM chọn NONE (không ứng viên nào hợp) -> lùi về `nl._parse_llm()` đầy đủ để không mất câu hỏi ngoài menu.
+    """
+    notes = []
+    rule_plan = None
+    rule_error = None
+    try:
+        rule_plan = nl.rule_parse(question, index, ontology)
+    except nl.OutOfScope:
+        raise
+    except nl.ParseError as err:
+        rule_error = str(err)
+
+    # Ý định tổng quan / thuộc tính chắc chắn từ luật: không cần qua xếp hạng chuỗi
+    if rule_plan is not None and rule_plan.intent in ("overview", "attribute") and not rule_plan.risks:
+        return rule_plan, []
+
+    # Tìm thực thể xuất phát & span
+    entity = None
+    candidates = None
+    span = None
+    if rule_plan is not None:
+        entity, candidates = rule_plan.entity, rule_plan.candidates
+        pos = nl._folded(question).find(nl._folded(entity))
+        if pos >= 0:
+            span = (pos, pos + len(entity))
+    else:
+        hit = nl.find_entity_span(question, index)
+        if hit:
+            span = (hit[0], hit[1])
+            entity, candidates = hit[2], hit[3]
+
+    # Câu không thấy thực thể nào trên graph hoặc câu bị phủ định quan hệ chính
+    if not entity or not candidates:
+        if client is None:
+            raise nl.ParseError(rule_error or "không tìm thấy thực thể nào của graph trong câu hỏi")
+        return nl._parse_llm(question, client, ontology, index, auto_llm, selector, subschema), [
+            f"ranker: {rule_error or 'không thấy thực thể'}"
+        ]
+
+    start_types = {c["node_type"] for c in candidates}
+    unique_node_id = candidates[0]["node_id"] if len(candidates) == 1 else None
+    ranked = rank_candidates(
+        question, ontology, start_types=start_types, span=span, rule_plan=rule_plan,
+        store=store, node_id=unique_node_id, min_confidence=min_confidence, embed=embed,
+    )
+
+    if not ranked.candidates:
+        if client is None:
+            raise nl.ParseError(rule_error or "không sinh được đường đi ứng viên hợp kiểu nào")
+        return nl._parse_llm(question, client, ontology, index, auto_llm, selector, subschema), [
+            "ranker: không có đường đi ứng viên hợp kiểu"
+        ]
+
+    unsafe = _has_unsafe_risk(question, span, ranked.risks)
+    # Kiểm xem câu hỏi có phủ định một quan hệ khớp trực tiếp không
+    negated = _negated_relations(question, span, ontology)
+    if negated:
+        unsafe = True
+
+    top1 = ranked.best
+    # 1) Biên đủ lớn và an toàn -> tự quyết KHÔNG gọi LLM
+    if (ranked.margin >= margin_threshold and not unsafe) or client is None:
+        alts = [list(c.chain) for c in ranked.candidates[1:3]
+                if c.prob >= 0.22 and (top1.prob - c.prob) <= 0.18]
+        plan = nl.Plan(
+            entity=entity,
+            chain=list(top1.chain),
+            parser="ranker",
+            entity_types=sorted(start_types),
+            candidates=candidates,
+            alternatives=alts,
+            filters=[dict(f) for f in top1.filters],
+            node_filters=[dict(f) for f in top1.node_filters],
+            explanation=f"xếp hạng tự quyết (biên {ranked.margin:.2f}, p={top1.prob:.2f})",
+            notes=notes,
+        )
+        return nl.check_negated(question, plan, ontology), []
+
+    # 2) Biên thấp hoặc có rủi ro -> chuyển top-K ứng viên sang hướng E (choose_plan + logprobs)
+    top_k = [c.as_dict() for c in ranked.candidates[:6]]
+    choice = pick.choose_plan(question, top_k, client, ontology=ontology)
+    chosen = choice.get("chosen")
+    if chosen is not None:
+        alts = [list(c["chain"]) for c, p in choice["ranked"][1:3]
+                if c is not chosen and p >= 0.18]
+        plan = nl.Plan(
+            entity=entity,
+            chain=list(chosen["chain"]),
+            parser="ranker_e",
+            entity_types=sorted(start_types),
+            candidates=candidates,
+            alternatives=alts,
+            filters=[dict(f) for f in chosen.get("filters") or ()],
+            node_filters=[dict(f) for f in chosen.get("node_filters") or ()],
+            explanation=choice.get("reason") or f"hướng E chọn {choice['choice_id']} (biên {choice['margin']:.2f})",
+            notes=notes,
+        )
+        return nl._from_llm(question, plan, index, ontology), [
+            f"ranker biên thấp ({ranked.margin:.2f} < {margin_threshold:.2f}) -> chuyển hướng E ({choice['choice_id']})"
+        ]
+
+    # 3) Hướng E báo NONE (không ứng viên nào phù hợp / ngoài phạm vi / thuộc tính) -> lùi về LLM đầy đủ
+    return nl._parse_llm(question, client, ontology, index, auto_llm, selector, subschema), [
+        f"ranker biên thấp ({ranked.margin:.2f}) -> hướng E chọn NONE -> chuyển {auto_llm}"
+    ]

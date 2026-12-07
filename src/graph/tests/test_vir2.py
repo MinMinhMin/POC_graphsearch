@@ -3,6 +3,9 @@
 Không cần Neo4j hay mạng: dùng ontology thật của realb, mockb và graph nhỏ trong bộ nhớ.
 """
 import json
+import re
+import tempfile
+import unicodedata
 import unittest
 from pathlib import Path
 
@@ -248,6 +251,77 @@ class IntegrationTest(unittest.TestCase):
         self.assertEqual(plan.chain, ["superior_of"])
         self.assertIn("Ví dụ gần với câu này", client_pick.calls[0])
         self.assertIn(f'"{sid}"', client_pick.calls[0])
+
+
+
+class UpgradedSelectorTest(unittest.TestCase):
+    """Kho ví dụ mở rộng, đặc trưng từ loại, phủ định, embedding giả lập và không rò rỉ bộ benchmark."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.ontology = load_ontology(Path(__file__).resolve().parents[3] / "ontology")
+
+    def test_bank_covers_every_relation_of_the_ontology(self):
+        covered = {r for ex in vir2.DEFAULT_BANK for r in ex.relations}
+        self.assertEqual(sorted(set(self.ontology.relations) - covered), [])
+
+    def test_no_bank_question_appears_in_any_benchmark(self):
+        def key(text, names):
+            low = resolve.fold(unicodedata.normalize("NFC", text).lower())
+            for name in sorted(names, key=len, reverse=True):
+                low = low.replace(resolve.fold(name.lower()), "§")
+            return " ".join(re.findall(r"[\w§]+", low))
+
+        bench = Path(__file__).resolve().parents[3] / "eval" / "graph" / "bench"
+        seen, files = set(), 0
+        for path in bench.rglob("*.yaml"):
+            rows = yaml.safe_load(path.read_text(encoding="utf-8"))
+            if not isinstance(rows, list):
+                continue
+            files += 1
+            # câu `excluded` không bao giờ được chấm (nlbench bỏ qua), nên trùng với chúng không phải rò rỉ
+            seen |= {key(q["question"], q.get("start_names") or []) for q in rows
+                     if isinstance(q, dict) and "question" in q and not q.get("excluded")}
+        bank = {key(ex.question, [ex.entity] if ex.entity else []): ex.id for ex in vir2.DEFAULT_BANK
+                if ex.id.startswith(("mt_", "id_", "ng_", "nm_", "oos_"))}
+        self.assertGreater(files, 5)
+        # "<vai> của B là ai" là khung câu chung của tiếng Việt; chỉ cấm trùng nguyên câu sau khi che tên
+        self.assertEqual({k: v for k, v in bank.items() if k in seen}, {})
+
+    def test_negated_examples_only_lead_for_negated_questions(self):
+        def top(question):
+            return vir2.DEFAULT_SELECTOR.score_candidates(question, self.ontology, config=vir2.ViR2Config(mode="semantic"))[0]
+
+        self.assertEqual(top("Bạn đời chưa cưới của Lê Lợi là ai?")["example"].id, "ng_unmarried")
+        self.assertFalse(top("Ai hợp tác với Lê Lợi?")["features"].has_negation)
+
+    def test_pos_sequence_distinguishes_word_order(self):
+        a = vir2.extract_features("[ENTITY] chỉ huy những ai")
+        b = vir2.extract_features("Ai chỉ huy [ENTITY]")
+        self.assertEqual(a.pos_seq[0], "ENT")
+        self.assertEqual(b.pos_seq[-1], "ENT")
+        self.assertGreater(vir2.syntactic_similarity(a, vir2.extract_features("[ENTITY] dạy những ai")),
+                           vir2.syntactic_similarity(a, b))
+
+    def test_embedding_is_used_for_the_bank_once_and_failure_falls_back(self):
+        calls = []
+
+        def fake(texts):
+            calls.append(len(texts))
+            return [[1.0, 0.0] for _ in texts]
+
+        selector = vir2.ViR2Selector(embed_fn=fake)
+        for question in ("Vợ của [ENTITY] là ai", "Ai dạy [ENTITY]"):
+            self.assertTrue(selector.select(question, self.ontology))
+        self.assertEqual([c for c in calls if c > 1], [calls[0]])   # kho ví dụ chỉ nhúng một lần
+        self.assertTrue(vir2.ViR2Selector(embed_fn=lambda texts: None).select("Vợ của X là ai", self.ontology))
+
+    def test_bad_example_file_is_refused(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "e.yaml"
+            path.write_text("- {id: x, question: 'B là ai?', chain: [uncle_of], explanation: y}\n", encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "quan hệ lạ"):
+                vir2.load_bank(path)
 
 
 if __name__ == "__main__":
