@@ -760,6 +760,27 @@ def _typed_candidates(index, text, start_types, segments, ontology):
     return index.find(text, wanted) or None
 
 
+def _marked(question, parts):
+    """Đoạn luật đã nhận ra, theo thứ tự trong câu (Plan.spans). parts: (start, end, kind); đoạn trùng chỗ chỉ giữ một."""
+    out, taken = [], set()
+    for start, end, kind in sorted(p for p in parts if p and p[1] > p[0]):
+        if (start, end) not in taken:
+            taken.add((start, end))
+            out.append({"start": start, "end": end, "kind": kind, "text": question[start:end]})
+    return out
+
+
+def _term_span(pattern, question, spans, accented):
+    """(start, end) của chỗ khớp đầu tiên của mẫu trong câu, bỏ qua các đoạn spans; None nếu không có."""
+    found = next(iter(_find_terms(pattern, _norm(_mask(question, spans)), accented)), None)
+    return found.span() if found else None
+
+
+def _attribute_span(question, key, spans, accented):
+    pattern = next((p for k, _, p, _ in ATTRIBUTES if k == key), None)
+    return _term_span(pattern, question, spans, accented) if pattern else None
+
+
 def rule_parse(question, index, ontology):
     question = unicodedata.normalize("NFC", question.strip())
     notes = []
@@ -816,7 +837,11 @@ def rule_parse(question, index, ontology):
                              f'nhưng thực thể là {", ".join(sorted(start_types))}')
         (chain, filters), others = chains[0], chains[1:]
         shown = _attribute(_mask(question, [(start, end), (flt["start"], flt["end"])]), accented) if rule_switch.enabled("nl_rel_shown_attribute") else None
+        shown_span = (_attribute_span(question, shown[0], [(start, end), (flt["start"], flt["end"])], accented)
+                      if shown else None)
         return Plan(text, chain, "rules", candidates=candidates, notes=notes, filters=filters, risks=risks(),
+                    spans=_marked(question, [(start, end, "entity"), (flt["start"], flt["end"], "filter"),
+                                             shown_span and (*shown_span, "attribute")]),
                     alternatives=[{"chain": c, "filters": f} for c, f in others], attribute=shown[0] if shown else None,
                     explanation=f'"{flt["text"]}" → {edgefilter.label(filters[0]["attribute"], chain[0].lstrip("^"))} trên cạnh {chain[0]}'
                                 + (f"; hiển thị {shown[1]} của kết quả" if shown else ""))
@@ -832,14 +857,18 @@ def rule_parse(question, index, ontology):
                                  "anh chị em ruột, họ hàng): hỏi cụ thể hơn, ví dụ ông nội, bà ngoại, con trai")
         attribute = _attribute(_mask(question, [(start, end)]), accented)
         if attribute:
+            asked = _attribute_span(question, attribute[0], [(start, end)], accented)
             return Plan(text, [], "rules", candidates=candidates, notes=notes, intent="attribute", risks=risks(),
+                        spans=_marked(question, [(start, end, "entity"), asked and (*asked, "attribute")]),
                         attribute=attribute[0], explanation=f"hỏi {attribute[1]} của thực thể")
         unclear = _unresolved(question, start, end) if rule_switch.enabled("nl_risk_unresolved_blocks_overview") else ""
         if not unclear and _is_overview(question, start, end) and not _stray_overview(question, start, end):
+            asked = _term_span(OVERVIEW, question, [(start, end)], None)
             return Plan(text, [], "rules", candidates=candidates, notes=notes, intent="overview", risks=risks(),
+                        spans=_marked(question, [(start, end, "entity"), asked and (*asked, "overview")]),
                         explanation="hỏi chung về thực thể: xem các quan hệ quanh nó")
         raise ParseError("không nhận ra câu hỏi cần quan hệ nào hay thuộc tính nào của thực thể" + unclear)
-    last_error, valid = None, []
+    last_error, valid, used = None, [], []
     for picks in itertools.islice(itertools.product(*(range(len(s.options)) for s in ordered)), 256):
         combo = [s.options[i] for s, i in zip(ordered, picks)]
         chain = [step for option in combo for step in option]
@@ -869,6 +898,8 @@ def rule_parse(question, index, ontology):
             for f in node_filters:
                 explanation += f'; {query.NODE_FILTER_ATTRIBUTES[f["attribute"]]} "{f["value"]}" ở bước {f["step"] + 1}'
             valid.append((chain, explanation, sum(1 for o in combo if not o), filters, node_filters))
+            used.append([(s.start, s.end, "relation") for s, o in zip(ordered, combo) if o]
+                        + ([(flt["start"], flt["end"], "filter")] if filters else []))
     if not valid:
         raise ParseError(f"cụm từ quan hệ trong câu không ghép được thành chuỗi hợp lệ: {last_error}")
     # Phương án khác chỉ tính khi khác tên quan hệ ("thuộc": subsidiary_of / part_of), không tính đảo chiều, và không
@@ -887,9 +918,11 @@ def rule_parse(question, index, ontology):
     # "tuổi của chủ tịch X": chuỗi tìm ra người, thuộc tính hiện trên từng người. Bỏ tên thực thể và cụm chức vụ trước khi tìm:
     # "Nhà hát Cải lương" không được thành thuộc tính "lương".
     shown = _attribute(_mask(question, spans), accented) if rule_switch.enabled("nl_rel_shown_attribute") else None
+    shown_span = _attribute_span(question, shown[0], spans, accented) if shown else None
     if shown:
         explanation += f"; hiển thị {shown[1]} của kết quả"
     return Plan(text, chain, "rules", candidates=candidates, explanation=explanation, notes=notes,
+                spans=_marked(question, [(start, end, "entity"), *used[0], shown_span and (*shown_span, "attribute")]),
                 alternatives=others, unused=unused, filters=filters, node_filters=node_filters,
                 attribute=shown[0] if shown else None,
                 risks=([f'chưa dùng từ "{", ".join(unused)}"'] if unused else []) + risks())

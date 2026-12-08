@@ -45,7 +45,7 @@ class LatencyTest(unittest.TestCase):
         self.assertEqual(result["db_calls"], 2)
         self.assertEqual(result["neo4j_server_ms"], 2.0)
         self.assertGreaterEqual(result["name_lookup_ms"], 0.0)
-        self.assertEqual(set(latency.STAGES) | {"db_calls"}, set(result))
+        self.assertEqual(set(latency.STAGES) | {"db_calls", "llm_calls"}, set(result))
 
     def test_timed_store_keeps_missing_methods_missing(self):
         store = latency.TimedStore(NoCypherStore(), latency.Timer())

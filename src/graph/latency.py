@@ -9,6 +9,7 @@ Một câu hỏi (engine.answer) trả timings, tính bằng ms:
   neo4j_server_ms phần của cypher_ms do Neo4j server tự báo (lập kế hoạch + chạy + trả kết quả)
   name_lookup_ms  tổng thời gian các lần tra tên trên database (nằm trong parse_ms và resolve_ms)
   db_calls        số lần gọi database
+  llm_calls       số lần gọi endpoint LLM
 
 bench() chạy lặp một danh sách câu hỏi và tổng hợp p50, p95, trung bình, lớn nhất theo từng bước.
 """
@@ -33,6 +34,7 @@ class Timer:
     def __init__(self):
         self.ms = {}
         self.calls = 0
+        self.llm_calls = 0
 
     def add(self, name, ms):
         self.ms[name] = self.ms.get(name, 0.0) + ms
@@ -48,6 +50,7 @@ class Timer:
     def result(self):
         out = {name: round(self.ms.get(name, 0.0), 2) for name in STAGES}
         out["db_calls"] = self.calls
+        out["llm_calls"] = self.llm_calls
         return out
 
 
@@ -84,10 +87,12 @@ class TimedClient:
         self._client, self._timer = client, timer
 
     def complete_json(self, system, user):
+        self._timer.llm_calls += 1
         with self._timer.stage("llm_ms"):
             return self._client.complete_json(system, user)
 
     def complete_json_meta(self, system, user, top_logprobs=5):
+        self._timer.llm_calls += 1
         with self._timer.stage("llm_ms"):
             if hasattr(self._client, "complete_json_meta"):
                 return self._client.complete_json_meta(system, user, top_logprobs=top_logprobs)
