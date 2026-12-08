@@ -196,6 +196,17 @@ class Grouping(UiCase):
         self.assertIn("chỉ gộp tên trùng được 173", said)
         self.assertIn("không phải người", said)
 
+    def test_a_sample_of_merged_pairs_only_does_not_claim_how_many_were_found(self):
+        self.extracted("Person", "Organization")
+        _, report = self.trained(APART, kind="Organization")
+        measured = {"groups": {"khác tên": {"right": 142, "wrong": 14, "unsure": 4, "precision": 0.91}},
+                    "same": 0, "found": 0, "found_by_name": 0}       # không có cặp rút độc lập để đếm sót
+        saved = json.loads(report.read_text("utf-8")) | {"real": {"goal": 0.85, "gate": {"measured": measured}}}
+        report.write_text(json.dumps(saved), "utf-8")
+        said = self.text(self.chosen(self.open(GROUP), "Organization"))
+        self.assertNotIn("Trong 0 cặp", said)
+        self.assertIn("không cho biết còn sót bao nhiêu", said)
+
     def test_pairs_are_graded_by_a_named_person_without_seeing_scores(self):
         self.written(TOGETHER)
         app = self.open(GRADE)

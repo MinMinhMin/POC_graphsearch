@@ -126,6 +126,12 @@ class Choosing(unittest.TestCase):
         table = [(0.95, measured({"khác tên": 1.0}, found=2, by_name=3))]
         self.assertIsNone(realpairs.choose(table, goal=0.85))
 
+    def test_when_only_precision_counts_a_threshold_finding_less_than_equal_names_can_be_chosen(self):
+        table = [(0.95, measured({"khác tên": 1.0}, found=1, by_name=3)),
+                 (0.9, measured({"khác tên": 0.9}, found=2, by_name=3)),
+                 (0.8, measured({"khác tên": 0.8}, found=3, by_name=3))]
+        self.assertEqual(realpairs.choose(table, goal=0.85, require_found=False), 0.9)
+
     def test_a_tie_goes_to_the_higher_threshold(self):
         table = [(0.9, measured({"khác tên": 0.9}, found=7)), (0.8, measured({"khác tên": 0.9}, found=7))]
         self.assertEqual(realpairs.choose(table, goal=0.85), 0.9)

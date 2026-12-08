@@ -208,8 +208,10 @@ def parser():
     command.add_argument("--margin", type=float, default=0.0,
                          help="khi chọn ngưỡng đòi thêm chừng này trên cặp chọn ngưỡng; cổng vẫn chấm theo --goal")
     command.add_argument("--threshold", type=float, help="dùng đúng ngưỡng đã quyết này, không tự chọn")
+    command.add_argument("--lowest", type=float, default=0.5,
+                         help="ngưỡng thấp nhất được gom thử và đo; nâng lên khi loại có đông node để đỡ tốn RAM")
     command.add_argument("--precision-only", action="store_true",
-                         help="cổng chỉ xét độ đúng từng nhóm cặp, không đòi tìm được ít nhất bằng cách gộp tên trùng")
+                         help="chọn ngưỡng và chấm cổng chỉ xét độ đúng từng nhóm cặp, không đòi tìm được ít nhất bằng cách gộp tên trùng")
     command.add_argument("--device", choices=["auto", "cpu", "cuda"], default="auto")
     command.set_defaults(run=calibrate.main)
 

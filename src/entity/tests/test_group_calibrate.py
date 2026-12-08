@@ -6,10 +6,11 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 from src.entity import files, kinds
 from src.entity.__main__ import main
-from src.entity.grouping import grade, inputs, realpairs, run, sample
+from src.entity.grouping import cluster, grade, inputs, realpairs, run, sample
 from src.entity.tests import support
 
 
@@ -36,6 +37,16 @@ class PairFile(unittest.TestCase):
         shown = json.dumps(found["items"], ensure_ascii=False)
         for secret in ("find", "control", "node_a"):
             self.assertNotIn(secret, shown)
+
+    def test_places_are_asked_about_as_places_not_as_organizations(self):
+        pair = ("find", item("a", "Việt Nam", "r1"), item("b", "Việt Nam", "r2"))
+        found = grade.pair_file([pair], CONTEXT, "Location")
+        self.assertEqual(found["kind"], "Location")
+        self.assertIn("cùng một địa điểm", found["prompt"])
+        self.assertNotIn("tổ chức không", found["prompt"])
+        # hai ý phải có: tên một nơi duy nhất thì khác dòng vẫn là một; tên nhiều nơi cùng mang thì cần ngữ cảnh
+        self.assertIn("dù hai dòng kể hai chuyện không liên quan", found["prompt"])
+        self.assertIn("cần ngữ cảnh cho thấy cùng một nơi", found["prompt"])
 
     def test_the_key_keeps_the_nodes_the_origin_and_the_truth_of_controls(self):
         found = self.made()
@@ -301,6 +312,22 @@ class Calibrate(unittest.TestCase):
         self.assertTrue(precise["gate"]["passed"])
         self.assertEqual((precise["gate"]["found_condition"], precise["real"]["found_condition"]), (False, False))
         self.assertEqual(run.settings(self.model, self.report)["merge"], 0.9999)
+
+    def test_precision_only_also_decides_how_the_threshold_is_chosen(self):
+        a, b, _ = self.ids
+        calibration = self.pairs("c.json", [("find", a, b, "same")])
+        with mock.patch.object(realpairs, "choose", wraps=realpairs.choose) as chose:
+            self.calibrate("--pairs", calibration, "--precision-only")
+            self.calibrate("--pairs", calibration)
+        self.assertEqual([call.args[2] for call in chose.call_args_list], [False, True])
+
+    def test_a_higher_lowest_threshold_groups_and_measures_nothing_below_it(self):
+        a, b, _ = self.ids                      # gom tới mức thấp tốn rất nhiều RAM khi một loại có quá đông node
+        pairs = self.pairs("c.json", [("find", a, b, "same")])
+        with mock.patch.object(cluster, "merges", wraps=cluster.merges) as merged:
+            report = self.calibrate("--pairs", pairs, "--lowest", "0.8")
+        self.assertEqual(merged.call_args.args[2], 0.8)
+        self.assertEqual(min(level for level, _ in report["real"]["calibration"]["curve"]), 0.8)
 
     def test_a_decided_threshold_below_the_measured_range_is_refused(self):
         a, b, _ = self.ids

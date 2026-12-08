@@ -562,10 +562,11 @@ Các mục trên mô tả `out/multi` (06/12), vẫn giữ nguyên trên đĩa. 
 | Việc | Kết quả |
 |---|---|
 | Không tạo node `Other` khi node có loại đã mang đúng tên dòng | 188.536 node (`Other` 28.105, giảm 18.487); 12 file gom giống hệt từng byte |
-| Quan hệ | **14.873 cạnh** sau khi gom tổ chức. Trước khi gom là 16.986 (thêm 12 `located_in` so với `out/multi`); giảm vì một cặp thực thể ở nhiều dòng chỉ còn một cạnh |
-| Chức vụ, thời gian cho cạnh người – tổ chức | 6.571 cạnh: 3.928 có `role`, 455 `start_date`, 337 `end_date`. Mẫu 100 cạnh chấm trên lần chạy trước khi gom: chức vụ đúng 53/53, ngày 11/11, bỏ sót 28 chức vụ và 3 ngày |
+| Quan hệ | **14.712 cạnh** (sau khi gom tổ chức là 14.873; sau khi dạy lại gom địa điểm là 14.712). Trước khi gom tổ chức là 16.986 (thêm 12 `located_in` so với `out/multi`); giảm vì một cặp thực thể ở nhiều dòng chỉ còn một cạnh |
+| Chức vụ, thời gian cho cạnh người – tổ chức | 6.571 cạnh: 5.007 có `role`, 455 `start_date`, 337 `end_date` (chức vụ ghi khi Jev chắc từ 0,7, ngày từ 0,9). Máy chấm: 100 cạnh ở ngưỡng 0,9 chức vụ đúng 53/53, ngày 11/11, bỏ sót 28 chức vụ và 3 ngày; 200 chức vụ trong số được thêm khi hạ xuống 0,7 đúng 93,5% |
 | Gom tổ chức | **Đã gom** (08/12): 42.771 node thành 32.581 tổ chức. Người dùng chỉ giữ điều kiện mỗi nhóm cặp đúng trên 85%; lần chấm cổng thứ sáu đạt, nhóm yếu nhất 85,6% (nhãn máy). Chi tiết ở [organization-grouping.md](organization-grouping.md). Quan hệ đã chạy lại theo cách gom này |
-| Tiền Jev | Tổng 0,500 USD, tính cả lần chạy trước và sau khi gom (thêm 0,090 USD so với `out/multi`), tức **3,12 USD cho 1 triệu node có loại** (160.431 node) |
+| Gom địa điểm | **Dạy lại và gom lại** (08/12): 67.794 node thành 10.683 địa điểm (trước 13.781). Chi tiết, kể cả các tên bị kém đi, ở [location-grouping.md](location-grouping.md) |
+| Tiền Jev | Tổng 0,516 USD, tính cả mọi lần chạy trên thư mục này, tức **3,22 USD cho 1 triệu node có loại** (160.431 node) |
 
 **Dữ liệu gửi ra ngoài thêm:** Jev nhận 11.392 câu hỏi chức vụ, thời gian (tên dòng, câu bằng chứng, hai tên, ứng viên), cộng lần thử 100 cạnh và 24 câu có/không phát sinh khi bỏ node `Other` trùng. Codex nhận khoảng 6.100 cặp tổ chức để đo và 9.589 cặp để gán nhãn dạy (gồm cả cặp đối chứng), cộng 220 mục kiểm chức vụ, thời gian; nội dung mỗi cặp như mô tả ở [organization-grouping.md](organization-grouping.md) mục 4.2.
 

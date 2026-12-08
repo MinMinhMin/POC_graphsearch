@@ -161,7 +161,7 @@ Số đo trên Wikipedia không nói trước được độ đúng trên data c
 ```
 
 - `group-grade` **gửi ra ngoài** (dịch vụ của Codex): tên, tên dòng, nhóm phân loại, tổ chức cùng dòng, mô tả ngắn và câu có tên của hai bên. Đáp án là nhãn máy, không phải nhãn người.
-- `group-calibrate` chọn ngưỡng sao cho mỗi nhóm cặp đúng trên 85% (`--goal`) và tìm được không ít cặp đúng hơn cách chỉ gộp tên trùng, rồi ghi ngưỡng và kết quả cổng vào báo cáo đo của mô hình (số Wikipedia giữ ở `wiki_*`). Cổng chỉ đạt khi có file `--gate`. `--threshold <số>` dùng đúng ngưỡng đã quyết thay vì tự chọn; `--precision-only` cho cổng chỉ xét độ đúng từng nhóm, bỏ điều kiện về số cặp tìm ra (cả hai đang dùng cho tổ chức ở `out/multi-update`).
+- `group-calibrate` chọn ngưỡng sao cho mỗi nhóm cặp đúng trên 85% (`--goal`) và tìm được không ít cặp đúng hơn cách chỉ gộp tên trùng, rồi ghi ngưỡng và kết quả cổng vào báo cáo đo của mô hình (số Wikipedia giữ ở `wiki_*`). Cổng chỉ đạt khi có file `--gate`. `--threshold <số>` dùng đúng ngưỡng đã quyết thay vì tự chọn; `--precision-only` cho cả việc chọn ngưỡng lẫn cổng chỉ xét độ đúng từng nhóm, bỏ điều kiện về số cặp tìm ra (cả hai đang dùng cho tổ chức ở `out/multi-update`). `--lowest <số>` đặt ngưỡng thấp nhất được gom thử (mặc định 0,50); địa điểm dùng 0,75 vì gom tới mức thấp với 67.794 node dễ hết RAM. Địa điểm ở `out/multi-update` đã được dạy lại, xem [location-grouping.md](../../docs/report/location-grouping.md).
 - `group-train --near leading` lấy "tên gần giống" theo hai chữ đầu thay vì chữ cuối.
 - Dạy thêm bằng cặp thật đã chấm: `group-pairs --train` rồi `group-train --pairs <file> --measured <file bộ đo>`. Node được dạy không được chung dòng, tên dòng, câu hay tên với bộ đo; `group-train` loại cặp dính và ghi số đã loại, `group-calibrate` từ chối đo nếu có lẫn (mục 4.3 của [organization-grouping.md](../../docs/report/organization-grouping.md)).
 
@@ -173,6 +173,8 @@ ENTITY_OUT=out/multi-update ENTITY_ONTOLOGY=out/multi-update/ontology .venv/bin/
 ```
 
 Thanh bên có ô chọn **thư mục kết quả** (mọi thư mục có `nodes.jsonl` dưới `out/`); các trang đọc và ghi đúng thư mục đang chọn, và chữ "out/" trên trang nghĩa là thư mục đó. `ENTITY_OUT`, `ENTITY_ONTOLOGY` đặt thư mục mở đầu.
+
+**Bộ nhớ:** gom địa điểm (67.794 node) cần khoảng 7 GB RAM, máy chủ giao diện giữ thêm 2–3 GB. Trên máy 16 GB đang mở nhiều chương trình, hệ điều hành có thể tắt tiến trình gom và trang báo "Lệnh không chạy được" (đã gặp 08/12). Khi đó khởi động lại giao diện, đóng bớt chương trình rồi gom tiếp; các loại đã ghi không phải làm lại.
 
 | Trang | Dùng để |
 |---|---|

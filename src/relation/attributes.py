@@ -2,7 +2,7 @@
 
 Ứng viên chức vụ do model trên máy tìm trong câu bằng chứng; ứng viên mốc thời gian là các cụm ngày, tháng, năm viết
 sẵn trong câu. Jev chỉ trả lời có/không hoặc chọn trong danh sách, nên không thể bịa ra giá trị không có trong câu.
-Giá trị dưới SURE để trống.
+Giá trị dưới mức chắc của khóa đó (SURE) để trống.
 """
 import datetime
 import re
@@ -13,7 +13,8 @@ from src.relation import relations
 SCOPE = ("works_for", "member_of", "owns")     # phạm vi đã chọn làm trước: cạnh người – tổ chức (ontology khai ba khóa cho mọi loại)
 KEYS = ("role", "start_date", "end_date")
 ROLE_LABEL = "chức vụ"                          # nhãn đưa model trên máy
-SURE = 0.9
+# điểm tối thiểu để ghi; hạ chức vụ xuống 0,7 vẫn đúng 93,5% trên mẫu máy chấm, hạ ngày thì sai nhiều
+SURE = {"role": 0.7, "start_date": 0.9, "end_date": 0.9}
 MAX_ROLES = 6
 NOT_STATED = "không nêu"
 START, END, NEITHER = "bắt đầu", "kết thúc", "không thuộc quan hệ này"
@@ -130,7 +131,7 @@ def values(answers, found_roles, found_dates):
     sure = dict.fromkeys(KEYS, 0.0)
 
     def offer(key, value, probability):
-        if probability >= SURE and probability > sure[key]:
+        if probability >= SURE[key] and probability > sure[key]:
             result[key], sure[key] = value, probability
 
     answer = answers.get("role")

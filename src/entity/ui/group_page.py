@@ -52,9 +52,11 @@ def _on_our_data(measured, goal, noun):
              "Số cặp đã chấm": found["right"] + found["wrong"]}
             for name, found in measured["groups"].items() if found["precision"] is not None]
     st.dataframe(rows, hide_index=True, width="stretch")
+    missed = (f"Trong {measured['same']} cặp thật sự cùng một {noun} của mẫu, mô hình gộp được {measured['found']}, còn "
+              f"cách chỉ gộp tên trùng được {measured['found_by_name']}." if measured["same"] else
+              "Mẫu này chỉ gồm các cặp mô hình đã gộp, nên không cho biết còn sót bao nhiêu.")
     st.caption(f"Bảng này đo trên data của mình, đáp án do máy (Codex) chấm, không phải người; mỗi nhóm phải đúng trên "
-               f"{goal:.0%}. Trong {measured['same']} cặp thật sự cùng một {noun} của mẫu, mô hình gộp được "
-               f"{measured['found']}, còn cách chỉ gộp tên trùng được {measured['found_by_name']}.")
+               f"{goal:.0%}. {missed}")
 
 
 def _model(model, report, kind):

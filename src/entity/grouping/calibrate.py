@@ -18,7 +18,7 @@ GRID = tuple(round(0.50 + 0.005 * step, 3) for step in range(95))       # 0,50 �
 BAND = 0.05                                                    # gợi ý: các cặp cụm ngay dưới ngưỡng gộp
 
 
-def grouped_real(out, model, marked, pooling, kind, device="auto", progress=print):
+def grouped_real(out, model, marked, pooling, kind, device="auto", progress=print, lowest=GRID[0]):
     """(items, chuỗi lần gộp) của data thật theo đúng mô hình và cách sinh ứng viên đã nêu."""
     import torch
     if device == "auto":
@@ -34,7 +34,7 @@ def grouped_real(out, model, marked, pooling, kind, device="auto", progress=prin
     vectors[chosen] = net.encode([items[i] for i in chosen])
     pairs = evaluate.candidates(vectors, items, marked["neighbours"], marked["same_name_candidates"], device)
     progress(f"{len(pairs)} cặp ứng viên, đang gom")
-    return items, cluster.merges(vectors, pairs, GRID[0])
+    return items, cluster.merges(vectors, pairs, lowest)
 
 
 def leakage(out, kind, trained, rows):
@@ -64,13 +64,15 @@ def said(measured):
 
 
 def run(out, model, report, pairs, gate=(), kind=kinds.ORGANIZATION, goal=GOAL, device="auto", progress=print,
-        margin=0.0, threshold=None, require_found=True):
+        margin=0.0, threshold=None, require_found=True, lowest=GRID[0]):
     """Ngưỡng được chọn sao cho mọi nhóm trên cặp chọn ngưỡng đúng quá goal + margin; cổng chấm đúng mức goal.
 
-    threshold: ngưỡng người dùng đã quyết, dùng thay cho ngưỡng tự chọn. require_found False: cổng chỉ xét độ đúng từng
-    nhóm, không đòi tìm được ít nhất bằng cách gộp tên trùng."""
-    if threshold is not None and threshold < GRID[0]:
-        raise ValueError(f"ngưỡng {threshold} thấp hơn mức thấp nhất được đo ({GRID[0]})")
+    threshold: ngưỡng người dùng đã quyết, dùng thay cho ngưỡng tự chọn. require_found False: chọn ngưỡng và chấm cổng
+    chỉ xét độ đúng từng nhóm, không đòi tìm được ít nhất bằng cách gộp tên trùng. lowest: mức thấp nhất được gom thử
+    và đo; gom tới mức thấp tốn rất nhiều RAM khi một loại có đông node."""
+    grid = tuple(level for level in GRID if level >= lowest)
+    if not grid or (threshold is not None and threshold < grid[0]):
+        raise ValueError(f"ngưỡng {threshold} thấp hơn mức thấp nhất được đo ({lowest})")
     result = json.loads(Path(report).read_text("utf-8"))
     trained = json.loads((Path(model) / "train.json").read_text("utf-8"))
     marked = result["modes"][evaluate.TUNED]
@@ -79,14 +81,14 @@ def run(out, model, report, pairs, gate=(), kind=kinds.ORGANIZATION, goal=GOAL, 
     clean = None
     if trained.get("pair_files") is not None:
         clean = leakage(out, kind, trained, grade.labelled([*pairs, *gate]))
-    items, sequence = grouped_real(out, model, marked, trained["pooling"], kind, device, progress)
+    items, sequence = grouped_real(out, model, marked, trained["pooling"], kind, device, progress, grid[0])
 
     def at(threshold, rows):
         return realpairs.measure(items, cluster.labels_at(len(items), sequence, threshold), rows)
 
     rows = grade.labelled(pairs)
-    table = [(threshold, at(threshold, rows)) for threshold in GRID]
-    chosen = realpairs.choose(table, goal + margin) if threshold is None else threshold
+    table = [(threshold, at(threshold, rows)) for threshold in grid]
+    chosen = realpairs.choose(table, goal + margin, require_found) if threshold is None else threshold
     for level, measured in table[::10]:
         progress(f"  {level:.2f}: {said(measured)}")
     marked.setdefault("wiki_merge_threshold", marked.get("merge_threshold"))
@@ -107,8 +109,8 @@ def run(out, model, report, pairs, gate=(), kind=kinds.ORGANIZATION, goal=GOAL, 
                       "gate": {"files": [Path(p).name for p in gate], "measured": tested}}
     files.write_files({Path(report): json.dumps(result, ensure_ascii=False, indent=1) + "\n"})
     if chosen is None:
-        progress(f"không ngưỡng nào đạt trên {goal + margin:.0%} ở mọi nhóm mà vẫn tìm được ít nhất bằng cách gộp tên "
-                 "trùng")
+        progress(f"không ngưỡng nào đạt trên {goal + margin:.0%} ở mọi nhóm"
+                 + (" mà vẫn tìm được ít nhất bằng cách gộp tên trùng" if require_found else ""))
     else:
         progress(f"ngưỡng {chosen}: {said(at(chosen, rows))}")
         if tested is not None:
@@ -121,7 +123,7 @@ def main(args):
         run(args.out, args.model or kinds.model_dir(args.out, args.type),
             args.report or kinds.eval_report(args.out, args.type), args.pairs, args.gate, args.type, args.goal,
             args.device, progress=lambda line: print(line, flush=True), margin=args.margin, threshold=args.threshold,
-            require_found=not args.precision_only)
+            require_found=not args.precision_only, lowest=args.lowest)
     except (encoder.EncoderError, grade.GradeError, OSError, ValueError, KeyError) as error:
         print(f"lỗi: {error!r}", file=sys.stderr)
         return 1

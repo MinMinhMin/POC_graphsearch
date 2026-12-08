@@ -113,8 +113,9 @@ def _attribute_counts(result):
     st.subheader("Chức vụ và thời gian của cạnh người – tổ chức")
     st.dataframe([{"Thuộc tính": title, "Cạnh có giá trị": found[key], "Trên số cạnh": found["edges"]}
                   for key, title in ATTRIBUTES.items()], hide_index=True)
-    st.caption("Máy đề xuất cụm chức vụ và các mốc viết sẵn trong câu bằng chứng, Jev chọn trong số đó; chỉ ghi khi chắc "
-               f"từ {_decimal(attributes.SURE)}, còn lại để trống. Chưa được người chấm.")
+    st.caption("Máy đề xuất cụm chức vụ và các mốc viết sẵn trong câu bằng chứng, Jev chọn trong số đó; chỉ ghi chức vụ "
+               f"khi chắc từ {_decimal(attributes.SURE['role'])}, ngày từ {_decimal(attributes.SURE['start_date'])}, còn lại "
+               "để trống. Chưa được người chấm.")
 
 
 def _choice_of(answer, yes):

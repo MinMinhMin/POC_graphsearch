@@ -48,6 +48,7 @@ class Relations(UiCase):
         asked = self.table(app, "Ứng viên")
         self.assertEqual(asked[["Hỏi về", "Ứng viên", "Jev chọn", "Điểm"]].values.tolist(),
                          [["Chức vụ", "giám đốc · trưởng ca", "giám đốc", 0.95], ["Mốc thời gian", "2019", "bắt đầu", 0.95]])
+        self.assertIn("chức vụ khi chắc từ 0,7, ngày từ 0,9", self.text(app))
 
     def test_a_run_without_the_attribute_step_shows_no_job_columns(self):
         self.extracted_kinds()

@@ -167,8 +167,9 @@ def reaches(measured, goal, require_found=True):
             and (not require_found or measured["found"] >= measured["found_by_name"]))
 
 
-def choose(table, goal):
-    """Trong [(ngưỡng, số đo)], ngưỡng đạt mà tìm được nhiều cặp đúng nhất (bằng nhau thì ngưỡng cao hơn); không mức
-    nào đạt thì None."""
-    passing = [(measured["found"], threshold) for threshold, measured in table if reaches(measured, goal)]
+def choose(table, goal, require_found=True):
+    """Trong [(ngưỡng, số đo)], ngưỡng đạt (xem reaches) mà tìm được nhiều cặp đúng nhất (bằng nhau thì ngưỡng cao
+    hơn); không mức nào đạt thì None."""
+    passing = [(measured["found"], threshold) for threshold, measured in table
+               if reaches(measured, goal, require_found)]
     return max(passing)[1] if passing else None

@@ -86,8 +86,15 @@ class Values(unittest.TestCase):
         found = attributes.values({"role": choice(không_nêu=0.95, x=0.05), "date0": noul(0.6)}, ["x", "y"],
                                   attributes.dates("2014–2018"))
         self.assertEqual(found, {"role": None, "start_date": None, "end_date": None})
-        self.assertEqual(attributes.values({"role": noul(0.89)}, ["x"], []),
+        self.assertEqual(attributes.values({"role": noul(0.69)}, ["x"], []),
                          {"role": None, "start_date": None, "end_date": None})
+
+    def test_a_job_title_needs_less_certainty_than_a_date(self):
+        years = attributes.dates("2014–2018")
+        self.assertEqual(attributes.values({"role": noul(0.7), "date0": noul(0.89)}, ["x"], years),
+                         {"role": "x", "start_date": None, "end_date": None})
+        self.assertEqual(attributes.values({"role": noul(0.69), "date0": noul(0.9)}, ["x"], years),
+                         {"role": None, "start_date": "2014", "end_date": "2018"})
 
     def test_single_dates_fill_the_side_they_were_given_and_the_surest_wins(self):
         found = attributes.values(
