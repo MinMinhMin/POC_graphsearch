@@ -4,7 +4,7 @@ import signal
 import sys
 
 from src.entity import build, dedup, extract, gold, kinds, models, verify
-from src.entity.grouping import encoder, evaluate, run, sample, train, wiki
+from src.entity.grouping import calibrate, encoder, evaluate, grade, run, sample, train, wiki
 
 
 def _common():
@@ -133,6 +133,15 @@ def parser():
     command.add_argument("--seed", type=int, default=1)
     command.add_argument("--device", choices=["auto", "cpu", "cuda"], default="auto")
     command.add_argument("--limit", type=int, help="chỉ dạy trên chừng này node đầu (để thử)")
+    command.add_argument("--near", choices=["last", "leading"], default="last",
+                         help="\"tên gần giống\" khi lấy cặp khó: trùng chữ cuối, hay trùng hai chữ đầu (cho tổ chức)")
+    command.add_argument("--pairs", nargs="+", default=[], help="file cặp đã chấm trên data thật để dạy thêm")
+    command.add_argument("--real", default="out", help="thư mục có nodes.jsonl, id_map.jsonl của các cặp đó")
+    command.add_argument("--pair-repeat", type=int, default=1, help="số lần dạy mỗi cặp trong một lượt")
+    command.add_argument("--only-pairs", action="store_true", help="chỉ dạy bằng cặp có nhãn, bỏ lô Wikipedia")
+    command.add_argument("--measured", nargs="+", default=[],
+                         help="bắt buộc khi có --pairs: các file cặp của bộ đo; cặp dạy dính tới chúng bị loại (in số cặp loại)")
+    command.add_argument("--base", help="dạy tiếp từ mô hình ở thư mục này (mặc định: bộ mã hóa gốc)")
     command.add_argument("--dump", help="tên bản dump đã dùng, để ghi vào train.json")
     command.add_argument("--dump-sha1", help="mã kiểm của bản dump")
     command.set_defaults(run=train.main)
@@ -157,6 +166,52 @@ def parser():
     command.add_argument("--review", default="out/review/group_pairs_sample.md")
     command.add_argument("--seed", type=int, default=1)
     command.set_defaults(run=sample.main)
+
+    command = commands.add_parser("group-pairs", help="rút cặp trên data thật để chấm mù bằng máy")
+    command.add_argument("--type", choices=list(kinds.ORDER), default=kinds.ORGANIZATION, help="loại node")
+    command.add_argument("--out", default="out", help="thư mục có nodes.jsonl, id_map.jsonl")
+    command.add_argument("--data", default="data/branch_B.jsonl", help="để lấy mô tả của dòng")
+    command.add_argument("--to", required=True, help="thư mục chứa các file cặp; cặp đã có ở đó không rút lại")
+    command.add_argument("--per", type=int, default=100, help="số cặp mỗi nhóm, mỗi phần")
+    command.add_argument("--seed", type=int, default=1)
+    command.add_argument("--merged", help="rút từ kết quả gom trong thư mục này thay vì mẫu tìm: để chấm cổng, hoặc "
+                                           "kèm --train để dạy đúng những chỗ đang gộp")
+    command.add_argument("--train", action="store_true", help="rút cặp để dạy: chỉ dòng thuộc phần chọn ngưỡng và "
+                                                              "không có node nào trong các file --avoid")
+    command.add_argument("--model", help="với --train: mô hình đã dạy dùng để tìm cặp khác tên khó phân biệt")
+    command.add_argument("--trained-on", nargs="+", default=[], help="file cặp đã dạy: node dính tới chúng (cả trùng "
+                                                                     "tên) không vào mẫu chấm cổng")
+    command.add_argument("--name", default="gate", help="tên file khi dùng --merged")
+    command.add_argument("--avoid", nargs="+", default=[], help="node trong các file này đã dùng để chọn ngưỡng, không vào mẫu chấm cổng")
+    command.add_argument("--skip", nargs="+", default=[], help="không rút lại các cặp trong những file này")
+    command.add_argument("--controls", help="thư mục Wikipedia lấy cặp đối chứng (mặc định theo loại)")
+    command.add_argument("--control-count", type=int, default=16)
+    command.add_argument("--device", choices=["auto", "cpu", "cuda"], default="auto")
+    command.set_defaults(run=grade.draw_main)
+
+    command = commands.add_parser("group-grade", help="chấm mù file cặp bằng Codex CLI (gửi nội dung cặp ra ngoài)")
+    command.add_argument("files", nargs="+")
+    command.add_argument("--model", default=grade.MODEL)
+    command.add_argument("--reasoning", default=grade.REASONING)
+    command.add_argument("--batch", type=int, default=grade.BATCH, help="số cặp mỗi lần gọi")
+    command.add_argument("--workers", type=int, default=grade.WORKERS, help="số lần gọi chạy cùng lúc")
+    command.set_defaults(run=grade.main)
+
+    command = commands.add_parser("group-calibrate", help="chọn ngưỡng và chấm cổng bằng cặp có nhãn trên data thật")
+    command.add_argument("--type", choices=list(kinds.ORDER), default=kinds.ORGANIZATION, help="loại node")
+    command.add_argument("--out", default="out", help="thư mục có nodes.jsonl, id_map.jsonl")
+    command.add_argument("--model", help="mô hình do group-train ghi (mặc định theo --out và loại)")
+    command.add_argument("--report", help="báo cáo group-eval của đúng mô hình đó (mặc định theo --out và loại)")
+    command.add_argument("--pairs", nargs="+", required=True, help="file cặp đã chấm để chọn ngưỡng")
+    command.add_argument("--gate", nargs="+", default=[], help="file cặp đã chấm để chấm cổng")
+    command.add_argument("--goal", type=float, default=calibrate.GOAL, help="mỗi nhóm cặp phải đúng trên mức này")
+    command.add_argument("--margin", type=float, default=0.0,
+                         help="khi chọn ngưỡng đòi thêm chừng này trên cặp chọn ngưỡng; cổng vẫn chấm theo --goal")
+    command.add_argument("--threshold", type=float, help="dùng đúng ngưỡng đã quyết này, không tự chọn")
+    command.add_argument("--precision-only", action="store_true",
+                         help="cổng chỉ xét độ đúng từng nhóm cặp, không đòi tìm được ít nhất bằng cách gộp tên trùng")
+    command.add_argument("--device", choices=["auto", "cpu", "cuda"], default="auto")
+    command.set_defaults(run=calibrate.main)
 
     command = commands.add_parser("fetch-models", help="tải model đã ghim revision")
     command.add_argument("--model", choices=[*choices, ENCODER], default="all")

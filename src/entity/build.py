@@ -1,7 +1,7 @@
 """Dựng node từ kết quả tách tên của một model, hoặc bản kết hợp hai model (thiết kế tách node người).
 
-Mỗi người tìm được là một node Person. Bản ghi mà canonical_name không có người giữ một node Other của nó.
-Không gộp node giữa các bản ghi.
+Mỗi tên tìm được là một node có loại (người, tổ chức, địa điểm). Bản ghi mà không node nào đại diện được thì giữ một
+node Other của nó. Không gộp node giữa các bản ghi.
 """
 import json
 import re
@@ -139,17 +139,22 @@ def _entities(record, flags, results, model, drop_gliner_roles, types):
     return found, gone
 
 
-def _subject(found, types):
+def _subject(found, types, row_name):
     """(node chủ của bản ghi hoặc None, bản ghi có cần node Other làm chủ không), theo thiết kế mục 4.
 
     Có người trong tên dòng thì luật người như cũ (đúng một: chủ; từ hai: không có chủ). Không có người thì các loại
-    khác xét: không có: Other; đúng một: chủ; từ hai: Other."""
+    khác xét: đúng một trong tên dòng: chủ. Còn lại, nếu đúng một node có loại (tìm ở trường nào cũng được) mang chính
+    tên dòng thì node đó làm chủ, để một thực thể không thành hai node; không thì bản ghi có node Other."""
     in_name = {kind: [e for e in found[kind] if e.mentions[0]["field"] == NAME_FIELD] for kind in found}
     people = in_name.get(PERSON, [])
     if people:
         return (people[0] if len(people) == 1 else None), False
     typed = [e for kind in found for e in in_name[kind]]
-    return (typed[0], False) if len(typed) == 1 else (None, True)
+    if len(typed) == 1:
+        return typed[0], False
+    wanted = ids.normalize_name(row_name)
+    same = [e for kind in found for e in found[kind] if ids.normalize_name(e.name) == wanted]
+    return (same[0], False) if len(same) == 1 else (None, True)
 
 
 def assemble(records, flags, results, model, drop_gliner_roles=False, types=(PERSON,)):
@@ -176,10 +181,10 @@ def assemble(records, flags, results, model, drop_gliner_roles=False, types=(PER
         in_name = [person for person in people if person.mentions[0]["field"] == NAME_FIELD]
         counts["records_with_person"] += bool(people)
         counts["records_with_several_in_name"] += len(in_name) > 1
-        subject, needs_other = _subject(found, types)
+        name = names.clean_name(record, noisy, fixes)
+        subject, needs_other = _subject(found, types, name)
         rows = []
         if needs_other:                                   # bản thân bản ghi không phải một thực thể đã biết
-            name = names.clean_name(record, noisy, fixes)
             nodes.append(_node(key, OTHER, name, _other_names(record, name, True), record, {"extracted_by": model}))
             rows.append((key, "identity", 1.0, "", "subject"))
         for kind in types:

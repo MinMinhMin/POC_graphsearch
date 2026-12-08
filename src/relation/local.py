@@ -3,10 +3,12 @@
 Vị trí hai tên được đưa thẳng vào model, không để model tự dò. torch, gliner, huggingface_hub chỉ được import khi
 thật sự tải hoặc chạy.
 """
+import functools
 import importlib.util
 import os
 from pathlib import Path
 
+from src.relation.attributes import ROLE_LABEL
 from src.relation.relations import PERSON_PERSON
 
 REPO = "knowledgator/gliner-relex-multi-v1.0"          # Apache-2.0
@@ -16,6 +18,7 @@ FILES = ("added_tokens.json", "gliner_config.json", "model.safetensors", "specia
 VRAM_MB = 2000                              # đo trên RTX 4050 khoảng 1,3 GB, cộng dư
 INSTALL = "pip install -r src/relation/requirements.txt"
 NOTHING = {"score": 0.0, "kind": None, "source": None}
+ROLE_MIN = 0.3                              # điểm thấp nhất để một cụm thành ứng viên chức vụ; Jev mới là bên chọn
 
 
 class LocalError(Exception):
@@ -26,6 +29,11 @@ def cache_key(profile=None):
     """Mã của mọi thứ quyết định điểm; đổi thì phải chạy lại model. Hồ sơ người – người giữ đúng mã đã lưu điểm."""
     profile = profile or PERSON_PERSON
     return f"{REPO}@{REVISION}|{','.join(profile.entities)}|{','.join(profile.local_labels)}"
+
+
+def role_key():
+    """Mã của mọi thứ quyết định cụm chức vụ tìm được."""
+    return f"{REPO}@{REVISION}|{ROLE_LABEL}|{ROLE_MIN}"
 
 
 def _weights():
@@ -56,10 +64,9 @@ def fetch():
     return _snapshot(False)
 
 
-def load(device="auto"):
-    """(danh sách (đoạn văn, vị trí tên {"A": [...], "B": [...]}[, hồ sơ quan hệ])) -> [{"score", "kind", "source"}].
-
-    Không nêu hồ sơ thì là hồ sơ người – người."""
+@functools.lru_cache(maxsize=1)
+def _model(device):
+    """(model đã nạp, torch); hai bước dùng model chung một bản trong bộ nhớ."""
     reason = problem()
     if reason:
         raise LocalError(reason)
@@ -77,6 +84,30 @@ def load(device="auto"):
         raise LocalError("hết VRAM khi nạp model lọc: tắt tiến trình đang dùng GPU") from error
     except OSError as error:
         raise LocalError(f"không nạp được model lọc: {error}") from error
+    return model, torch
+
+
+def load_roles(device="auto"):
+    """(danh sách câu) -> [[{"text", "score"}]]: các cụm chức vụ trong từng câu."""
+    model, torch = _model(device)
+
+    def find(sentences):
+        try:
+            with torch.no_grad():
+                return [[{"text": span["text"], "score": round(float(span["score"]), 6)}
+                         for span in model.predict_entities(sentence, [ROLE_LABEL], threshold=ROLE_MIN)]
+                        for sentence in sentences]
+        except torch.cuda.OutOfMemoryError as error:
+            raise LocalError("hết VRAM khi tìm chức vụ: tắt tiến trình đang dùng GPU hoặc thêm --device cpu") \
+                from error
+    return find
+
+
+def load(device="auto"):
+    """(danh sách (đoạn văn, vị trí tên {"A": [...], "B": [...]}[, hồ sơ quan hệ])) -> [{"score", "kind", "source"}].
+
+    Không nêu hồ sơ thì là hồ sơ người – người."""
+    model, torch = _model(device)
 
     def one(text, spans, profile):
         """Điểm cao nhất trên mọi cặp (tên của bên này, tên của bên kia) và mọi nhãn của hồ sơ."""

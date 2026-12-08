@@ -3,6 +3,7 @@
 1. Model trên máy chấm mọi cặp ứng viên (không tốn tiền); dưới LOCAL_MIN thì bỏ.
 2. Jev trả lời "có quan hệ trực tiếp không"; dưới GATE_MIN thì bỏ.
 3. Jev chọn loại và chiều; tổng xác suất các đáp án là quan hệ dưới TYPE_MIN thì bỏ.
+4. Cạnh người – tổ chức có thêm chức vụ và mốc thời gian (attributes.py), khi có truyền model tìm chức vụ.
 
 Mỗi cặp loại node dùng một hồ sơ (relations.PROFILES) với nhãn, câu quy tắc và đáp án riêng; ba bước chạy lần lượt
 từng hồ sơ. Ba ngưỡng đo trên 240 cặp mẫu người – người bằng nhãn máy, chưa phải nhãn người, và chưa kiểm chứng cho
@@ -24,7 +25,7 @@ from src.entity import files
 from src.entity import kinds as node_kinds
 from src.entity.cache import JsonlCache
 from src.entity.kinds import PERSON
-from src.relation import jev, local, pairs, relations
+from src.relation import attributes, jev, local, pairs, relations
 
 ROOT = Path(__file__).resolve().parents[2]
 LOCAL_MIN, GATE_MIN, TYPE_MIN = 0.5, 0.8, 0.9
@@ -32,6 +33,7 @@ CHUNK = 200                             # ghi cache model trên máy sau mỗi l
 EXAMPLES = 3
 # token mỗi cặp đo trên mẫu, chỉ để ước tính tiền trước khi gọi
 GATE_TOKENS, TYPE_TOKENS, TYPE_SHARE = 127, 387, 0.43
+ATTRIBUTE_TOKENS = 237                  # mỗi cạnh cần hỏi chức vụ, thời gian (đo trên 100 cạnh)
 
 
 class RelationError(Exception):
@@ -63,6 +65,11 @@ def estimate_usd(waiting):
     """Tiền Jev ước tính cho các cặp chưa hỏi gì. waiting: {khóa hồ sơ: số cặp}."""
     return sum(count * (GATE_TOKENS + TYPE_SHARE * _tokens_of(relations.PROFILE_BY_KEY[key]))
                for key, count in waiting.items()) * jev.USD_PER_TOKEN
+
+
+def estimate_attributes_usd(edges):
+    """Tiền Jev ước tính cho chừng này cạnh còn chờ hỏi chức vụ, thời gian."""
+    return edges * ATTRIBUTE_TOKENS * jev.USD_PER_TOKEN
 
 
 def _inputs(data, out, kinds):
@@ -168,6 +175,51 @@ def _row(pair, record, score, gate, answer):
     return row, edge
 
 
+def _role_spans(sentences, store, load_roles, progress):
+    """Cụm chức vụ của từng câu; chỉ nạp model khi còn câu chưa có trong cache."""
+    keys = [store.key(local.role_key(), sentence) for sentence in sentences]
+    missing = {key: sentence for key, sentence in zip(keys, sentences) if store.get(key) is None}
+    if missing:
+        find, items = load_roles(), list(missing.items())
+        for start in range(0, len(items), CHUNK):
+            chunk = items[start:start + CHUNK]
+            results = find([sentence for _, sentence in chunk])
+            store.put({key: value for (key, _), value in zip(chunk, results, strict=True)})
+            progress(f"model trên máy tìm chức vụ: {start + len(chunk)}/{len(items)} câu")
+    return [store.get(key) for key in keys]
+
+
+def _fill(made, load_roles, store, send, caches, now, progress):
+    """Điền role, start_date, end_date cho cạnh thuộc phạm vi, tại chỗ trong made; trả về số đếm cho summary."""
+    wanted = [(row, edge) for row, edge in made if edge is not None and edge["relation_type"] in attributes.SCOPE]
+    sentences = [edge["provenance"]["evidence"] for _, edge in wanted]
+    asked, candidates = {}, []
+    for number, ((row, edge), spans) in enumerate(zip(wanted, _role_spans(sentences, store, load_roles, progress))):
+        found_roles = attributes.roles(spans, (row["name_a"], row["name_b"]))
+        found_dates = attributes.dates(sentences[number])
+        about = {"title": row["title"], "sentence": sentences[number], "name_a": row["name_a"],
+                 "name_b": row["name_b"], "kind": edge["relation_type"]}
+        mine = attributes.questions(about, found_roles, found_dates)
+        asked.update({f"{number}/{name}": question for name, question in mine.items()})
+        candidates.append((found_roles, found_dates, list(mine)))
+    if send is None:
+        answers = jev.known(asked, attributes.RULE, caches[0])
+    else:
+        answers = jev.ask(asked, attributes.RULE, send, *caches, "attributes", now,
+                          lambda done, total: progress(f"Jev hỏi chức vụ, thời gian: {done}/{total} câu"),
+                          wanted[0][0]["profile"] if wanted else None)
+    counts = {"edges": len(wanted), **dict.fromkeys(attributes.KEYS, 0), "questions": len(asked), "waiting": 0}
+    for number, ((row, edge), (found_roles, found_dates, names)) in enumerate(zip(wanted, candidates)):
+        mine = {name: answers[f"{number}/{name}"][0] for name in names if f"{number}/{name}" in answers}
+        values = attributes.values(mine, found_roles, found_dates)
+        counts["waiting"] += len(mine) < len(names)
+        for key in attributes.KEYS:
+            counts[key] += values[key] is not None
+        edge["attributes"] = values
+        row["attributes"] = {"roles": found_roles, "dates": found_dates, "answers": mine, "values": values}
+    return counts
+
+
 def _check(edges, ontology, nodes, id_rows):
     """Mọi cạnh phải qua luật kiểm cạnh của contract; không qua là lỗi của bước này."""
     found = validate.load_ontology(ontology)
@@ -202,7 +254,7 @@ def _by_profile(rows, calls):
     return found
 
 
-def _summary(rows, counts, edges, calls, membership, limit, kinds):
+def _summary(rows, counts, edges, calls, membership, limit, kinds, filled):
     states = Counter(row["status"] for row in rows)
     scored = [row for row in rows if row["local"]["score"] >= LOCAL_MIN]
     gated = [row for row in scored if row["gate"] is not None]
@@ -212,7 +264,8 @@ def _summary(rows, counts, edges, calls, membership, limit, kinds):
     ends = {row[key] for row in rows if row["status"] == "edge" for key in ("source_end", "target_end")}
     tokens = jev.spent(calls)
     return {
-        "complete": limit is None and not waiting, "limit": limit, "kinds": list(kinds),
+        "complete": limit is None and not waiting and not (filled or {}).get("waiting"), "limit": limit,
+        "kinds": list(kinds), **({} if filled is None else {"attributes": filled}),
         "thresholds": {"local": LOCAL_MIN, "gate": GATE_MIN, "type": TYPE_MIN},
         "local_model": f"{local.REPO}@{local.REVISION[:12]}", "jev_model": jev.MODEL,
         "counts": {**counts, "pairs": len(rows), "local_passed": len(scored), "gate_answered": len(gated),
@@ -256,6 +309,9 @@ def _report(records, summary):
         metric("pairs_without_evidence", counts["no_evidence"], "qua ba bước nhưng không trích được nguyên văn"),
         metric("jev_input_tokens", sum(summary["tokens"].values()), "tổng mọi lần gọi đã trả tiền, kể cả chạy thử"),
         metric("jev_cost_usd", round(summary["usd"], 6), "token vào nhân giá niêm yết"),
+        *(metric(f"edges_with/{key}", summary["attributes"][key],
+                 f"cạnh {', '.join(attributes.SCOPE)} có giá trị này (trên {summary['attributes']['edges']} cạnh)")
+          for key in attributes.KEYS if "attributes" in summary),
         metric("edge_precision", None, "chưa gán nhãn", 0),
         metric("edge_recall", None, "chưa gán nhãn", 0),
     ]
@@ -276,7 +332,8 @@ def _asked(profile, chosen, store, caches, load_scorer, send, now, progress):
             for pair, score in zip(chosen, scores)}
 
 
-def run(data, out, ontology, load_scorer, send, limit=None, now=_now, progress=lambda line: None, kinds=(PERSON,)):
+def run(data, out, ontology, load_scorer, send, limit=None, now=_now, progress=lambda line: None, kinds=(PERSON,),
+        to=None, roles=None):
     """Chạy cả luồng, ghi kết quả, trả về summary.
 
     load_scorer: () -> model trên máy. send: (body) -> trả lời của Jev; None thì không gọi Jev.
@@ -284,6 +341,9 @@ def run(data, out, ontology, load_scorer, send, limit=None, now=_now, progress=l
     được ghi khi chạy đủ và không cặp nào còn chờ Jev.
     kinds: các loại node được chọn; chỉ cặp mà cả hai đầu thuộc loại được chọn mới được xét, và mỗi loại cần có file
     gom của nó trong out/. Chỉ chọn người thì kết quả giống bản chỉ có người.
+    to: ghi kết quả vào thư mục này thay cho out/ (để ước tính hoặc xem trước, không đụng kết quả đang có). Cache vẫn
+    dùng chung ở out/relation/cache, nên không trả tiền hai lần.
+    roles: () -> model tìm cụm chức vụ; None thì không điền thuộc tính, cạnh để attributes rỗng.
     """
     kinds = node_kinds.parse(kinds)
     records, nodes, id_rows, membership = _inputs(data, out, kinds)
@@ -299,15 +359,18 @@ def run(data, out, ontology, load_scorer, send, limit=None, now=_now, progress=l
         if chosen:
             results.update(_asked(profile, chosen, store, caches, load_scorer, send, now, progress))
     made = [_row(pair, records[pair.record_id], *results[pair.pair_id]) for pair in found]
+    filled = None if roles is None else _fill(made, roles, JsonlCache(base / "cache" / "roles.jsonl"), send, caches,
+                                              now, progress)
     rows, edges = [row for row, _ in made], [edge for _, edge in made if edge is not None]
     _check(edges, ontology, nodes, id_rows)
-    summary = _summary(rows, counts, edges, caches[1], membership, limit, kinds)
-    where = base if limit is None else base / "trial"
+    summary = _summary(rows, counts, edges, caches[1], membership, limit, kinds, filled)
+    where = Path(to) if to is not None else base if limit is None else base / "trial"
+    whole = Path(out if to is None else to)
     wanted = {where / "pairs.jsonl": files.jsonl(rows),
               where / "summary.json": json.dumps(summary, ensure_ascii=False, indent=1) + "\n"}
     if summary["complete"]:
-        wanted[Path(out) / "edges.jsonl"] = files.jsonl(edges)
-        wanted[Path(out) / "reports" / "relation.json"] = \
+        wanted[whole / "edges.jsonl"] = files.jsonl(edges)
+        wanted[whole / "reports" / "relation.json"] = \
             json.dumps(_report(records, summary), ensure_ascii=False, indent=1) + "\n"
     files.write_files(wanted)
     return summary

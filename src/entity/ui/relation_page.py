@@ -1,6 +1,8 @@
 """Quan hệ giữa hai node đã gom (người, tổ chức, địa điểm): từng bước lọc giữ lại bao nhiêu, các cạnh tìm được, các cặp
-bị bỏ, và số liệu theo từng cặp loại node. Trang chỉ đọc."""
+bị bỏ, số liệu theo từng cặp loại node, và chức vụ, thời gian của cạnh người – tổ chức. Chạy được từ trang theo hai
+nấc: ước tính (không tốn tiền), rồi chạy thật khi đã tick đồng ý gửi dữ liệu và trả tiền."""
 import html
+import json
 from collections import Counter
 
 import streamlit as st
@@ -9,7 +11,7 @@ from src.entity import kinds
 from src.entity.grouping import browse as grouping_browse
 from src.entity.grouping import inputs
 from src.entity.ui import common
-from src.relation import browse, relations
+from src.relation import attributes, browse, pipeline, relations
 
 SHOWN = 100                 # số dòng hiện trong một bảng
 COMMAND = "python3 -m src.relation extract"
@@ -17,6 +19,9 @@ STOPPED = {"local_low": "Model trên máy bỏ", "gate_low": "Jev bảo không c
            "type_low": "Jev không đủ chắc là có quan hệ", "no_evidence": "Không chép được câu bằng chứng",
            "waiting_gate": "Chưa hỏi Jev có quan hệ không", "waiting_type": "Chưa hỏi Jev quan hệ gì"}
 FIELDS = {"canonical_name": "tên dòng", "description": "mô tả", "attrs.description": "mô tả"}
+ESTIMATE, FLASH = "relation_estimated", "relation_flash"
+LIMIT_USD = 3.0             # mức chấp nhận cho 1 triệu node, tính cả tiền đã trả
+ATTRIBUTES = {"role": "Chức vụ", "start_date": "Ngày bắt đầu", "end_date": "Ngày kết thúc"}
 
 
 def _decimal(value):
@@ -95,6 +100,55 @@ def _kinds(result):
                   for kind, count in sorted(found.items(), key=lambda item: (-item[1], item[0]))], hide_index=True)
 
 
+def _filled(result):
+    """Số đếm chức vụ, thời gian của lần chạy; rỗng khi lần chạy không có bước đó hoặc không có cạnh thuộc phạm vi."""
+    found = result.summary.get("attributes") or {}
+    return found if found.get("edges") else {}
+
+
+def _attribute_counts(result):
+    found = _filled(result)
+    if not found:
+        return
+    st.subheader("Chức vụ và thời gian của cạnh người – tổ chức")
+    st.dataframe([{"Thuộc tính": title, "Cạnh có giá trị": found[key], "Trên số cạnh": found["edges"]}
+                  for key, title in ATTRIBUTES.items()], hide_index=True)
+    st.caption("Máy đề xuất cụm chức vụ và các mốc viết sẵn trong câu bằng chứng, Jev chọn trong số đó; chỉ ghi khi chắc "
+               f"từ {_decimal(attributes.SURE)}, còn lại để trống. Chưa được người chấm.")
+
+
+def _choice_of(answer, yes):
+    """(đáp án Jev chọn, điểm). Câu có/không: yes khi nghiêng về có."""
+    if answer is None:
+        return "chưa hỏi", None
+    if answer["type"] == "noul":
+        return (yes if answer["noul"] >= 0.5 else "không phải"), answer["noul"]
+    found = answer.get("probabilities") or {}
+    best = max(found, key=found.get, default="—")
+    return best, found.get(best)
+
+
+def _candidates(found):
+    """Mỗi câu đã hỏi về chức vụ, thời gian của một cạnh: ứng viên máy đưa ra và điều Jev chọn."""
+    asked = []
+    if found["roles"]:
+        asked.append(("Chức vụ", " · ".join(found["roles"]), found["answers"].get("role"), found["roles"][0]))
+    asked += [("Mốc thời gian", date["text"], found["answers"].get(f"date{number}"), "là thời gian của quan hệ")
+              for number, date in enumerate(found["dates"])]
+    table = []
+    for about, offered, answer, yes in asked:
+        chosen, score = _choice_of(answer, yes)
+        table.append({"Hỏi về": about, "Ứng viên": offered, "Jev chọn": chosen, "Điểm": score})
+    return table
+
+
+def _values(row):
+    """Ba ô chức vụ, từ, đến của một cạnh; để trống thì chuỗi rỗng."""
+    found = (row.get("attributes") or {}).get("values") or {}
+    return {title: found.get(key) or "" for title, key in (("Chức vụ", "role"), ("Từ", "start_date"),
+                                                           ("Đến", "end_date"))}
+
+
 def _passage(row):
     """Đoạn văn model đã đọc, tên hai người được tô."""
     return " ".join(grouping_browse.highlighted(s["text"], inputs.spans_without_overlap(map(tuple, s["a"] + s["b"])))
@@ -131,6 +185,10 @@ def _detail(result, row):
     st.html("<div style='margin-bottom:0.6em'>" + "<br><br>".join(lines) + "</div>")
     st.caption(f"Trong các đáp án của Jev, A là “{row['name_a']}”, B là “{row['name_b']}”.")
     st.dataframe(_answers(result, row), hide_index=True)
+    offered = _candidates(row["attributes"]) if row.get("attributes") else []
+    if offered:
+        st.markdown("**Chức vụ và thời gian: ứng viên máy đưa ra**")
+        st.dataframe(offered, hide_index=True)
 
 
 def _pick(result, rows, title, key, label):
@@ -155,6 +213,7 @@ def _edges(result, profile):
     first, second = ("Người thứ nhất", "Người thứ hai") if _people_only(result) else ("Bên thứ nhất", "Bên thứ hai")
     st.dataframe([{first: browse.ends(result, row)[0], "Quan hệ": relations.KINDS[row["type"]["kind"]].says,
                    second: browse.ends(result, row)[1],
+                   **(_values(row) if _filled(result) else {}),
                    **({} if _people_only(result) else {"Loại hai bên": " → ".join(browse.end_kinds(row))}),
                    "Chắc đúng loại": row["type"]["probability"],
                    "Chắc có quan hệ": row["gate"], "Tên dòng": row["title"]} for row in shown], hide_index=True)
@@ -186,12 +245,102 @@ def _dropped(result, profile):
           lambda row: f"{browse.name(result, row, 'a')} và {browse.name(result, row, 'b')}")
 
 
+def _chosen_kinds(paths):
+    """Ô chọn loại node cho lần chạy; loại chưa gom thì không chọn được. -> (các loại được chọn, các loại đã gom)."""
+    grouped = [kind for kind in kinds.ORDER if (paths.out / kinds.group_files(kind)[1]).is_file()]
+    chosen = []
+    for column, kind in zip(st.columns(len(kinds.ORDER)), kinds.ORDER):
+        key = f"run_kind_{kind}"
+        if kind in grouped:
+            st.session_state.setdefault(key, True)
+        else:
+            st.session_state[key] = False
+        if column.checkbox(kinds.KINDS[kind].title, key=key, disabled=kind not in grouped,
+                           help=None if kind in grouped else f"Chưa gom loại này: sang trang “{common.GROUP}”."):
+            chosen.append(kind)
+    return chosen, grouped
+
+
+def _command(paths, chosen, device, wanted, *extra):
+    return ["extract", "--data", str(paths.data), "--out", str(paths.out), "--ontology", str(paths.ontology),
+            "--types", *chosen, "--device", device, *(() if wanted else ("--no-attributes",)), *extra]
+
+
+def _grouping_mark(paths, chosen):
+    return pipeline.membership_mark([row for kind in chosen
+                                     for row in common.rows(paths.out / kinds.group_files(kind)[1])])
+
+
+def _estimate(paths, chosen, wanted):
+    """Kết quả ước tính còn đúng cho lựa chọn đang có, hoặc None."""
+    found = st.session_state.get(ESTIMATE)
+    if not found or found["out"] != str(paths.out) or found["summary"]["kinds"] != chosen \
+            or ("attributes" in found["summary"]) != wanted:
+        return None
+    return found["summary"] if found["summary"]["membership"] == _grouping_mark(paths, chosen) else None
+
+
+def _cost(paths, chosen, summary):
+    waiting = {key: found["waiting"] for key, found in summary["by_profile"].items()}
+    filled = summary.get("attributes")
+    more = pipeline.estimate_usd(waiting) + pipeline.estimate_attributes_usd((filled or {}).get("waiting", 0))
+    nodes = sum(node["node_type"] in chosen for node in common.rows(paths.out / "nodes.jsonl"))
+    ratio = (summary["usd"] + more) / nodes * 1e6 if nodes else 0.0
+    first, second, third, fourth = st.columns(4)
+    first.metric("Cặp ứng viên", summary["counts"]["pairs"])
+    second.metric("Cặp phải hỏi Jev", summary["counts"]["waiting"])
+    third.metric("Ước tính trả thêm (USD)", f"{more:.4f}")
+    fourth.metric("USD cho 1 triệu node", f"{ratio:.2f}",
+                  help=f"Tiền đã trả trong thư mục này cộng phần ước tính, chia cho {nodes} node thuộc các loại đã chọn.")
+    if filled:
+        st.metric("Cạnh phải hỏi chức vụ, thời gian", filled["waiting"],
+                  help="Chỉ đếm cạnh đã biết lúc này; cạnh mới có thêm sau khi Jev trả lời sẽ được hỏi tiếp.")
+    if ratio > LIMIT_USD:
+        st.warning(f"Vượt mức khoảng {LIMIT_USD:g} USD cho 1 triệu node.")
+
+
+def _launch(paths, fresh):
+    with st.expander("Chạy tìm quan hệ", expanded=fresh):
+        chosen, grouped = _chosen_kinds(paths)
+        if not grouped:
+            st.info(f"Chưa gom loại nào trong {paths.out}: chạy gom ở trang “{common.GROUP}” trước.")
+            return
+        device = common.device_choice("relation_device")
+        st.session_state.setdefault("relation_attributes", True)
+        wanted = st.checkbox("Trích thêm chức vụ, ngày bắt đầu, ngày kết thúc của cạnh người – tổ chức",
+                             key="relation_attributes")
+        if st.button("1. Ước tính (không tốn tiền)", key="relation_estimate", disabled=not chosen):
+            where = pipeline.folder(paths.out) / "preview"
+            if not common.run_command(_command(paths, chosen, device, wanted, "--no-api", "--to", str(where)),
+                                      "Đang ghép cặp và chạy model lọc trên máy…", module="src.relation"):
+                summary = json.loads((where / "summary.json").read_text("utf-8"))
+                st.session_state[ESTIMATE] = {"out": str(paths.out), "summary": summary}
+        summary = _estimate(paths, chosen, wanted)
+        if summary is not None:
+            _cost(paths, chosen, summary)
+        agreed = st.checkbox("Tôi đồng ý gửi đoạn văn và hai tên của các cặp phải hỏi (khi trích chức vụ: thêm câu bằng "
+                             "chứng và cụm chức vụ) tới api.typesafe.ai (máy chủ ở Mỹ) và trả tiền theo số token",
+                             key="relation_confirm")
+        st.caption("Khóa đọc từ file .env, không hiện ra. Câu đã hỏi nằm trong cache nên chạy lại không trả tiền nữa. "
+                   "Kết quả ghi đè edges.jsonl của thư mục đang chọn.")
+        if st.button("2. Chạy thật (tốn tiền)", type="primary", key="relation_run",
+                     disabled=summary is None or not agreed):
+            if not common.run_command(_command(paths, chosen, device, wanted), "Đang hỏi Jev và ghi cạnh…",
+                                      module="src.relation"):
+                st.session_state.pop(ESTIMATE, None)
+                st.session_state[FLASH] = f"Đã chạy xong và ghi edges.jsonl vào {paths.out}."
+                st.rerun()
+
+
 def render(paths):
     st.title(common.RELATION)
     st.caption("Quan hệ giữa hai node đã gom (người, tổ chức, địa điểm). Mỗi cạnh giữ một câu bằng chứng chép nguyên "
                "văn từ dòng dữ liệu.")
+    if FLASH in st.session_state:
+        st.success(st.session_state.pop(FLASH))
     try:
         result = common.relation(paths.out)
+        _launch(paths, result is None)
         if result is None:
             st.info(f"Chưa có kết quả. Chạy ở gốc repo: `{COMMAND}`. Lệnh gửi đoạn văn và hai tên của những cặp qua "
                     "được bước lọc trên máy tới dịch vụ Jev, có tính tiền. Thêm `--no-api` để chỉ chạy bước lọc trên "
@@ -205,10 +354,14 @@ def render(paths):
         waiting = result.summary["counts"]["waiting"]
         if waiting:
             st.warning(f"Chưa chạy xong: còn {waiting} cặp chưa hỏi Jev, nên out/edges.jsonl chưa được ghi.")
+        if _filled(result).get("waiting"):
+            st.warning(f"Chưa chạy xong: còn {_filled(result)['waiting']} cạnh chưa hỏi Jev về chức vụ, thời gian, nên "
+                       "out/edges.jsonl chưa được ghi.")
         _numbers(result)
         _steps(result)
         _profiles(result)
         _kinds(result)
+        _attribute_counts(result)
         profile = _profile_filter(result)
         _edges(result, profile)
         _dropped(result, profile)

@@ -15,7 +15,7 @@ Cần `out/nodes.jsonl`, `out/id_map.jsonl` và file gom của **từng loại �
 
 Chọn riêng `Person` (mặc định) cho `edges.jsonl` giống từng byte bản chỉ có người và dùng lại cache model, cache Jev đã có.
 
-**Dữ liệu gửi ra ngoài:** với mỗi cặp qua được bước lọc trên máy, đoạn văn (tên dòng và tối đa ba câu mô tả) cùng hai tên được gửi tới `api.typesafe.ai` (máy chủ ở Mỹ). Không gửi mã bản ghi hay mã người.
+**Dữ liệu gửi ra ngoài:** với mỗi cặp qua được bước lọc trên máy, đoạn văn (tên dòng và tối đa ba câu mô tả) cùng hai tên được gửi tới `api.typesafe.ai` (máy chủ ở Mỹ). Không gửi mã bản ghi hay mã người. Với cạnh người – tổ chức, gửi thêm tên dòng, câu bằng chứng, hai tên và các cụm chức vụ tìm được trong câu (tắt bằng `--no-attributes`).
 
 ## Luồng
 
@@ -26,6 +26,16 @@ Chọn riêng `Person` (mặc định) cho `edges.jsonl` giống từng byte b�
 | Jev có/không | "Có quan hệ trực tiếp?", 100 cặp một lần gọi | điểm ≥ 0,8 |
 | Jev chọn loại | các đáp án loại + chiều của hồ sơ (người – người: 24) và 3 đáp án chặn | tổng xác suất các đáp án loại ≥ 0,9; lấy đáp án cao nhất |
 | Ghi cạnh | đầu cạnh là node trên dòng bằng chứng; `provenance.evidence` là một câu chép nguyên văn | |
+| Chức vụ, thời gian | chỉ cạnh `works_for`, `member_of`, `owns`; xem mục dưới | Jev chắc từ 0,9, không thì để trống |
+
+### Chức vụ và thời gian của cạnh
+
+Cạnh người – tổ chức có `attributes` gồm `role`, `start_date`, `end_date` (không có thì `null`); cạnh loại khác để `{}`. Làm theo hai nửa, để không giá trị nào được viết ra mà không có sẵn trong câu:
+
+1. **Máy đề xuất ứng viên** từ câu bằng chứng. Chức vụ: model lọc (GLiNER-relex) tìm cụm theo nhãn "chức vụ", điểm từ 0,3, tối đa 6 cụm; cụm chỉ là tên của một trong hai đầu thì bỏ. Thời gian: các cụm ngày, tháng, năm viết sẵn; "2014–2018" là một ứng viên.
+2. **Jev chọn.** Chức vụ: chọn một cụm hoặc "không nêu" (một cụm thì hỏi có/không). Mốc đơn: bắt đầu, kết thúc, hay không thuộc quan hệ này. Khoảng: có phải thời gian của quan hệ không.
+
+`role` chép nguyên chữ trong câu; ngày viết dạng `YYYY`, `YYYY-MM` hoặc `YYYY-MM-DD`. Ứng viên và câu trả lời của Jev nằm ở cột `attributes` của `pairs.jsonl`; trang "Quan hệ" hiện cả hai. `summary.json` thêm khóa `attributes` (số cạnh thuộc phạm vi, số cạnh có từng giá trị, số câu hỏi, số cạnh còn chờ Jev); còn cạnh chờ thì `edges.jsonl` chưa được ghi.
 
 ### Hồ sơ theo cặp loại
 
@@ -52,7 +62,7 @@ Ba ngưỡng 0,5 / 0,8 / 0,9 giữ nguyên cho mọi hồ sơ, **chưa chỉnh**
 | `out/reports/relation.json` | số đếm và chi phí |
 | `out/relation/pairs.jsonl` | mọi cặp ứng viên: hai đầu (`end_a`, `end_b`, `kind_a`, `kind_b`), hồ sơ, đoạn văn, điểm từng bước, dừng ở đâu |
 | `out/relation/summary.json` | số cặp qua từng bước, token, tiền, ngưỡng; `by_profile` chia số cặp, token và tiền theo hồ sơ; `kinds` là các loại đã chạy |
-| `out/relation/cache/` | điểm model, câu trả lời Jev, sổ token (lần gọi của hồ sơ khác người – người ghi thêm `profile`). Chạy lại không trả tiền câu đã hỏi và ghi ra giống hệt |
+| `out/relation/cache/` | điểm model, cụm chức vụ (`roles.jsonl`), câu trả lời Jev, sổ token (lần gọi của hồ sơ khác người – người ghi thêm `profile`). Chạy lại không trả tiền câu đã hỏi và ghi ra giống hệt |
 
 Tên trường đổi so với bản chỉ có người: `person_a`, `person_b`, `source_person`, `target_person`, `people_with_relation` thành `end_a`, `end_b`, `source_end`, `target_end`, `entities_with_relation`. Khóa nhóm trong file gom vẫn là `person_id`, `organization_id`, `location_id`. Trang "Quan hệ" vẫn đọc được `pairs.jsonl` và `summary.json` cũ.
 
@@ -62,12 +72,13 @@ Tên trường đổi so với bản chỉ có người: `person_a`, `person_b`,
 - Chấm thử trên mẫu mới 400 cặp bằng Codex rồi đọc lại (vẫn không phải nhãn người): 85–88% cạnh đúng là có quan hệ, 83–84% đúng cả loại và chiều, bắt được 42–51% số cặp có quan hệ. Chi tiết ở `docs/report/relation.md`.
 - Lần chạy toàn bộ ngày 06/12/2026: 7.004 cặp ứng viên, 2.948 qua lọc trên máy, 1.511 qua câu có/không, 1.403 cạnh, 966.100 token (khoảng 0,041 USD). Quy ra 1 triệu node người cùng mật độ cặp: khoảng 0,81 USD.
 - Jev cho điểm hơi khác giữa hai lần hỏi cùng một câu (trên mẫu: lệch trung bình 0,02, lớn nhất 0,11), nên cặp sát ngưỡng có thể đổi kết quả nếu xóa cache.
-- `role`, `start_date`, `end_date` (cột `attributes` của cạnh) chưa trích; **sẽ bổ sung sau**, khi luồng node và luồng quan hệ đã chạy thêm một vài loại node và cặp quan hệ khác ngoài Person–Person. Trước đó `attributes` giữ `{}`.
+- `role`, `start_date`, `end_date`: thử trên 100 cạnh người – tổ chức rút ngẫu nhiên, Codex chấm mù (07/12/2026, bắt được 10/10 câu cài sai): chức vụ đúng 55/57, ngày bắt đầu 8/8, ngày kết thúc 6/6; câu có nêu mà để trống: chức vụ 24, bắt đầu 2, kết thúc 1. Phần lớn chức vụ bị sót vì Jev chưa chắc tới 0,9. Nhãn ở `eval/relation-attributes/`. Mẫu ngày tháng còn nhỏ, chưa có nhãn người.
+- Lần chạy đầy đủ trên `out/multi-update` (08/12/2026): 7.884 cạnh người – tổ chức, 4.604 có `role`, 555 có `start_date`, 384 có `end_date`; 11.392 câu hỏi, khoảng 0,082 USD. Sau khi gom tổ chức và chạy lại: **6.571 cạnh, 3.928 có `role`, 455 có `start_date`, 337 có `end_date`**. Chấm 100 cạnh của lần chạy trước khi gom, mới rút (không trùng mẫu thử, bắt được 10/10 câu cài sai): chức vụ đúng 53/53, bắt đầu 6/6, kết thúc 5/5; bỏ sót 28 / 2 / 1; 5/100 cạnh bị chấm là quan hệ không đúng (lỗi của bước chọn quan hệ). `contract.check`: 0 lỗi.
 - Chưa gán nhãn người; chưa kiểm ràng buộc trong `ontology/relation_types.yaml`; chưa quét mở để tìm loại quan hệ ngoài 16 loại.
 
 ## Giá
 
-`estimate_usd` ước tính tiền cho cặp chưa hỏi theo từng hồ sơ: số token câu chọn loại tỷ lệ với số đáp án (người – người 387 token cho 27 đáp án). Số thật nằm trong `summary.json` (`tokens`, `usd`, và `by_profile`).
+`estimate_usd` ước tính tiền cho cặp chưa hỏi theo từng hồ sơ: số token câu chọn loại tỷ lệ với số đáp án (người – người 387 token cho 27 đáp án). Số thật nằm trong `summary.json` (`tokens`, `usd`, và `by_profile`). Chức vụ, thời gian: khoảng 237 token mỗi cạnh người – tổ chức (đo trên 100 cạnh).
 
 ## Test
 

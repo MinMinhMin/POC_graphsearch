@@ -118,6 +118,18 @@ def workplace(data=None):
     return data
 
 
+HIRED = "Hùng làm giám đốc Mai Linh từ năm 2019."
+
+
+def hired():
+    """Một dòng mà câu bằng chứng nêu cả chức vụ lẫn năm bắt đầu."""
+    data = Data()
+    data.add(record("j1", "Công ty Mai Linh", HIRED))
+    data.organization("o-mailinh", "Mai Linh", (NAME, "Công ty Mai Linh"), (DESCRIPTION, HIRED), subject=True)
+    data.person("p-hung", "Hùng", (DESCRIPTION, HIRED))
+    return data
+
+
 def mixed():
     """Sáu dòng người – người của village() và ba dòng của workplace()."""
     return workplace(village())
@@ -171,13 +183,18 @@ class Jev:
     """send giả: trả lời theo hai tên trong câu hỏi."""
 
     def __init__(self):
-        self.asked = {"noul": [], "choice": []}
+        self.asked = {"noul": [], "choice": [], "attributes": []}
         self.states = []
 
     def __call__(self, body):
         self.states.append(body["state"])
         found = {}
         for name, question in body["questions"].items():
+            if " Quan hệ: " in question["instructions"]:           # câu hỏi chức vụ, mốc thời gian: chắc 0.95
+                self.asked["attributes"].append(question["instructions"].split("\n")[1])
+                found[name] = ({"type": "noul", "noul": 0.95} if question["type"] == "noul" else
+                               {"type": "choice", "probabilities": {next(iter(question["criteria"])): 0.95}})
+                continue
             names = question["instructions"].split("\nA: ")[1].split(" Có quan hệ")[0]
             first, second = names.removesuffix(".").split(". B: ")
             self.asked[question["type"]].append((first, second))
@@ -185,3 +202,15 @@ class Jev:
             found[name] = ({"type": "noul", "noul": gate} if question["type"] == "noul"
                            else {"type": "choice", "probabilities": probabilities})
         return {"answers": found, "usage": {"input_tokens": 1000 * len(found)}}
+
+
+class Roles:
+    """Thay local.load_roles: đếm số lần nạp; spans: {câu: [cụm chức vụ]}."""
+
+    def __init__(self, spans=None):
+        self.spans, self.loads = spans or {}, 0
+
+    def __call__(self):
+        self.loads += 1
+        return lambda sentences: [[{"text": text, "score": 0.9} for text in self.spans.get(sentence, ())]
+                                  for sentence in sentences]

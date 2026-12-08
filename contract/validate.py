@@ -21,7 +21,7 @@ from contract.make_path_groups import path_levels, read_jsonl, read_path_groups
 METHODS = {"metadata", "llm", "model", "manual"}
 ENDPOINT_IDS = ("record_id", "node_id", "mention_id")
 PERSON = "Person"
-UNCLASSIFIED = "Other"          # bản ghi không phải một người cụ thể, chưa phân loại (TASK_SPLIT.md mục 2.2)
+UNCLASSIFIED = "Other"          # bản ghi không node nào đã tách đại diện được, chưa phân loại (TASK_SPLIT.md mục 2.2)
 MISMATCH_FLAG = "name_description_mismatch"
 COMPOSITE_FLAG = "composite_name"
 RECORD_FLAGS = Path(__file__).resolve().parent / "record_flags.csv"

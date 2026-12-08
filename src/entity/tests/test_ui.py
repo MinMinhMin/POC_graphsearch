@@ -107,6 +107,7 @@ class Ui(UiCase):
         self.assertNotIn("Node địa điểm", shown)
         self.assertEqual(list(self.table(app, "Tên tổ chức")["Tên tổ chức"]), ["Trường THPT Ví Dụ"])
         self.assertIn("Trấn Thành", set(self.table(app, "Tên người")["Tên người"]))
+        self.assertIn("Bản ghi chưa xếp được loại (node khác)", [found.label for found in app.expander])
 
     def test_a_model_that_only_knows_people_switches_the_other_kinds_off(self):
         app = self.open()
@@ -141,6 +142,51 @@ class Ui(UiCase):
         self.click(app, "build")
         app = self.ok(app.checkbox(key="write_kind_Organization").set_value(False).run())
         self.assertIn("sẽ bỏ", self.text(app))
+
+    def written_with_organizations(self, directory=None):
+        extra = [] if directory is None else ["--out", str(directory)]
+        code, text = self.ws.run("build", "--types", "Person", "Organization", *extra)
+        self.assertEqual(code, 0, text)
+
+    def test_the_sidebar_picks_which_result_folder_every_page_reads(self):
+        code, text = self.ws.run("build")
+        self.assertEqual(code, 0, text)
+        second = self.ws.out / "multi"
+        self.written_with_organizations(second)
+        app = self.open(COMPARE)
+        folder = app.selectbox(key="folder")
+        self.assertEqual((folder.value, len(folder.options)), (str(self.ws.out), 2))
+        self.assertFalse(app.checkbox(key="write_kind_Organization").value)
+        app = self.ok(app.selectbox(key="folder").set_value(str(second)).run())
+        self.assertIn(str(second), "\n".join(str(c.value) for c in app.sidebar.caption))
+        self.assertTrue(app.checkbox(key="write_kind_Organization").value)
+        self.assertEqual(self.metrics(app)["Sẽ ghi: Tổ chức"], "1")
+
+    def test_writing_keeps_the_node_kinds_already_in_the_folder_by_default(self):
+        self.written_with_organizations()
+        app = self.open(COMPARE)
+        chosen = [app.checkbox(key=f"write_kind_{kind}").value for kind in ("Person", "Organization", "Location")]
+        self.assertEqual(chosen, [True, True, False])
+        self.assertNotIn("sẽ bỏ", self.text(app))
+
+    def test_the_preview_counts_each_node_kind_on_its_own(self):
+        self.written_with_organizations()
+        app = self.open(COMPARE)
+        shown = self.metrics(app)
+        self.assertEqual((shown["Sẽ ghi: Người"], shown["Sẽ ghi: Tổ chức"], shown["Sẽ ghi: Khác"]), ("8", "1", "1"))
+        self.assertNotIn("Sẽ ghi: Địa điểm", shown)
+
+    def test_the_default_model_alone_can_be_run_on_all_data(self):
+        app = self.click(self.open(COMPARE), "run_default")
+        self.assertTrue((self.ws.out / "models" / "nlphust" / "nodes.jsonl").exists())
+        self.assertFalse((self.ws.out / "entity" / "person" / "gliner.jsonl").exists())
+        self.assertFalse((self.ws.out / "nodes.jsonl").exists())
+        self.assertEqual(self.metrics(app)["Sẽ ghi: Người"], "8")
+
+    def test_running_the_default_model_keeps_the_kinds_of_the_folder_in_the_preview(self):
+        self.written_with_organizations()
+        app = self.click(self.open(COMPARE), "run_default")
+        self.assertEqual(self.metrics(app)["Sẽ ghi: Tổ chức"], "1")
 
     def test_combined_choice_on_the_main_page(self):
         app = self.open()

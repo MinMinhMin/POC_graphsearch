@@ -1,6 +1,7 @@
 """Thư mục dữ liệu nhỏ và model giả dùng chung cho test của feat/entity."""
 import contextlib
 import csv
+import importlib
 import io
 import json
 from pathlib import Path
@@ -65,11 +66,12 @@ class FakeBackend:
         return None
 
 
-def in_process(argv, on_line=None):
+def in_process(argv, on_line=None, module="src.entity"):
     """Thay extract.spawn: chạy lệnh trong tiến trình này để model giả có hiệu lực."""
+    run = main if module == "src.entity" else importlib.import_module(f"{module}.__main__").main
     output = io.StringIO()
     with contextlib.redirect_stdout(output), contextlib.redirect_stderr(output):
-        code = main(argv)
+        code = run(argv)
     for line in output.getvalue().splitlines():
         (on_line or print)(line)
     return code

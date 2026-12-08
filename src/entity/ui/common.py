@@ -20,6 +20,27 @@ def paths():
     return explore.Paths.from_env()
 
 
+def choose_folder(found):
+    """Ô chọn thư mục kết quả ở thanh bên; mọi trang đọc và ghi thư mục được chọn. -> đường dẫn đang dùng."""
+    folders = [str(path) for path in explore.output_folders(found)]
+    chosen = st.sidebar.selectbox("Thư mục kết quả", folders, index=folders.index(str(found.out)),
+                                  format_func=_short, key="folder")
+    if st.session_state.get("folder_seen") != chosen:          # đổi thư mục: ô chọn loại theo thư mục mới
+        st.session_state["folder_seen"] = chosen
+        for kind in kinds.ORDER:
+            st.session_state.pop(f"write_kind_{kind}", None)
+    paths = explore.switched(found, chosen)
+    st.sidebar.caption(f"Đang đọc và ghi: {paths.out}")
+    st.sidebar.caption(f"Danh mục loại: {_short(str(paths.ontology))}. Chữ “out/” trên các trang là thư mục đang chọn.")
+    return paths
+
+
+def _short(path):
+    """Đường dẫn gọn so với gốc repo."""
+    path = Path(path)
+    return str(path.relative_to(explore.ROOT)) if path.is_relative_to(explore.ROOT) else str(path)
+
+
 def model_title(name):
     return build.title(name)
 
@@ -33,9 +54,9 @@ def device_choice(key):
     return st.selectbox("Chạy model trên", list(DEVICES), format_func=DEVICES.get, key=key)
 
 
-def kind_choice(model, prefix, help_for=""):
-    """Ô chọn loại node cần tách (mỗi loại một ô, khóa <prefix>_<loại>); mặc định chỉ người. Loại mà model không tách
-    được bị tắt kèm lời giải thích. -> các loại được chọn, theo thứ tự người, tổ chức, địa điểm."""
+def kind_choice(model, prefix, help_for="", ticked=(kinds.PERSON,)):
+    """Ô chọn loại node cần tách (mỗi loại một ô, khóa <prefix>_<loại>); ticked là các loại tick sẵn. Loại mà model
+    không tách được bị tắt kèm lời giải thích. -> các loại được chọn, theo thứ tự người, tổ chức, địa điểm."""
     chosen, off = [], []
     for column, kind in zip(st.columns(len(kinds.ORDER)), kinds.ORDER):
         key = f"{prefix}_{kind}"
@@ -44,7 +65,7 @@ def kind_choice(model, prefix, help_for=""):
             st.session_state[key] = False
             off.append(kinds.KINDS[kind].local_entity)
         else:
-            st.session_state.setdefault(key, kind == kinds.PERSON)
+            st.session_state.setdefault(key, kind in ticked)
         if column.checkbox(kinds.KINDS[kind].title, key=key, disabled=not found, help=help_for or None):
             chosen.append(kind)
     if off:
@@ -63,11 +84,11 @@ def log_box():
     return box, add
 
 
-def run_command(argv, waiting):
-    """Chạy một lệnh entity trong tiến trình riêng, hiện log; trả về mã thoát."""
+def run_command(argv, waiting, module="src.entity"):
+    """Chạy một lệnh (mặc định của entity) trong tiến trình riêng, hiện log; trả về mã thoát."""
     _, add = log_box()
     with st.spinner(waiting):
-        code = extract.spawn(argv, add)
+        code = extract.spawn(argv, add, module=module)
     if code:
         st.error("Lệnh không chạy được; xem log phía trên.")
     return code

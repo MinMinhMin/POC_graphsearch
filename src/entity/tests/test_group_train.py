@@ -1,3 +1,5 @@
+import contextlib
+import io
 import json
 import math
 import random
@@ -7,8 +9,8 @@ from pathlib import Path
 
 import numpy as np
 
-from src.entity.__main__ import parser
-from src.entity.grouping import encoder, evaluate, inputs, train
+from src.entity.__main__ import main, parser
+from src.entity.grouping import encoder, evaluate, inputs, realpairs, train
 from src.entity.grouping.inputs import Item
 from src.entity.tests.test_group_encoder import tiny_model
 
@@ -137,6 +139,13 @@ class Batches(unittest.TestCase):
             self.assertGreaterEqual(sum(len(names) == 2 for (record, _), names in records.items() if record != "no"),
                                     train.ALIASES)
             self.assertLessEqual(len(batch), 32)
+
+    def test_near_names_can_be_chosen_by_the_leading_words_for_organizations(self):
+        nodes = [(item("Trường THPT An", "a"), "p", False), (item("Trường THPT An", "b"), "p", False),
+                 (item("Trường THPT Bình", "c"), "leading", False), (item("Công đoàn An", "d"), "last", False)]
+        self.assertEqual([sorted(found) for found in train.batches(nodes, seed=3, size=16)], [[0, 1, 3]])
+        self.assertEqual([sorted(found) for found in train.batches(nodes, seed=3, size=16, near="leading")],
+                         [[0, 1, 2]])
 
     def test_each_role_is_encoded_twice(self):
         nodes = corpus()
@@ -270,6 +279,86 @@ class CommandLine(unittest.TestCase):
         self.assertEqual(train.places(person), (Path("data/wiki"), Path("out/entity/grouping-model")))
         found = parser().parse_args(["group-eval", "--kind", "Organization"])
         self.assertEqual(found.kind, "Organization")
+
+
+def records(part, count):
+    """Mã dòng thuộc đúng một phần của bộ đo."""
+    return [name for name in (f"row-{n}" for n in range(200)) if realpairs.part_of(name) == part][:count]
+
+
+class RealPairs(unittest.TestCase):
+    def setUp(self):
+        first, second, third = records("calibration", 3)
+        self.items = [item("An", first, ["An hát ."]), item("An", second, ["An ca ."]), item("Chi", third, ["Chi ."])]
+        self.a, self.b, self.c = (found.node_id for found in self.items)
+
+    def test_only_sure_answers_about_known_nodes_are_taught(self):
+        rows = [("train", self.a, self.b, "same"), ("train", self.a, self.c, "different"),
+                ("train", self.b, self.c, "unsure"), ("control", self.a, self.b, "different"),
+                ("train", self.a, "không-có", "same")]
+        found = train.labelled_pairs(rows, self.items)
+        self.assertEqual([(x.node_id, y.node_id, same) for x, y, same in found],
+                         [(self.a, self.b, True), (self.a, self.c, False)])
+
+    def test_a_pair_sharing_data_with_the_measuring_set_is_never_taught(self):
+        other = item("An", records("calibration", 4)[3], ["An đo ."])           # cùng tên với node a, b
+        rows = [("train", self.a, self.c, "different"), ("train", self.c, self.c, "same")]
+        found = train.labelled_pairs(rows, [*self.items, other], measured={other.node_id})
+        self.assertEqual([(x.node_id, y.node_id) for x, y, _ in found], [(self.c, self.c)])
+
+    def test_teaching_pairs_needs_the_list_of_measuring_files(self):
+        said = io.StringIO()
+        with contextlib.redirect_stdout(said), contextlib.redirect_stderr(said):
+            code = main(["group-train", "--kind", "Organization", "--pairs", "x.json"])
+        self.assertEqual(code, 1)
+        self.assertIn("--measured", said.getvalue())
+
+    def test_a_pair_from_the_gate_part_is_refused(self):
+        held = item("Dũng", records("test", 1)[0], ["Dũng ."])
+        with self.assertRaisesRegex(ValueError, "chấm cổng"):
+            train.labelled_pairs([("train", self.a, held.node_id, "same")], [*self.items, held])
+
+    def test_the_pair_loss_falls_when_same_pairs_are_close_and_different_ones_far(self):
+        import torch
+        left = torch.tensor([[1.0, 0.0], [1.0, 0.0]])
+        near, far = torch.tensor([1.0, 0.0]), torch.tensor([0.0, 1.0])
+        good = train.pair_loss(left, torch.stack([near, far]), [True, False])
+        bad = train.pair_loss(left, torch.stack([far, near]), [True, False])
+        self.assertLess(good.item(), 0.1)
+        self.assertGreater(bad.item(), 1.0)
+
+    def test_labelled_pairs_add_their_own_batches_and_are_recorded(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            tiny_model(root / "base")
+            nodes = [(item(name, record, [f"{name} hát ."]), person, False) for name, record, person in
+                     (("An", "a", "p"), ("An", "b", "p"), ("Chi", "c", "q"), ("Chi", "d", "q"))]
+            pairs = [(self.items[0], self.items[1], True), (self.items[0], self.items[2], False)] * 3
+            summary = train.train(nodes, root / "base", root / "model", pooling="mark", epochs=2, batch=4, lr=1e-3,
+                                  device="cpu", progress=lambda line: None, pairs=pairs, pair_repeat=2)
+            wiki = len(train.batches(nodes, 1, 4)) + len(train.batches(nodes, 2, 4))
+            self.assertEqual(summary["steps"], wiki + 2 * 2 * 3)           # 6 cặp, mỗi lô 2 cặp, 2 lần mỗi lượt
+            self.assertEqual((summary["real_pairs"], summary["real_same"], summary["pair_repeat"]), (6, 3, 2))
+
+    def test_labelled_pairs_alone_can_continue_a_trained_model(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            tiny_model(root / "base")
+            pairs = [(self.items[0], self.items[1], True), (self.items[0], self.items[2], False)]
+            summary = train.train([], root / "base", root / "model", pooling="mark", epochs=1, batch=4, lr=1e-3,
+                                  device="cpu", progress=lambda line: None, pairs=pairs)
+            self.assertEqual((summary["steps"], summary["nodes"]), (1, 0))
+
+    def test_the_command_takes_labelled_pair_files_and_a_starting_model(self):
+        found = parser().parse_args(["group-train", "--kind", "Organization", "--pairs", "x.json", "y.json",
+                                     "--real", "out/x", "--pair-repeat", "3", "--base", "m", "--only-pairs",
+                                     "--measured", "m.json"])
+        self.assertEqual((found.pairs, found.real, found.pair_repeat, found.base, found.only_pairs, found.measured),
+                         (["x.json", "y.json"], "out/x", 3, "m", True, ["m.json"]))
+        found = parser().parse_args(["group-train"])
+        self.assertEqual((found.pairs, found.pair_repeat, found.base, found.only_pairs), ([], 1, None, False))
+        found = parser().parse_args(["group-pairs", "--to", "x", "--train", "--model", "m", "--trained-on", "t.json"])
+        self.assertEqual((found.train, found.model, found.trained_on), (True, "m", ["t.json"]))
 
 
 if __name__ == "__main__":

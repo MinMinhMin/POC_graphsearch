@@ -15,6 +15,7 @@ SHOWN = 50                  # số nhóm hiện trong bảng tìm
 PAGE = 20                   # số node mỗi trang của một nhóm
 NEAR = 20                   # số cặp gợi ý hiện cho một nhóm
 FLASH = "group_flash"
+WITH_MODEL, ALONE = "Dùng mô hình đã đo", "Không gom, mỗi node một nhóm"
 STATUS = {"single": "đứng một mình", "name_only": "chỉ có tên, không đem so", "test_record": "bản ghi thử, không đem so"}
 
 
@@ -36,6 +37,26 @@ def _measured(report):
         return None
 
 
+def _own_data(report):
+    """(số đo trên data của mình, mức phải đạt) của lần chấm cổng ghi trong báo cáo; chưa chấm thì None."""
+    try:
+        real = json.loads(report.read_text("utf-8"))["real"]
+        measured = real["gate"]["measured"]
+        return (measured, float(real["goal"])) if measured else None
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+
+
+def _on_our_data(measured, goal, noun):
+    rows = [{"Nhóm cặp": name, "Đúng trên data của mình": _percent(found["precision"]),
+             "Số cặp đã chấm": found["right"] + found["wrong"]}
+            for name, found in measured["groups"].items() if found["precision"] is not None]
+    st.dataframe(rows, hide_index=True, width="stretch")
+    st.caption(f"Bảng này đo trên data của mình, đáp án do máy (Codex) chấm, không phải người; mỗi nhóm phải đúng trên "
+               f"{goal:.0%}. Trong {measured['same']} cặp thật sự cùng một {noun} của mẫu, mô hình gộp được "
+               f"{measured['found']}, còn cách chỉ gộp tên trùng được {measured['found_by_name']}.")
+
+
 def _model(model, report, kind):
     """Cho biết mô hình có dùng được không; True thì được chạy."""
     noun = kinds.KINDS[kind].local_entity
@@ -53,6 +74,12 @@ def _model(model, report, kind):
                      help=f"Trong các cặp mô hình cho là cùng một {noun}, tỉ lệ đúng là cùng một {noun}.")
         second.metric("Mô hình tìm ra được", _percent(measured[1]),
                       help=f"Trong các cặp thật sự cùng một {noun}, tỉ lệ mô hình gộp được.")
+    own = _own_data(report)
+    if own:
+        if measured:
+            st.caption("Hai số trên đo trên Wikipedia tiếng Việt.")
+        _on_our_data(*own, noun)
+    elif measured:
         st.caption("Hai số này đo trên Wikipedia tiếng Việt. Độ đúng trên data của mình chưa đo; muốn biết thì chấm "
                    f"ở trang “{common.GRADE}”.")
     return True
@@ -70,10 +97,14 @@ def _run(paths, nodes, model, report, preview, usable, kind):
     else:
         st.caption(f"Đầu vào: {len(nodes.items)} node {noun} trong {paths.out}. Kết quả vào bản xem trước, chưa đổi "
                    "gì trong out/. Toàn bộ data chạy khoảng một phút trên GPU; trên CPU lâu hơn nhiều.")
+    alone = st.radio("Cách gom", (WITH_MODEL, ALONE), horizontal=True, key=f"group_how_{kind}") == ALONE
+    if alone:
+        st.caption(f"Mỗi node {noun} thành một nhóm riêng, không gộp gì; không cần mô hình. Bước tìm quan hệ vẫn dùng "
+                   "được kết quả này.")
     device = common.device_choice("group_device")
-    if st.button("Chạy gom", type="primary", key="group_run", disabled=nodes is None or not usable):
-        argv = ["group", "--out", str(paths.out), "--type", kind, "--to", str(preview), "--model", str(model),
-                "--report", str(report), "--device", device]
+    if st.button("Chạy gom", type="primary", key="group_run", disabled=nodes is None or not (usable or alone)):
+        argv = ["group", "--out", str(paths.out), "--type", kind, "--to", str(preview)]
+        argv += ["--no-merge"] if alone else ["--model", str(model), "--report", str(report), "--device", device]
         if not common.run_command(argv, "Đang gom…"):
             st.session_state["group_view"] = PREVIEW
 

@@ -35,7 +35,9 @@ Các điểm cần đọc kỹ:
 | Người | 61.770 (đúng bằng lần chạy chỉ-người trước) | 49.866 |
 | Tổ chức | 44.497 | 42.771 |
 | Địa điểm | 70.766 | 67.794 |
-| Khác (một node cho mỗi bản ghi không có người) | | 46.592 |
+| Khác (một node cho mỗi bản ghi mà không node nào đã tách đại diện được) | | 46.592 |
+
+Số `Other` trên là của `out/multi` (06/12), lúc node có loại trùng đúng tên dòng vẫn bị tạo thêm một node `Other` bên cạnh. Từ 07/12 nếu đúng một node có loại trùng tên dòng thì chính nó đại diện bản ghi; trên `out/multi-update` còn 28.105 node `Other`, các loại khác giữ nguyên.
 
 Với `--types Person` (mặc định), `nodes.jsonl` và `id_map.jsonl` giống hệt từng byte bản chỉ-người cũ; với ba loại, 49.866 node người và các dòng `id_map` của chúng cũng giống hệt.
 
@@ -518,7 +520,7 @@ Tổ chức – Địa điểm (ước tính 37.113 cặp có quan hệ):
 - **Chưa đo sót ở bước tách** (tên có trong văn bản nhưng NlpHUST không tách).
 - **Ngưỡng 0,5 / 0,8 / 0,9 chưa chỉnh cho các hồ sơ mới.** Mục 5.7 chỉ đo cả năm hồ sơ, không đổi. Mọi con số ở mục 5.7 tính trên chính mẫu Codex; nếu chọn ngưỡng từ đó thì phải rút mẫu khác để đo.
 - **Chưa kiểm val–test có chung câu với nhau** (chỉ kiểm với train).
-- **Chưa trích thuộc tính của quan hệ** (vai, thời gian).
+- **Thuộc tính của quan hệ** (chức vụ, thời gian) chưa có trong `out/multi`; đã trích cho cạnh người – tổ chức ở `out/multi-update` (mục 9).
 - GLiNER và bản kết hợp chỉ tách người; tổ chức, địa điểm chỉ từ NlpHUST.
 - **UI chưa được nhìn bằng mắt**: không có trình duyệt trong môi trường này. Server Streamlit trả HTTP 200 và các bài test giao diện (AppTest) đạt, nhưng bố cục chưa xem.
 - Chưa chấm Codex cho cặp quan hệ người–người lần nữa (kết quả y hệt bản cũ, `docs/report/relation.md`).
@@ -552,3 +554,18 @@ Tổ chức – Địa điểm (ước tính 37.113 cặp có quan hệ):
 - Bản người trong `out/multi` giống hệt `out/` (node, `id_map`, bốn file gom, cạnh người–người).
 - Câu hỏi đã gửi cho Codex, đáp án của Codex, đáp án đối chứng và phần đọc lại nằm ở `out/multi/review/` (`out/` không vào git; mỗi cặp loại một file, tên dạng `relation_person_organization_codex.json`); script rút mẫu và chạy Codex là script dùng một lần, không nằm trong repo. Đáp án không được ghi vào `eval/`. Ai muốn tự chấm nên chấm trước khi đọc báo cáo này.
 - Ontology: `ontology/node_types.yaml` thêm `Organization`, `Location`; `ontology/relation_types.yaml` thêm `member_of`, `born_in`, `lives_in`, `located_in` và cho vài loại cũ nhận cả tổ chức. Bản có số đếm thật (`--update-ontology`) nằm ở `out/multi/ontology/`.
+
+## 9. Cập nhật 07–08/12: `out/multi-update`
+
+Các mục trên mô tả `out/multi` (06/12), vẫn giữ nguyên trên đĩa. `out/multi-update` là bản chạy lại:
+
+| Việc | Kết quả |
+|---|---|
+| Không tạo node `Other` khi node có loại đã mang đúng tên dòng | 188.536 node (`Other` 28.105, giảm 18.487); 12 file gom giống hệt từng byte |
+| Quan hệ | **14.873 cạnh** sau khi gom tổ chức. Trước khi gom là 16.986 (thêm 12 `located_in` so với `out/multi`); giảm vì một cặp thực thể ở nhiều dòng chỉ còn một cạnh |
+| Chức vụ, thời gian cho cạnh người – tổ chức | 6.571 cạnh: 3.928 có `role`, 455 `start_date`, 337 `end_date`. Mẫu 100 cạnh chấm trên lần chạy trước khi gom: chức vụ đúng 53/53, ngày 11/11, bỏ sót 28 chức vụ và 3 ngày |
+| Gom tổ chức | **Đã gom** (08/12): 42.771 node thành 32.581 tổ chức. Người dùng chỉ giữ điều kiện mỗi nhóm cặp đúng trên 85%; lần chấm cổng thứ sáu đạt, nhóm yếu nhất 85,6% (nhãn máy). Chi tiết ở [organization-grouping.md](organization-grouping.md). Quan hệ đã chạy lại theo cách gom này |
+| Tiền Jev | Tổng 0,500 USD, tính cả lần chạy trước và sau khi gom (thêm 0,090 USD so với `out/multi`), tức **3,12 USD cho 1 triệu node có loại** (160.431 node) |
+
+**Dữ liệu gửi ra ngoài thêm:** Jev nhận 11.392 câu hỏi chức vụ, thời gian (tên dòng, câu bằng chứng, hai tên, ứng viên), cộng lần thử 100 cạnh và 24 câu có/không phát sinh khi bỏ node `Other` trùng. Codex nhận khoảng 6.100 cặp tổ chức để đo và 9.589 cặp để gán nhãn dạy (gồm cả cặp đối chứng), cộng 220 mục kiểm chức vụ, thời gian; nội dung mỗi cặp như mô tả ở [organization-grouping.md](organization-grouping.md) mục 4.2.
+

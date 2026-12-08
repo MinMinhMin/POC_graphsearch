@@ -1,11 +1,35 @@
 import json
 import tempfile
 import unittest
+from pathlib import Path
 from unittest import mock
 
 from src.entity import build, explore, extract, files, kinds, models
 from src.entity.tests import support
 from src.entity.tests.support import FakeBackend
+
+
+class Folders(unittest.TestCase):
+    def test_a_folder_brings_its_own_ontology_and_a_hand_set_one_stays_with_the_configured_folder(self):
+        with tempfile.TemporaryDirectory() as root:
+            root = Path(root)
+            (root / "out" / "multi" / "ontology").mkdir(parents=True)
+            configured = explore.Paths.from_env({"ENTITY_OUT": str(root / "out"), "ENTITY_ONTOLOGY": str(root / "hand")})
+            self.assertEqual(explore.switched(configured, root / "out", {"ENTITY_ONTOLOGY": "x"}).ontology,
+                             root / "hand")
+            moved = explore.switched(configured, root / "out" / "multi", {"ENTITY_ONTOLOGY": "x"})
+            self.assertEqual((moved.out, moved.ontology), (root / "out" / "multi", root / "out" / "multi" / "ontology"))
+            self.assertEqual(explore.switched(moved, root / "out", {}).ontology, explore.ROOT / "ontology")
+
+    def test_folders_with_nodes_are_listed_from_either_side(self):
+        with tempfile.TemporaryDirectory() as root:
+            root = Path(root)
+            for folder in (root / "out", root / "out" / "multi", root / "out" / "models" / "nlphust"):
+                folder.mkdir(parents=True, exist_ok=True)
+                (folder / "nodes.jsonl").write_text("", "utf-8")
+            for configured in (root / "out", root / "out" / "multi"):
+                found = explore.Paths.from_env({"ENTITY_OUT": str(configured)})
+                self.assertEqual(explore.output_folders(found), [root / "out", root / "out" / "multi"])
 
 
 class LoadRaw(unittest.TestCase):

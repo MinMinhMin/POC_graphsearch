@@ -193,7 +193,7 @@
 - name: Other
   origin: data
   domain: null
-  meaning: Mọi bản ghi không phải một người cụ thể; chưa phân loại, xử lý sau
+  meaning: Bản ghi mà không node nào đã tách đại diện được; chưa phân loại, xử lý sau
   attributes:
   - extracted_by
   - record

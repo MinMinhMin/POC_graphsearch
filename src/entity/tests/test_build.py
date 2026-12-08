@@ -114,10 +114,41 @@ class TypedNodes(unittest.TestCase):
         self.assertNotIn("Other", types.values())
 
     def test_several_typed_nodes_in_a_title_without_people_leave_the_record_as_other(self):
+        record = support.record("c", "Công ty Mai Linh khai trương tại Hà Nội")
+        roles, types = self.roles(record, {0: {"org": ["Công ty Mai Linh"], "loc": ["Hà Nội"]}})
+        self.assertEqual(roles, {"c": "subject", "c~o1": "mentioned", "c~l1": "mentioned"})
+        self.assertEqual(types["c"], "Other")
+
+    def test_a_typed_node_named_like_the_whole_title_is_the_subject_instead_of_an_other_node(self):
         record = support.record("c", "Trường THCS Tân Hà (Lâm Hà, Lâm Đồng)")
         roles, types = self.roles(record, {0: {"org": ["Trường THCS Tân Hà"], "loc": ["Lâm Hà", "Lâm Đồng"]}})
-        self.assertEqual(roles, {"c": "subject", "c~o1": "mentioned", "c~l1": "mentioned", "c~l2": "mentioned"})
-        self.assertEqual(types["c"], "Other")
+        self.assertEqual(roles, {"c~o1": "subject", "c~l1": "mentioned", "c~l2": "mentioned"})
+        self.assertNotIn("Other", types.values())
+
+    def test_the_title_match_ignores_case_and_spacing_and_also_covers_names_found_in_the_description(self):
+        for kind, key, value in (("org", "o1", "Công Ty Mai Linh"), ("person", "p1", "NGUYỄN VĂN AN")):
+            with self.subTest(kind=kind):
+                record = support.record("m", " ".join(value.casefold().split()).replace(" ", "  ", 1),
+                                        f"{value} tuyển dụng.")
+                roles, types = self.roles(record, {1: {kind: [value]}})
+                self.assertEqual(roles, {f"m~{key}": "subject"})
+                self.assertNotIn("Other", types.values())
+
+    def test_two_typed_nodes_named_like_the_title_keep_the_other_node(self):
+        record = support.record("h", "Hà Nội", "Hà Nội tuyển dụng. Hà Nội đông.")
+        roles, types = self.roles(record, {1: {"org": ["Hà Nội"]}, 2: {"loc": ["Hà Nội"]}})
+        self.assertEqual(roles, {"h": "subject", "h~o1": "mentioned", "h~l1": "mentioned"})
+        self.assertEqual(types["h"], "Other")
+
+    def test_a_record_without_any_name_keeps_its_other_node(self):
+        roles, types = self.roles(support.record("n", "Phơi đồ ngoài ban công"), {})
+        self.assertEqual((roles, types), ({"n": "subject"}, {"n": "Other"}))
+
+    def test_the_node_taking_over_from_an_other_node_gets_the_records_other_names(self):
+        record = support.record("c", "Trường THCS Tân Hà (Lâm Hà, Lâm Đồng)", aliases=["THCS Tân Hà"])
+        nodes, _, _ = self.assemble(record, {0: {"org": ["Trường THCS Tân Hà"], "loc": ["Lâm Hà", "Lâm Đồng"]}})
+        found = {node["node_id"]: node["aliases"] for node in nodes}
+        self.assertEqual(found, {"c~o1": ["THCS Tân Hà"], "c~l1": [], "c~l2": []})
 
     def test_typed_nodes_found_only_in_the_description_leave_the_record_as_other(self):
         record = support.record("e", "Phơi đồ", "Công ty Mai Linh ở Hà Nội.")
@@ -132,7 +163,7 @@ class TypedNodes(unittest.TestCase):
                 build.assemble([record], {}, typed_results(record, {}), model, types=("Person", "Location"))
 
     def test_summary_counts_nodes_by_type(self):
-        record = support.record("c", "Trường THCS Tân Hà (Lâm Hà, Lâm Đồng)")
+        record = support.record("c", "Trường THCS Tân Hà khai giảng tại Lâm Hà, Lâm Đồng")
         _, _, summary = self.assemble(record, {0: {"org": ["Trường THCS Tân Hà"], "loc": ["Lâm Hà", "Lâm Đồng"]}})
         self.assertEqual(summary["nodes_by_type"], {"Person": 0, "Organization": 1, "Location": 2, "Other": 1})
         self.assertEqual((summary["person_nodes"], summary["other_nodes"]), (0, 1))

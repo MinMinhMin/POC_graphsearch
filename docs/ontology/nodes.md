@@ -7,7 +7,7 @@ Node người được tách ra từ `canonical_name` và mô tả: **mỗi ngư
 | Loại | Nghĩa | Số node |
 |---|---|--:|
 | `Person` | Một người tìm được trong tên hoặc mô tả của một bản ghi | 49.866 |
-| `Other` | Bản ghi mà `canonical_name` không có người; chưa phân loại | 61.127 |
+| `Other` | Bản ghi mà không node nào đã tách đại diện được; chưa phân loại | 61.127 |
 
 49.866 node người chỉ có khoảng 25.760 tên khác nhau (sau khi bỏ chức danh và chữ hoa): cùng một người xuất hiện ở nhiều bản ghi vẫn là nhiều node cho tới khi có bước gộp. `out/` theo bản nào xem `out/entity/summary.json`.
 

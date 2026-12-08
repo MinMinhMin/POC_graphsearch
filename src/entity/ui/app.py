@@ -17,4 +17,4 @@ PAGES = {common.MAIN: find_page.render, common.COMPARE: compare_page.render, com
 st.set_page_config(page_title="Trích node", layout="wide")
 st.sidebar.markdown("**Trích node**")
 page = st.sidebar.radio("Trang", list(PAGES), key="page")
-PAGES[page](common.paths())
+PAGES[page](common.choose_folder(common.paths()))

@@ -141,6 +141,6 @@ Nếu hạ ngưỡng bộ lọc trên máy (chỉ tính bước lọc; hai bư�
 - Nhiều ca phụ thuộc quy ước chưa chốt: “làm quan dưới triều vua X” có tính không; hai người cùng là con của người thứ ba có tính là anh chị em không; hai chức danh hay dòng họ có phải người không.
 - Khoảng 95% coi các cặp là độc lập; cặp bỏ sót dồn theo dòng nên độ bất định thật lớn hơn.
 - Chỉ đo trên các cặp cùng dòng. Quan hệ giữa hai người không cùng dòng nào, hoặc chỉ được nêu ở dòng khác của cùng cặp, không được tính.
-- Chưa đo thuộc tính của quan hệ (vai, thời gian), vì chưa trích. Việc trích sẽ bổ sung sau, khi luồng node và luồng quan hệ đã chạy thêm một vài loại node và cặp quan hệ khác; số đo thuộc tính làm cùng lúc đó.
+- Cạnh người – người không có thuộc tính. Chức vụ và thời gian chỉ trích cho cạnh người – tổ chức; cách làm và số đo ở [src/relation/README.md](../../src/relation/README.md).
 
 Từng cặp kèm lý do: `out/review/relation_pairs_codex.md`; câu hỏi đã gửi, cách rút mẫu, đáp án và cặp đối chứng: `out/review/relation_pairs_codex.json`. Thư mục `out/` không vào git; script rút mẫu và chạy Codex là script dùng một lần, không nằm trong repo. Đáp án không được ghi vào `eval/`. Người muốn tự chấm nên chấm trước khi đọc mục này.

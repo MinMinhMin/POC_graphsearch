@@ -123,6 +123,22 @@ class Grouping(UiCase):
         self.assertTrue(app.button(key="group_run").disabled)
         self.assertIn("Chưa chạy được", self.text(app))
 
+    def test_leaving_a_kind_ungrouped_needs_no_model_and_goes_through_the_preview(self):
+        self.extracted("Person", "Organization")
+        app = self.chosen(self.open(GROUP), "Organization")
+        self.assertTrue(app.button(key="group_run").disabled)                    # chưa có mô hình
+        app = self.ok(app.radio(key="group_how_Organization").set_value("Không gom, mỗi node một nhóm").run())
+        app = self.click(app, "group_run")
+        preview, names = kinds.preview_dir(self.ws.out, "Organization"), kinds.group_files("Organization")
+        self.assertTrue(all((preview / name).is_file() for name in names))
+        self.assertFalse(any((self.ws.out / name).exists() for name in names))
+        shown = self.metrics(app)
+        self.assertEqual((shown["Node tổ chức trước khi gom"], shown["Node tổ chức sau khi gom"]), ("1", "1"))
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(main(["group", "--out", str(self.ws.out), "--type", "Organization", "--no-merge"]), 0)
+        self.assertEqual([(preview / name).read_bytes() for name in names],
+                         [(self.ws.out / name).read_bytes() for name in names])
+
     def test_search_by_name_shows_the_nodes_of_a_person_with_the_name_marked(self):
         app = self.grouped(TOGETHER)
         # 7 node gộp một người; "Lê Bá" chỉ có tên nên không đem so
@@ -162,6 +178,23 @@ class Grouping(UiCase):
         app = self.open(GROUP)
         self.assertTrue(app.button(key="group_run").disabled)
         self.assertIn("mức yêu cầu", self.text(app))
+
+    def test_accuracy_measured_on_our_own_data_is_shown_instead_of_saying_it_was_not(self):
+        self.extracted("Person", "Organization")
+        _, report = self.trained(APART, kind="Organization")
+        measured = {"groups": {"khác tên": {"right": 43, "wrong": 7, "unsure": 2, "precision": 0.86},
+                               "cùng dòng": {"right": 0, "wrong": 0, "unsure": 0, "precision": None}},
+                    "same": 203, "found": 148, "found_by_name": 173}
+        saved = json.loads(report.read_text("utf-8")) | {"real": {"goal": 0.85, "gate": {"measured": measured}}}
+        report.write_text(json.dumps(saved), "utf-8")
+        app = self.chosen(self.open(GROUP), "Organization")
+        shown = self.table(app, "Đúng trên data của mình")
+        self.assertEqual([tuple(row) for row in shown.itertuples(index=False)], [("khác tên", "86.0%", 50)])
+        said = self.text(app)
+        self.assertNotIn("chưa đo", said)
+        self.assertIn("mô hình gộp được 148", said)
+        self.assertIn("chỉ gộp tên trùng được 173", said)
+        self.assertIn("không phải người", said)
 
     def test_pairs_are_graded_by_a_named_person_without_seeing_scores(self):
         self.written(TOGETHER)

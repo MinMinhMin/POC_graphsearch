@@ -10,7 +10,7 @@ import yaml
 from contract import check, validate
 from src.entity import kinds
 from src.entity.cache import JsonlCache
-from src.relation import jev, local, pairs, pipeline, relations
+from src.relation import attributes, jev, local, pairs, pipeline, relations
 from src.relation.tests import support
 
 ONTOLOGY = support.ROOT / "ontology"
@@ -247,6 +247,20 @@ class Rerun(Case):
         self.assertEqual((summary["counts"]["pairs"], summary["complete"], self.written()), (2, False, first))
         self.assertTrue((self.out / "relation" / "trial" / "pairs.jsonl").is_file())
 
+    def test_a_run_sent_elsewhere_leaves_the_result_alone_but_shares_its_cache(self):
+        self.run_it()
+        first, asked, where = self.written(), json.dumps(self.jev.asked), self.dir / "aside"
+        summary = self.run_it(to=where)
+        self.assertEqual((summary["complete"], self.written(), json.dumps(self.jev.asked), self.scorer.loads),
+                         (True, first, asked, 1))
+        names = ("edges.jsonl", "pairs.jsonl", "summary.json", "reports/relation.json")
+        self.assertEqual([(where / name).read_bytes() for name in names[:3]], first[:3])
+        self.assertTrue((where / "reports" / "relation.json").is_file())
+        (self.out / "relation" / "cache" / "jev.jsonl").unlink()
+        summary = self.run_it(send=None, to=self.dir / "estimate")
+        self.assertEqual((summary["counts"]["waiting"], self.written()), (5, first))
+        self.assertFalse((self.dir / "estimate" / "edges.jsonl").exists())
+
     def test_a_missing_grouping_says_what_to_run_first(self):
         (self.out / "membership.jsonl").unlink()
         with self.assertRaisesRegex(pipeline.RelationError, "gom người"):
@@ -287,6 +301,68 @@ class Ontology(Case):
                         changed)
         pipeline.update_ontology(path, self.rows("edges.jsonl"))
         self.assertEqual(path.read_text("utf-8"), after)
+
+
+
+class Attributes(unittest.TestCase):
+    TWO = (kinds.PERSON, kinds.ORGANIZATION)
+
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.dir = Path(tmp.name)
+        self.data, self.out = support.hired().write(self.dir)
+        self.scorer, self.jev = support.Scorer(), support.Jev()
+        self.finder = support.Roles({support.HIRED: ["giám đốc"]})
+
+    def run_it(self, send="fake", **options):
+        return pipeline.run(self.data, self.out, ONTOLOGY, self.scorer, self.jev if send == "fake" else send,
+                            now=lambda: "2026-12-06T08:00:00+00:00", **{"kinds": self.TWO, **options})
+
+    def rows(self, relative):
+        return [json.loads(line) for line in (self.out / relative).read_text("utf-8").splitlines()]
+
+    def test_an_edge_in_scope_gets_the_role_and_date_its_sentence_states(self):
+        summary = self.run_it(roles=self.finder)
+        [edge] = self.rows("edges.jsonl")
+        self.assertEqual(edge["attributes"], {"role": "giám đốc", "start_date": "2019", "end_date": None})
+        [row] = self.rows("relation/pairs.jsonl")
+        self.assertEqual((row["attributes"]["roles"], [d["text"] for d in row["attributes"]["dates"]],
+                          sorted(row["attributes"]["answers"]), row["attributes"]["values"]),
+                         (["giám đốc"], ["2019"], ["date0", "role"], edge["attributes"]))
+        self.assertEqual(summary["attributes"],
+                         {"edges": 1, "role": 1, "start_date": 1, "end_date": 0, "questions": 2, "waiting": 0})
+        self.assertIn(attributes.RULE, self.jev.states)
+        self.assertEqual(summary["tokens"]["attributes"], 2000)
+        self.assertEqual(summary["by_profile"]["Person-Organization"]["tokens"]["attributes"], 2000)
+        self.assertEqual(check.check_directory(self.out, ontology_dir=ONTOLOGY, data=self.data).errors, [])
+
+    def test_without_a_role_finder_edges_stay_as_before(self):
+        summary = self.run_it()
+        self.assertEqual([edge["attributes"] for edge in self.rows("edges.jsonl")], [{}])
+        self.assertNotIn("attributes", summary)
+
+    def test_other_relations_stay_empty_and_the_finder_is_never_loaded(self):
+        self.data, self.out = support.village().write(self.dir / "people")
+        summary = self.run_it(roles=self.finder, kinds=(kinds.PERSON,))
+        self.assertEqual([edge["attributes"] for edge in self.rows("edges.jsonl")], [{}, {}, {}])
+        self.assertEqual((self.finder.loads, summary["attributes"]["edges"]), (0, 0))
+
+    def test_without_jev_the_new_questions_wait_and_no_edge_file_is_written(self):
+        self.run_it()
+        where = self.dir / "preview"
+        summary = self.run_it(send=None, roles=self.finder, to=where)
+        self.assertEqual((summary["attributes"]["questions"], summary["attributes"]["waiting"], summary["complete"]),
+                         (2, 1, False))
+        self.assertFalse((where / "edges.jsonl").exists())
+
+    def test_a_second_run_pays_nothing_and_does_not_load_the_finder_again(self):
+        self.run_it(roles=self.finder)
+        names = ("edges.jsonl", "relation/pairs.jsonl", "relation/summary.json", "reports/relation.json")
+        first, asked = [(self.out / name).read_bytes() for name in names], json.dumps(self.jev.asked)
+        self.run_it(roles=self.finder)
+        self.assertEqual([(self.out / name).read_bytes() for name in names], first)
+        self.assertEqual((json.dumps(self.jev.asked), self.finder.loads), (asked, 1))
 
 
 if __name__ == "__main__":

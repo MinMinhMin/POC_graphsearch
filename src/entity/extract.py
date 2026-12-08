@@ -150,9 +150,9 @@ def load_results(out_dir, name, records, flags):
     return found
 
 
-def spawn(argv, on_line=None):
-    """Chạy "python -m src.entity …" trong tiến trình mới; trả về mã thoát. Bị ngắt thì dừng tiến trình con."""
-    process = subprocess.Popen([sys.executable, "-m", "src.entity", *argv], cwd=ROOT, stdout=subprocess.PIPE,
+def spawn(argv, on_line=None, module="src.entity"):
+    """Chạy "python -m <module> …" trong tiến trình mới; trả về mã thoát. Bị ngắt thì dừng tiến trình con."""
+    process = subprocess.Popen([sys.executable, "-m", module, *argv], cwd=ROOT, stdout=subprocess.PIPE,
                                stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace")
     try:
         for line in process.stdout:

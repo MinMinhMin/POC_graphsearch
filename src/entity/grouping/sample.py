@@ -40,8 +40,9 @@ def _group_key(membership):
     return next(key for key in row if key.endswith("_id") and key != "node_id")
 
 
-def pairs(items, membership, seed=1, wanted=SAMPLE, famous=FAMOUS):
-    """[(loại cặp, item a, item b)] trong cùng một nhóm; các nhóm lần lượt góp mỗi nhóm một cặp."""
+def pairs(items, membership, seed=1, wanted=SAMPLE, famous=FAMOUS, skip=frozenset()):
+    """[(loại cặp, item a, item b)] trong cùng một nhóm; các nhóm lần lượt góp mỗi nhóm một cặp. skip: các cặp
+    (frozenset hai node_id) đã chấm, không rút lại."""
     rng = random.Random(seed)
     key = _group_key(membership) if membership else "person_id"
     person = {row["node_id"]: row[key] for row in membership}
@@ -63,7 +64,8 @@ def pairs(items, membership, seed=1, wanted=SAMPLE, famous=FAMOUS):
                 if picked == count:
                     break
                 fitting = [(a, b) for a, b in combinations(groups[key], 2)
-                           if (a.node_id, b.node_id) not in taken and _fits(kind, a, b, roles)]
+                           if (a.node_id, b.node_id) not in taken and frozenset((a.node_id, b.node_id)) not in skip
+                           and _fits(kind, a, b, roles)]
                 if fitting:
                     a, b = rng.choice(fitting)
                     taken.add((a.node_id, b.node_id))

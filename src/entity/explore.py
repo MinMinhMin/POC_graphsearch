@@ -3,7 +3,7 @@ import html
 import json
 import os
 import random
-from dataclasses import dataclass, fields
+from dataclasses import dataclass, fields, replace
 from pathlib import Path
 
 from contract import ids
@@ -46,6 +46,26 @@ class Paths:
 
     def build_options(self):
         return [*self.common_options(), "--ontology", str(self.ontology), "--path-groups", str(self.path_groups)]
+
+
+def output_folders(found):
+    """Các thư mục kết quả chọn được trên UI: thư mục đang cấu hình, cùng thư mục chứa nó và các thư mục con có
+    nodes.jsonl (ví dụ out/, out/multi/). -> list Path đã sắp."""
+    base = found.out.parent if (found.out.parent / "nodes.jsonl").is_file() else found.out
+    near = [base, *(path for path in base.iterdir() if path.is_dir())] if base.is_dir() else []
+    return sorted({found.out, *(path for path in near if (path / "nodes.jsonl").is_file())})
+
+
+def switched(found, folder, environ=None):
+    """Đường dẫn khi UI đọc thư mục kết quả folder: dùng danh mục loại nằm trong thư mục đó nếu có. ENTITY_ONTOLOGY
+    đặt tay vẫn được giữ cho đúng thư mục đã cấu hình."""
+    environ = os.environ if environ is None else environ
+    folder = Path(folder)
+    if folder == found.out and environ.get("ENTITY_ONTOLOGY"):
+        return found
+    beside = folder / "ontology"
+    fallback = found.ontology if folder == found.out else ROOT / "ontology"
+    return replace(found, out=folder, ontology=beside if beside.is_dir() else fallback)
 
 
 # ---- data raw ----

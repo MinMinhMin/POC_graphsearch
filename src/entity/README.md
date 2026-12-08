@@ -12,7 +12,8 @@ Mọi lệnh chạy từ gốc repo.
 |---|---|
 | "Bà Trần Thị Mai 75 tuổi cầu lông Hồ Gươm" | một `Person` "Trần Thị Mai" (NlpHUST) hoặc "Bà Trần Thị Mai" (GLiNER) |
 | "Đám cưới Trấn Thành và Hari Won" | hai `Person` |
-| Tên không có người, ví dụ một trường học | một `Other` của bản ghi, cộng các `Person` được nhắc trong mô tả |
+| Tên không có người, ví dụ một sự việc | một `Other` của bản ghi, cộng các `Person` được nhắc trong mô tả |
+| Khi tách cả tổ chức, địa điểm: tên dòng là chính một tổ chức hay địa điểm, ví dụ "Trường Tiểu học Định Bình (Yên Định, Thanh Hóa)" | node `Organization` đó là chủ của bản ghi, không có `Other`; huyện, tỉnh là `Location` được nhắc |
 
 - `node_id`: node của bản ghi là `record_id`; node người là `<record_id>~p<số>`.
 - `id_map.jsonl` có ít nhất một dòng mỗi bản ghi; `role` là `subject` hoặc `mentioned` (TASK_SPLIT.md mục 2.4).
@@ -140,7 +141,7 @@ Cùng luồng cho `Organization` và `Location`; mỗi loại có mô hình gom,
 .venv/bin/python -m src.entity group-train --kind Organization --dump viwiki-20261201 --dump-sha1 <sha1>
 .venv/bin/python -m src.entity group-eval --kind Organization --modes mean span marked --trained out/multi/entity/grouping-organization/model --out out/multi
 .venv/bin/python -m src.entity group --type Organization --out out/multi    # chỉ chạy khi báo cáo đo của loại này đã qua cổng, hoặc khi người dùng chấp nhận (xem dưới)
-.venv/bin/python -m src.entity group --type Organization --out out/multi --no-merge   # không gộp gì: mỗi node một nhóm (hiện đang dùng cho tổ chức)
+.venv/bin/python -m src.entity group --type Organization --out out/multi --no-merge   # không gộp gì: mỗi node một nhóm (đang dùng cho tổ chức ở out/multi)
 ```
 
 - **Chia tập không lẫn.** Với tổ chức và địa điểm, thực thể (theo tên bài) và bài nguồn phải cùng một tập (train, val, test), và node nào có câu trùng một câu của train thì bị bỏ khỏi val và test. Lệnh `wiki` dừng, không ghi file nếu vẫn còn đoạn chung. Bản `data/wiki` của người chưa làm vậy (test dùng chung 30% câu với train); `wiki-audit` đo được con số này.
@@ -149,19 +150,38 @@ Cùng luồng cho `Organization` và `Location`; mỗi loại có mô hình gom,
 - **Không gom (`group --type <loại> --no-merge`).** Không gộp gì và không cần mô hình hay báo cáo đo: mỗi node là một nhóm (mã nhóm là mã node), trạng thái `single` hoặc `name_only`, không có gợi ý. Vẫn ghi đủ bốn file để bước quan hệ và graph dùng như thường; `grouping_summary.<loại>.json` ghi `merged: false`. Không đi cùng `--model`, `--report`, `--accept-failed-gate`. Hiện `out/multi` dùng cách này cho `Organization`; gom lại bằng `--accept-failed-gate` cho kết quả giống hệt từng byte bản trước. Đổi cách gom thì phải chạy lại quan hệ: cặp được tìm theo nhóm, và giao diện báo kết quả quan hệ là “cũ” khi mã lần gom khác.
 - `node_id` của tổ chức: `<record_id>~o<số>`, địa điểm `~l<số>`; mã nhóm là node nhỏ nhất trong nhóm (`organization_id`, `location_id`).
 
+### Đo trên data thật bằng cặp có nhãn
+
+Số đo trên Wikipedia không nói trước được độ đúng trên data của mình. Ba lệnh sau đo trên chính data (nhật ký: [organization-grouping.md](../../docs/report/organization-grouping.md)):
+
+```bash
+.venv/bin/python -m src.entity group-pairs --type Organization --out out/multi-update --to eval/grouping-organization   # rút cặp, hai phần "chọn ngưỡng" và "chấm cổng"
+.venv/bin/python -m src.entity group-grade <file cặp...>              # Codex chấm mù, kèm cặp đối chứng
+.venv/bin/python -m src.entity group-calibrate --type Organization --out out/multi-update --pairs <file...> --gate <file...>
+```
+
+- `group-grade` **gửi ra ngoài** (dịch vụ của Codex): tên, tên dòng, nhóm phân loại, tổ chức cùng dòng, mô tả ngắn và câu có tên của hai bên. Đáp án là nhãn máy, không phải nhãn người.
+- `group-calibrate` chọn ngưỡng sao cho mỗi nhóm cặp đúng trên 85% (`--goal`) và tìm được không ít cặp đúng hơn cách chỉ gộp tên trùng, rồi ghi ngưỡng và kết quả cổng vào báo cáo đo của mô hình (số Wikipedia giữ ở `wiki_*`). Cổng chỉ đạt khi có file `--gate`. `--threshold <số>` dùng đúng ngưỡng đã quyết thay vì tự chọn; `--precision-only` cho cổng chỉ xét độ đúng từng nhóm, bỏ điều kiện về số cặp tìm ra (cả hai đang dùng cho tổ chức ở `out/multi-update`).
+- `group-train --near leading` lấy "tên gần giống" theo hai chữ đầu thay vì chữ cuối.
+- Dạy thêm bằng cặp thật đã chấm: `group-pairs --train` rồi `group-train --pairs <file> --measured <file bộ đo>`. Node được dạy không được chung dòng, tên dòng, câu hay tên với bộ đo; `group-train` loại cặp dính và ghi số đã loại, `group-calibrate` từ chối đo nếu có lẫn (mục 4.3 của [organization-grouping.md](../../docs/report/organization-grouping.md)).
+
 ## UI
 
 ```bash
 .venv/bin/streamlit run src/entity/ui/app.py      # http://127.0.0.1:8501
+ENTITY_OUT=out/multi-update ENTITY_ONTOLOGY=out/multi-update/ontology .venv/bin/streamlit run src/entity/ui/app.py
 ```
+
+Thanh bên có ô chọn **thư mục kết quả** (mọi thư mục có `nodes.jsonl` dưới `out/`); các trang đọc và ghi đúng thư mục đang chọn, và chữ "out/" trên trang nghĩa là thư mục đó. `ENTITY_OUT`, `ENTITY_ONTOLOGY` đặt thư mục mở đầu.
 
 | Trang | Dùng để |
 |---|---|
-| Tìm node | chọn bản ghi, chọn một model hoặc bản kết hợp, chọn loại node cần tách (người; tổ chức và địa điểm chỉ NlpHUST tách được), xem từng node tách được, tô đậm trong văn bản, tải CSV từng loại |
-| So sánh hai model | chạy cả hai trên toàn data, xem bản ghi khác nhau, độ đúng theo nhãn, xem trước rồi ghi `out/` (một model hoặc bản kết hợp); có ô chọn loại node ghi vào `out/` (để gom tổ chức, địa điểm), chỉ cho NlpHUST. Phần so sánh và chấm điểm vẫn chỉ cho người |
+| Tìm node | chọn bản ghi, chọn một model hoặc bản kết hợp, chọn loại node cần tách (người; tổ chức và địa điểm chỉ NlpHUST tách được), xem từng node tách được, tô đậm trong văn bản, tải CSV từng loại; xem các bản ghi chưa xếp được loại (node khác) |
+| So sánh hai model | chạy cả hai trên toàn data, xem bản ghi khác nhau, độ đúng theo nhãn, xem trước rồi ghi `out/` (một model hoặc bản kết hợp); có ô chọn loại node ghi vào `out/` (để gom tổ chức, địa điểm), chỉ cho NlpHUST, tick sẵn các loại đang có và báo số node từng loại sẽ ghi; có nút chỉ chạy NlpHUST (không cần model kia). Phần so sánh và chấm điểm vẫn chỉ cho người |
 | Gán nhãn | liệt kê tên người của từng bản ghi |
-| Gom node | chọn một loại (người, tổ chức, địa điểm); chạy mô hình gom của loại đó trên node trong `out/` ra bản xem trước (người: `out/entity/grouping/preview/`; loại khác: `out/entity/grouping-<loại>/preview/`), tìm theo tên, xem node và câu của từng nhóm, bấm nút mới ghi bốn file kết quả của loại đó vào `out/` |
+| Gom node | chọn một loại (người, tổ chức, địa điểm); chạy mô hình gom của loại đó trên node trong `out/` ra bản xem trước (người: `out/entity/grouping/preview/`; loại khác: `out/entity/grouping-<loại>/preview/`), tìm theo tên, xem node và câu của từng nhóm, bấm nút mới ghi bốn file kết quả của loại đó vào `out/`; chọn được "Không gom, mỗi node một nhóm" |
 | Chấm cặp | chấm tay mẫu cặp đã gom (cùng mẫu với `group-sample`), giấu điểm của máy; nhãn lưu ở `eval/entity/group_pairs.jsonl` |
+| Quan hệ | xem cạnh, bằng chứng, chức vụ và thời gian, cặp bị bỏ; chạy tìm quan hệ theo hai nấc: ước tính không tốn tiền, rồi chạy thật khi đã tick đồng ý gửi dữ liệu tới Jev |
 
 UI chỉ nghe ở `127.0.0.1`. Sửa code xong phải khởi động lại UI. Trang “Gom node” dùng mô hình `out/entity/grouping-model` và báo cáo đo `out/entity/grouping/eval.json`; mô hình chưa đạt mức yêu cầu thì nút chạy bị khóa.
 

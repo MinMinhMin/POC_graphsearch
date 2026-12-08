@@ -126,7 +126,7 @@ def _results(state):
             st.dataframe(found[kind][:ROWS_SHOWN], hide_index=True)
         else:
             st.info(f"Model không tách được {noun} nào trong tập này.")
-    with st.expander("Bản ghi mà tên không có người (node khác)"):
+    with st.expander("Bản ghi chưa xếp được loại (node khác)"):
         st.dataframe(explore.other_rows(nodes)[:ROWS_SHOWN], hide_index=True)
     by_id = {record["id"]: record for record in state["records"]}
     key = st.selectbox("Xem một bản ghi (phần tô là các tên đã tách)", list(by_id), key="record",
