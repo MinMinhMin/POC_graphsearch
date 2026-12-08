@@ -1,5 +1,23 @@
 # eval/graph/bench
 
+## Trạng thái 08/12/2026: bộ nào còn dùng
+
+Từ 08/12 hệ thống chỉ còn ba chế độ `rank | rules | llm` (gỡ `auto`, `pick`, `frame`); debug trên graph ĐÃ LÀM SẠCH
+(`load_real_data.py --clean --reset`), đáp án đổi sang graph đó bằng `rebase_answers.py` (ra `out/clean/bench/`, không commit).
+Số đo của `auto`/`pick` ở các mục bên dưới là lịch sử, chạy lại phải về commit cũ.
+
+| Bộ | Vai trò hiện tại |
+|---|---|
+| `contract/` (dev) | Bộ chính để chỉnh: đo `rules`, `rank` không LLM sau mỗi thay đổi |
+| `dev_free/` | Câu tự do để chỉnh `rank` và ngưỡng biên. 08/12: chạy trên graph sạch báo thiếu 1 node đáp án, cần dựng lại đáp án |
+| `multitype/`, `realb/fresh*`, contract `test`/`fresh` | Đã chạy và mổ lỗi: KHÔNG còn sạch, chỉ để tham chiếu |
+| `realb/` | Nguồn sinh `contract/` (`realb/to_contract.py`); giữ nguyên |
+| silver, mockb, mockb sinh, mockb chức vụ | Hồi quy cho test đơn vị (nhiều test đọc thẳng các thư mục này); không báo như chất lượng trên data thật |
+
+Còn thiếu: một tập giữ kín MỚI do người khác viết (hoặc câu thật từ giao diện) trước khi chốt kiến trúc.
+
+## Mô tả gốc
+
 Bộ câu hỏi tiếng Việt có đáp án độc lập, để chấm bộ phân tích câu hỏi (`src/graph/nl.py`) và engine (`src/graph/engine.py`) ở bốn chế độ `rules`, `llm`, `auto`, `pick`. Năm bộ, ba dataset. **Từ 06/12/2026 bộ chính là `realb` (data thật)**; silver và mockb giữ làm bộ hồi quy:
 
 | Bộ | Dataset | Câu | Nhóm | Thư mục |
@@ -480,7 +498,7 @@ Nhóm bị chấm Sai (`rejected`) bị bỏ khỏi điểm của `nlbench` cho 
 ```bash
 # Database chỉ chứa một bộ một lúc; bench không nạp, không xóa gì và dừng nếu nạp nhầm bộ (đọc _Meta.dataset)
 python -m src.graph load --in eval/graph/silver --ontology eval/graph/silver --reset
-python -m src.graph nlbench                                         # silver; rules, llm, auto; llm cần CLOUD_* trong .env
+python -m src.graph nlbench                                         # silver; rules, rank, llm; llm cần CLOUD_* trong .env
 
 python -m src.graph load --in eval/graph/mockb --ontology eval/graph/mockb --reset
 python -m src.graph nlbench --questions eval/graph/bench/mockb/questions.yaml
@@ -493,7 +511,7 @@ python -m src.graph nlbench --questions eval/graph/bench/mockb/roles/questions.y
 python eval/graph/bench/make_roles.py --check                       # bộ chức vụ còn khớp graph không
 
 python -m src.graph nlbench --modes rules                           # không gọi mạng
-python -m src.graph nlbench --modes pick                            # LLM chọn bước trong danh sách (pick.py)
+python -m src.graph nlbench --modes rules,rank                      # không LLM (rank chưa chắc thì từ chối)
 python -m src.graph nlbench --split dev --save out/reports          # dev | test | fresh | all
 python -m src.graph nlbench --modes rules --baseline eval/graph/bench/baseline/nlbench.json   # mã 1 nếu có hồi quy
 
