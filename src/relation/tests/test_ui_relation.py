@@ -1,9 +1,12 @@
 """Trang xem kết quả tìm quan hệ, chạy bằng AppTest. Bỏ qua nếu không cài streamlit."""
 import importlib.util
 import json
+import os
 import shutil
 import unittest
 from unittest import mock
+
+import yaml
 
 from src.entity import kinds
 from src.entity.tests.test_ui import CODES, UiCase
@@ -191,6 +194,17 @@ class Running(UiCase):
         self.assertTrue((self.ws.out / "edges.jsonl").is_file())
         self.assertEqual(self.metrics(app)["Cạnh quan hệ"], "3")
         self.assertNotIn("khoa-thu", self.text(app))
+
+    def test_a_run_records_edge_counts_in_an_ontology_kept_inside_the_folder(self):
+        shutil.copytree(self.ws.ontology, self.ws.out / "ontology")
+        os.environ["ENTITY_ONTOLOGY"] = str(self.ws.out / "ontology")
+        app = self.click(self.open(PAGE), "relation_estimate")
+        app = self.ok(app.checkbox(key="relation_confirm").set_value(True).run())
+        self.click(app, "relation_run")
+        found = yaml.safe_load((self.ws.out / "ontology" / "relation_types.yaml").read_text("utf-8"))
+        self.assertEqual(sum(t.get("evidence_count") or 0 for t in found), 3)
+        self.assertEqual((self.ws.ontology / "relation_types.yaml").read_bytes(),
+                         (support.ROOT / "ontology" / "relation_types.yaml").read_bytes())
 
     def test_job_titles_are_extracted_unless_unticked_and_the_choice_needs_its_own_estimate(self):
         app = self.click(self.open(PAGE), "relation_estimate")

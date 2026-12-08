@@ -325,8 +325,8 @@ def _launch(paths, fresh):
                    "Kết quả ghi đè edges.jsonl của thư mục đang chọn.")
         if st.button("2. Chạy thật (tốn tiền)", type="primary", key="relation_run",
                      disabled=summary is None or not agreed):
-            if not common.run_command(_command(paths, chosen, device, wanted), "Đang hỏi Jev và ghi cạnh…",
-                                      module="src.relation"):
+            if not common.run_command(_command(paths, chosen, device, wanted, *common.ontology_options(paths)),
+                                      "Đang hỏi Jev và ghi cạnh…", module="src.relation"):
                 st.session_state.pop(ESTIMATE, None)
                 st.session_state[FLASH] = f"Đã chạy xong và ghi edges.jsonl vào {paths.out}."
                 st.rerun()

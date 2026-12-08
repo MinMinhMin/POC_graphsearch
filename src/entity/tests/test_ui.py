@@ -2,11 +2,14 @@
 import importlib.util
 import json
 import os
+import shutil
 import tempfile
 import tomllib
 import unittest
 from pathlib import Path
 from unittest import mock
+
+import yaml
 
 from src.entity import gold, models
 from src.entity.tests import support
@@ -135,6 +138,25 @@ class Ui(UiCase):
         self.assertIn("1 node tổ chức", self.text(app))
         self.ok(app.radio(key="publish_model").set_value("gliner").run())
         self.assertTrue(app.checkbox(key="write_kind_Organization").disabled)
+
+    def own_ontology(self):
+        """Thư mục kết quả có danh mục loại riêng, như out/multi-update/ontology."""
+        shutil.copytree(self.ws.ontology, self.ws.out / "ontology")
+        os.environ["ENTITY_ONTOLOGY"] = str(self.ws.out / "ontology")
+        return self.ws.out / "ontology" / "node_types.yaml"
+
+    def test_writing_records_node_counts_in_an_ontology_kept_inside_the_folder(self):
+        path = self.own_ontology()
+        self.click(self.compared(), "build")
+        counted = {t["name"]: t["record_count"] for t in yaml.safe_load(path.read_text("utf-8"))}
+        people = sum(n["node_type"] == "Person" for n in self.ws.rows("out/nodes.jsonl"))
+        self.assertEqual(counted["Person"], people)
+        self.assertGreater(people, 0)
+
+    def test_writing_leaves_a_shared_ontology_alone(self):
+        before = (self.ws.ontology / "node_types.yaml").read_bytes()
+        self.click(self.compared(), "build")
+        self.assertEqual((self.ws.ontology / "node_types.yaml").read_bytes(), before)
 
     def test_writing_only_people_warns_when_out_has_other_kinds(self):
         app = self.compared()

@@ -10,7 +10,7 @@ import re
 from contract import ids
 from src.relation import relations
 
-SCOPE = ("works_for", "member_of", "owns")     # các loại cạnh khai báo role, start_date, end_date
+SCOPE = ("works_for", "member_of", "owns")     # phạm vi đã chọn làm trước: cạnh người – tổ chức (ontology khai ba khóa cho mọi loại)
 KEYS = ("role", "start_date", "end_date")
 ROLE_LABEL = "chức vụ"                          # nhãn đưa model trên máy
 SURE = 0.9

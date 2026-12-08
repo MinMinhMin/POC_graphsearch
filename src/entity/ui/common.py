@@ -35,6 +35,12 @@ def choose_folder(found):
     return paths
 
 
+def ontology_options(paths):
+    """Cờ ghi số đếm vào danh mục loại, chỉ khi danh mục nằm trong chính thư mục kết quả (out/<tên>/ontology): số đếm
+    trong đó là của thư mục ấy. Danh mục chung ontology/ nằm trong git thì giao diện không ghi."""
+    return ("--update-ontology",) if Path(paths.ontology).resolve().parent == Path(paths.out).resolve() else ()
+
+
 def _short(path):
     """Đường dẫn gọn so với gốc repo."""
     path = Path(path)

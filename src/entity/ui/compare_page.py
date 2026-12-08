@@ -156,7 +156,7 @@ def _write(paths, outputs, device):
                    ": ghi với lựa chọn này sẽ bỏ chúng khỏi nodes.jsonl, và kết quả gom của các loại đó không còn khớp.")
     if types and st.button("Ghi nodes.jsonl và id_map.jsonl", type="primary", key="build"):
         if not common.run_command(["build", *paths.build_options(), "--model", name, "--device", device,
-                                   "--types", *types, *options], "Đang ghi…"):
+                                   "--types", *types, *options, *common.ontology_options(paths)], "Đang ghi…"):
             st.session_state[JUST_WRITTEN] = True
             st.rerun()                      # để phần xem trước đọc lại file vừa ghi
     if written is None:
