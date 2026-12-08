@@ -20,6 +20,7 @@ import unicodedata
 from collections import defaultdict
 
 from contract.ids import normalize_name
+from src.graph import rule_switch
 
 LEVELS = ("exact", "clean", "folded")
 NEIGHBOURS = 3
@@ -44,7 +45,7 @@ def fold(text):
 def clean_key(text):
     """Khóa mức clean: bỏ ngoặc, dấu câu và chức danh đầu tên."""
     words = normalize_name(PUNCTUATION.sub(" ", BRACKETS.sub(" ", text))).split()
-    while len(words) > 2:
+    while rule_switch.enabled("res_clean_strip_titles") and len(words) > 2:
         for title in TITLE_WORDS:
             if words[:len(title)] == list(title) and len(words) - len(title) >= 2:
                 words = words[len(title):]
@@ -62,7 +63,7 @@ def keys(text, level, split_head=True):
     """
     if level == "exact":
         return {normalize_name(text)}
-    parts = {text, HEAD_SPLIT.split(text)[0]} if split_head else {text}
+    parts = {text, HEAD_SPLIT.split(text)[0]} if (split_head and rule_switch.enabled("res_keys_split_head")) else {text}
     cleaned = {clean_key(p) for p in parts}
     return {fold(k) for k in cleaned if k} if level == "folded" else {k for k in cleaned if k}
 
@@ -127,14 +128,15 @@ class _Index:
 
     def find(self, text, types=None):
         """Ứng viên ở mức chặt nhất có kết quả, nhiều quan hệ trước. types: lọc theo node_type."""
+        stop_first = rule_switch.enabled("res_find_level_priority")
+        hits = {}
         for level in LEVELS:
-            hits = {}
             for found in self.lookup([f"{level}:{k}" for k in keys(text, level)], types).values():
                 for candidate in found:
                     hits.setdefault(candidate["node_id"], candidate)
-            if hits:
+            if stop_first and hits:
                 return _sorted(hits.values())
-        return []
+        return _sorted(hits.values()) if hits else []
 
 
 class NameIndex(_Index):
@@ -249,6 +251,8 @@ ATTRIBUTE_TYPES = {"age": {"Person"}, "birth": {"Person"}, "birth_place": {"Pers
 
 def prefer_types(candidates, types):
     """Ứng viên đúng loại; không ứng viên nào đúng loại thì giữ nguyên (loại chỉ là gợi ý, không được làm mất tên)."""
+    if not rule_switch.enabled("res_prefer_types"):
+        return candidates
     return [c for c in candidates if c["node_type"] in types] or candidates if types else candidates
 
 
@@ -262,6 +266,8 @@ def is_spelling_variant(chosen, other):
     Node như vậy không thể góp gì cho câu hỏi quan hệ. Mọi trường hợp khác (có phần trong ngoặc, khác loại, khác dấu tiếng
     Việt, tên trùng hẳn, hoặc node có quan hệ) vẫn là trùng tên và phải hỏi lại.
     """
+    if not rule_switch.enabled("res_spelling_variant_filter"):
+        return False
     return (not other.get("n_relations") and other["node_type"] == chosen["node_type"]
             and not BRACKETS.search(other["name"]) and normalize_name(other["name"]) != normalize_name(chosen["name"])
             and _unpunctuated(other["name"]) == _unpunctuated(chosen["name"]))

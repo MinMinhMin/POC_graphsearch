@@ -34,6 +34,10 @@ class FakeClient:
         return answer
 
 
+# "thuộc" là subsidiary_of hay part_of: luật không tự chọn theo từ trong câu nữa, cách đọc đúng nằm ở phương án khác.
+OFFERED_AS_ALTERNATIVE = {"G-V03"}
+
+
 class RuleParseTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -48,7 +52,10 @@ class RuleParseTest(unittest.TestCase):
         for s in (s for s in scenarios if s["status"] == "supported"):
             with self.subTest(s["id"]):
                 plan = self.parse(s["question"])
-                self.assertEqual(plan.chain, s["relation_chain"])
+                if s["id"] in OFFERED_AS_ALTERNATIVE:
+                    self.assertIn(s["relation_chain"], [a["chain"] if isinstance(a, dict) else a for a in plan.alternatives])
+                else:
+                    self.assertEqual(plan.chain, s["relation_chain"])
                 (key, value), = s["params"].items()
                 ids = {c["node_id"] for c in plan.candidates}
                 if key == "node_id":
@@ -83,7 +90,9 @@ class RuleParseTest(unittest.TestCase):
         plan = self.parse("Những ai thuộc Vinschool?")
         self.assertEqual(plan.chain, ["^subsidiary_of"])
         self.assertEqual(plan.alternatives, [["^part_of"]])
-        self.assertEqual(self.parse("Những trường nào thuộc hệ thống Vinschool?").chain, ["^part_of"])
+        # Không còn luật riêng đẩy part_of lên khi câu có "trường/hệ thống": cách đọc đó vẫn được đưa ra làm phương án khác
+        plan = self.parse("Những trường nào thuộc hệ thống Vinschool?")
+        self.assertEqual((plan.chain, plan.alternatives), (["^subsidiary_of"], [["^part_of"]]))
 
     def test_no_relation_words_means_neighbourhood(self):
         self.assertEqual(self.parse("Phạm Nhật Vượng là ai?").chain, [])

@@ -16,6 +16,8 @@ from pathlib import Path
 
 import yaml
 
+from src.graph import rule_switch
+
 PATH = Path(__file__).with_name("lexicon.yaml")
 MALE, FEMALE = "nam", "nữ"
 SIDES = ("source", "target", None)
@@ -190,7 +192,7 @@ def is_symmetric(name, ontology):
     không nói chiều nào; trả một chiều là mất một nửa đáp án. Dữ liệu vẫn giữ chiều; chỉ cách hỏi bỏ chiều.
     """
     rel = ontology.relations.get(name) or {}
-    return bool(rel.get("symmetric")) or name in BOTH_DIRECTIONS
+    return bool(rel.get("symmetric")) or (rule_switch.enabled("sem_ask_both_directions") and name in BOTH_DIRECTIONS)
 
 
 def grounded(ontology, relation_counts=None, type_counts=None):
@@ -200,7 +202,7 @@ def grounded(ontology, relation_counts=None, type_counts=None):
     works_for và trả rỗng như thể đã tra, thay vì nói graph không có loại quan hệ này. counts: tên -> số cạnh / số node.
     Không có số đếm (store không hỗ trợ, database rỗng) thì trả nguyên ontology.
     """
-    if not relation_counts or not any(relation_counts.values()):
+    if not rule_switch.enabled("sem_grounded_ontology") or not relation_counts or not any(relation_counts.values()):
         return ontology
     relations = {name: rel for name, rel in ontology.relations.items() if relation_counts.get(name)}
     node_types = ontology.node_types

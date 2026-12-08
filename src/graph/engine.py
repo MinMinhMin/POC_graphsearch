@@ -7,7 +7,7 @@ import datetime
 import json
 import re
 
-from src.graph import distill, edgefilter, latency, nl, query, resolve, schema_linker, semantic
+from src.graph import distill, edgefilter, latency, nl, query, resolve, rule_switch, schema_linker, semantic
 from src.graph.store import identifier
 
 DEFAULT_LIMIT = 50
@@ -237,7 +237,7 @@ def _hinted_types(question, plan, ontology):
     """(loại bắt buộc cho bước đầu hoặc None, loại gợi ý hoặc None) để chọn giữa các node trùng tên KHÁC loại."""
     if plan.chain:
         return set(query.position_types(plan.chain, ontology)[0]), None
-    if plan.intent == "attribute" and plan.attribute in resolve.ATTRIBUTE_TYPES:
+    if plan.intent == "attribute" and rule_switch.enabled("res_attribute_types") and plan.attribute in resolve.ATTRIBUTE_TYPES:
         return None, resolve.ATTRIBUTE_TYPES[plan.attribute]
     position = question.lower().find((plan.entity or "").lower()) if question and plan.entity else -1
     return None, (schema_linker.head_types(question, position) or None) if position > 0 else None

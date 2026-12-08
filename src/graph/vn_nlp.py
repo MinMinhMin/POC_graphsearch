@@ -18,7 +18,7 @@ import re
 import unicodedata
 from dataclasses import dataclass
 
-from src.graph import resolve, semantic
+from src.graph import resolve, rule_switch, semantic
 
 NLP = semantic.NLP
 WORD = re.compile(r"\w+", re.UNICODE)
@@ -47,12 +47,14 @@ def is_unaccented(question: str, exclude=()) -> bool:
     question = unicodedata.normalize("NFC", question or "")
     rest = [m.group() for m in WORD.finditer(question)
             if not any(m.start() < end and m.end() > start for start, end in exclude)]
-    lower = [w for w in rest if not w[:1].isupper()]
+    lower = [w for w in rest if not w[:1].isupper()] if rule_switch.enabled("vn_is_unaccented_ignore_caps") else rest
     return not has_diacritics(" ".join(lower or rest or [question]))
 
 
 def _readings(folded: str):
     """{vị trí bắt đầu: (khóa, chữ đọc được hoặc None)} cho các âm tiết nhiều nghĩa trong câu bỏ dấu."""
+    if not rule_switch.enabled("vn_ambiguous_syllable_disambig"):
+        return {}
     words = list(WORD.finditer(folded))
     out = {}
     for i, m in enumerate(words):
@@ -81,6 +83,8 @@ def _private(text: str) -> str:
 @functools.lru_cache(maxsize=4096)
 def encode(text: str, accented: bool) -> str:
     """Chuỗi cùng độ dài với text (đã norm) để finditer so mẫu: chữ phải khớp đúng được chuyển sang vùng dùng riêng."""
+    if not rule_switch.enabled("vn_accent_strict_encode"):
+        return text
     out = list(text)
     if accented:
         for m in WORD.finditer(text):
@@ -94,6 +98,9 @@ def encode(text: str, accented: bool) -> str:
             chosen = readings[m.start()][1]
             out[m.start():m.end()] = _private(chosen) if chosen else _BLOCKED * len(m.group())
     return "".join(out)
+
+
+rule_switch.register_reset_hook(encode.cache_clear)
 
 
 @functools.lru_cache(maxsize=None)
@@ -176,7 +183,7 @@ def ambiguous_tokens(question: str, exclude=()) -> list[dict]:
 
 def idioms(question: str, exclude=()) -> list[tuple[str, str]]:
     """Cụm không dấu dễ hiểu sai có trong câu: [(cụm, giải thích)]. Chỉ khi người hỏi gõ không dấu."""
-    if not is_unaccented(question, exclude):
+    if not rule_switch.enabled("vn_idioms_unaccented") or not is_unaccented(question, exclude):
         return []
     folded = fold(question)
     return [(phrase, meaning) for phrase, meaning in NLP["idioms"].items()
@@ -191,7 +198,7 @@ def negated_before(question: str, start: int, accented: bool | None = None, enti
     if accented is None:
         accented = not is_unaccented(question)
     for m in finditer(NLP["negation"], low, accented):
-        if entity_span and m.start() < entity_span[1] and m.end() > entity_span[0]:
+        if rule_switch.enabled("vn_negated_entity_guard") and entity_span and m.start() < entity_span[1] and m.end() > entity_span[0]:
             continue
         if m.end() <= start and not low[m.end():start].strip():
             return m
@@ -216,6 +223,8 @@ _MAX_PHRASE = max(len(p.split()) for p in PHRASES)
 
 
 def _lexicon_segment(words: list[str], unaccented: bool) -> list[str]:
+    if not rule_switch.enabled("vn_lexicon_segment_longest"):
+        return list(words)
     table = _FOLDED_PHRASES if unaccented else PHRASES
     out, i = [], 0
     while i < len(words):
