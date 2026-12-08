@@ -42,22 +42,30 @@ def reason_kind(reason):
     return reason.split(":")[0] if reason.startswith(("source", "target")) else reason.split(";")[0]
 
 
-def load_dir(store, input_dir, ontology_dir, reset=False, records="auto", report=None):
+def load_dir(store, input_dir, ontology_dir, reset=False, records="auto", report=None, connected_only=False, ledger=True):
     """Nạp một lô (thư mục theo TASK_SPLIT mục 2) vào store.
 
     records: file bản ghi (branch_B.jsonl) để suy giới tính, năm sinh, câu giới thiệu của người đã gom (derive.py). "auto": dùng
     <lô>/branch_B.jsonl khi lô có persons.jsonl và file đó; None: giữ thuộc tính suy ra của lần nạp trước (nếu có).
     Không reset thì NẠP TIẾP: lô được gộp vào dữ liệu đã nạp (apply_batch) và chỉ phần mới hoặc đổi được ghi vào database.
     report: dict (tùy chọn), được điền build.diff_batch(lô so với dữ liệu đã có) trước khi gộp.
+    connected_only: chỉ ghi vào database node là đầu của ít nhất một quan hệ (bỏ node đơn độc); số node bị bỏ ghi vào
+    report["isolated"] (theo loại node). Sổ cái (write_state) vẫn giữ đủ để lần nạp sau tính đúng phần mới.
+    ledger=False: không ghi sổ cái (:_Ledger, mỗi dòng đầu vào một node đơn độc). Database gọn hơn nhưng không nạp tiếp được, nên
+    bắt buộc reset, và lần sau cũng phải reset.
     Trả (graph, cạnh bị loại của lô này, danh sách file đã đọc); graph None khi thư mục không có file nào.
     """
     batch, found = build.read_batch(input_dir)
     if not found:
         return None, [], found
     ontology = load_ontology(ontology_dir)
+    if not ledger and not reset:
+        raise ValueError("nạp không ghi sổ cái thì không nạp tiếp được: thêm --reset")
+    if not reset and store.get_meta().get("ledger") == "none":
+        raise ValueError("database này được nạp không có sổ cái: nạp tiếp sẽ làm mất dữ liệu, hãy nạp lại với --reset")
     if reset:
         store.reset()
-    before = store.read_state()
+    before = store.read_state() if ledger else build.empty_state()
     if report is not None:
         report.update(build.diff_batch(before, batch))
     state = build.apply_batch(before, batch)
@@ -72,9 +80,16 @@ def load_dir(store, input_dir, ontology_dir, reset=False, records="auto", report
         state = build.apply_batch(state, {k: [] for k in build.FILES}, derived={**kept, **computed})
         found.append(f"{Path(records).name} (thuộc tính suy ra của {len(state['derived'])} người)")
     graph, rejected, _ = build.build_graph(state, ontology, build.ontology_version(ontology_dir))
-    store.write_state(state)
+    if connected_only:
+        graph = build.connected_only(graph)
+        if report is not None:
+            report["isolated"] = graph.pop("isolated")
+        else:
+            graph.pop("isolated")
+    if ledger:
+        store.write_state(state)
     store.sync_graph(graph, ontology)
-    store.set_meta({"dataset": str(input_dir), "ontology_dir": str(ontology_dir)})
+    store.set_meta({"dataset": str(input_dir), "ontology_dir": str(ontology_dir), "ledger": "full" if ledger else "none"})
     in_batch = {build.edge_key(e) for e in batch["edges"]}
     out_rows = [{"edge": r["edge"], "reason": r["reason"]} for r in rejected
                 if build.edge_key(r["edge"]) in in_batch]

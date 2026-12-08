@@ -5,6 +5,7 @@
   python load_real_data.py --reset              # xóa database trước khi nạp (nạp lại từ đầu)
   python load_real_data.py --data /đường/dẫn    # dữ liệu ở thư mục khác
   python load_real_data.py --no-export          # không ghi file graph đã chuyển đổi
+  python load_real_data.py --clean --reset      # làm sạch (src/graph/clean.py) ra out/clean/data rồi nạp, KHÔNG ghi sổ cái
 
 Cần có trong thư mục dữ liệu (nhóm entity/relation gửi tay, không nằm trong git vì chứa thông tin người thật):
 
@@ -165,8 +166,17 @@ def main():
     ap.add_argument("--export", default=str(ROOT / "out/converted"), help="nơi ghi graph đã chuyển đổi (mặc định out/converted/)")
     ap.add_argument("--out", default=str(ROOT / "out"), help="nơi ghi rejected_edges.jsonl (mặc định out/)")
     ap.add_argument("--no-export", action="store_true", help="không ghi file graph đã chuyển đổi")
+    ap.add_argument("--keep-isolated", action="store_true",
+                    help="nạp cả node đơn độc (không có quan hệ nào); mặc định chỉ nạp node có quan hệ")
+    ap.add_argument("--clean", action="store_true",
+                    help="làm sạch dữ liệu ra <out>/clean/data trước khi nạp (luật: src/graph/clean_rules.yaml); kéo theo --no-ledger")
+    ap.add_argument("--no-ledger", action="store_true",
+                    help="không ghi sổ cái nạp tiếp (:_Ledger, các node đơn độc); cần --reset")
     args = ap.parse_args()
     data, ontology = Path(args.data), Path(args.ontology)
+    ledger = not (args.no_ledger or args.clean)
+    if not ledger and not args.reset:
+        sys.exit("--clean và --no-ledger không nạp tiếp được: thêm --reset (xóa database rồi nạp lại)")
 
     print(f"Dữ liệu: {data}")
     check_files(data)
@@ -174,6 +184,15 @@ def main():
         sys.exit(f"không thấy {ontology}/relation_types.yaml")
 
     from src.graph.cli import load_dir
+    if args.clean:
+        from src.graph import clean
+        cleaned = Path(args.out) / "clean" / "data"
+        print(f"\nLàm sạch ra {cleaned} (dữ liệu gốc giữ nguyên)...")
+        summary = clean.run(data, cleaned)
+        print(f"  cạnh {summary['edges_in']} -> {summary['edges_out']}; bỏ: {summary['dropped']}")
+        for node_type, counts in summary["groups"].items():
+            print(f"  {node_type}: {counts['connected_before']} -> {counts['connected_after']} node có quan hệ")
+        data = cleaned
     store = connect()
     started = time.time()
     try:
@@ -181,11 +200,16 @@ def main():
             refuse_to_mix(store, data)
         print(f"\nNạp {'từ đầu (xóa database trước)' if args.reset else 'tiếp vào database hiện có'}; mất khoảng 1 phút...")
         report = {}
-        graph, rejected, found = load_dir(store, data, ontology, reset=args.reset, records=data / "branch_B.jsonl", report=report)
+        graph, rejected, found = load_dir(store, data, ontology, reset=args.reset, records=data / "branch_B.jsonl", report=report,
+                                          connected_only=not args.keep_isolated, ledger=ledger)
         if graph is None:
             sys.exit(f"không đọc được file nào trong {data}")
         print(f"đã đọc: {', '.join(found)}")
+        isolated = report.pop("isolated", None)
         print_diff(report)
+        if isolated:
+            print(f"\nbỏ {sum(isolated.values())} node đơn độc (không có quan hệ): "
+                  + ", ".join(f"{t} {c}" for t, c in sorted(isolated.items(), key=lambda kv: -kv[1])))
         print(f"\ngraph : {len(graph['nodes'])} node, {len(graph['relationships'])} quan hệ; "
               f"loại {len(rejected)} cạnh của lô này")
         if rejected:

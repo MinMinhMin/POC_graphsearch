@@ -1,0 +1,69 @@
+# Luật làm sạch dữ liệu trước khi nạp (src/graph/clean.py). Sửa file này rồi chạy lại, không cần sửa code.
+# So tên: không phân biệt hoa thường, bỏ phần trong ngoặc, bỏ dấu câu ("TP.HCM" = "tp hcm"), "oà" = "òa".
+
+# Node bỏ hẳn cùng mọi cạnh của nó.
+drop_node_types: [Other]
+
+# Địa điểm hoặc tổ chức chỉ có đúng một danh từ chung làm tên.
+generic_names: [tỉnh, huyện, xã, phường, quận, thị trấn, thị xã, thành phố, làng, thôn, quê, miền, vùng, nơi,
+                bộ, trường, công ty, đội, hội, ban, sở, viện, cục, trung tâm, đại học, học viện, khoa,
+                tập đoàn, ngân hàng, nhà hát, câu lạc bộ]
+
+# "Người" thực ra là công ty hay tổ chức (đã đọc câu bằng chứng). Ghi tay, không suy tự động: "Dung Bình Dương" là người thật
+# làm chủ tịch công ty mang tên mình.
+not_a_person: [Hòa Phát]
+
+# Tên khác nhau của CÙNG một địa điểm: gộp về tên đứng đầu.
+synonyms:
+  Việt Nam: [Vietnam, Viet Nam, VN, nước Việt Nam]
+  Hoa Kỳ: [Mỹ, nước Mỹ, nước Hoa Kỳ, USA, United States]
+  Thành phố Hồ Chí Minh: [TP HCM, TPHCM, tp Hồ Chí Minh, Hồ Chí Minh, thủ đô Hồ Chí Minh]
+  Hà Nội: [thủ đô Hà Nội]
+  Úc: [Australia]
+  Ý: [Italia, Italy]
+  Moskva: [Mát xcơ va, Matxcơva, Moscow]
+
+# Địa danh đủ rõ để gộp mọi node cùng tên. Node có "cha" (located_in) không hợp với cấp của nó thì KHÔNG gộp (xem clean.py).
+places:
+  country: [Việt Nam, Hoa Kỳ, Pháp, Trung Quốc, Nhật Bản, Hàn Quốc, Anh, Đức, Nga, Lào, Campuchia, Thái Lan, Úc, Canada,
+            Ấn Độ, Singapore, Malaysia, Indonesia, Philippines, Đài Loan, Ba Lan, Hungary, Cuba, Ý, Tây Ban Nha, Hà Lan,
+            Bỉ, Thụy Sĩ, Thụy Điển, Đan Mạch, Na Uy, Ukraina, Myanmar, Triều Tiên, Liên Xô, Tiệp Khắc, Cộng hòa Séc,
+            Việt Nam Cộng hòa, Việt Nam Dân chủ Cộng hòa, Đại Việt]
+  region: [Đông Nam Á, Đông Dương, châu Á, châu Âu, châu Mỹ, châu Phi, Bắc Mỹ, Nam Mỹ, Tây Âu, Đông Âu, Nam Bộ, Bắc Bộ,
+           Trung Bộ, miền Bắc, miền Nam, miền Trung, Tây Nguyên, Tây Bắc, Đông Bắc, Bắc Kỳ, Trung Kỳ, Nam Kỳ]
+  # tỉnh: gộp "X" với "tỉnh X"; "thành phố X" (thành phố thuộc tỉnh) vẫn là node riêng
+  province: [An Giang, Bà Rịa Vũng Tàu, Bắc Giang, Bắc Kạn, Bạc Liêu, Bắc Ninh, Bến Tre, Bình Định, Bình Dương, Bình Phước,
+             Bình Thuận, Cà Mau, Cao Bằng, Đắk Lắk, Đắk Nông, Điện Biên, Đồng Nai, Đồng Tháp, Gia Lai, Hà Giang, Hà Nam,
+             Hà Tĩnh, Hải Dương, Hậu Giang, Hòa Bình, Hưng Yên, Khánh Hòa, Kiên Giang, Kon Tum, Lai Châu, Lâm Đồng,
+             Lạng Sơn, Lào Cai, Long An, Nam Định, Nghệ An, Ninh Bình, Ninh Thuận, Phú Thọ, Phú Yên, Quảng Bình,
+             Quảng Nam, Quảng Ngãi, Quảng Ninh, Quảng Trị, Sóc Trăng, Sơn La, Tây Ninh, Thái Bình, Thái Nguyên,
+             Thanh Hóa, Thừa Thiên Huế, Tiền Giang, Trà Vinh, Tuyên Quang, Vĩnh Long, Vĩnh Phúc, Yên Bái, Hà Tây,
+             Hà Bắc, Nghệ Tĩnh, Hải Hưng, Hà Nam Ninh, Vĩnh Phú, Gia Định]
+  # thành phố trực thuộc trung ương: gộp "X" với "thành phố X", "TP X"
+  central: [Hà Nội, Thành phố Hồ Chí Minh, Hải Phòng, Đà Nẵng, Cần Thơ]
+  city: [Huế, Đà Lạt, Nha Trang, Vũng Tàu, Quy Nhơn, Pleiku, Buôn Ma Thuột, Hội An, Vinh, Sài Gòn, Chợ Lớn, Paris, London,
+         Moskva, Tokyo, Bắc Kinh, Thượng Hải, Quảng Châu, Hồng Kông, Berlin, Seoul, New York, California, Washington,
+         Los Angeles, Bangkok, Viêng Chăn, Phnôm Pênh]
+
+# Tổ chức đủ rõ là MỘT pháp nhân: gộp mọi node cùng tên. Không đưa vào đây tên mà nhiều nơi cùng đặt
+# (trường THCS Lê Hồng Phong, Khoa Thanh nhạc, đội tuyển các lứa tuổi).
+organizations:
+  [Vingroup, Vinschool, VinFast, FPT, Viettel, BIDV, Agribank, VietinBank, ACB, Eximbank, Sacombank, TPBank, HDBank, MSB,
+   PVF, Bkav, MISA, MWG, PNJ, VNG, GHN, YOLA, IPP Group, Hoàng Anh Gia Lai, Becamex Bình Dương, Công ty Cổ phần Sữa Việt Nam,
+   Công ty Cổ phần Du lịch và Tiếp thị Giao thông Vận tải Việt Nam, Tập đoàn Công nghiệp Than - Khoáng sản Việt Nam,
+   Đài Truyền hình Việt Nam, Đài Tiếng nói Việt Nam, VTV, HTV, báo Lao động, Quốc hội Việt Nam, Việt Minh,
+   Ban Chấp hành Trung ương Đảng Cộng sản Việt Nam, Quân đội nhân dân Việt Nam, Bộ Công an, Bộ Quốc phòng, Bộ Tư pháp,
+   Bộ Ngoại giao, Bộ Công Thương, "Bộ Văn hóa, Thể thao và Du lịch", Tòa án nhân dân tối cao,
+   Viện Kiểm sát Nhân dân Tối cao, ĐHQGHN, Viện Văn học, Viện Dinh dưỡng, Hội Nhạc sĩ Việt Nam,
+   Hội Nghệ sĩ Sân khấu Việt Nam, Hội Doanh nhân trẻ Việt Nam, Hội Toán học Hoa Kỳ, Nhà hát Tuổi Trẻ,
+   Nhà hát Chèo Việt Nam, Nhà hát Ca múa nhạc Việt Nam, Nhà hát Nhạc Vũ kịch Việt Nam, Dàn nhạc Giao hưởng Việt Nam]
+
+# Cách viết tắt của CÙNG một tổ chức trong danh sách trên: gộp về tên đó.
+organization_synonyms:
+  Vingroup: [Tập đoàn Vingroup]
+  FPT: [Tập đoàn FPT]
+  Đài Truyền hình Việt Nam: [VTV, Đài Truyền hình Việt Nam VTV]
+  Đài Tiếng nói Việt Nam: [VOV, Đài Tiếng nói Việt Nam VOV]
+
+# Cụm làm đổi danh tính tổ chức: thành viên có cụm này mà tên nhóm không có thì tách khỏi nhóm.
+organization_identity_markers: [Việt Nam Cộng hòa]

@@ -14,6 +14,7 @@ quan hệ đối xứng sắp hai đầu sau khi đổi. Lô không có membersh
 Tổ chức và địa điểm (TASK_SPLIT.md 2.4, "Tổ chức và địa điểm đã gom") gom và đọc y như người, chỉ đổi tên file và khóa (GROUPS). Loại
 không có file gom thì mỗi node đứng riêng. Chỉ người có thuộc tính suy ra.
 """
+from collections import Counter
 import hashlib
 import json
 from pathlib import Path
@@ -248,6 +249,13 @@ def build_graph(state, ontology, version=""):
                 for key, reasons in edge_reasons.items() if reasons]
     graph = {"ontology_version": version, "nodes": graph_nodes, "relationships": relationships}
     return graph, rejected, edge_reasons
+
+
+def connected_only(graph):
+    """Bản graph chỉ giữ node là đầu của ít nhất một quan hệ; graph["isolated"] = {loại node: số node đơn độc bị bỏ}."""
+    used = {r["source_id"] for r in graph["relationships"]} | {r["target_id"] for r in graph["relationships"]}
+    isolated = Counter(n["node_type"] for n in graph["nodes"] if n["node_id"] not in used)
+    return {**graph, "nodes": [n for n in graph["nodes"] if n["node_id"] in used], "isolated": dict(isolated)}
 
 
 def build(state, ontology_dir):
