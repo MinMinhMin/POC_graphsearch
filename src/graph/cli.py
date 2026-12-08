@@ -556,7 +556,7 @@ def parser():
     nlp = sub.add_parser("nl", help=cmd_nl.__doc__)
     common(nlp)
     nlp.add_argument("question")
-    nlp.add_argument("--mode", choices=("auto", "llm", "pick", "rank", "rules", "frame"), default="auto",
+    nlp.add_argument("--mode", choices=("auto", "llm", "pick", "rank", "rules"), default="auto",
                      help="auto: luật + LLM; rank: hướng B xếp hạng ứng viên theo biên -> hướng E")
     nlp.add_argument("--node-id", help="chọn node xuất phát khi tên khớp nhiều node")
     nlp.add_argument("--limit", type=int, default=50)
@@ -572,7 +572,7 @@ def parser():
     bench.add_argument("--question", action="append", default=[], help="câu hỏi cần đo (lặp được)")
     bench.add_argument("--repeats", type=int, default=10)
     bench.add_argument("--warmup", type=int, default=1)
-    bench.add_argument("--mode", choices=("auto", "llm", "pick", "rank", "rules", "frame"), default="rules")
+    bench.add_argument("--mode", choices=("auto", "llm", "pick", "rank", "rules"), default="rules")
     bench.add_argument("--limit", type=int, default=50)
     bench.add_argument("--save", action="store_true", help="ghi <out>/reports/latency.json")
     bench.set_defaults(func=cmd_bench)
