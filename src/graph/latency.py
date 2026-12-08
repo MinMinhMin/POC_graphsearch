@@ -123,7 +123,7 @@ def bench(store, ontology, questions, client=None, mode="rank", repeats=5, warmu
     for i, question in enumerate(questions):
         runs, cold, status = [], None, None
         for attempt in range(warmup + repeats):
-            out = engine.answer(question, store, ontology, client, mode, limit=limit)
+            out = engine.answer(question, store, ontology, client, mode, limit=limit, learn=False)
             status = out["status"]
             if attempt == 0:
                 cold = out["timings"]["total_ms"]

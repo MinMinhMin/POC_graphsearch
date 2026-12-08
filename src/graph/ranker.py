@@ -26,7 +26,7 @@ import unicodedata
 from collections import Counter
 from dataclasses import dataclass, field, replace
 
-from src.graph import edgefilter, nl, pick, query, rerank, resolve, rule_switch, schema_linker, semantic, vn_nlp
+from src.graph import edgefilter, nl, pick, qbank, query, rerank, resolve, rule_switch, schema_linker, semantic, vn_nlp
 
 # Hiệu chỉnh trên eval/graph/bench/dev_free/questions.yaml (không đụng multitype/):
 # tại 0.45, ranker tự quyết 50% câu tự do với độ chính xác 97.9% (chưa tính bằng chứng cạnh Neo4j).
@@ -1042,6 +1042,40 @@ def _routed(plan, stage, rule_plan, ontology, **detail):
     return plan
 
 
+def full_menu(ontology, start_types, existing=(), store=None, node_id=None, min_confidence=0.5):
+    """Mọi bước 1 bước có chiều và bước ghép hợp với loại node xuất phát, trừ chuỗi đã có trong `existing` (dict ứng viên).
+
+    Khi có `store` + `node_id` duy nhất, gắn thêm `has_edge` (bằng chứng cạnh thật ở bước đầu) và đưa bước có cạnh lên trước.
+    """
+    seen = {tuple(c.get("chain") or ()) for c in existing}
+    types = set(start_types or ())
+    out = []
+    entries = [(v["src"], [v["step"]], v["label"]) for v in pick.vocabulary(ontology)]
+    entries += [(c["src"], list(c["steps"]), c["label"]) for c in pick.compound_vocabulary(ontology)]
+    for src, chain, label in entries:
+        if types and not types & set(src):
+            continue
+        canon = tuple(nl.canonical_chain(chain, ontology))
+        if canon in seen or nl.check_chain(list(canon), ontology, types or None) is not None:
+            continue
+        seen.add(canon)
+        out.append({"chain": list(canon), "label": label, "source": "full_menu", "filters": [], "node_filters": [],
+                    "intent": "relation", "has_edge": None})
+    if out and store is not None and node_id is not None and hasattr(store, "read"):
+        from src.graph import engine
+        edge_cache = {}
+        for item in out:
+            step = item["chain"][0]
+            if step not in edge_cache:
+                try:
+                    edge_cache[step] = bool(engine.has_first_step_edges(store, [node_id], step, ontology, min_confidence))
+                except Exception:
+                    edge_cache[step] = None
+            item["has_edge"] = edge_cache[step]
+        out.sort(key=lambda c: 0 if c["has_edge"] is True else 1 if c["has_edge"] is None else 2)
+    return out
+
+
 def rank_parse(question, index, ontology, client=None, store=None, selector=nl.DEFAULT_SELECTOR,
                subschema=nl.DEFAULT_SUBSCHEMA,
                margin_threshold=DEFAULT_MARGIN_THRESHOLD, min_confidence=0.5, embed=None,
@@ -1177,6 +1211,50 @@ def rank_parse(question, index, ontology, client=None, store=None, selector=nl.D
         return _routed(plan, plan.parser, rule_plan, ontology, margin=ranked.margin, threshold=threshold,
                        options=len(ranked.candidates)), []
 
+    # 1c) Ngân hàng câu ví dụ (qbank.py): k câu đã biết gần nhất bỏ phiếu, không gọi LLM. Bỏ qua câu có rủi ro đảo nghĩa,
+    # câu có bộ lọc (ngân hàng chỉ giữ chuỗi) và câu hỏi thuộc tính / tổng quan.
+    masked = mask_entities(question, span, (entity,)) if span else None
+    knn_ok = (rule_switch.enabled("rk_qbank") and masked is not None and not unsafe
+              and top1.intent == "relation" and not (top1.filters or top1.node_filters)
+              and not (rule_plan is not None and (rule_plan.intent != "relation" or rule_plan.filters or rule_plan.node_filters)))
+    knn = qbank.default().lookup(masked, ontology, start_types) if knn_ok else None
+    if knn and knn["accepted"]:
+        evidence = {tuple(c.chain): c.has_edge for c in ranked.candidates if c.intent == "relation"}
+        if evidence.get(tuple(knn["chain"])) is False and any(v is True for v in evidence.values()):
+            knn["accepted"], knn["match"] = False, "no_edge"  # chuỗi giống câu ví dụ nhưng thực thể này không có cạnh nào
+    knn_detail = {"knn": {k: knn[k] for k in ("share", "sim", "accepted", "match")}} if knn else {}
+    if knn and knn["accepted"]:
+        chain = list(knn["chain"])
+        others = [as_alternative(c.chain, c.filters, c.node_filters) for c in ranked.candidates[:3]
+                  if c.intent == "relation" and c.chain and list(c.chain) != chain and not (c.filters or c.node_filters)]
+        plan = nl.Plan(
+            entity=entity,
+            chain=chain,
+            parser="ranker_knn",
+            ranked=trace,
+            entity_types=sorted(start_types),
+            candidates=candidates,
+            alternatives=alternatives(chain, False, others[:2]),
+            explanation=(f"giống câu ví dụ «{knn['neighbours'][0]['q']}» (độ giống {knn['sim']:.2f}, "
+                         f"{knn['share']:.0%} phiếu trong {len(knn['neighbours'])} câu gần nhất)"),
+        )
+        plan = _finalize_plan(question, plan, index, ontology, rule_plan, span)
+        return _routed(plan, "knn", rule_plan, ontology, margin=ranked.margin, threshold=threshold,
+                       neighbours=knn["neighbours"][:3], **knn_detail), []
+
+    def learn(plan, choice, chosen=None):
+        """Đánh dấu quyết định của LLM (hướng E) để engine đưa vào hàng chờ đồng thuận SAU KHI truy vấn có kết quả (engine.answer).
+
+        Chỉ học khi LLM chọn chắc (biên logprobs >= qbank.LEARN_MIN_MARGIN), câu không có rủi ro đảo nghĩa, không có bộ lọc
+        và ứng viên không bị báo 0 cạnh thật (`has_edge is False`). LLM tự lập kế hoạch (bước 3) thì không học.
+        """
+        if (rule_switch.enabled("rk_qbank_learn") and masked is not None and not unsafe and plan.chain
+                and choice.get("used_logprobs") and choice.get("margin", 0.0) >= qbank.LEARN_MIN_MARGIN
+                and (chosen is None or chosen.get("has_edge") is not False)
+                and (plan.intent or "relation") == "relation" and not plan.filters and not plan.node_filters
+                and nl.check_chain(list(plan.chain), ontology, start_types) is None):
+            plan.route["learn"] = {"q": masked, "chain": nl.canonical_chain(list(plan.chain), ontology)}
+
     # 1b) Không có LLM nhưng biên thấp hoặc có rủi ro -> không đoán bừa ứng viên đầu
     if client is None:
         # Câu hỏi thuộc tính có rủi ro mà luật đã nhận ra và vẫn đứng đầu: giữ hành vi của auto (trả kèm ghi chú kiểm lại)
@@ -1199,8 +1277,17 @@ def rank_parse(question, index, ontology, client=None, store=None, selector=nl.D
 
     # 2) Biên thấp hoặc có rủi ro -> chuyển top-K ứng viên sang hướng E (choose_plan + logprobs)
     top_k = [c.as_dict() for c in trace]
-    choice = pick.choose_plan(question, top_k, client, ontology=ontology)
+    offered = len(top_k)
+    choice = pick.choose_plan(question, top_k, client, ontology=ontology, entity=entity)
     chosen = choice.get("chosen")
+    if chosen is None and choice.get("choice_id") != "OUT_OF_SCOPE" and rule_switch.enabled("rk_e_full_menu"):
+        # Kiểu Pangu: top-K của ranker có thể thiếu đáp án đúng (thiếu cụm từ trong lexicon). Đưa MỌI bước 1 bước hợp kiểu
+        # (và bước ghép) theo ontology (kèm has_edge khi có store) cho LLM chọn lại trước khi lùi về LLM đầy đủ.
+        menu = full_menu(ontology, start_types, top_k, store=store, node_id=unique_node_id, min_confidence=min_confidence)
+        if menu:
+            offered = len(top_k) + len(menu)
+            choice = pick.choose_plan(question, top_k + menu, client, ontology=ontology, entity=entity)
+            chosen = choice.get("chosen")
     if chosen is not None:
         chosen_intent = chosen.get("intent") or "relation"
         chosen_chain = list(chosen.get("chain") or [])
@@ -1224,7 +1311,8 @@ def rank_parse(question, index, ontology, client=None, store=None, selector=nl.D
         )
         plan = _finalize_plan(question, plan, index, ontology, rule_plan, span)
         _routed(plan, "ranker_e", rule_plan, ontology, margin=ranked.margin, threshold=threshold,
-                options=len(top_k), why="unsafe" if unsafe else "low_margin")
+                options=offered, why="unsafe" if unsafe else "low_margin", **knn_detail)
+        learn(plan, choice, chosen)
         return plan, [
             f"ranker biên thấp ({ranked.margin:.2f} < {threshold:.2f}) -> chuyển hướng E ({choice['choice_id']})"
         ]
@@ -1233,8 +1321,8 @@ def rank_parse(question, index, ontology, client=None, store=None, selector=nl.D
     plan = nl._parse_llm(question, client, ontology, index, selector, subschema)
     plan.ranked = trace
     plan = _finalize_plan(question, plan, index, ontology, rule_plan, span)
-    _routed(plan, "llm", rule_plan, ontology, margin=ranked.margin, threshold=threshold, options=len(top_k),
-            why="none_chosen")
+    _routed(plan, "llm", rule_plan, ontology, margin=ranked.margin, threshold=threshold, options=offered,
+            why="none_chosen", **knn_detail)
     return plan, [
         f"ranker biên thấp ({ranked.margin:.2f}) -> hướng E chọn NONE -> chuyển llm"
     ]

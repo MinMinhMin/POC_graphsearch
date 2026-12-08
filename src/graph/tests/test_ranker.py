@@ -8,7 +8,7 @@ from pathlib import Path
 from unittest import mock
 
 from contract.validate import load_ontology
-from src.graph import embed, nl, ranker, resolve, semantic
+from src.graph import embed, nl, pick, ranker, resolve, semantic
 from src.graph.tests.test_nl import FakeClient, silver_graph
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -152,14 +152,66 @@ class RankerRoutingTest(unittest.TestCase):
     def test_direction_e_none_falls_back_to_full_llm(self):
         client = FakeClient(
             {"choice": "NONE", "reason": "không khớp"},
+            {"choice": "NONE", "reason": "menu đầy đủ cũng không khớp"},
             {"intent": "relation", "entity": "Phạm Nhật Vượng", "chain": ["owns"], "explanation": "sở hữu"},
         )
         plan, errors = nl.parse("Phạm Nhật Vượng làm việc ở đâu?", self.index, self.ont, client,
                                 mode="rank", margin_threshold=0.99)
-        self.assertEqual(len(client.calls), 2)
+        self.assertEqual(len(client.calls), 3)
         self.assertEqual(plan.parser, "llm")
         self.assertEqual(plan.chain, ["owns"])
         self.assertTrue(any("NONE" in e for e in errors))
+
+    def test_direction_e_none_retries_with_every_typed_step(self):
+        """Top-K thiếu đáp án: LLM được chọn lại trên mọi bước hợp kiểu của ontology trước khi lùi về LLM đầy đủ."""
+        client = FakeClient({"choice": "NONE", "reason": "không khớp"}, {"choice": "P1", "reason": "x"})
+        plan, errors = nl.parse("Phạm Nhật Vượng làm việc ở đâu?", self.index, self.ont, client,
+                                mode="rank", margin_threshold=0.99)
+        self.assertEqual(len(client.calls), 2)
+        self.assertEqual(plan.parser, "ranker_e")
+        menu = client.calls[1]
+        for step in pick.vocabulary(self.ont):
+            if "Person" in step["src"]:
+                self.assertIn(step["label"], menu)
+
+    def test_menu_spells_out_subject_and_object(self):
+        verb = nl.RELATION_LABELS["works_for"][0]
+        forward = pick.describe_candidate({"chain": ["works_for"], "entity": "X"}, self.ont)
+        backward = pick.describe_candidate({"chain": ["^works_for"], "entity": "X"}, self.ont)
+        self.assertIn(f'"X" {verb} [đáp án]', forward)
+        self.assertIn(f'[đáp án] {verb} "X"', backward)
+        self.assertNotIn('thực thể "X"', forward)  # tên đã nằm trong câu chuẩn
+
+    def test_direction_e_out_of_scope_skips_full_menu(self):
+        """LLM báo OUT_OF_SCOPE ở lượt top-K thì bỏ qua full_menu (2 lượt gọi thay vì 3)."""
+        client = FakeClient(
+            {"restate": "thời tiết [đáp án]", "choice": "OUT_OF_SCOPE", "reason": "ngoài phạm vi"},
+            {"intent": "out_of_scope", "entity": "", "chain": [], "explanation": "ngoài phạm vi"},
+        )
+        with self.assertRaises(nl.OutOfScope):
+            nl.parse("Phạm Nhật Vượng làm việc ở đâu?", self.index, self.ont, client,
+                     mode="rank", margin_threshold=0.99)
+        self.assertEqual(len(client.calls), 2)
+
+    def test_choice_probs_ignores_choice_in_restate_and_handles_two_digit_ids(self):
+        """_choice_probs không bị chữ 'choice' trong restate đánh lừa và đọc đúng mã 2 chữ số P12 khi tách token."""
+        valid = [f"P{i}" for i in range(1, 15)] + ["NONE", "OUT_OF_SCOPE"]
+        tokens = [
+            {"token": '{"restate": "', "logprob": 0.0, "top": []},
+            {"token": "best choice", "logprob": 0.0, "top": []},
+            {"token": '", "', "logprob": 0.0, "top": []},
+            {"token": "choice", "logprob": 0.0, "top": []},
+            {"token": '": "', "logprob": 0.0, "top": []},
+            {"token": "P", "logprob": 0.0, "top": []},
+            {"token": "1", "logprob": 0.0, "top": []},
+            {"token": "2", "logprob": -0.1, "top": [("2", -0.1), ("3", -2.5)]},
+        ]
+        probs = pick._choice_probs(tokens, valid)
+        self.assertIsNotNone(probs)
+        self.assertIn("P12", probs)
+        self.assertIn("P13", probs)
+        self.assertGreater(probs["P12"], 0.9)
+        self.assertNotIn("P1", probs)
 
 
 class RankKeepsRuleMeaningTest(unittest.TestCase):

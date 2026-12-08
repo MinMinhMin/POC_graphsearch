@@ -57,6 +57,7 @@ PARSER_LABELS = {
     "ranker": "xếp hạng tầng 1 (ranker)",
     "ranker_rerank": "xếp hạng + reranker tầng 1.5",
     "ranker_e": "xếp hạng + hướng E (LLM chọn)",
+    "ranker_knn": "câu ví dụ gần nhất (kNN)",
 }
 TYPE_NAMES = {"Person": "Người", "Organization": "Tổ chức", "Location": "Địa điểm", "Company": "Công ty"}
 SCREENS = ["Hỏi", "Khám phá node", "Đo thời gian"]
@@ -95,13 +96,13 @@ CSS = """
 .route .lead { font-size: .95rem; margin: 0 0 .4rem; }
 .route .lead span { color: #4E5C68; font-size: .84rem; }
 .route ol { display: flex; flex-wrap: wrap; gap: .4rem 0; list-style: none; margin: 0; padding: 0; counter-reset: step; }
-.route li { position: relative; display: flex; flex-direction: column; min-width: 10.5rem; max-width: 15rem;
-            padding: .35rem .75rem .4rem 2.05rem; margin: 0 1.1rem 0 0; border: 1px solid #D8DFE4; border-radius: .5rem;
+.route li { position: relative; display: flex; flex-direction: column; min-width: 9rem; max-width: 12.6rem;
+            padding: .35rem .75rem .4rem 2.05rem; margin: 0 .9rem 0 0; border: 1px solid #D8DFE4; border-radius: .5rem;
             background: #FFF; font-size: .86rem; line-height: 1.3; counter-increment: step; }
 .route li::before { content: counter(step); position: absolute; left: .6rem; top: .42rem; width: 1.05rem; height: 1.05rem;
                     border-radius: 50%; font-size: .7rem; font-weight: 700; text-align: center; line-height: 1.05rem;
                     background: #E7ECEF; color: #4E5C68; }
-.route li + li::after { content: ""; position: absolute; left: -1.15rem; top: 50%; width: 1.05rem; height: 1px; background: #B7C3CB; }
+.route li + li::after { content: ""; position: absolute; left: -.95rem; top: 50%; width: .85rem; height: 1px; background: #B7C3CB; }
 .route li small { color: #4E5C68; font-size: .76rem; }
 .route li.won { background: #1F7A6B; border-color: #1F7A6B; color: #FFF; font-weight: 600; }
 .route li.won::before { background: #FFF; color: #1F7A6B; }

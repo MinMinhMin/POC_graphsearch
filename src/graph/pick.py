@@ -65,62 +65,137 @@ def compound_vocabulary(ontology):
 
 
 # ---------------------------------------------------------------------------------------------------
-# Hướng E: LLM chọn một mã kế hoạch ứng viên đặt ngay trường đầu tiên để đọc phân phối logprobs không lệch
+# Hướng E: LLM viết lại câu hỏi ở "restate" (có [đáp án]) rồi chọn mã kế hoạch ứng viên ở "choice"
 
 CHOICE_SYSTEM = """Bạn chọn ĐÚNG MỘT kế hoạch truy vấn khớp nghĩa nhất với câu hỏi tiếng Việt từ danh sách ứng viên P1, P2, ...
-Trả về JSON với khóa "choice" ĐỨNG ĐẦU TIÊN (để đo xác suất lựa chọn không bị lệch):
-{"choice": "P1", "reason": "<một câu ngắn>"}
-Nếu không ứng viên nào đúng nghĩa (hoặc câu hỏi ngoài phạm vi/phủ định), trả {"choice": "NONE", "reason": "..."}.
+Trả về JSON theo đúng thứ tự khóa: "restate" trước, rồi "choice", rồi "reason":
+{"restate": "<câu hỏi viết lại thành câu khẳng định, thay từ hỏi bằng [đáp án]>", "choice": "P1", "reason": "<một câu ngắn>"}
+Nếu câu hỏi hợp phạm vi nhưng chưa có ứng viên đúng trong danh sách này, trả "choice": "NONE".
+Nếu câu hỏi ngoài phạm vi graph hoặc mang nghĩa phủ định ("không phải", "chưa từng"...), trả "choice": "OUT_OF_SCOPE".
 
-Chú ý chiều quan hệ (xét thực thể xuất phát là CHỦ THỂ hay ĐỐI TƯỢNG của hành động, nhất là với "mà", "được/bị/do"):
-- "Diễn viên nào đã đóng vai Khuê?" -> Khuê là nhân vật được đóng: chọn "người đóng vai đó", KHÔNG chọn "nhân vật được đóng".
-- "Các nhân vật mà diễn viên X từng thể hiện?" -> X là diễn viên đóng vai: chọn "nhân vật được đóng", KHÔNG chọn "tác giả có tác phẩm được thể hiện".
-- "Ai là người sở hữu công ty X?" -> X bị sở hữu: chọn "chủ sở hữu", KHÔNG chọn "công ty hoặc tổ chức sở hữu".
-- "X phục vụ dưới ai?" -> tìm "cấp trên"; ngược lại "Ai phục vụ dưới X?" -> tìm "cấp dưới"."""
+Mỗi ứng viên có phần "nghĩa là" viết thành câu đầy đủ, nêu rõ ai là chủ thể và ai là đối tượng; [đáp án] là thứ câu hỏi cần tìm.
+Hãy viết lại câu hỏi vào "restate" thành câu khẳng định có [đáp án] ở chỗ từ hỏi (ai, nào, đâu...), rồi chọn ứng viên có câu
+"nghĩa là" CÙNG NGHĨA với "restate", kể cả chiều ("A là cấp trên của B" khác "B là cấp trên của A"):
+- "Diễn viên nào đã đóng vai Khuê?" -> restate: "[đáp án] đóng vai Khuê" (chọn "người đóng vai đó", nghĩa là "[đáp án] đóng vai \"Khuê\"").
+- "Các nhân vật mà diễn viên X từng thể hiện?" -> restate: "X đóng vai [đáp án]" (chọn "nhân vật được đóng", không nhầm sang tác phẩm/bài hát).
+- "Ai là người sở hữu công ty X?" -> restate: "[đáp án] sở hữu X" (chọn "chủ sở hữu").
+- "X phục vụ dưới ai?" -> restate: "[đáp án] là cấp trên của X" (chọn "cấp trên"); ngược lại "Ai phục vụ dưới X?" -> restate: "X là cấp trên của [đáp án]" (chọn "cấp dưới")."""
+
+
+def _normalize_probs(raw_scores):
+    if not raw_scores:
+        return None
+    mx = max(raw_scores.values())
+    exps = {k: math.exp(v - mx) for k, v in raw_scores.items()}
+    total = sum(exps.values()) or 1.0
+    return {k: round(v / total, 4) for k, v in sorted(exps.items(), key=lambda kv: -kv[1])}
+
+
+def _find_choice_key_index(token_logprobs):
+    """Vị trí khóa JSON 'choice' (tránh nhầm chữ 'choice' xuất hiện bên trong nội dung chuỗi 'restate')."""
+    candidates = []
+    for idx, item in enumerate(token_logprobs):
+        tok = (item.get("token") or "").lower()
+        if "choice" not in tok:
+            continue
+        window = "".join((t.get("token") or "") for t in token_logprobs[idx:idx + 3])
+        if ":" in window:
+            candidates.append(idx)
+    if candidates:
+        return candidates[-1]
+    for idx, item in enumerate(token_logprobs):
+        if "choice" in (item.get("token") or "").lower():
+            return idx
+    return None
 
 
 def _choice_probs(token_logprobs, valid_ids):
-    """Trích phân phối xác suất (từ top_logprobs của token giá trị `choice`) cho tập mã hợp lệ (P1..Pk, NONE)."""
+    """Trích phân phối xác suất (từ top_logprobs của token giá trị `choice`) cho tập mã hợp lệ (P1..Pk, NONE, OUT_OF_SCOPE)."""
     if not token_logprobs:
         return None
     valid = {vid.upper(): vid for vid in valid_ids}
-    # Tìm vị trí ngay sau khóa "choice" (hoặc giá trị chuỗi đầu tiên khớp một mã hợp lệ)
-    seen_choice = False
-    for idx, item in enumerate(token_logprobs):
+    key_idx = _find_choice_key_index(token_logprobs)
+    if key_idx is None:
+        return None
+    for idx in range(key_idx + 1, len(token_logprobs)):
+        item = token_logprobs[idx]
         tok = item.get("token") or ""
-        if "choice" in tok.lower():
-            seen_choice = True
+        cleaned = re.sub(r'[^A-Za-z0-9_]', '', tok).upper()
+        if not cleaned:
             continue
-        if not seen_choice:
-            continue
-        cleaned = re.sub(r'[^A-Za-z0-9]', '', tok).upper()
         if cleaned in valid:
-            # Trường hợp mã ứng viên là một token trọn vẹn (vd "P1", "P2", "NONE")
+            # Trường hợp mã ứng viên là một token trọn vẹn (vd "P1", "P12", "NONE")
             raw_scores = {}
             for cand_tok, lp in item.get("top") or [(tok, item.get("logprob", 0.0))]:
-                key = re.sub(r'[^A-Za-z0-9]', '', cand_tok).upper()
+                key = re.sub(r'[^A-Za-z0-9_]', '', cand_tok).upper()
                 if key in valid:
                     raw_scores[valid[key]] = max(raw_scores.get(valid[key], -1e9), float(lp))
-            if raw_scores:
-                mx = max(raw_scores.values())
-                exps = {k: math.exp(v - mx) for k, v in raw_scores.items()}
-                total = sum(exps.values()) or 1.0
-                return {k: round(v / total, 4) for k, v in sorted(exps.items(), key=lambda kv: -kv[1])}
-        elif cleaned == "P" and idx + 1 < len(token_logprobs):
-            # Trường hợp tokenizer tách "P" và số "1", "2"...: đọc top_logprobs ở token số liền sau
-            nxt = token_logprobs[idx + 1]
+            return _normalize_probs(raw_scores)
+        if cleaned == "P" and idx + 1 < len(token_logprobs):
+            # Trường hợp tokenizer tách "P" và các token chữ số ("1", hoặc "1" + "2" cho "P12")
+            digit_indices = []
+            j = idx + 1
+            while j < len(token_logprobs):
+                d = re.sub(r'[^0-9]', '', token_logprobs[j].get("token") or "")
+                if not d:
+                    break
+                digit_indices.append((j, d))
+                j += 1
+            if not digit_indices:
+                return None
+            prefix = "".join(d for _, d in digit_indices[:-1])
+            last_idx = digit_indices[-1][0]
+            nxt = token_logprobs[last_idx]
             raw_scores = {}
             for cand_tok, lp in nxt.get("top") or [(nxt.get("token", ""), nxt.get("logprob", 0.0))]:
                 num = re.sub(r'[^0-9]', '', cand_tok)
-                key = f"P{num}" if num else ""
+                key = f"P{prefix}{num}" if num else ""
                 if key in valid:
                     raw_scores[valid[key]] = max(raw_scores.get(valid[key], -1e9), float(lp))
-            if raw_scores:
-                mx = max(raw_scores.values())
-                exps = {k: math.exp(v - mx) for k, v in raw_scores.items()}
-                total = sum(exps.values()) or 1.0
-                return {k: round(v / total, 4) for k, v in sorted(exps.items(), key=lambda kv: -kv[1])}
+            return _normalize_probs(raw_scores)
+        if cleaned.startswith("OUT"):
+            # "OUT_OF_SCOPE" bị tách nhiều token: không đọc nhầm sang mã P*
+            return None
     return None
+
+
+_TYPE_NOUNS = {"Person": "người", "Organization": "tổ chức", "Company": "công ty", "School": "trường",
+               "Location": "địa điểm", "Event": "sự kiện", "Project": "dự án"}
+
+
+def _type_noun(types):
+    return " hoặc ".join(dict.fromkeys(_TYPE_NOUNS.get(t, "đối tượng") for t in types)) or "đối tượng"
+
+
+def _verb(name, ontology):
+    labels = nl.RELATION_LABELS.get(name)
+    return labels[0] if labels else (ontology.relations[name].get("meaning") or name.replace("_", " "))
+
+
+def canonical_sentence(chain, ontology, entity=None):
+    """Câu chuẩn của một chuỗi: mỗi bước thành một mệnh đề "chủ thể <nhãn quan hệ> đối tượng", [đáp án] ở cuối chuỗi.
+
+    Theo hướng "semantic parsing via paraphrasing" (Berant & Liang 2014) và Pangu: thay vì để LLM đoán chiều từ nhãn danh từ
+    ngắn, ta sinh câu chuẩn từ ontology rồi để LLM so nghĩa câu hỏi với câu chuẩn. Chỉ dùng nhãn quan hệ có sẵn (RELATION_LABELS),
+    không có luật theo cụm từ. None khi không có chuỗi hoặc chuỗi không hợp kiểu.
+    """
+    chain = list(chain or [])
+    if not chain or ontology is None:
+        return None
+    try:
+        types = query.position_types(chain, ontology)
+    except (ValueError, KeyError):
+        return None
+    start = f'"{entity}"' if entity else "[thực thể]"
+    if len(chain) == 2 and chain[1] == "^" + chain[0]:
+        return f"{start} và [đáp án] cùng {_verb(chain[0], ontology)} một {_type_noun(types[1])} (đáp án là {_type_noun(types[2])})"
+    nodes = [start] + [f"[{_type_noun(types[i])} trung gian]" for i in range(1, len(chain))] + ["[đáp án]"]
+    facts = []
+    for i, step in enumerate(chain):
+        reverse, name = step.startswith("^"), step.lstrip("^")
+        subject, target = (nodes[i + 1], nodes[i]) if reverse else (nodes[i], nodes[i + 1])
+        facts.append(f"{subject} {_verb(name, ontology)} {target}")
+    return "; ".join(facts) + f" (đáp án là {_type_noun(types[-1])})"
 
 
 def describe_candidate(candidate, ontology=None):
@@ -140,8 +215,11 @@ def describe_candidate(candidate, ontology=None):
             base = " → ".join(by_step.get(s, nl.step_label(s)) for s in chain) or "(tổng quan)"
         else:
             base = " → ".join(nl.step_label(s) for s in chain) or "(tổng quan)"
+    sentence = canonical_sentence(chain, ontology, candidate.get("entity")) if intent == "relation" else None
+    if sentence:
+        base = f"{base}; nghĩa là: {sentence}"
     extras = []
-    if candidate.get("entity"):
+    if candidate.get("entity") and not sentence:
         extras.append(f'thực thể "{candidate["entity"]}"')
     for f in candidate.get("filters") or ():
         step = f.get("step", 0)
@@ -158,26 +236,28 @@ def describe_candidate(candidate, ontology=None):
     return f"{base} ({'; '.join(extras)})" if extras else base
 
 
-def choose_plan(question, candidates, client, ontology=None, top_logprobs=5):
-    """Hướng E: cho LLM chọn 1 mã ứng viên P1..Pk (đặt đầu JSON) và trả xếp hạng kèm xác suất logprobs & biên top1-top2.
+def choose_plan(question, candidates, client, ontology=None, top_logprobs=5, entity=None):
+    """Hướng E: LLM viết lại câu hỏi ở "restate" rồi chọn 1 mã ứng viên P1..Pk (hoặc NONE / OUT_OF_SCOPE),
+    trả xếp hạng kèm xác suất logprobs & biên top1-top2.
 
     candidates: list dict (ít nhất có "chain" hoặc "label").
-    Trả dict: {"choice_id", "chosen", "ranked": [(candidate, prob), ...], "margin", "reason", "used_logprobs"}.
+    Trả dict: {"choice_id", "chosen", "ranked": [(candidate, prob), ...], "margin", "reason", "restate", "used_logprobs"}.
     """
     if not candidates:
         return {"choice_id": "NONE", "chosen": None, "ranked": [], "margin": 0.0, "reason": "không có ứng viên",
-                "used_logprobs": False}
+                "restate": "", "used_logprobs": False}
     indexed = [(f"P{i}", cand) for i, cand in enumerate(candidates, 1)]
-    valid_ids = [cid for cid, _ in indexed] + ["NONE"]
+    valid_ids = [cid for cid, _ in indexed] + ["NONE", "OUT_OF_SCOPE"]
     by_cid = {cid: cand for cid, cand in indexed}
-    menu = "\n".join(f"{cid}: {describe_candidate(cand, ontology)}" for cid, cand in indexed)
+    menu = "\n".join(f"{cid}: {describe_candidate(dict(cand, entity=cand.get('entity') or entity), ontology)}"
+                     for cid, cand in indexed)
     user = f"Danh sách ứng viên:\n{menu}\n\nCâu hỏi: {question.strip()}"
     if hasattr(client, "complete_json_meta"):
         data, token_logprobs = client.complete_json_meta(CHOICE_SYSTEM, user, top_logprobs=top_logprobs)
     else:
         data, token_logprobs = client.complete_json(CHOICE_SYSTEM, user), None
     choice_id = str(data.get("choice") or "NONE").strip().upper()
-    if choice_id not in by_cid and choice_id != "NONE":
+    if choice_id not in by_cid and choice_id not in ("NONE", "OUT_OF_SCOPE"):
         choice_id = "NONE"
     probs = _choice_probs(token_logprobs, valid_ids)
     used_logprobs = bool(probs)
@@ -186,7 +266,7 @@ def choose_plan(question, candidates, client, ontology=None, top_logprobs=5):
         ranked = [(by_cid[cid], probs.get(cid, 0.0)) for cid, _ in indexed]
         ranked.sort(key=lambda pair: (-pair[1], 0 if pair[0] is by_cid.get(choice_id) else 1))
         top1 = ranked[0][1]
-        top2 = ranked[1][1] if len(ranked) > 1 else probs.get("NONE", 0.0)
+        top2 = ranked[1][1] if len(ranked) > 1 else max(probs.get("NONE", 0.0), probs.get("OUT_OF_SCOPE", 0.0))
         margin = round(max(0.0, top1 - top2), 4)
     else:
         ranked = [(cand, 1.0 if cid == choice_id else 0.0) for cid, cand in indexed]
@@ -198,5 +278,6 @@ def choose_plan(question, candidates, client, ontology=None, top_logprobs=5):
         "ranked": ranked,
         "margin": margin,
         "reason": data.get("reason") or "",
+        "restate": data.get("restate") or "",
         "used_logprobs": used_logprobs,
     }

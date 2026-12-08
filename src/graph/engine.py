@@ -7,7 +7,7 @@ import datetime
 import json
 import re
 
-from src.graph import distill, edgefilter, infer, latency, nl, query, resolve, rule_switch, schema_linker, semantic
+from src.graph import distill, edgefilter, infer, latency, nl, qbank, query, resolve, rule_switch, schema_linker, semantic
 from src.graph.store import identifier
 
 DEFAULT_LIMIT = 50
@@ -192,8 +192,9 @@ def neighbourhood(store, node_id, limit=DEFAULT_LIMIT, min_confidence=0):
 
 def answer(question, store, ontology, client=None, mode="rank", node_id=None,
            limit=DEFAULT_LIMIT, paths=DEFAULT_PATHS, min_confidence=DEFAULT_MIN_CONFIDENCE, selector=nl.DEFAULT_SELECTOR,
-           subschema=nl.DEFAULT_SUBSCHEMA):
-    """Một câu hỏi -> dict kết quả. status:
+           subschema=nl.DEFAULT_SUBSCHEMA, learn=True):
+    """Một câu hỏi -> dict kết quả. learn=False: không ghi vào ngân hàng câu ví dụ (qbank.py); bộ đo phải tắt để không rò rỉ.
+    status:
       answered    đã chạy truy vấn (rows có thể rỗng), hoặc node có thuộc tính được hỏi (result["attribute"])
       choose      tên khớp nhiều node, kể cả khi một node khớp đúng tên mà còn node khác trùng tên gốc
                   ("Lệ Quyên" và "Lệ Quyên (bolero)"): chọn một trong candidates rồi gọi lại với node_id.
@@ -210,12 +211,13 @@ def answer(question, store, ontology, client=None, mode="rank", node_id=None,
     timed_client = latency.TimedClient(client, timer) if client is not None else None
     with timer.stage("total_ms"):
         out = _answer(question, timed_store, ontology, timed_client, mode, node_id, limit, paths, timer, min_confidence,
-                      {"selector": selector, "subschema": subschema})
+                      {"selector": selector, "subschema": subschema}, learn=learn)
     out["timings"] = timer.result()
     return out
 
 
-def _answer(question, store, ontology, client, mode, node_id, limit, paths, timer, min_confidence=0, options=None):
+def _answer(question, store, ontology, client, mode, node_id, limit, paths, timer, min_confidence=0, options=None,
+            learn=True):
     out = {"question": question, "status": "error", "plan": None, "parse_errors": [], "candidates": [],
            "homonyms": [], "start": None, "result": None, "error": None, "notes": []}
     index = resolve.StoreIndex(store)
@@ -253,6 +255,12 @@ def _answer(question, store, ontology, client, mode, node_id, limit, paths, time
         store.server_stage = None
     out["status"] = "answered"
     distill.record(question, plan, out, ontology)  # không làm gì nếu chưa đặt GRAPH_DISTILL_LOG
+    learned = (plan.route or {}).get("learn") if learn else None
+    if (learned and (out.get("result") or {}).get("rows") and not out["plan"].get("used_alternative")
+            and list(out["plan"].get("chain") or []) == list(learned["chain"])):
+        # LLM đã chọn chắc VÀ chính chuỗi đó (không phải phương án lùi) có kết quả: đưa qua chốt đồng thuận đa thực thể
+        # (qbank.observe) để tránh nhiễm độc cache
+        qbank.default().observe(learned["q"], learned["chain"], entity_id=node_id)
     return out
 
 

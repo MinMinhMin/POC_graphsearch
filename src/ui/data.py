@@ -320,6 +320,10 @@ def route_steps(route, mode, use_llm):
     later = ({"state": "idle", "note": "không cần"} if use_llm else {"state": "off", "note": "tắt ở chế độ này"})
     pick = {"name": "LLM chọn cách đọc", **later}
     plan = {"name": "LLM lập kế hoạch", **later}
+    knn_info = route.get("knn") or {}
+    example = {"name": "Câu ví dụ gần nhất", "state": "idle", "note": "không cần"}
+    if knn_info:
+        example.update(state="passed", note=f"chưa đủ giống ({_decimal(knn_info['sim'])}, {knn_info['share']:.0%} phiếu)")
 
     if stage == "rules":
         rules["state"] = "won"
@@ -332,6 +336,13 @@ def route_steps(route, mode, use_llm):
         rank["state"] = "won"
         rank["note"] = (gap + ", tự quyết") if gap else "tự quyết"
         title = "Xếp hạng tự quyết, không gọi LLM"
+    elif stage == "knn":
+        near = (route.get("neighbours") or [{}])[0]
+        example["state"] = "won"
+        example["note"] = (f"giống «{near.get('q', '')}» ({_decimal(knn_info.get('sim', 0))}, "
+                           f"{knn_info.get('share', 0):.0%} phiếu)")
+        rank["note"] = (gap + ", chưa đủ chắc") if gap else "chưa đủ chắc"
+        title = "Hiểu theo câu ví dụ gần nhất, không gọi LLM"
     elif stage == "ranker_e":
         pick["state"], pick["note"] = "won", f"chọn 1 trong {options} cách đọc" if options else "đã chọn"
         rank["note"] = ("câu có phủ định hoặc từ nhiều nghĩa" if why == "unsafe" else gap or "chưa đủ chắc")
@@ -346,4 +357,4 @@ def route_steps(route, mode, use_llm):
             rank["note"] = gap or rank["note"]
             pick.update(state="passed", note="không cách đọc nào hợp")
         title = "LLM tự lập kế hoạch"
-    return {"title": title, "steps": [rules, rank, pick, plan]}
+    return {"title": title, "steps": [rules, rank, example, pick, plan]}

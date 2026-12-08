@@ -1,0 +1,414 @@
+# Câu ví dụ cho ngân hàng kNN (src/graph/qbank.py). DỮ LIỆU, không phải luật: thêm cách hỏi mới thì thêm một dòng ở đây.
+# Khóa: chuỗi quan hệ (bước ngược có ^, nhiều bước cách nhau dấu phẩy). [ENTITY] là thực thể xuất phát.
+# Quy ước chiều (theo ontology): "A <nhãn> B" với A là nguồn. Ví dụ superior_of: [ENTITY] là cấp trên của đáp án = hỏi CẤP DƯỚI.
+# Viết tay 08/12/2026 (Claude), không chép câu nào của các bộ đo (dev_free, multitype, fresh*). Không có tên người thật.
+# Dựng lại ngân hàng sau khi sửa: python -m src.graph.qbank build
+
+superior_of:   # đáp án là cấp dưới của [ENTITY]
+  - Những người dưới quyền [ENTITY] là ai?
+  - "[ENTITY] quản lý ai?"
+  - "[ENTITY] là sếp của những ai?"
+  - Ai là nhân viên dưới quyền của [ENTITY]?
+  - Ai làm việc dưới sự chỉ huy của [ENTITY]?
+  - Thuộc cấp của [ENTITY] gồm những ai?
+  - "[ENTITY] chỉ đạo trực tiếp những người nào?"
+  - Ai là thuộc hạ của [ENTITY]?
+  - "[ENTITY] có những cấp dưới nào?"
+  - Ai nằm dưới quyền điều hành của [ENTITY]?
+  - Ai là người được [ENTITY] quản lý?
+  - "[ENTITY] phụ trách quản lý những ai?"
+  - Đội ngũ dưới trướng [ENTITY] gồm ai?
+  - Ai từng là lính của [ENTITY]?
+
+^superior_of:  # đáp án là cấp trên của [ENTITY]
+  - Ai là sếp của [ENTITY]?
+  - "[ENTITY] làm dưới quyền của ai?"
+  - Cấp trên trực tiếp của [ENTITY] là ai?
+  - Ai quản lý [ENTITY]?
+  - "[ENTITY] chịu sự chỉ đạo của ai?"
+  - Người lãnh đạo của [ENTITY] là ai?
+  - "[ENTITY] báo cáo công việc cho ai?"
+  - Ai là người đứng trên [ENTITY]?
+  - "[ENTITY] là cấp dưới của ai?"
+  - Ai chỉ huy [ENTITY]?
+  - "[ENTITY] phục vụ dưới trướng ai?"
+  - "[ENTITY] là thuộc cấp của ai?"
+
+parent_of:     # đáp án là con của [ENTITY] (trung tính giới tính; câu hỏi lọc giới tính không đặt vào qbank)
+  - Con cái của [ENTITY] là ai?
+  - "[ENTITY] có mấy người con, tên là gì?"
+  - "[ENTITY] là bố của ai?"
+  - "[ENTITY] là mẹ của ai?"
+  - Những đứa con của [ENTITY]
+  - "[ENTITY] sinh được những người con nào?"
+  - Ai là hậu duệ trực tiếp của [ENTITY]?
+  - Ai gọi [ENTITY] là bố?
+  - Ai gọi [ENTITY] là mẹ?
+  - Các con của [ENTITY] gồm những ai?
+
+^parent_of:    # đáp án là cha hoặc mẹ của [ENTITY] (trung tính giới tính)
+  - Cha mẹ của [ENTITY] là những ai?
+  - Phụ huynh của [ENTITY] là ai?
+  - "[ENTITY] là con của ai?"
+  - Ai là người sinh ra [ENTITY]?
+  - Song thân của [ENTITY] là ai?
+  - Đấng sinh thành của [ENTITY] là ai?
+  - "[ENTITY] là con trai của ai?"
+  - "[ENTITY] là con gái của ai?"
+  - Bố mẹ đẻ của [ENTITY]
+
+spouse_of:     # vợ hoặc chồng (trung tính giới tính)
+  - Vợ hoặc chồng của [ENTITY] là ai?
+  - "[ENTITY] kết hôn với ai?"
+  - "[ENTITY] cưới ai?"
+  - "[ENTITY] đã lập gia đình với ai?"
+  - Người phối ngẫu của [ENTITY]
+  - Ai đã kết duyên với [ENTITY]?
+  - Ai kết hôn cùng [ENTITY]?
+
+partner_of:    # người yêu, bạn đời không nói rõ kết hôn (trung tính giới tính)
+  - Người yêu của [ENTITY] là ai?
+  - "[ENTITY] đang hẹn hò với ai?"
+  - "[ENTITY] có người yêu chưa, là ai?"
+  - "[ENTITY] từng yêu ai?"
+  - Ai là nửa kia của [ENTITY]?
+  - Bạn đời của [ENTITY] là ai?
+  - "[ENTITY] đang có mối quan hệ tình cảm với ai?"
+
+sibling_of:    # anh chị em ruột (trung tính giới tính)
+  - Anh chị em ruột của [ENTITY] là ai?
+  - "[ENTITY] có anh chị em không?"
+  - Ai là anh chị em của [ENTITY]?
+  - "[ENTITY] có mấy anh chị em ruột?"
+  - Ai cùng cha mẹ với [ENTITY]?
+  - Những người anh chị em ruột của [ENTITY] gồm ai?
+
+relative_of:   # họ hàng (không đưa cụm mơ hồ như "người thân" để nhất quán VAGUE_KIN)
+  - "[ENTITY] có họ hàng với ai?"
+  - Ai là bà con của [ENTITY]?
+  - Họ hàng của [ENTITY] gồm những ai?
+  - Ai có quan hệ họ hàng với [ENTITY]?
+  - Ai là người trong họ của [ENTITY]?
+  - Bà con họ hàng của [ENTITY] là ai?
+  - Ai có quan hệ máu mủ với [ENTITY]?
+
+friend_of:
+  - Bạn bè của [ENTITY] là ai?
+  - "[ENTITY] chơi thân với ai?"
+  - Ai là bạn thân của [ENTITY]?
+  - "[ENTITY] kết bạn với những ai?"
+  - Ai là bạn của [ENTITY]?
+  - Bạn chí cốt của [ENTITY] là ai?
+  - "[ENTITY] thân thiết với những ai?"
+
+mentor_of:     # đáp án là học trò của [ENTITY]
+  - Học trò của [ENTITY] gồm những ai?
+  - "[ENTITY] đã dạy những ai?"
+  - Ai là đệ tử của [ENTITY]?
+  - "[ENTITY] từng hướng dẫn ai?"
+  - Ai từng học với [ENTITY]?
+  - "[ENTITY] là thầy của ai?"
+  - "[ENTITY] là cô giáo của ai?"
+  - Môn đệ của [ENTITY] là những ai?
+  - Ai được [ENTITY] dìu dắt?
+  - "[ENTITY] đã đào tạo ra những ai?"
+  - Những người được [ENTITY] kèm cặp
+
+^mentor_of:    # đáp án là thầy của [ENTITY]
+  - Ai là thầy giáo của [ENTITY]?
+  - "[ENTITY] học từ ai?"
+  - Ai dạy [ENTITY]?
+  - Sư phụ của [ENTITY] là ai?
+  - "[ENTITY] là học trò của ai?"
+  - Ai từng hướng dẫn [ENTITY]?
+  - Người dìu dắt [ENTITY] là ai?
+  - "[ENTITY] theo học ai?"
+  - Ai là người thầy đã dạy dỗ [ENTITY]?
+  - "[ENTITY] là đệ tử của ai?"
+  - Cô giáo của [ENTITY] là ai?
+
+successor_of:  # [ENTITY] kế nhiệm đáp án: đáp án là người tiền nhiệm
+  - Người tiền nhiệm của [ENTITY] là ai?
+  - "[ENTITY] thay thế ai?"
+  - Ai giữ chức trước [ENTITY]?
+  - "[ENTITY] tiếp quản vị trí từ ai?"
+  - "[ENTITY] là người kế nhiệm của ai?"
+  - Trước khi [ENTITY] nhậm chức thì ai đảm nhiệm?
+  - "[ENTITY] nối nghiệp ai?"
+  - "[ENTITY] kế vị ai?"
+  - Ai là người đi trước [ENTITY] ở vị trí đó?
+
+^successor_of: # đáp án kế nhiệm [ENTITY]
+  - Người kế nhiệm của [ENTITY] là ai?
+  - Ai thay thế [ENTITY]?
+  - Ai giữ chức sau [ENTITY]?
+  - Ai tiếp quản vị trí của [ENTITY]?
+  - Sau [ENTITY] thì ai đảm nhiệm?
+  - Ai nối nghiệp [ENTITY]?
+  - Ai thay [ENTITY] nắm quyền?
+  - Người kế vị [ENTITY] là ai?
+  - Ai lên thay [ENTITY]?
+
+same_group_as:
+  - Ai là thành viên cùng nhóm với [ENTITY]?
+  - "[ENTITY] chung ban nhạc với ai?"
+  - Những người cùng nhóm nhạc với [ENTITY]
+  - Ai cùng hoạt động trong nhóm với [ENTITY]?
+  - Đồng đội cùng nhóm của [ENTITY] là ai?
+  - "[ENTITY] cùng nhóm với những ai?"
+
+collaborates_with:
+  - "[ENTITY] đã hợp tác với ai?"
+  - Ai từng làm việc chung với [ENTITY]?
+  - Đối tác của [ENTITY] là ai?
+  - "[ENTITY] cộng tác với những ai?"
+  - Ai từng song ca với [ENTITY]?
+  - Ai từng kết hợp với [ENTITY]?
+  - "[ENTITY] bắt tay làm việc với ai?"
+  - Những ai đã hợp tác cùng [ENTITY]?
+
+business_partner_of:
+  - Đối tác kinh doanh của [ENTITY] là ai?
+  - "[ENTITY] làm ăn với ai?"
+  - Ai góp vốn kinh doanh cùng [ENTITY]?
+  - "[ENTITY] hùn vốn làm ăn với những ai?"
+  - Ai cùng [ENTITY] lập công ty?
+  - Bạn làm ăn của [ENTITY] là ai?
+
+confronts:
+  - Đối thủ của [ENTITY] là ai?
+  - "[ENTITY] đối đầu với ai?"
+  - Ai là kình địch của [ENTITY]?
+  - "[ENTITY] từng chống lại ai?"
+  - Ai là kẻ thù của [ENTITY]?
+  - "[ENTITY] giao chiến với ai?"
+  - "[ENTITY] mâu thuẫn với những ai?"
+  - Ai là địch thủ của [ENTITY]?
+
+co_involved_with:
+  - Ai cùng tham gia sự kiện với [ENTITY]?
+  - Ai từng góp mặt cùng [ENTITY] trong một sự kiện?
+  - "[ENTITY] cùng xuất hiện với ai trong sự kiện?"
+  - Những ai dính líu cùng vụ việc với [ENTITY]?
+  - Ai liên quan cùng [ENTITY] trong một vụ việc?
+
+performs_work_of:   # [ENTITY] thể hiện tác phẩm của đáp án
+  - "[ENTITY] trình bày ca khúc của ai?"
+  - "[ENTITY] hát bài của nhạc sĩ nào?"
+  - "[ENTITY] thể hiện sáng tác của ai?"
+  - "[ENTITY] từng hát nhạc của những ai?"
+  - Tác giả của các bài hát [ENTITY] trình bày là ai?
+  - "[ENTITY] biểu diễn tác phẩm của ai?"
+  - Nhạc sĩ nào có bài được [ENTITY] hát?
+
+^performs_work_of:  # đáp án thể hiện tác phẩm của [ENTITY]
+  - Ai hát nhạc của [ENTITY]?
+  - Ca sĩ nào trình bày ca khúc của [ENTITY]?
+  - Ai thể hiện sáng tác của [ENTITY]?
+  - Bài hát của [ENTITY] do ai hát?
+  - Những ai từng hát bài của [ENTITY]?
+  - Ai biểu diễn tác phẩm của [ENTITY]?
+  - Ca khúc của [ENTITY] được ca sĩ nào thể hiện?
+
+portrays:      # [ENTITY] đóng vai đáp án
+  - "[ENTITY] đóng vai ai?"
+  - "[ENTITY] đóng nhân vật nào?"
+  - "[ENTITY] thủ vai gì?"
+  - "[ENTITY] vào vai ai trong phim?"
+  - Vai diễn của [ENTITY] là nhân vật nào?
+  - "[ENTITY] từng sắm vai nhân vật nào?"
+  - "[ENTITY] hóa thân vào ai?"
+  - Nhân vật do [ENTITY] thể hiện là ai?
+
+^portrays:     # đáp án đóng vai [ENTITY]
+  - Ai đóng vai [ENTITY]?
+  - Diễn viên nào thủ vai [ENTITY]?
+  - Ai vào vai [ENTITY]?
+  - Vai [ENTITY] do diễn viên nào đảm nhận?
+  - Ai hóa thân thành [ENTITY]?
+  - Người thể hiện nhân vật [ENTITY] là ai?
+  - Ai từng sắm vai [ENTITY]?
+  - Diễn viên đóng [ENTITY] là ai?
+
+works_for:     # nơi [ENTITY] làm việc
+  - "[ENTITY] làm việc ở đâu?"
+  - "[ENTITY] công tác tại đơn vị nào?"
+  - "[ENTITY] làm cho công ty nào?"
+  - Nơi làm việc của [ENTITY] là đâu?
+  - "[ENTITY] giữ chức vụ ở tổ chức nào?"
+  - "[ENTITY] đang làm ở công ty nào?"
+  - "[ENTITY] là nhân viên của công ty nào?"
+  - Công ty chủ quản của [ENTITY] là gì?
+  - "[ENTITY] từng làm việc cho những tổ chức nào?"
+  - "[ENTITY] đầu quân cho đâu?"
+  - "[ENTITY] là lãnh đạo của công ty nào?"
+  - Cơ quan của [ENTITY] là gì?
+
+^works_for:    # người làm việc ở [ENTITY]
+  - Ai làm việc tại [ENTITY]?
+  - Nhân viên của [ENTITY] gồm những ai?
+  - "[ENTITY] có những nhân sự nào?"
+  - Những ai công tác ở [ENTITY]?
+  - Ban lãnh đạo của [ENTITY] gồm ai?
+  - Ai đang giữ chức vụ ở [ENTITY]?
+  - Người của [ENTITY] là những ai?
+  - "[ENTITY] tuyển những ai?"
+  - Đội ngũ của [ENTITY] gồm những ai?
+  - Ai từng làm cho [ENTITY]?
+
+works_for,^works_for:   # đồng nghiệp
+  - Đồng nghiệp của [ENTITY] là ai?
+  - Ai làm cùng công ty với [ENTITY]?
+  - Ai cùng chỗ làm với [ENTITY]?
+  - Những người cùng cơ quan với [ENTITY]
+  - Ai làm chung với [ENTITY] ở công ty?
+  - Ai cùng công tác một nơi với [ENTITY]?
+  - Đồng sự của [ENTITY] gồm những ai?
+
+owns:          # [ENTITY] sở hữu đáp án
+  - "[ENTITY] sở hữu công ty nào?"
+  - "[ENTITY] là chủ của doanh nghiệp nào?"
+  - Công ty do [ENTITY] làm chủ là gì?
+  - "[ENTITY] nắm cổ phần ở đâu?"
+  - "[ENTITY] là ông chủ của công ty nào?"
+  - Tài sản doanh nghiệp của [ENTITY] gồm những gì?
+  - "[ENTITY] đứng tên công ty nào?"
+
+^owns:         # chủ sở hữu của [ENTITY]
+  - Ai là chủ của [ENTITY]?
+  - Ai sở hữu [ENTITY]?
+  - Chủ sở hữu của [ENTITY] là ai?
+  - "[ENTITY] thuộc về ai?"
+  - Ông chủ của [ENTITY] là ai?
+  - "[ENTITY] do ai làm chủ?"
+  - Cổ đông lớn của [ENTITY] là ai?
+
+member_of:
+  - "[ENTITY] là thành viên của tổ chức nào?"
+  - "[ENTITY] tham gia những tổ chức nào?"
+  - "[ENTITY] thuộc hội nào?"
+  - "[ENTITY] gia nhập tổ chức nào?"
+  - "[ENTITY] là hội viên của đâu?"
+  - "[ENTITY] sinh hoạt trong tổ chức nào?"
+  - "[ENTITY] nằm trong ban nào?"
+
+^member_of:
+  - Thành viên của [ENTITY] gồm những ai?
+  - Ai thuộc [ENTITY]?
+  - Ai là hội viên của [ENTITY]?
+  - Ai đã gia nhập [ENTITY]?
+  - "[ENTITY] có những thành viên nào?"
+  - Những ai tham gia [ENTITY]?
+
+participates_in:
+  - "[ENTITY] tham gia sự kiện nào?"
+  - "[ENTITY] từng góp mặt ở chương trình nào?"
+  - "[ENTITY] dự những sự kiện gì?"
+  - "[ENTITY] có mặt ở sự kiện nào?"
+  - "[ENTITY] đã tham dự giải đấu nào?"
+  - "[ENTITY] xuất hiện trong chương trình nào?"
+
+^participates_in:
+  - Ai tham gia [ENTITY]?
+  - Những ai góp mặt ở [ENTITY]?
+  - Ai có mặt tại [ENTITY]?
+  - Ai đã dự [ENTITY]?
+  - Khách mời của [ENTITY] là ai?
+
+born_in:
+  - "[ENTITY] sinh ra ở đâu?"
+  - Quê của [ENTITY] ở đâu?
+  - "[ENTITY] quê ở tỉnh nào?"
+  - Nơi sinh của [ENTITY] là đâu?
+  - "[ENTITY] chào đời tại đâu?"
+  - "[ENTITY] là người tỉnh nào?"
+  - Quê quán của [ENTITY] là gì?
+  - "[ENTITY] gốc ở đâu?"
+
+^born_in:
+  - Ai sinh ra ở [ENTITY]?
+  - Những người quê ở [ENTITY]
+  - Ai là người gốc [ENTITY]?
+  - Người nổi tiếng nào sinh tại [ENTITY]?
+  - Ai chào đời ở [ENTITY]?
+
+born_in,^born_in:
+  - Ai là đồng hương của [ENTITY]?
+  - Ai cùng quê với [ENTITY]?
+  - Những người cùng quê với [ENTITY]
+  - Ai sinh cùng nơi với [ENTITY]?
+
+lives_in:
+  - "[ENTITY] sống ở đâu?"
+  - "[ENTITY] đang ở đâu?"
+  - "[ENTITY] cư trú tại đâu?"
+  - "[ENTITY] định cư ở đâu?"
+  - Nơi ở hiện tại của [ENTITY] là đâu?
+  - "[ENTITY] sinh sống tại thành phố nào?"
+
+^lives_in:
+  - Ai sống ở [ENTITY]?
+  - Những ai đang định cư tại [ENTITY]?
+  - Ai cư trú ở [ENTITY]?
+  - Người nổi tiếng nào sống tại [ENTITY]?
+
+located_in:
+  - "[ENTITY] nằm ở đâu?"
+  - "[ENTITY] đặt trụ sở tại đâu?"
+  - Trụ sở của [ENTITY] ở đâu?
+  - "[ENTITY] thuộc tỉnh nào?"
+  - Địa chỉ của [ENTITY] ở đâu?
+  - "[ENTITY] ở thành phố nào?"
+
+^located_in:
+  - Những gì nằm ở [ENTITY]?
+  - Tổ chức nào đặt trụ sở tại [ENTITY]?
+  - Có những công ty nào ở [ENTITY]?
+  - "[ENTITY] có những tổ chức nào?"
+  - Địa danh nào thuộc [ENTITY]?
+
+subsidiary_of:
+  - "[ENTITY] là công ty con của ai?"
+  - Công ty mẹ của [ENTITY] là gì?
+  - "[ENTITY] trực thuộc tập đoàn nào?"
+  - "[ENTITY] thuộc sở hữu của tập đoàn nào?"
+  - "[ENTITY] là thành viên của tập đoàn nào?"
+
+^subsidiary_of:
+  - Các công ty con của [ENTITY] là gì?
+  - "[ENTITY] có những công ty thành viên nào?"
+  - Những đơn vị trực thuộc [ENTITY]
+  - Công ty nào thuộc [ENTITY]?
+  - Hệ sinh thái của [ENTITY] gồm những công ty nào?
+
+develops:
+  - "[ENTITY] phát triển dự án nào?"
+  - "[ENTITY] làm những dự án gì?"
+  - Sản phẩm do [ENTITY] phát triển là gì?
+  - "[ENTITY] đang triển khai dự án nào?"
+  - Các dự án của [ENTITY]
+
+^develops:
+  - Ai phát triển [ENTITY]?
+  - Công ty nào làm ra [ENTITY]?
+  - "[ENTITY] do đơn vị nào phát triển?"
+  - Chủ đầu tư của [ENTITY] là ai?
+
+organizes:
+  - "[ENTITY] tổ chức sự kiện nào?"
+  - "[ENTITY] đứng ra tổ chức những chương trình gì?"
+  - Các sự kiện do [ENTITY] tổ chức
+
+^organizes:
+  - Ai tổ chức [ENTITY]?
+  - Đơn vị tổ chức [ENTITY] là ai?
+  - "[ENTITY] do ai đứng ra tổ chức?"
+  - Ban tổ chức của [ENTITY] là đơn vị nào?
+
+hosts:
+  - "[ENTITY] có những sự kiện nào?"
+  - Hoạt động của [ENTITY] gồm những gì?
+
+^hosts:
+  - "[ENTITY] thuộc dự án nào?"
+  - Sự kiện [ENTITY] nằm trong dự án nào?

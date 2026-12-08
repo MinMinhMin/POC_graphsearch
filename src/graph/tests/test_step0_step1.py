@@ -124,7 +124,7 @@ class Step1CompoundAndLogprobsTest(unittest.TestCase):
         self.assertEqual(out.alternatives, [["owns"]])
 
     def test_choose_plan_single_and_split_token_logprobs(self):
-        self.assertIn('"choice" ĐỨNG ĐẦU TIÊN', pick.CHOICE_SYSTEM)
+        self.assertLess(pick.CHOICE_SYSTEM.index('"restate"'), pick.CHOICE_SYSTEM.index('"choice": "P1"'))
         candidates = [
             {"chain": ["works_for", "^works_for"], "label": "đồng nghiệp (cùng nơi làm việc)", "has_edge": True},
             {"chain": ["collaborates_with"], "label": "người hợp tác", "has_edge": False},

@@ -6,6 +6,7 @@
 câu hỏi
   └─ nl.parse (mode: rank | rules | llm; mặc định rank)
        ├─ rank  : luật đề cử ─> ranker (hướng B, gồm chuỗi và intent overview/attribute) ─> [reranker, tùy chọn]
+                  ─> câu ví dụ gần nhất (qbank.py, kNN, không gọi LLM)
                   ─> hướng E (LLM chọn trong top-K) / LLM đầy đủ ─> chốt chung (_finalize_plan);
                   biên thấp khi chưa bật LLM thì từ chối tự quyết thay vì đoán top-1
        ├─ rules : vn_nlp + lexicon.yaml ─> Plan (kèm Plan.risks); chỉ để đo và tìm lỗi luật
@@ -36,6 +37,7 @@ theo ontology, giá trị đi qua tham số. Neo4j bản Community không có ph
 | `distill.py` | Log vết đã che tên cho hướng D, chỉ khi đặt `GRAPH_DISTILL_LOG` |
 | `resolve.py`, `engine.py` | Khớp tên, lọc ứng viên theo loại node hợp với chuỗi, hỏi lại khi còn nhiều người |
 | `retrieval.py` | Đo riêng phần truy hồi (ví dụ, quan hệ), không gọi LLM |
+| `qbank.py`, `qbank_seed.yaml` | Ngân hàng câu ví dụ đã che tên: khi ranker chưa chắc, k câu gần nhất (n-gram ký tự bỏ dấu + từ đánh dấu đứng trước/sau [ENTITY]) bỏ phiếu, không gọi LLM. Lựa chọn chắc của LLM được học khi truy vấn có kết quả và đủ 2 thực thể đồng thuận. Câu viết tay ở `qbank_seed.yaml` là dữ liệu, không phải luật. File chạy: `out/cache/qbank.jsonl` (không commit), dựng bằng `python -m src.graph.qbank build` |
 | `infer.py` | Suy cấp trên / cấp dưới qua tổ chức: bậc chức vụ ở `lexicon.yaml` (`role_ranks`), bỏ chức đã thôi, chưa rõ chức vụ thì ghi riêng |
 
 ## Cấu hình
@@ -55,9 +57,29 @@ Số đo để chọn các mặc định này: `eval/graph/bench/README.md`, m�
 
 ## `rank` hỏi LLM khi nào
 
+Trước khi hỏi LLM, câu chưa chắc được tra ngân hàng câu ví dụ (`qbank.py`, công tắc `rk_qbank`; học thêm: `rk_qbank_learn`).
+
+- Chốt khi chuỗi thắng có ≥ 90% phiếu (phiếu = độ giống⁴) và câu gần nhất giống ≥ 0,6, hoặc khi câu gần như trùng hẳn một mẫu mà
+  không mẫu khác chuỗi nào ở gần. Chuỗi không có cạnh nào ở thực thể đang hỏi (trong khi cách đọc khác có) thì không chốt.
+- Bỏ qua câu có phủ định / từ không dấu nhiều nghĩa, câu có bộ lọc và câu hỏi thuộc tính.
+- Học: LLM chọn chắc (hướng E, biên ≥ 0,5) và chính chuỗi đó có kết quả thì vào hàng chờ (`out/cache/qbank_pending.jsonl`); đủ 2
+  thực thể khác nhau cùng một cách đọc mới vào ngân hàng. Cùng mẫu câu mà ra hai chuỗi khác nhau thì khóa mẫu đó. Bộ đo gọi
+  `engine.answer(learn=False)`. Xem hàng chờ: `python -m src.graph.qbank pending`.
+
+Đo 08/12. Cách nói ĐÃ CÓ trong ngân hàng nhưng bị nhiễu (300 câu viết tay, ranker một mình -> ranker + kNN, không LLM): bỏ dấu
+59 -> 77%, gõ sai một chữ 49 -> 66%, thêm từ đệm 44 -> 63%, không dấu kèm viết tắt 57 -> 74%, không câu nào sai thêm. Cách nói
+MỚI (bỏ chính câu đó khỏi ngân hàng): kNN chỉ tự quyết 0–4% số câu, gần như không giúp. Bộ độc lập, không LLM: multitype
+54 -> 58%, fresh_r3 72 -> 74%, dev_free 59 -> 60%, fresh_r2 và contract dev không đổi.
+
 - Không tìm thấy thực thể, hoặc không sinh được đường đi ứng viên hợp kiểu nào: LLM lập kế hoạch đầy đủ.
 - Biên giữa hai ứng viên đầu dưới ngưỡng, hoặc câu có rủi ro đảo nghĩa (phủ định, âm tiết không dấu nhiều nghĩa): hướng E cho
-  LLM chọn trong top-K; LLM trả NONE thì lùi về LLM đầy đủ.
+  LLM chọn trong top-K. LLM trả NONE thì được chọn lại trên MỌI bước 1 bước hợp kiểu và bước ghép của ontology (`ranker.full_menu`,
+  công tắc `rk_e_full_menu`); vẫn NONE mới lùi về LLM đầy đủ.
+- Mỗi dòng menu kèm **câu chuẩn** (`pick.canonical_sentence`): chuỗi viết thành mệnh đề có chủ thể và đối tượng rõ ràng, sinh từ
+  nhãn quan hệ, có tên thực thể ("\"X\" là cấp trên của [đáp án]"). LLM viết lại câu hỏi thành câu khẳng định (`restate`) rồi mới
+  chọn. Cách làm theo Pangu ("Don't Generate, Discriminate", ACL 2023) và "semantic parsing via paraphrasing" (Berant & Liang 2014):
+  không thêm luật theo cụm từ, phủ mọi quan hệ trong ontology. Đo 08/12 trên 32 câu tự viết nhiều kiểu: 24 -> 28 đúng, không câu nào
+  tụt; số không LLM không đổi vì chỉ nhánh có LLM thay đổi.
 
 Chưa cấu hình LLM thì các trường hợp trên bị từ chối kèm các cách hiểu gần nhất, không đoán. Luật báo ngoài phạm vi
 ("cựu chủ tịch") thì dừng, LLM không được trả lời thay.

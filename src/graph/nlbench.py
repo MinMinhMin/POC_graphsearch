@@ -231,7 +231,8 @@ def run_question(q, store, ontology, client, mode, **options):
     try:
         # limit riêng của câu (nếu có): hub của mockb sau khi dọn trùng không còn vượt 50, nên câu kiểm việc báo "bị cắt" đặt giới hạn thấp hơn
         out = engine.answer(q["question"], store, ontology, client, mode, limit=q.get("limit") or engine.DEFAULT_LIMIT,
-                            min_confidence=q.get("min_confidence", engine.DEFAULT_MIN_CONFIDENCE), **options)
+                            min_confidence=q.get("min_confidence", engine.DEFAULT_MIN_CONFIDENCE), learn=False,
+                            **options)
         crash = None
     except Exception as error:  # noqa: BLE001 - một câu văng lỗi không được làm mất cả báo cáo
         out, crash = {"status": "crash", "plan": None, "error": f"{type(error).__name__}: {error}"}, str(error)

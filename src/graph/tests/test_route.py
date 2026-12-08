@@ -31,7 +31,7 @@ class RouteTest(unittest.TestCase):
         self.assertEqual(self.marked(plan), [("entity", "Phạm Nhật Vượng"), ("attribute", "sinh năm")])
 
     def test_llm_choice_that_differs_from_the_rules_has_no_marked_words(self):
-        client = FakeClient({"choice": "NONE", "reason": "không khớp"},
+        client = FakeClient({"choice": "NONE", "reason": "không khớp"}, {"choice": "NONE", "reason": "không khớp"},
                             {"intent": "relation", "entity": "Phạm Nhật Vượng", "chain": ["owns"], "explanation": "x"})
         plan = self.parse("Phạm Nhật Vượng làm việc ở đâu?", client, margin_threshold=0.99)
         self.assertEqual((plan.route["stage"], plan.route["why"], plan.route["rule_used"]), ("llm", "none_chosen", False))
@@ -57,15 +57,24 @@ class RouteStepsTest(unittest.TestCase):
 
     def test_exactly_the_deciding_step_is_marked_won(self):
         auto = {"stage": "ranker", "margin": 0.9, "threshold": 0.45, "rule_used": True, "rule_read": True}
-        self.assertEqual(self.states(auto), ["passed", "won", "idle", "idle"])
-        self.assertEqual(self.states(auto, use_llm=False), ["passed", "won", "off", "off"])
+        self.assertEqual(self.states(auto), ["passed", "won", "idle", "idle", "idle"])
+        self.assertEqual(self.states(auto, use_llm=False), ["passed", "won", "idle", "off", "off"])
         chosen = {"stage": "ranker_e", "margin": 0.1, "threshold": 0.45, "options": 5, "why": "low_margin"}
-        self.assertEqual(self.states(chosen), ["passed", "passed", "won", "idle"])
+        self.assertEqual(self.states(chosen), ["passed", "passed", "idle", "won", "idle"])
         self.assertIn("1 trong 5", data.route_steps(chosen, "rank", True)["title"])
-        self.assertEqual(self.states({"stage": "llm", "why": "none_chosen"}), ["passed", "passed", "passed", "won"])
-        self.assertEqual(self.states({"stage": "llm", "why": "no_entity"}), ["passed", "idle", "idle", "won"])
+        self.assertEqual(self.states({"stage": "llm", "why": "none_chosen"}), ["passed", "passed", "idle", "passed", "won"])
+        self.assertEqual(self.states({"stage": "llm", "why": "no_entity"}), ["passed", "idle", "idle", "idle", "won"])
         self.assertEqual(self.states({"stage": "rules", "why": "guard", "rule_used": True}),
-                         ["won", "passed", "idle", "idle"])
+                         ["won", "passed", "idle", "idle", "idle"])
+
+    def test_nearest_example_step(self):
+        knn = {"stage": "knn", "margin": 0.2, "threshold": 0.45, "knn": {"sim": 0.8, "share": 1.0, "accepted": True},
+               "neighbours": [{"q": "Ai là thầy của [ENTITY]?", "chain": ["^mentor_of"], "sim": 0.8}]}
+        shown = data.route_steps(knn, "rank", True)
+        self.assertEqual([s["state"] for s in shown["steps"]], ["passed", "passed", "won", "idle", "idle"])
+        self.assertIn("Ai là thầy của [ENTITY]?", shown["steps"][2]["note"])
+        rejected = {"stage": "ranker_e", "options": 4, "knn": {"sim": 0.4, "share": 0.6, "accepted": False}}
+        self.assertEqual(self.states(rejected), ["passed", "passed", "passed", "won", "idle"])
 
     def test_llm_only_mode_has_one_step(self):
         self.assertEqual(self.states({"stage": "llm"}, mode="llm"), ["won"])
