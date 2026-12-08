@@ -202,9 +202,10 @@ def _answer(question, store, ontology, client, mode, node_id, limit, paths, time
     try:
         with timer.stage("parse_ms"):
             parse_opts = dict(options or {})
-            if mode == "rank":
+            if mode in ("rank", "frame"):
                 parse_opts.setdefault("store", store)
                 parse_opts.setdefault("min_confidence", min_confidence)
+            if mode == "rank":
                 parse_opts.setdefault("reranker", "env")  # tầng 1.5: chỉ chạy khi có RERANK_* (rerank.py)
             plan, errors = nl.parse(question, index, ontology, client, mode, **parse_opts)
     except Exception as error:  # ParseError, LLMError khi mode = llm

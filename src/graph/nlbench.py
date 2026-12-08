@@ -38,7 +38,7 @@ import yaml
 
 from src.graph import edgefilter, engine, latency, nl
 
-MODES = ("rules", "llm", "auto", "pick", "rank")
+MODES = ("rules", "llm", "auto", "pick", "rank", "frame")
 DEFAULT_MODES = ("rules", "llm", "auto")  # pick chỉ chạy khi gọi tên (--modes ...,pick)
 REFUSED = ("error", "not_found", "no_info")  # trạng thái engine tính là từ chối trả lời
 LABELS = ("no_plan", "wrong_node", "wrong_chain", "wrong_filter", "attribute", "ambiguity", "scope", "extra_results",

@@ -1387,7 +1387,9 @@ def _parse_llm(question, client, ontology, index, which, selector, subschema):
 def parse(question, index, ontology, client=None, mode="auto", selector=DEFAULT_SELECTOR, subschema=DEFAULT_SUBSCHEMA,
           auto_llm=DEFAULT_AUTO_LLM, store=None, min_confidence=0.5, margin_threshold=None, reranker=None,
           rerank_margin_threshold=None):
-    """(Plan, [lỗi của bộ phân tích đã thử trước]). mode: auto | llm | pick | rank | rules.
+    """(Plan, [lỗi của bộ phân tích đã thử trước]). mode: auto | llm | pick | rank | rules | frame.
+
+    frame: LLM chỉ trích cụm có trong câu (thực thể, cụm quan hệ, chức vụ), rồi gắn vào graph và điền cạnh tại chỗ (frame.py).
 
     pick: LLM chọn từng bước trong danh sách bước có chiều (pick.py) thay vì tự viết chuỗi có dấu ^.
     rank: hướng B -> E (ranker.py): sinh & xếp hạng đường đi ứng viên hợp kiểu; biên cao thì tự quyết (0 lượt gọi LLM),
@@ -1412,6 +1414,14 @@ def parse(question, index, ontology, client=None, mode="auto", selector=DEFAULT_
         if margin_threshold is not None:
             kwargs["margin_threshold"] = margin_threshold
         return ranker.rank_parse(question, index, ontology, client, **kwargs)
+    if mode == "frame":
+        if client is None:
+            raise ParseError("chưa cấu hình LLM (CLOUD_BASE_URL, CLOUD_API_KEY, CLOUD_MODEL)")
+        from src.graph import frame  # nhập muộn: frame.py nhập lại nl.py
+        evidence = frame.store_evidence(store, ontology, min_confidence) if hasattr(store, "read") else None
+        plan = frame.frame_parse(question, client, ontology, index, evidence)
+        # chốt chung với mọi bộ phân tích có LLM: cựu chức vụ, quan hệ bị phủ định
+        return check_negated(question, check_former_holder(question, plan), ontology), []
     if mode in ("llm", "pick"):
         if client is None:
             raise ParseError("chưa cấu hình LLM (CLOUD_BASE_URL, CLOUD_API_KEY, CLOUD_MODEL)")
