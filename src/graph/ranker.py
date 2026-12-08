@@ -1043,7 +1043,7 @@ def _routed(plan, stage, rule_plan, ontology, **detail):
 
 
 def rank_parse(question, index, ontology, client=None, store=None, selector=nl.DEFAULT_SELECTOR,
-               subschema=nl.DEFAULT_SUBSCHEMA, auto_llm=nl.DEFAULT_AUTO_LLM,
+               subschema=nl.DEFAULT_SUBSCHEMA,
                margin_threshold=DEFAULT_MARGIN_THRESHOLD, min_confidence=0.5, embed=None,
                reranker=None, rerank_top_k=RERANK_TOP_K, rerank_margin_threshold=None):
     """Định tuyến hướng B -> (tầng 1.5) -> E -> LLM đầy đủ.
@@ -1092,7 +1092,7 @@ def rank_parse(question, index, ontology, client=None, store=None, selector=nl.D
     if not entity or not candidates:
         if client is None:
             raise nl.ParseError(rule_error or "không tìm thấy thực thể nào của graph trong câu hỏi")
-        plan = nl._parse_llm(question, client, ontology, index, auto_llm, selector, subschema)
+        plan = nl._parse_llm(question, client, ontology, index, selector, subschema)
         return _routed(plan, "llm", rule_plan, ontology, why="no_entity"), [
             f"ranker: {rule_error or 'không thấy thực thể'}"
         ]
@@ -1112,7 +1112,7 @@ def rank_parse(question, index, ontology, client=None, store=None, selector=nl.D
     if not ranked.candidates:
         if client is None:
             raise nl.ParseError(rule_error or "không sinh được đường đi ứng viên hợp kiểu nào")
-        plan = nl._parse_llm(question, client, ontology, index, auto_llm, selector, subschema)
+        plan = nl._parse_llm(question, client, ontology, index, selector, subschema)
         return _routed(plan, "llm", rule_plan, ontology, why="no_candidates"), [
             "ranker: không có đường đi ứng viên hợp kiểu"
         ]
@@ -1230,11 +1230,11 @@ def rank_parse(question, index, ontology, client=None, store=None, selector=nl.D
         ]
 
     # 3) Hướng E báo NONE (không ứng viên nào phù hợp / ngoài phạm vi / thuộc tính) -> lùi về LLM đầy đủ
-    plan = nl._parse_llm(question, client, ontology, index, auto_llm, selector, subschema)
+    plan = nl._parse_llm(question, client, ontology, index, selector, subschema)
     plan.ranked = trace
     plan = _finalize_plan(question, plan, index, ontology, rule_plan, span)
     _routed(plan, "llm", rule_plan, ontology, margin=ranked.margin, threshold=threshold, options=len(top_k),
             why="none_chosen")
     return plan, [
-        f"ranker biên thấp ({ranked.margin:.2f}) -> hướng E chọn NONE -> chuyển {auto_llm}"
+        f"ranker biên thấp ({ranked.margin:.2f}) -> hướng E chọn NONE -> chuyển llm"
     ]

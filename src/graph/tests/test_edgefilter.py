@@ -392,6 +392,23 @@ class LlmFilterTest(Mockb):
         _, error = nl.filters_field({"filter": {"attribute": "position", "value": "thủ môn"}}, ["^works_for"], self.ontology)
         self.assertIn("position", error)
 
+    def test_filter_on_a_relation_without_that_attribute_is_an_error(self):
+        data, error = nl.filters_field({"filter": {"attribute": "position", "value": "thủ môn"}}, ["^works_for"], self.ontology)
+        self.assertEqual(data, [])
+        self.assertIn("position", error)
+
+    def test_filter_needs_a_chain(self):
+        _, error = nl.filters_field({"filter": {"attribute": "role", "value": "chủ tịch"}}, [], self.ontology)
+        self.assertIn("chain", error)
+
+    def test_extra_words_copied_into_the_entity_are_dropped(self):
+        plan, _ = self.parse({**self.base, "entity": "tập đoàn Vingroup", "filter": {"attribute": "role", "value": "chủ tịch"}})
+        self.assertEqual(plan.entity, "Vingroup")
+
+    def test_prompt_tells_the_llm_which_relations_can_be_filtered(self):
+        _, client = self.parse({**self.base, "filter": None})
+        self.assertIn("lọc được theo", client.calls[0])
+
 
 class FormerHolderTest(Mockb):
     """"cựu", "nguyên": graph chưa lọc theo thời gian; không bộ phân tích nào được trả người đang giữ chức."""
@@ -405,7 +422,7 @@ class FormerHolderTest(Mockb):
                 with self.assertRaises(nl.OutOfScope):
                     nl.parse(question, self.index, self.ontology, FakeClient(dict(self.ok)), mode="llm")
 
-    def test_auto_does_not_hand_a_former_holder_question_to_the_llm(self):
+    def test_rank_does_not_hand_a_former_holder_question_to_the_llm(self):
         client = FakeClient(dict(self.ok))
         with self.assertRaises(nl.OutOfScope):
             nl.parse("Ai là cựu chủ tịch của Vingroup?", self.index, self.ontology, client)
@@ -464,13 +481,6 @@ class ReconcileFiltersTest(Mockb):
         with self.assertRaises(nl.OutOfScope):
             self.parse("Ai là cựu chủ tịch của Vingroup?", dict(self.works))
 
-    def test_pick_and_the_auto_fallback_go_through_the_same_step(self):
-        step = next(v["id"] for v in pick.vocabulary(self.ontology) if v["step"] == "^plays_for")
-        data = {"intent": "relation", "entity": "Hà Nội FC", "entity_type": "Organization", "reading": "x", "steps": [step],
-                "answer_type": "Person", "explanation": "x"}
-        plan = self.parse("Ai là hậu vệ của Hà Nội FC?", data, mode="pick")
-        self.assertEqual((plan.parser, self.values(plan)), ("pick", [(0, "position", "hau ve")]))
-
     def test_attribute_and_overview_plans_are_not_touched(self):
         plan = self.parse("Phạm Nhật Vượng bao nhiêu tuổi?", {"intent": "attribute", "entity": "Phạm Nhật Vượng",
                           "entity_type": "Person", "chain": [], "attribute": "age", "explanation": "x"})
@@ -492,59 +502,11 @@ class PromptHintTest(Mockb):
         self.assertIn("huấn luyện viên", line)
         self.assertNotIn("giá trị thường gặp", nl.ontology_prompt(self.ontology))  # không có index thì không có gợi ý
 
-    def test_pick_prompt_has_the_same_hints(self):
-        text = pick.vocabulary_prompt(self.ontology, nl.filter_hints(self.index))
-        self.assertIn("giá trị thường gặp: tiền vệ", text)
-
     def test_the_llm_receives_the_hints_when_parsing(self):
         client = FakeClient({"intent": "relation", "entity": "Vingroup", "entity_type": "Company", "chain": ["^works_for"],
                              "explanation": "x"})
         nl.parse("Ai làm việc ở Vingroup?", self.index, self.ontology, client, mode="llm")
         self.assertIn("giá trị thường gặp", client.calls[0])
-
-
-class PickFilterTest(Mockb):
-
-    def test_filter_on_a_relation_without_that_attribute_is_an_error(self):
-        data, error = nl.filters_field({"filter": {"attribute": "position", "value": "thủ môn"}}, ["^works_for"], self.ontology)
-        self.assertEqual(data, [])
-        self.assertIn("position", error)
-
-    def test_filter_needs_a_chain(self):
-        _, error = nl.filters_field({"filter": {"attribute": "role", "value": "chủ tịch"}}, [], self.ontology)
-        self.assertIn("chain", error)
-
-    def test_extra_words_copied_into_the_entity_are_dropped(self):
-        plan, _ = self.parse({**self.base, "entity": "tập đoàn Vingroup", "filter": {"attribute": "role", "value": "chủ tịch"}})
-        self.assertEqual(plan.entity, "Vingroup")
-
-    def test_prompt_tells_the_llm_which_relations_can_be_filtered(self):
-        _, client = self.parse({**self.base, "filter": None})
-        self.assertIn("lọc được theo", client.calls[0])
-
-
-class PickFilterTest(Mockb):
-    def test_pick_prompt_marks_filterable_steps_and_teaches_the_field(self):
-        text = pick.vocabulary_prompt(self.ontology)
-        self.assertIn("lọc theo role (chức vụ)", text)
-        self.assertIn("lọc theo position (vị trí)", text)
-        self.assertIn('"filter"', pick.SYSTEM)
-
-    def test_pick_plan_carries_the_filter(self):
-        step = next(v["id"] for v in pick.vocabulary(self.ontology) if v["step"] == "^works_for")
-        client = FakeClient({"intent": "relation", "entity": "tập đoàn Vingroup", "entity_type": "Company", "reading": "x",
-                             "steps": [step], "answer_type": "Person", "explanation": "x",
-                             "filter": {"attribute": "role", "value": "chủ tịch"}})
-        plan = pick.pick_parse("Ai là chủ tịch tập đoàn Vingroup?", client, self.ontology, self.index)
-        self.assertEqual((plan.entity, plan.chain, plan.parser), ("Vingroup", ["^works_for"], "pick"))
-        self.assertEqual(plan.filters, [{"step": 0, "attribute": "role", "value": "chủ tịch"}])
-
-    def test_pick_plan_without_filter_has_none(self):
-        step = next(v["id"] for v in pick.vocabulary(self.ontology) if v["step"] == "^works_for")
-        client = FakeClient({"intent": "relation", "entity": "Vingroup", "entity_type": "Company", "reading": "x",
-                             "steps": [step], "answer_type": "Person", "explanation": "x"})
-        plan = pick.pick_parse("Ai làm việc ở Vingroup?", client, self.ontology, self.index)
-        self.assertEqual(plan.filters, [])
 
 
 class VocabularyCacheTest(unittest.TestCase):
@@ -686,8 +648,6 @@ class ShownAttributeTest(Mockb):
         plan, _ = nl.parse("Ai là chủ tịch Vingroup?", self.index, self.ontology, FakeClient({**data, "attribute": None}), mode="llm")
         self.assertIsNone(plan.attribute)
 
-    def test_pick_prompt_teaches_the_field(self):
-        self.assertIn('"attribute": "age"', pick.vocabulary_prompt(self.ontology))
 
 
 class EngineFilterTest(Mockb):

@@ -541,7 +541,7 @@ class SummaryTest(unittest.TestCase):
     def test_group_consistency_and_latency_skips_cached(self):
         results = [self.result("a-1", "A", True), self.result("a-2", "A", False, ["wrong_chain"], cached=True),
                    self.result("b-1", "B", True)]
-        summary = nlbench.summarize(results, "auto")
+        summary = nlbench.summarize(results, "rank")
         self.assertEqual(summary["groups"], {"n": 2, "all_pass": 1, "inconsistent": ["A"]})
         self.assertEqual(summary["latency_ms"]["total"]["n"], 2)
         self.assertEqual(summary["labels"]["wrong_chain"], 1)

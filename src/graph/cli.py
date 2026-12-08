@@ -497,16 +497,14 @@ def llm_options(sp):
     """Công tắc của nhánh LLM, dùng chung cho nl và nlbench (và để chạy ablation)."""
     from src.graph import nl
     sp.add_argument("--selector", choices=("fixed", "semantic", "vir2", "graph_vir2"), default=nl.DEFAULT_SELECTOR,
-                    help="bộ chọn ví dụ few-shot cho LLM/pick (mặc định %(default)s)")
+                    help="bộ chọn ví dụ few-shot cho LLM (mặc định %(default)s)")
     sp.add_argument("--subschema", choices=("off", "hints", "prune"), default=nl.DEFAULT_SUBSCHEMA,
                     help="schema linking trong prompt: off không gợi ý; hints gợi ý quan hệ khớp; prune thêm cắt lược đồ khi "
                          "đủ chắc (mặc định %(default)s)")
-    sp.add_argument("--auto-llm", choices=nl.AUTO_LLM, default=nl.DEFAULT_AUTO_LLM,
-                    help="bộ phân tích LLM mà auto dùng khi luật chưa chắc (mặc định %(default)s)")
 
 
 def llm_settings(args):
-    return {"selector": args.selector, "subschema": args.subschema, "auto_llm": args.auto_llm}
+    return {"selector": args.selector, "subschema": args.subschema}
 
 
 def parser():
@@ -556,8 +554,8 @@ def parser():
     nlp = sub.add_parser("nl", help=cmd_nl.__doc__)
     common(nlp)
     nlp.add_argument("question")
-    nlp.add_argument("--mode", choices=("auto", "llm", "pick", "rank", "rules"), default="auto",
-                     help="auto: luật + LLM; rank: hướng B xếp hạng ứng viên theo biên -> hướng E")
+    nlp.add_argument("--mode", choices=("rank", "rules", "llm"), default="rank",
+                     help="rank: luật + xếp hạng, chưa chắc thì LLM chọn; rules: chỉ luật; llm: LLM lập kế hoạch")
     nlp.add_argument("--node-id", help="chọn node xuất phát khi tên khớp nhiều node")
     nlp.add_argument("--limit", type=int, default=50)
     nlp.add_argument("--min-confidence", type=float, default=0.5,
@@ -572,7 +570,7 @@ def parser():
     bench.add_argument("--question", action="append", default=[], help="câu hỏi cần đo (lặp được)")
     bench.add_argument("--repeats", type=int, default=10)
     bench.add_argument("--warmup", type=int, default=1)
-    bench.add_argument("--mode", choices=("auto", "llm", "pick", "rank", "rules"), default="rules")
+    bench.add_argument("--mode", choices=("rank", "rules", "llm"), default="rules")
     bench.add_argument("--limit", type=int, default=50)
     bench.add_argument("--save", action="store_true", help="ghi <out>/reports/latency.json")
     bench.set_defaults(func=cmd_bench)
@@ -581,7 +579,7 @@ def parser():
     nlb.add_argument("--questions", default="eval/graph/bench/questions.yaml")
     nlb.add_argument("--split", choices=("all", "dev", "test", "fresh"), default="all",
                      help="dev để chỉnh luật và prompt, test chỉ để chấm; mặc định chạy cả hai")
-    nlb.add_argument("--modes", default="rules,llm,auto", help="các chế độ cách nhau bằng dấu phẩy: rules, llm, auto, pick, rank")
+    nlb.add_argument("--modes", default="rules,rank,llm", help="các chế độ cách nhau bằng dấu phẩy: rules, rank, llm")
     llm_options(nlb)
     nlb.add_argument("--save", metavar="THƯ_MỤC", help="ghi nlbench.json và nlbench.md vào thư mục này")
     nlb.add_argument("--baseline", metavar="FILE", help="nlbench.json cũ: thoát mã 1 nếu câu từng đạt nay không đạt")

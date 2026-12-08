@@ -56,13 +56,13 @@ class Step0StatsAndDatasetTest(unittest.TestCase):
              "labels": [], "primary": None, "detail": {}, "total_ms": 4.0, "llm_ms": 0.0,
              "llm_cached": False, "llm_used": False, "used_alternative": False},
         ]
-        summary = nlbench.summarize(results, "pick")
+        summary = nlbench.summarize(results, "rank")
         self.assertEqual(summary["empty_false_answers"], {"n": 2, "false_answers": 1, "rate": 0.5})
         self.assertEqual(summary["alt_used"], 1)
         self.assertIsNotNone(summary["ci95"])
 
         report = {
-            "modes": {"rules": {"summary": summary, "results": results}, "pick": {"summary": summary, "results": results}},
+            "modes": {"rules": {"summary": summary, "results": results}, "rank": {"summary": summary, "results": results}},
             "skipped": [], "llm_calls": 0,
             "questions": {"n": 2, "groups": 2, "kinds": {"empty": 2}, "splits": {"dev": 2}},
         }
@@ -110,51 +110,15 @@ class Step1CompoundAndLogprobsTest(unittest.TestCase):
         cls.prod_ont = load_ontology(PROD_ONT)
         cls.index = resolve.NameIndex(silver_graph())
 
-    def test_compound_vocabulary_and_decoder_expansion(self):
+    def test_compound_vocabulary(self):
         compounds = pick.compound_vocabulary(self.prod_ont)
         by_steps = {tuple(c["steps"]): c for c in compounds}
         self.assertIn(("works_for", "^works_for"), by_steps)
         self.assertIn(("born_in", "^born_in"), by_steps)
-        cid = by_steps[("works_for", "^works_for")]["id"]
-
-        grounded_ont = semantic.grounded(
-            self.prod_ont,
-            {"works_for": 10, "collaborates_with": 5, "born_in": 5, "owns": 3},
-            {"Person": 10, "Organization": 5, "Location": 5},
-        )
-        prompt = pick.vocabulary_prompt(grounded_ont)
-        self.assertIn("Bước ghép sẵn", prompt)
-        self.assertIn("đồng nghiệp (cùng nơi làm việc)", prompt)
-        self.assertNotIn("^", prompt)
-        self.assertNotIn("Company", prompt)  # ontology đã neo vào data/ không còn Company
-
-        decode = pick.decoder(self.prod_ont)
-        chain, err = decode({"steps": [cid], "entity_type": "Person", "answer_type": "Person"})
-        self.assertIsNone(err)
-        self.assertEqual(chain, ["works_for", "^works_for"])
-
-        # Giải mã alt_steps
-        collab_id = next(v["id"] for v in pick.vocabulary(self.prod_ont) if v["step"] == "collaborates_with")
-        alts = decode.alternatives({"alt_steps": [[collab_id], [cid]]})
-        self.assertEqual(alts, [["collaborates_with"], ["works_for", "^works_for"]])
-
-    def test_pick_parse_populates_validated_alternatives(self):
-        # Trên silver: works_for -> ^works_for là C1; owns là một bước hợp kiểu khác từ Person
-        c1 = pick.compound_vocabulary(self.silver_ont)[0]["id"]
-        owns_id = next(v["id"] for v in pick.vocabulary(self.silver_ont) if v["step"] == "owns")
-        bad_start = next(v["id"] for v in pick.vocabulary(self.silver_ont) if v["step"] == "^works_for")
-        client = FakeClient({
-            "intent": "relation", "entity": "Phạm Nhật Vượng", "entity_type": "Person",
-            "reading": "đồng nghiệp", "steps": [c1],
-            "alt_steps": [[owns_id], [bad_start], [c1]],  # bad_start sai kiểu bị bỏ, c1 trùng bị bỏ
-            "answer_type": "Person", "explanation": "test",
-        })
-        plan = pick.pick_parse("Đồng nghiệp của Phạm Nhật Vượng?", client, self.silver_ont, self.index)
-        self.assertEqual(plan.chain, ["works_for", "^works_for"])
-        self.assertEqual(plan.alternatives, [["owns"]])
+        self.assertEqual(by_steps[("works_for", "^works_for")]["label"], "đồng nghiệp (cùng nơi làm việc)")
 
     def test_check_negated_drops_negated_alternatives(self):
-        plan = nl.Plan("Phạm Nhật Vượng", ["works_for", "^works_for"], "pick",
+        plan = nl.Plan("Phạm Nhật Vượng", ["works_for", "^works_for"], "llm",
                        alternatives=[["collaborates_with"], ["owns"]])
         out = nl.check_negated("Ai làm cùng công ty với Phạm Nhật Vượng nhưng không hợp tác?", plan, self.prod_ont)
         self.assertEqual(out.alternatives, [["owns"]])
@@ -294,7 +258,7 @@ class Step1GraphEvidenceTest(unittest.TestCase):
         self.assertEqual(len(tried), 2)
 
         # Kiểm tra _run_plan đánh dấu used_alternative và primary_chain
-        plan = nl.Plan("A", ["works_for", "^works_for"], "pick", alternatives=[["collaborates_with"]])
+        plan = nl.Plan("A", ["works_for", "^works_for"], "llm", alternatives=[["collaborates_with"]])
         out = {"plan": plan.as_dict(), "start": {"node_id": "p1", "name": "A", "node_type": "Person"},
                "notes": [], "result": None}
         engine._run_plan(out, plan, store, self.ont, "p1", limit=10, paths=5, min_confidence=0)

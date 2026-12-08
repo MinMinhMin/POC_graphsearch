@@ -164,47 +164,27 @@ class RuleSafetyTest(unittest.TestCase):
         self.assertTrue(any("đúng loại" in n for n in plan.notes))
 
 
-class AutoGateTest(unittest.TestCase):
-    PICK = {"intent": "overview", "entity": "Lê Lợi", "steps": [], "explanation": "x"}
+class LlmGuardTest(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
         cls.ontology = load_ontology(ROOT / "ontology")
         cls.index = resolve.NameIndex(graph())
 
-    def auto(self, question, *answers, **options):
+    def llm(self, question, *answers, **options):
         client = FakeClient(*answers)
-        plan, errors = nl.parse(question, self.index, self.ontology, client, "auto", **options)
+        plan, errors = nl.parse(question, self.index, self.ontology, client, "llm", **options)
         return plan, errors, client
-
-    def test_clear_accented_question_stays_on_rules(self):
-        plan, errors, client = self.auto("Vợ của Lê Lợi là ai?")
-        self.assertEqual((plan.parser, plan.chain, plan.risks, client.calls), ("rules", ["spouse_of"], [], []))
-
-    def test_uncertain_questions_go_to_pick_with_graph_vir2_when_chosen(self):
-        for question in ("vo cua le loi la ai", "Bạn đời chưa cưới của Lê Lợi là ai?",
-                         "Những ai nằm dưới sự chỉ huy của Lê Lợi?", "Vợ của Lê Lợi bán hàng là ai?"):
-            with self.subTest(question=question):
-                plan, errors, client = self.auto(question, dict(self.PICK), auto_llm="pick")
-                self.assertEqual((plan.parser, len(client.calls)), ("pick", 1))
-                self.assertIn("luật chưa chắc", errors[0])
-                self.assertIn("Danh sách bước", client.calls[0][1])
-                self.assertIn("Ví dụ gần với câu này", client.calls[0][1])
-
-    def test_rules_abstention_goes_to_the_llm_by_default(self):
-        plan, errors, client = self.auto("ai thay Lê Lợi", {"intent": "overview", "entity": "Lê Lợi", "chain": []})
-        self.assertEqual(plan.parser, "llm")
-        self.assertIn("Ví dụ gần với câu này", client.calls[0][1])
 
     def test_llm_cannot_answer_the_relation_the_question_negates(self):
         def answer(chain):
             return {"intent": "relation", "entity": "Lê Lợi", "chain": chain, "explanation": "x"}
 
         with self.assertRaisesRegex(nl.OutOfScope, "phủ định"):
-            self.auto("Lê Lợi chưa cưới ai?", answer(["spouse_of"]))
+            self.llm("Lê Lợi chưa cưới ai?", answer(["spouse_of"]))
         with self.assertRaisesRegex(nl.OutOfScope, "phủ định"):
-            self.auto("Bạn đời chưa cưới của Lê Lợi là ai?", answer(["spouse_of"]))
-        plan, _, _ = self.auto("Bạn đời chưa cưới của Lê Lợi là ai?", answer(["partner_of"]))
+            self.llm("Bạn đời chưa cưới của Lê Lợi là ai?", answer(["spouse_of"]))
+        plan, _, _ = self.llm("Bạn đời chưa cưới của Lê Lợi là ai?", answer(["partner_of"]))
         self.assertEqual(plan.chain, ["partner_of"])
         # "không" ở cuối câu là từ hỏi, không phải phủ định
         plan, _ = nl.parse("Lê Lợi có vợ không?", self.index, self.ontology, FakeClient(answer(["spouse_of"])), "llm")
@@ -231,22 +211,12 @@ class AutoGateTest(unittest.TestCase):
                 self.assertEqual(nl.rule_parse(question, self.index, ontology).chain, chain)
 
     def test_default_backend(self):
-        self.assertEqual((nl.DEFAULT_AUTO_LLM, nl.DEFAULT_SELECTOR, nl.DEFAULT_SUBSCHEMA), ("llm", "graph_vir2", "hints"))
+        self.assertEqual((nl.MODES, nl.DEFAULT_SELECTOR, nl.DEFAULT_SUBSCHEMA), (("rank", "rules", "llm"), "graph_vir2", "hints"))
 
-    def test_llm_failure_keeps_the_rules_plan_with_a_warning(self):
-        plan, errors, _ = self.auto("vo cua le loi la ai", OSError("mất mạng"))
-        self.assertEqual(plan.parser, "rules")
-        self.assertTrue(any("chưa chắc" in n for n in plan.notes))
-
-    def test_out_of_scope_from_llm_wins_over_an_unsafe_rules_plan(self):
-        with self.assertRaises(nl.OutOfScope):
-            self.auto("vo cua le loi la ai", {"intent": "out_of_scope", "entity": "", "chain": [], "explanation": "x"})
-
-    def test_backend_is_configurable_and_checked(self):
-        plan, _, client = self.auto("vo cua le loi la ai", dict(self.PICK), auto_llm="pick")
-        self.assertEqual(plan.parser, "pick")
-        with self.assertRaises(ValueError):
-            self.auto("vo cua le loi la ai", auto_llm="cypher")
+    def test_unknown_mode_is_rejected(self):
+        for mode in ("auto", "pick", "cypher"):
+            with self.subTest(mode=mode), self.assertRaises(ValueError):
+                nl.parse("vo cua le loi la ai", self.index, self.ontology, FakeClient(), mode)
 
 
 if __name__ == "__main__":

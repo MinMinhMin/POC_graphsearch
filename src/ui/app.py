@@ -50,12 +50,9 @@ MODES = {
 # Các mode còn lại của nl.parse chỉ để đo và tìm lỗi (màn "Đo thời gian"), không đưa vào luồng hỏi.
 DEBUG_MODES = {
     "Debug: chỉ luật (rules)": ("rules", False),
-    "Debug: luật rồi LLM (auto)": ("auto", True),
-    "Debug: LLM chọn từng bước (pick)": ("pick", True),
 }
 PARSER_LABELS = {
     "llm": "LLM",
-    "pick": "LLM (pick)",
     "rules": "bộ luật",
     "ranker": "xếp hạng tầng 1 (ranker)",
     "ranker_rerank": "xếp hạng + reranker tầng 1.5",

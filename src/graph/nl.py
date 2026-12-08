@@ -1,10 +1,11 @@
 """Câu hỏi tiếng Việt -> kế hoạch truy vấn: thực thể xuất phát và chuỗi quan hệ trong ontology.
 
-Hai bộ phân tích cho cùng một kết quả (Plan):
+Các bộ phân tích cho cùng một kết quả (Plan); nl.parse chọn bằng mode (rank | rules | llm):
   rules  luật và từ khóa, không cần mạng. Thực thể tìm bằng cách thử mọi cụm từ liên tiếp trong câu
          với chỉ mục tên trên database (cụm dài nhất có node khớp); quan hệ nhận theo cụm từ khóa,
          chiều suy từ vị trí so với thực thể, thứ tự theo khoảng cách tới thực thể.
   llm    LLM chỉ được chọn tên thực thể và chuỗi quan hệ có trong ontology; không viết Cypher.
+  rank   (ranker.py, mặc định) luật đề cử, xếp hạng đường đi ứng viên; chưa chắc thì LLM chọn trong top-K.
 Mọi chuỗi đều qua query.position_types (đúng loại node từng bước) trước khi sinh Cypher.
 
 Bộ lọc theo thuộc tính của cạnh (Plan.filters, xem edgefilter.py): "ai là chủ tịch của Vingroup" là chuỗi ^works_for kèm bộ lọc
@@ -19,9 +20,8 @@ Mỗi kế hoạch có một ý định (intent):
   overview      "X là ai": xem các quan hệ quanh thực thể
   attribute     hỏi một thuộc tính của thực thể (sinh năm nào, doanh thu): chỉ trả lời khi node có thuộc tính đó
   out_of_scope  (chỉ LLM) câu hỏi ngoài những gì graph trả lời được
-Chế độ auto: luật là đường nhanh CHỈ KHI CHẮC. Luật không nhận ra câu hỏi, hoặc ra kế hoạch nhưng có dấu hiệu không chắc
-(Plan.risks: âm tiết không dấu nhiều nghĩa, phủ định, bị động lồng, còn từ chưa dùng) thì hỏi LLM
-(auto_llm: "pick" hoặc "llm").
+Plan.risks ghi dấu hiệu kế hoạch của luật chưa chắc (âm tiết không dấu nhiều nghĩa, phủ định, bị động lồng, còn từ chưa
+dùng); ranker không tự quyết khi có rủi ro nguy hiểm.
 
 An toàn chính tả (vn_nlp.py): câu có dấu so đúng dấu; câu không dấu đọc âm tiết nhiều nghĩa theo ngữ cảnh hoặc không khớp.
 """
@@ -1358,14 +1358,12 @@ def _from_llm(question, plan, index, ontology):
     return reconcile_filters(question, plan, index, ontology)
 
 
-AUTO_LLM = ("pick", "llm")
-# llm: trên dev bộ contract (312 câu, graph_vir2 + hints) llm đạt 293, pick 280; trên riêng các câu auto chuyển đi thì ngang nhau.
-DEFAULT_AUTO_LLM = "llm"
+MODES = ("rank", "rules", "llm")
 DEFAULT_SELECTOR = "graph_vir2"
 DEFAULT_SUBSCHEMA = "hints"
 
 
-# Rủi ro mà khi LLM nói "ngoài phạm vi" thì không quay về kế hoạch của luật.
+# Rủi ro làm ranker không tự quyết: đọc sai ở đây là đảo nghĩa câu hỏi.
 UNSAFE_RISKS = ("có phủ định", "gõ không dấu", "bị động")
 
 
@@ -1375,73 +1373,34 @@ def _risk_note(plan):
     return f'kế hoạch của luật chưa chắc ({"; ".join(plan.risks)}): kiểm lại kết quả'
 
 
-def _parse_llm(question, client, ontology, index, which, selector, subschema):
-    if which == "pick":
-        from src.graph import pick  # nhập muộn: pick.py nhập lại nl.py
-        plan = pick.pick_parse(question, client, ontology, index, selector=selector, subschema=subschema)
-    else:
-        plan = llm_parse(question, client, ontology, index, selector=selector, subschema=subschema)
+def _parse_llm(question, client, ontology, index, selector, subschema):
+    plan = llm_parse(question, client, ontology, index, selector=selector, subschema=subschema)
     return _from_llm(question, plan, index, ontology)
 
 
-def parse(question, index, ontology, client=None, mode="auto", selector=DEFAULT_SELECTOR, subschema=DEFAULT_SUBSCHEMA,
-          auto_llm=DEFAULT_AUTO_LLM, store=None, min_confidence=0.5, margin_threshold=None, reranker=None,
-          rerank_margin_threshold=None):
-    """(Plan, [lỗi của bộ phân tích đã thử trước]). mode: auto | llm | pick | rank | rules.
+def parse(question, index, ontology, client=None, mode="rank", selector=DEFAULT_SELECTOR, subschema=DEFAULT_SUBSCHEMA,
+          store=None, min_confidence=0.5, margin_threshold=None, reranker=None, rerank_margin_threshold=None):
+    """(Plan, [lỗi của bộ phân tích đã thử trước]). mode: rank | rules | llm.
 
-    pick: LLM chọn từng bước trong danh sách bước có chiều (pick.py) thay vì tự viết chuỗi có dấu ^.
     rank: hướng B -> E (ranker.py): sinh & xếp hạng đường đi ứng viên hợp kiểu; biên cao thì tự quyết (0 lượt gọi LLM),
-          biên thấp thì chuyển top-K ứng viên cho LLM chọn (choose_plan + logprobs). reranker bật tầng 1.5 ở giữa
-          (xem ranker.rank_parse); mặc định tắt, engine.answer bật bằng "env".
-
-    auto: luật là đường nhanh khi chắc (không có Plan.risks). Luật không nhận ra câu hỏi hoặc chưa chắc thì hỏi LLM (auto_llm).
-    LLM nói câu hỏi ngoài phạm vi thì dừng, không quay lại luật. LLM hỏng (mạng, kế hoạch sai) mà luật đã có kế hoạch thì
-    dùng kế hoạch của luật kèm ghi chú.
+          biên thấp thì chuyển top-K ứng viên cho LLM chọn (choose_plan + logprobs); chưa có LLM thì từ chối thay vì đoán.
+          reranker bật tầng 1.5 ở giữa (xem ranker.rank_parse); mặc định tắt, engine.answer bật bằng "env".
+    rules: chỉ luật, không gọi mạng (đo và tìm lỗi luật).
+    llm: LLM lập kế hoạch cho mọi câu (để so sánh).
     selector: chế độ chọn ví dụ ViR² cho nhánh LLM ("fixed" | "semantic" | "vir2" | "graph_vir2").
     subschema: schema linking cho nhánh LLM ("off" | "hints" | "prune").
     """
-    if auto_llm not in AUTO_LLM:
-        raise ValueError(f"auto_llm không hợp lệ: {auto_llm!r} (chọn trong {', '.join(AUTO_LLM)})")
+    if mode not in MODES:
+        raise ValueError(f"mode không hợp lệ: {mode!r} (chọn trong {', '.join(MODES)})")
     if mode == "rules":
         return rule_parse(question, index, ontology), []
     if mode == "rank":
         from src.graph import ranker  # nhập muộn: ranker.py nhập lại nl.py
-        kwargs = {"store": store, "selector": selector, "subschema": subschema,
-                  "auto_llm": auto_llm, "min_confidence": min_confidence,
+        kwargs = {"store": store, "selector": selector, "subschema": subschema, "min_confidence": min_confidence,
                   "reranker": reranker, "rerank_margin_threshold": rerank_margin_threshold}
         if margin_threshold is not None:
             kwargs["margin_threshold"] = margin_threshold
         return ranker.rank_parse(question, index, ontology, client, **kwargs)
-    if mode in ("llm", "pick"):
-        if client is None:
-            raise ParseError("chưa cấu hình LLM (CLOUD_BASE_URL, CLOUD_API_KEY, CLOUD_MODEL)")
-        return _parse_llm(question, client, ontology, index, mode, selector, subschema), []
-    try:  # auto
-        plan = rule_parse(question, index, ontology)
-    except OutOfScope:
-        raise  # luật đã biết câu hỏi nằm ngoài phạm vi ("cựu chủ tịch"): LLM không được trả lời thay
-    except ParseError as rules_error:
-        if client is None:
-            raise
-        errors = [f"luật: {rules_error}"]
-    else:
-        if not plan.risks or client is None:
-            if plan.risks:
-                plan.notes.append(_risk_note(plan))
-            return plan, []
-        try:
-            return (_parse_llm(question, client, ontology, index, auto_llm, selector, subschema),
-                    [f'luật chưa chắc: {"; ".join(plan.risks)}'])
-        except OutOfScope:
-            if any(r.startswith(UNSAFE_RISKS) for r in plan.risks):
-                raise  # luật không được phép trả lời thay: đọc sai ở đây là đảo nghĩa
-        except Exception:  # noqa: BLE001 - ParseError, lỗi mạng: luật vẫn có kế hoạch dùng được
-            pass
-        plan.notes.append(_risk_note(plan))
-        return plan, []
-    try:
-        return _parse_llm(question, client, ontology, index, auto_llm, selector, subschema), errors
-    except OutOfScope:
-        raise
-    except Exception as error:  # LLMError, ParseError, lỗi mạng
-        raise ParseError(f"{errors[0]}; LLM: {error}") from error
+    if client is None:
+        raise ParseError("chưa cấu hình LLM (CLOUD_BASE_URL, CLOUD_API_KEY, CLOUD_MODEL)")
+    return _parse_llm(question, client, ontology, index, selector, subschema), []

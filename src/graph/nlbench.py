@@ -25,9 +25,8 @@ extra_results và missing_results chỉ gán khi node xuất phát và chuỗi �
 tập kết quả lệch là hệ quả, đã tính vào nhãn trước, không tính lần nữa (chênh lệch vẫn ghi trong chi tiết).
 Nhãn chính (primary) là nhãn đầu tiên theo thứ tự trên, để mỗi câu sai được đếm một lần ở bảng tổng.
 
-Chế độ rules, llm, auto, pick chạy cùng bộ câu hỏi trên cùng database. Các chế độ dùng LLM dùng chung một bộ nhớ đệm
-phản hồi trong một lần chạy. auto chạy luật trước và chỉ hỏi LLM khi luật không nhận ra câu hỏi. pick: LLM chọn bước
-trong danh sách có chiều thay vì tự viết chuỗi (src/graph/pick.py).
+Chế độ rules, rank, llm (nl.MODES) chạy cùng bộ câu hỏi trên cùng database. Các chế độ dùng LLM dùng chung một bộ nhớ
+đệm phản hồi trong một lần chạy. rank chỉ hỏi LLM khi xếp hạng chưa chắc (biên thấp hoặc có rủi ro).
 """
 import json
 import math
@@ -38,8 +37,8 @@ import yaml
 
 from src.graph import edgefilter, engine, latency, nl
 
-MODES = ("rules", "llm", "auto", "pick", "rank")
-DEFAULT_MODES = ("rules", "llm", "auto")  # pick chỉ chạy khi gọi tên (--modes ...,pick)
+MODES = ("rules", "rank", "llm")
+DEFAULT_MODES = MODES
 REFUSED = ("error", "not_found", "no_info")  # trạng thái engine tính là từ chối trả lời
 LABELS = ("no_plan", "wrong_node", "wrong_chain", "wrong_filter", "attribute", "ambiguity", "scope", "extra_results",
           "missing_results")
@@ -93,7 +92,7 @@ def check_dataset(store, questions):
 
 
 class CachedClient:
-    """Nhớ phản hồi LLM theo (system, user) trong một lần chạy: llm và auto hỏi cùng một câu thì gọi một lần."""
+    """Nhớ phản hồi LLM theo (system, user) trong một lần chạy: llm và rank hỏi cùng một câu thì gọi một lần."""
 
     def __init__(self, client):
         self._client, self.cache, self.calls, self.hits = client, {}, 0, 0
@@ -424,7 +423,7 @@ def render_markdown(report, meta=None):
     if report["skipped"]:
         lines.append(f"- Bỏ qua {', '.join(report['skipped'])}: chưa cấu hình LLM (CLOUD_BASE_URL, CLOUD_API_KEY, CLOUD_MODEL).")
     if report.get("llm_calls"):
-        lines.append(f"- Số lần gọi LLM (llm và auto dùng chung bộ nhớ đệm): {report['llm_calls']}.")
+        lines.append(f"- Số lần gọi LLM (llm và rank dùng chung bộ nhớ đệm): {report['llm_calls']}.")
     lines += ["", "Một câu đạt khi không mang nhãn lỗi nào. Đáp án chưa người duyệt khi review là claude-mock (Claude ghi) "
                   "hoặc llm-generated (đường đi lấy mẫu từ graph, câu do LLM viết).", ""]
 
@@ -483,10 +482,9 @@ def render_markdown(report, meta=None):
         kinds = sorted({k for c in ambiguity.values() for k in c})
         lines += ["Câu mơ hồ theo cách sai:", "", _table(["Cách sai"] + modes,
                                                           [[k] + [ambiguity[m].get(k, 0) for m in modes] for k in kinds]), ""]
-    if "auto" in summaries:
-        lines += [f"auto hỏi LLM {summaries['auto']['llm_asked']}/{summaries['auto']['n']} câu: những câu luật không nhận ra "
-                  "(không có thực thể, hoặc không rõ quan hệ hay thuộc tính). Luật nhận ra rồi thì không hỏi LLM, kể cả "
-                  "khi chuỗi luật chọn sai.", ""]
+    if "rank" in summaries:
+        lines += [f"rank hỏi LLM {summaries['rank']['llm_asked']}/{summaries['rank']['n']} câu: những câu xếp hạng chưa chắc "
+                  "(biên thấp, có rủi ro, hoặc không sinh được ứng viên).", ""]
     for m in modes:
         bad = summaries[m]["groups"]["inconsistent"]
         if bad:

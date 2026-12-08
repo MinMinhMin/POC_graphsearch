@@ -1,4 +1,4 @@
-"""Test bộ chọn ví dụ ViR² có mở rộng đồ thị (src/graph/vir2.py) và tích hợp vào nl.py / pick.py.
+"""Test bộ chọn ví dụ ViR² có mở rộng đồ thị (src/graph/vir2.py) và tích hợp vào nl.py.
 
 Không cần Neo4j hay mạng: dùng ontology thật của realb, mockb và graph nhỏ trong bộ nhớ.
 """
@@ -36,10 +36,9 @@ class ExampleBankTest(unittest.TestCase):
             if ex.entity:
                 self.assertIn(vir2.ENTITY_TOKEN, ex.masked_question, ex.id)
 
-    def test_every_realb_example_passes_ontology_checks_and_renders_for_llm_and_pick(self):
+    def test_every_realb_example_passes_ontology_checks_and_renders_for_llm(self):
         usable = vir2.filter_bank_for_ontology(vir2.DEFAULT_BANK, self.realb)
         self.assertGreaterEqual(len(usable), 35)
-        pick_render = pick.example_renderer(self.realb)
         for ex in usable:
             with self.subTest(ex.id):
                 if ex.intent == "relation":
@@ -50,15 +49,10 @@ class ExampleBankTest(unittest.TestCase):
                 llm_line = nl.render_llm_example(ex)
                 self.assertIn(" -> ", llm_line)
                 json.loads(llm_line.split(" -> ", 1)[1])
-                pick_line = pick_render(ex)
-                self.assertIn(" -> ", pick_line)
-                payload = json.loads(pick_line.split(" -> ", 1)[1])
-                self.assertNotIn("^", json.dumps(payload["steps"]))  # pick chỉ dùng mã bước S1, S2...
 
-    def test_every_mockb_example_passes_ontology_checks_and_renders_for_llm_and_pick(self):
+    def test_every_mockb_example_passes_ontology_checks_and_renders_for_llm(self):
         usable = vir2.filter_bank_for_ontology(vir2.DEFAULT_BANK, self.mockb)
         self.assertGreaterEqual(len(usable), 12)
-        pick_render = pick.example_renderer(self.mockb)
         for ex in usable:
             with self.subTest(ex.id):
                 if ex.intent == "relation":
@@ -69,7 +63,6 @@ class ExampleBankTest(unittest.TestCase):
                         flt = [{**ex.filters[0], "step": step}]
                         self.assertIsNone(query.check_filters(list(ex.chain), flt, self.mockb))
                 self.assertTrue(nl.render_llm_example(ex))
-                self.assertTrue(pick_render(ex))
 
     def test_no_data_leakage_with_benchmarks(self):
         bank_groups = {ex.semantic_group_id for ex in vir2.DEFAULT_BANK}
@@ -230,7 +223,7 @@ class IntegrationTest(unittest.TestCase):
         plan = nl.rule_parse("ho hang cua le si la nhung ai", index, self.realb)
         self.assertEqual((plan.entity, plan.chain), ("le si", ["relative_of"]))
 
-    def test_llm_and_pick_respect_selector_switch(self):
+    def test_llm_respects_selector_switch(self):
         index = resolve.NameIndex(family())
 
         client_fixed = FakeClient({"intent": "relation", "entity": "Nguyễn Trãi", "entity_type": "Person",
@@ -243,14 +236,6 @@ class IntegrationTest(unittest.TestCase):
         nl.llm_parse("Nguyễn Trãi chỉ huy ai?", client_vir2, self.realb, index, selector="graph_vir2")
         self.assertIn("Ví dụ gần với câu này", client_vir2.calls[0])
         self.assertIn("superior_of", client_vir2.calls[0])
-
-        sid = next(v["id"] for v in pick.vocabulary(self.realb) if v["step"] == "superior_of")
-        client_pick = FakeClient({"intent": "relation", "entity": "Nguyễn Trãi", "entity_type": "Person",
-                                  "reading": "cấp dưới", "steps": [sid], "answer_type": "Person", "explanation": "x"})
-        plan = pick.pick_parse("Nguyễn Trãi chỉ huy ai?", client_pick, self.realb, index, selector="graph_vir2")
-        self.assertEqual(plan.chain, ["superior_of"])
-        self.assertIn("Ví dụ gần với câu này", client_pick.calls[0])
-        self.assertIn(f'"{sid}"', client_pick.calls[0])
 
 
 

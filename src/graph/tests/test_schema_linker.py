@@ -52,20 +52,11 @@ class LinkerTest(unittest.TestCase):
         self.assertIn("partner_of", text)
         self.assertIn("bà xã", text)
 
-    def test_pick_ids_follow_the_pruned_view(self):
+    def test_pruned_view_keeps_the_linked_relation(self):
         index = resolve.NameIndex({"nodes": [{"node_id": "a", "name": "Lê Lợi", "aliases": [], "node_type": "Person",
                                               "attributes": {}}], "relationships": []})
         view, hints = nl.schema_view("Lê Lợi sinh ra ở đâu?", index, self.ontology, "prune")
-        code = next(v["id"] for v in pick.vocabulary(view) if v["step"] == "born_in")
-
-        class Client:
-            def complete_json(self, system, user):
-                self.user = user
-                return {"intent": "relation", "entity": "Lê Lợi", "entity_type": "Person", "steps": [code]}
-
-        client = Client()
-        plan = pick.pick_parse("Lê Lợi sinh ra ở đâu?", client, self.ontology, index, subschema="prune")
-        self.assertEqual(plan.chain, ["born_in"])
+        self.assertIn("born_in", view.relations)
         self.assertIn("born_in", hints)
         with self.assertRaises(ValueError):
             nl.schema_view("x", index, self.ontology, "everything")

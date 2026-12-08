@@ -241,43 +241,12 @@ class LlmParseTest(unittest.TestCase):
         self.assertEqual(plan.chain, ["^works_for"])
         self.assertIn("sai", client.calls[1])
 
-    def test_auto_tries_rules_first_and_does_not_call_llm(self):
-        client = FakeClient()  # gọi LLM sẽ lỗi vì hết câu trả lời
-        plan, errors = nl.parse("Ai thi đấu cho Hoàng Anh Gia Lai?", self.index, self.ontology, client)
-        self.assertEqual((plan.parser, plan.chain, errors, client.calls), ("rules", ["^plays_for"], [], []))
-
-    def test_auto_asks_llm_when_rules_do_not_understand(self):
-        client = FakeClient({"intent": "overview", "entity": "Vingroup", "chain": [], "explanation": "x"})
-        plan, errors = nl.parse("Vingroup hiện nay thế nào?", self.index, self.ontology, client)
-        self.assertEqual((plan.parser, plan.intent, plan.chain), ("llm", "overview", []))
-        self.assertIn("luật:", errors[0])
-
-    def test_auto_asks_llm_when_rules_leave_a_relation_word_unused(self):
-        question = "Huỳnh Tấn Tài thi đấu chung đội với những ai?"
-        client = FakeClient({"intent": "relation", "entity": "Huỳnh Tấn Tài", "chain": ["plays_for", "^plays_for"]})
-        plan, errors = nl.parse(question, self.index, self.ontology, client)
-        self.assertEqual((plan.parser, plan.chain), ("llm", ["plays_for", "^plays_for"]))
-        self.assertIn('chưa dùng từ "chung"', errors[0])
-
-    def test_unused_word_with_failing_llm_keeps_the_rules_plan_with_a_warning(self):
-        question = "Huỳnh Tấn Tài thi đấu chung đội với những ai?"
-        for failure in (llm.LLMError("timeout"),
-                        {"intent": "out_of_scope", "entity": "", "chain": [], "explanation": "x"}):
-            with self.subTest(str(failure)):
-                plan, errors = nl.parse(question, self.index, self.ontology, FakeClient(failure))
-                self.assertEqual((plan.parser, plan.chain, errors), ("rules", ["plays_for"], []))
-                self.assertTrue(any("chưa dùng từ" in n for n in plan.notes))
-
-    def test_unused_word_without_client_keeps_rules_plan(self):
-        plan, errors = nl.parse("Huỳnh Tấn Tài thi đấu chung đội với những ai?", self.index, self.ontology, None)
+    def test_rules_mode_reports_the_unused_word(self):
+        plan, errors = nl.parse("Huỳnh Tấn Tài thi đấu chung đội với những ai?", self.index, self.ontology, None, mode="rules")
         self.assertEqual((plan.parser, plan.chain, errors), ("rules", ["plays_for"], []))
+        self.assertIn("chung", plan.unused)
 
-    def test_auto_reports_both_failures(self):
-        client = FakeClient(llm.LLMError("timeout"))
-        with self.assertRaisesRegex(nl.ParseError, "luật:.*LLM:.*timeout"):
-            nl.parse("Vingroup hiện nay thế nào?", self.index, self.ontology, client)
-
-    def test_auto_without_client_keeps_rules_error(self):
+    def test_rank_without_client_keeps_rules_error(self):
         with self.assertRaisesRegex(nl.ParseError, "không tìm thấy thực thể"):
             nl.parse("Hôm nay trời đẹp không?", self.index, self.ontology, None)
 
@@ -285,9 +254,6 @@ class LlmParseTest(unittest.TestCase):
         client = FakeClient({"intent": "out_of_scope", "entity": "", "chain": [], "explanation": "thời tiết"})
         with self.assertRaises(nl.OutOfScope):
             nl.parse("Hôm nay trời đẹp không?", self.index, self.ontology, client, mode="llm")
-        client = FakeClient({"intent": "out_of_scope", "entity": "", "chain": [], "explanation": "thời tiết"})
-        with self.assertRaises(nl.OutOfScope):  # auto: luật không hiểu, LLM nói ngoài phạm vi
-            nl.parse("Vingroup hiện nay thế nào?", self.index, self.ontology, client)
 
     def test_llm_relation_with_empty_chain_is_retried(self):
         client = FakeClient({"intent": "relation", "entity": "Phạm Nhật Vượng", "chain": []},

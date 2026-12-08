@@ -112,7 +112,7 @@ def summarize(values):
             "mean": round(statistics.fmean(values), 2), "max": round(max(values), 2)}
 
 
-def bench(store, ontology, questions, client=None, mode="auto", repeats=5, warmup=1, limit=50, progress=None):
+def bench(store, ontology, questions, client=None, mode="rank", repeats=5, warmup=1, limit=50, progress=None):
     """Chạy mỗi câu hỏi warmup lần (bỏ qua) rồi repeats lần; tổng hợp theo câu và theo bước.
 
     Lần chạy đầu thường chậm hơn vì Neo4j phải lập kế hoạch cho câu Cypher mới; warmup tách phần đó ra

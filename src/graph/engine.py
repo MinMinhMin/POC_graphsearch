@@ -167,9 +167,9 @@ def neighbourhood(store, node_id, limit=DEFAULT_LIMIT, min_confidence=0):
             "truncated": truncated, "hidden_edges": hidden, "min_confidence": min_confidence}
 
 
-def answer(question, store, ontology, client=None, mode="auto", node_id=None,
+def answer(question, store, ontology, client=None, mode="rank", node_id=None,
            limit=DEFAULT_LIMIT, paths=DEFAULT_PATHS, min_confidence=DEFAULT_MIN_CONFIDENCE, selector=nl.DEFAULT_SELECTOR,
-           subschema=nl.DEFAULT_SUBSCHEMA, auto_llm=nl.DEFAULT_AUTO_LLM):
+           subschema=nl.DEFAULT_SUBSCHEMA):
     """Một câu hỏi -> dict kết quả. status:
       answered    đã chạy truy vấn (rows có thể rỗng), hoặc node có thuộc tính được hỏi (result["attribute"])
       choose      tên khớp nhiều node, kể cả khi một node khớp đúng tên mà còn node khác trùng tên gốc
@@ -187,7 +187,7 @@ def answer(question, store, ontology, client=None, mode="auto", node_id=None,
     timed_client = latency.TimedClient(client, timer) if client is not None else None
     with timer.stage("total_ms"):
         out = _answer(question, timed_store, ontology, timed_client, mode, node_id, limit, paths, timer, min_confidence,
-                      {"selector": selector, "subschema": subschema, "auto_llm": auto_llm})
+                      {"selector": selector, "subschema": subschema})
     out["timings"] = timer.result()
     return out
 
