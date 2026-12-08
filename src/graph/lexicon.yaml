@@ -31,6 +31,7 @@ relations:
   subsidiary_of:
     label: [là công ty con của, có công ty con là]
     step: [công ty mẹ, công ty con]
+    cues: [công ty con, công ty mẹ, tập đoàn, trực thuộc]
   develops:
     label: [phát triển dự án, được phát triển bởi]
     step: [dự án phát triển, công ty phát triển dự án đó]
@@ -121,7 +122,7 @@ relations:
   located_in:
     label: [đặt tại hoặc nằm trong, chứa]
     step: [địa điểm chứa nó, nơi nằm trong đó]
-    cues: [nằm ở, nằm tại, nằm trong, tọa lạc, đặt tại, đóng quân, trụ sở, địa bàn, thuộc tỉnh, thuộc huyện, địa chỉ ở]
+    cues: [nằm ở, nằm tại, nằm trong, tọa lạc, đặt tại, đóng quân, trụ sở, địa bàn, thuộc tỉnh, thuộc huyện, địa chỉ ở, địa chỉ, ở đâu]
     not_cues: [sinh ra, sống ở, dưới quyền]
 
 confusable:
@@ -182,8 +183,8 @@ type_heads:
 # giới tính (nam|nữ|null)], ...] đi từ thực thể ra. kind: noun (mặc định) | verb (chủ ngữ là nguồn) | noun_self (nói về chính
 # người đứng trước: "X dưới quyền ai").
 person_terms:
-# "dưới quyền" nói về chính người đứng trước nó: "X dưới quyền ai" tìm cấp trên của X, "ai dưới quyền X" tìm cấp dưới.
-- pattern: dưới quyền
+# "dưới quyền" / "phục vụ dưới" nói về chính người đứng trước nó: "X phục vụ dưới ai" tìm cấp trên của X, "ai dưới quyền X" tìm cấp dưới.
+- pattern: 'dưới quyền|dưới trướng|phục vụ dưới(?: quyền| trướng)?'
   hops:
   - [superior_of, target, null]
   kind: noun_self
@@ -283,7 +284,7 @@ person_terms:
   - [member_of, source, null]
   kind: verb
 # Cùng nhóm
-- pattern: '(?:thành viên )?cùng (?:nhóm|ban nhạc|tổ chức|hội)(?: với)?|(?:thành viên )?(?:nhóm|ban nhạc|tổ chức|hội)(?! (?:nào|gì)\b)(?: với)?|đồng đội|đồng môn'
+- pattern: '(?:thành viên )?cùng (?:nhóm|ban nhạc|tổ chức|hội)(?: với)?|thành viên (?:nhóm|ban nhạc|tổ chức|hội)(?! (?:nào|gì)\b)(?: với)?|(?:nhóm|ban nhạc|tổ chức|hội) với|đồng đội|đồng môn'
   hops:
   - [same_group_as, null, null]
 # Bạn

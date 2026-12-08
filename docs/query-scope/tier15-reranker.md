@@ -2,27 +2,23 @@
 
 Chỉ áp dụng cho `--mode rank`. Các chế độ `auto`, `rules`, `llm`, `pick` không đổi.
 
-**Trạng thái: đã cài đặt và kiểm bằng reranker giả. CHƯA đo với model thật** (máy làm việc chưa cấu hình `RERANK_*`), nên
-chưa có bằng chứng nào cho thấy reranker cải thiện độ chính xác.
+**Trạng thái: đã cài đặt và đo với model thật `BAAI/bge-reranker-v2-m3` ONNX INT8 trên CPU** (xem kết quả chi tiết tại `docs/query-scope/graph-query-architecture-and-eval.md`). Trên `multitype`, tầng 1.5 tự quyết 5/52 câu có dấu (đúng 5/5, lãi ròng +1 tổng thể, McNemar `p = 1,0`, chưa đủ cỡ mẫu để kết luận có ý nghĩa thống kê), nên chỉ bật khi cấu hình `RERANK_*`.
 
 ## Luồng
 
 1. Tầng 1 (`ranker.rank_candidates`): biên >= 0,45 và an toàn thì trả luôn (`parser=ranker`), không gọi reranker.
-2. Tầng 1.5: chấm lại top-6 trên câu hỏi đã che tên. Biên mới >= 0,45 và an toàn thì trả (`parser=ranker_rerank`).
-3. Còn lại: hướng E chọn trên top-6 đã xếp lại; E trả NONE thì lùi về LLM đầy đủ.
-
-Chưa cấu hình LLM thì lấy ứng viên đứng đầu sau rerank, kể cả khi biên thấp.
+2. Tầng 1.5: chỉ chạy trên câu tiếng Việt có dấu (`skip_unaccented=True`), chấm lại top-6 trên câu hỏi đã che tên. Bỏ qua nếu `max(score) < 0,25`. Biên mới >= 0,60 và an toàn thì trả (`parser=ranker_rerank`).
+3. Còn lại: nếu có LLM thì hướng E chọn trên top-6 đã xếp lại (E trả NONE thì lùi về LLM đầy đủ); nếu chưa cấu hình LLM thì từ chối tự quyết (`ParseError` kèm các cách hiểu gần nhất) thay vì đoán ứng viên đầu.
 
 ## Trộn điểm
 
-`điểm = điểm tầng 1 + 0,8 × (điểm rerank − trung bình top-6)`. Mọi đặc trưng tầng 1 giữ nguyên; reranker cho điểm bằng nhau thì
-kết quả trùng tầng 1. Hai chốt:
+`điểm = điểm tầng 1 + 0,90 × (logit_chuẩn_hóa(điểm rerank) − trung bình nhóm chủ đề top-6)` (logit kẹp trong `[-6, 6]` rồi chia `6,0` về `[-1, 1]`). Mọi đặc trưng tầng 1 giữ nguyên; reranker cho điểm bằng nhau thì kết quả trùng tầng 1. Hai chốt:
 
 - Quan hệ bất đối xứng có hai đầu cùng loại: hai chiều nhận chung điểm chủ đề (lấy max), nên reranker không đổi được chiều.
   Mặt trái: nó cũng không sửa được câu tầng 1 chọn sai chiều.
 - Đường không có cạnh thật không được cộng điểm khi đường khác trong top-6 có cạnh.
 
-Trọng số 0,8 và ngưỡng biên 0,45 là giá trị đặt trước, **chưa hiệu chỉnh**.
+Trọng số `0,90` (`RERANK_WEIGHT`), cổng `min_score=0,25` (`DEFAULT_RERANK_MIN_SCORE`) và ngưỡng biên `0,60` (`DEFAULT_RERANK_MARGIN_THRESHOLD`) được hiệu chỉnh trên `dev_free` (câu có dấu).
 
 ## Dữ liệu gửi ra ngoài
 

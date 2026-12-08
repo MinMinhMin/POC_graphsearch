@@ -162,5 +162,203 @@ class RankerRoutingTest(unittest.TestCase):
         self.assertTrue(any("NONE" in e for e in errors))
 
 
+class RankKeepsRuleMeaningTest(unittest.TestCase):
+    """rank không được làm rơi phần luật đã đọc được: bộ lọc, thuộc tính, ý định, số bước."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.ont = load_ontology(SILVER)
+        cls.index = resolve.NameIndex(silver_graph())
+
+    def rank(self, question):
+        return nl.parse(question, self.index, self.ont, None, mode="rank")[0]
+
+    def test_filtered_path_has_one_candidate_and_no_unfiltered_fallback(self):
+        question = "Ai là tổng giám đốc Vinschool?"
+        plan = self.rank(question)
+        self.assertEqual([f["value"] for f in plan.filters], ["tổng giám đốc"])
+        self.assertEqual(plan.alternatives, [])  # không lùi về "mọi người làm ở đó"
+        self.assertEqual([c.chain for c in plan.ranked].count(("^works_for",)), 1)
+        self.assertGreater(plan.ranked[0].prob - plan.ranked[1].prob, 0.45)
+
+    def test_shown_attribute_survives_ranking(self):
+        self.assertEqual(self.rank("Tuổi của tổng giám đốc Vinschool?").attribute, "age")
+
+    def test_unsure_attribute_question_is_not_turned_into_a_relation(self):
+        rule_plan = nl.Plan("Vinschool", [], "rules", intent="attribute", attribute="birth_year",
+                            risks=["gõ không dấu với âm tiết nhiều nghĩa: nam"])
+        with mock.patch.object(nl, "rule_parse", return_value=rule_plan):
+            plan = self.rank("vinschool sinh nam nao")
+        self.assertEqual((plan.intent, plan.attribute, plan.chain), ("attribute", "birth_year", []))
+        self.assertTrue(plan.notes)
+
+    def test_same_relation_other_direction_keeps_the_node_filter(self):
+        gender = [{"step": 0, "attribute": "gender", "value": "nam"}]
+        rule_plan = nl.Plan("X", ["^parent_of"], "rules", node_filters=gender)
+        ont = load_ontology(PROD_ONT)
+        candidates, _, _ = ranker.generate_candidates("Cha của X là ai?", ont, {"Person"}, (8, 9), rule_plan)
+        by_chain = {}
+        for c in candidates:
+            by_chain.setdefault(c.chain, []).append(list(c.node_filters))
+        self.assertEqual(by_chain[("^parent_of",)], [gender])
+        self.assertEqual(by_chain[("parent_of",)], [gender])
+
+    def test_ranker_may_not_drop_a_step_the_rules_read(self):
+        entity = "Vinschool"
+        rule_plan = nl.Plan(entity, ["subsidiary_of", "^works_for"], "rules", candidates=self.index.find(entity))
+        shorter = ranker.RankResult((ranker.CandidatePlan(("subsidiary_of",), "x", "schema_1hop", prob=0.9),), 0.9, 0.9, 0.0,
+                                    None, frozenset())
+        with mock.patch.object(nl, "rule_parse", return_value=rule_plan), \
+                mock.patch.object(ranker, "rank_candidates", return_value=shorter):
+            plan = self.rank("Ai làm ở nơi mà Vinschool trực thuộc?")
+        self.assertEqual((plan.parser, plan.chain), ("rules", ["subsidiary_of", "^works_for"]))
+
+    def test_low_margin_offline_abstains_instead_of_guessing_top1(self):
+        with self.assertRaises(nl.ParseError):
+            self.rank("Vinschool nằm ở tỉnh nào?")
+
+    def test_org_direction_signal_ranks_subsidiary_of_above_reverse_part_of(self):
+        question = "Vinschool thuộc tập đoàn nào?"
+        rp = nl.rule_parse(question, self.index, self.ont)
+        ranked = ranker.rank_candidates(question, self.ont, {"Company"}, (0, 9), rp)
+        self.assertEqual(ranked.best.chain, ("subsidiary_of",))
+        self.assertGreater(ranked.best.features["grammar_dir"], 0.0)
+        rev = next(c for c in ranked.candidates if c.chain == ("^subsidiary_of",))
+        self.assertLess(rev.features["grammar_dir"], 0.0)
+
+    def test_rule_notes_preserved_in_rank_mode(self):
+        entity = "Vinschool"
+        rule_plan = nl.Plan(entity, ["^works_for"], "rules", candidates=self.index.find(entity),
+                            notes=['không có tên nào khớp đúng; tìm theo từng từ "Vinschool"'])
+        with mock.patch.object(nl, "rule_parse", return_value=rule_plan):
+            plan = self.rank("Ai làm việc tại Vinschool?")
+        self.assertIn('không có tên nào khớp đúng; tìm theo từng từ "Vinschool"', plan.notes)
+
+    def test_describe_candidate_shows_filters_gender_and_intent(self):
+        from src.graph import pick
+        role_cand = {"chain": ["^works_for"], "label": "người làm việc ở đó",
+                     "filters": [{"step": 0, "attribute": "role", "value": "tổng giám đốc"}]}
+        self.assertIn('chức vụ: "tổng giám đốc"', pick.describe_candidate(role_cand, self.ont))
+        gender_cand = {"chain": ["sibling_of"], "label": "anh chị em ruột",
+                       "node_filters": [{"step": 0, "attribute": "gender", "value": "nam"}]}
+        self.assertIn("giới tính: nam", pick.describe_candidate(gender_cand, self.ont))
+        overview_cand = {"chain": [], "intent": "overview"}
+        self.assertIn("tổng quan", pick.describe_candidate(overview_cand, self.ont))
+
+    def test_finalize_rescues_gender_and_strips_unfiltered_alts(self):
+        ont = load_ontology(PROD_ONT)
+        idx = resolve.NameIndex({"nodes": [
+            {"node_id": "p1", "name": "Trần Bình", "node_type": "Person", "aliases": [], "attributes": {"gender": "nam"}},
+        ], "relationships": []})
+        plan = nl.Plan("Trần Bình", ["sibling_of"], "ranker_e",
+                       alternatives=[["sibling_of"], ["relative_of"]])
+        final = ranker._finalize_plan("Anh trai của Trần Bình là ai?", plan, idx, ont, span=(13, 22))
+        self.assertEqual(final.node_filters, [{"step": 0, "attribute": "gender", "value": "nam"}])
+        self.assertEqual(final.alternatives, [])
+
+
+class IntentRankingAndRetrievalTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        raw = load_ontology(PROD_ONT)
+        cls.ont = semantic.grounded(
+            raw,
+            {"located_in": 50, "works_for": 80, "born_in": 40, "lives_in": 40, "member_of": 30, "owns": 20},
+            {"Person": 100, "Organization": 100, "Location": 100},
+        )
+        cls.index = resolve.NameIndex({"nodes": [
+            {"node_id": "o1", "name": "Trường ĐH Bách khoa Hà Nội", "node_type": "Organization", "aliases": []},
+            {"node_id": "o2", "name": "Trường Trung học phổ thông Trần Hưng Đạo", "node_type": "Organization", "aliases": []},
+            {"node_id": "o3", "name": "Vingroup", "node_type": "Organization", "aliases": []},
+            {"node_id": "p1", "name": "Phạm Nhật Vượng", "node_type": "Person", "aliases": []},
+        ], "relationships": []})
+
+    def test_location_and_address_questions_are_not_guessed_without_llm(self):
+        # Không còn luật riêng hạ điểm overview / contact: located_in, overview và contact sát điểm nhau, không LLM thì từ
+        # chối chứ không đoán.
+        for question in ("Trường ĐH Bách khoa Hà Nội ở đâu?", "Địa chỉ của Trường Trung học phổ thông Trần Hưng Đạo là gì?"):
+            with self.subTest(question), self.assertRaisesRegex(nl.ParseError, "không đủ chắc"):
+                nl.parse(question, self.index, self.ont, None, mode="rank")
+
+    def test_true_overview_and_attribute_questions_stay_intent(self):
+        p_ov, _ = nl.parse("Vingroup là ai?", self.index, self.ont, None, mode="rank")
+        self.assertEqual((p_ov.intent, p_ov.chain), ("overview", []))
+
+        p_phone, _ = nl.parse("Số điện thoại của Vingroup là gì?", self.index, self.ont, None, mode="rank")
+        self.assertEqual((p_phone.intent, p_phone.attribute, p_phone.chain), ("attribute", "contact", []))
+
+        p_birth, _ = nl.parse("Phạm Nhật Vượng sinh năm nào?", self.index, self.ont, None, mode="rank")
+        self.assertEqual((p_birth.intent, p_birth.attribute, p_birth.chain), ("attribute", "birth", []))
+
+    def test_retrieval_does_not_leak_start_types_and_scores_plan_and_intents(self):
+        from src.graph import retrieval
+        q_rel = {"question": "Trần Bình làm việc ở đâu?", "start_names": ["Trần Bình"], "chain": ["works_for"]}
+        # Không truyền nodes_path và không có head noun -> không được suy start_types từ q["chain"]
+        self.assertIsNone(retrieval._start_types_for(q_rel, q_rel["question"], (0, 9), None))
+
+        # Chấm đủ plan@1 (câu có node_filters khi không bật use_rules -> path@1=1 nhưng plan@1=0)
+        q_gender = {"question": "Vợ của Phạm Nhật Vượng là ai?", "start_names": ["Phạm Nhật Vượng"],
+                    "chain": ["spouse_of"], "node_filters": [{"step": 0, "attribute": "gender", "value": "nữ"}]}
+        q_ov = {"question": "Vingroup là ai?", "start_names": ["Vingroup"], "kind": "overview", "chain": []}
+        q_attr = {"question": "Phạm Nhật Vượng sinh năm nào?", "start_names": ["Phạm Nhật Vượng"],
+                  "kind": "attribute", "attribute": "birth_year", "chain": []}
+        ont = load_ontology(PROD_ONT)
+        rep_no_rules = retrieval.evaluate([q_gender, q_ov, q_attr], ont, modes=("fixed",), use_rules=False)
+        self.assertEqual(rep_no_rules["ranker"]["path@1"], 1.0)
+        self.assertEqual(rep_no_rules["ranker"]["plan@1"], 0.0)
+        self.assertEqual(rep_no_rules["intents"]["n"], 2)
+        self.assertEqual(rep_no_rules["intents"]["intent@1"], 1.0)
+
+        rep_with_rules = retrieval.evaluate([q_gender, q_ov, q_attr], ont, modes=("fixed",), use_rules=True)
+        self.assertEqual(rep_with_rules["ranker"]["plan@1"], 1.0)
+        self.assertEqual(rep_with_rules["intents"]["intent@1"], 1.0)
+
+
+class AccentedEntityAndDirectionTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        raw = load_ontology(PROD_ONT)
+        cls.ont = semantic.grounded(
+            raw,
+            {"works_for": 80, "owns": 20, "superior_of": 30, "portrays": 20, "performs_work_of": 20,
+             "same_group_as": 20, "mentor_of": 20},
+            {"Person": 100, "Organization": 100},
+        )
+        cls.index = resolve.NameIndex({"nodes": [
+            {"node_id": "p_tl", "name": "Tùng Lâm", "node_type": "Person", "aliases": []},
+            {"node_id": "o_fpt", "name": "FPT", "node_type": "Organization", "aliases": []},
+            {"node_id": "o_vh", "name": "Công ty Cổ phần Vĩnh Hoàn", "node_type": "Organization", "aliases": []},
+            {"node_id": "p_long", "name": "Hà Phạm Thăng Long", "node_type": "Person", "aliases": []},
+            {"node_id": "p_khue", "name": "Khuê", "node_type": "Person", "aliases": []},
+            {"node_id": "p_hoan", "name": "Vũ Hoán", "node_type": "Person", "aliases": []},
+        ], "relationships": []})
+
+    def test_accented_lowercase_phrase_not_folded_into_person_name(self):
+        # "từng làm" có dấu và viết thường: không được bỏ dấu thành "Tùng Lâm" đè lên "FPT"
+        for q in ("Ai từng làm ở FPT?", "Ai từng làm việc ở FPT?", "Từng làm ở FPT gồm những ai?", "ai tung lam o fpt"):
+            rp = nl.rule_parse(q, self.index, self.ont)
+            self.assertEqual((rp.entity.upper(), rp.chain), ("FPT", ["^works_for"]), msg=q)
+            plan, _ = nl.parse(q, self.index, self.ont, None, mode="rank")
+            self.assertEqual((plan.entity.upper(), plan.chain), ("FPT", ["^works_for"]), msg=q)
+
+    def test_vietnamese_direction_and_role_disambiguation(self):
+        cases = [
+            ("Các nhân vật mà diễn viên Hà Phạm Thăng Long từng thể hiện là gì?", ["portrays"]),
+            ("Diễn viên nào đã đóng vai Khuê?", ["^portrays"]),
+            ("Ai là người sở hữu tổ chức Công ty Cổ phần Vĩnh Hoàn?", ["^owns"]),
+            ("Vũ Hoán phục vụ dưới ai?", ["^superior_of"]),
+            ("Ai phục vụ dưới Vũ Hoán?", ["superior_of"]),
+        ]
+        for q, expected in cases:
+            plan, _ = nl.parse(q, self.index, self.ont, None, mode="rank")
+            self.assertEqual(plan.chain, expected, msg=q)
+
+    def test_direction_e_system_prompt_has_contrastive_direction_examples(self):
+        from src.graph import pick
+        self.assertIn("người đóng vai đó", pick.CHOICE_SYSTEM)
+        self.assertIn("phục vụ dưới", pick.CHOICE_SYSTEM)
+        self.assertIn("chủ sở hữu", pick.CHOICE_SYSTEM)
+
+
 if __name__ == "__main__":
     unittest.main()

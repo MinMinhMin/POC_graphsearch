@@ -436,10 +436,16 @@ def cmd_retrieval(args):
         print("chưa cấu hình reranker (RERANK_BASE_URL + RERANK_MODEL, hoặc RERANK_BACKEND=local): đo chỉ tầng 1",
               file=sys.stderr)
     questions = nlbench.load_questions(args.questions, args.split)
+    nodes_path = args.nodes
+    if not nodes_path and args.edges:
+        sibling = Path(args.edges).with_name("nodes.jsonl")
+        if sibling.exists():
+            nodes_path = str(sibling)
     print(retrieval.render(retrieval.evaluate(questions, ontology, embed=embedder, reranker=reranker,
                                               rerank_margin_threshold=args.rerank_margin,
                                               rerank_weight=args.rerank_weight,
-                                              use_rules=args.with_rules)))
+                                              use_rules=args.with_rules,
+                                              nodes_path=nodes_path)))
     return 0
 
 
@@ -585,6 +591,7 @@ def parser():
     ret.add_argument("--questions", default="eval/graph/bench/contract/questions.yaml")
     ret.add_argument("--split", choices=("all", "dev", "test", "fresh"), default="dev")
     ret.add_argument("--edges", help="edges.jsonl để chỉ giữ quan hệ có dữ liệu")
+    ret.add_argument("--nodes", help="nodes.jsonl để lấy loại node thật thay vì đoán (mặc định tự tìm cạnh --edges)")
     ret.add_argument("--embed", action="store_true", help="dùng embedding (cần CLOUD_EMBED_MODEL)")
     ret.add_argument("--rerank", action="store_true", help="đo thêm tầng 1.5 (cần RERANK_* trong .env)")
     ret.add_argument("--rerank-margin", type=float, help="ngưỡng biên sau rerank để hiệu chỉnh (mặc định như tầng 1)")

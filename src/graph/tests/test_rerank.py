@@ -403,8 +403,8 @@ class RoutingTest(unittest.TestCase):
     def test_off_by_default_even_when_environment_is_configured(self):
         with mock.patch.dict(os.environ, {"RERANK_BASE_URL": "http://x", "RERANK_MODEL": "m"}), \
                 mock.patch("urllib.request.urlopen", side_effect=AssertionError("không được gọi mạng")):
-            plan, _ = nl.parse(PARAPHRASE, self.index, self.ont, None, mode="rank")
-        self.assertEqual(plan.parser, "ranker")
+            with self.assertRaises(nl.ParseError):
+                nl.parse(PARAPHRASE, self.index, self.ont, None, mode="rank")
 
 
 class DistillTest(unittest.TestCase):
@@ -455,13 +455,13 @@ class DistillTest(unittest.TestCase):
     def test_writes_nothing_when_unset_or_without_rows(self):
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / "traces.jsonl"
-            self.answer({distill.ENV: ""})
-            self.answer({distill.ENV: str(path)}, rows=())
+            self.answer({distill.ENV: ""}, question=CONFIDENT)
+            self.answer({distill.ENV: str(path)}, rows=(), question=CONFIDENT)
             self.assertEqual(list(Path(folder).iterdir()), [])
 
     def test_unwritable_path_does_not_break_the_answer(self):
         with tempfile.TemporaryDirectory() as folder, redirect_stderr(io.StringIO()) as err:
-            self.answer({distill.ENV: folder})  # đường dẫn là thư mục
+            self.answer({distill.ENV: folder}, question=CONFIDENT)  # đường dẫn là thư mục
         self.assertIn("không ghi được", err.getvalue())
 
 

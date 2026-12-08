@@ -90,12 +90,22 @@ class Plan:
     risks: list = field(default_factory=list)    # vì sao kế hoạch của luật chưa chắc (auto hỏi LLM khi không rỗng)
     # Top ứng viên của hướng B (ranker.CandidatePlan) cho log chưng cất; không nằm trong as_dict
     ranked: list = field(default_factory=list)
+    # Đoạn chữ luật đã nhận ra (rule_parse), để giao diện tô: [{"start", "end", "kind", "text"}], vị trí tính trên câu đã
+    # NFC và strip. kind: entity | relation | filter | attribute | overview. Chỉ có khi kế hoạch là cách đọc của luật.
+    spans: list = field(default_factory=list)
+    # Tầng nào đã chốt kế hoạch (ranker.rank_parse ghi): {"stage", "rule_used", "margin", "threshold", "options"}.
+    # None: suy từ parser (xem route_of).
+    route: dict = None
+
+    def route_of(self):
+        return self.route or {"stage": self.parser, "rule_used": self.parser == "rules"}
 
     def as_dict(self):
         return {"entity": self.entity, "chain": self.chain, "parser": self.parser,
                 "entity_types": self.entity_types, "explanation": self.explanation, "notes": self.notes,
                 "alternatives": self.alternatives, "intent": self.intent, "attribute": self.attribute,
-                "unused": self.unused, "filters": self.filters, "node_filters": self.node_filters, "risks": self.risks}
+                "unused": self.unused, "filters": self.filters, "node_filters": self.node_filters, "risks": self.risks,
+                "spans": self.spans, "route": self.route_of()}
 
 
 def check_chain(chain, ontology, start_types=None):

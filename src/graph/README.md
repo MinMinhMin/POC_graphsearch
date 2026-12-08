@@ -7,7 +7,8 @@ câu hỏi
   └─ nl.parse (mode: auto | rules | llm | pick | rank)
        ├─ rules : vn_nlp + lexicon.yaml ─> Plan (kèm Plan.risks)
        ├─ auto  : Plan của luật không có risks thì dùng luôn; còn lại hỏi LLM (--auto-llm llm | pick)
-       ├─ rank  : ranker (hướng B) ─> [reranker, tùy chọn] ─> LLM chọn ứng viên (hướng E)
+       ├─ rank  : ranker (hướng B, gồm chuỗi và intent overview/attribute) ─> [reranker, tùy chọn] ─> hướng E / LLM
+                  ─> chốt chung (_finalize_plan); biên thấp khi chưa bật LLM thì từ chối tự quyết thay vì đoán top-1
        └─ llm/pick: schema_linker (gợi ý quan hệ) + vir2 (ví dụ few-shot) ─> LLM ─> Plan
                     ─> chốt của luật: người đã thôi chức, quan hệ bị phủ định, bộ lọc chức vụ
   └─ engine.answer: phân giải thực thể theo loại node (resolve.py), hỏi lại khi trùng tên
@@ -63,7 +64,7 @@ Luật báo ngoài phạm vi thì dừng, LLM không được trả lời thay. 
 - Đặc trưng cú pháp (từ loại, bị động) là heuristic trên từ vựng, không phải phân tích phụ thuộc.
 - Embedding mới được kiểm bằng giả lập, chưa chạy với endpoint thật.
 - `pyvi`, `underthesea` chưa cài và chưa được đo.
-- Tầng 1.5 chưa được đo với reranker thật.
+- Tầng 1.5 đã đo với `bge-reranker-v2-m3` ONNX INT8 nhưng tác động ròng trên tập cũ còn nhỏ (chưa đạt ý nghĩa thống kê); tắt mặc định khi chưa cấu hình `RERANK_*`.
 - Ví dụ tĩnh trong prompt của `pick` còn dùng loại node `Company`.
 - Không trả lời được câu phủ định ("chưa cưới ai"): graph chỉ ghi quan hệ đang có.
 

@@ -26,7 +26,7 @@ import unicodedata
 from collections import Counter
 from dataclasses import dataclass, field, replace
 
-from src.graph import edgefilter, nl, pick, query, rerank, resolve, schema_linker, semantic, vn_nlp
+from src.graph import edgefilter, nl, pick, query, rerank, resolve, rule_switch, schema_linker, semantic, vn_nlp
 
 # Hiệu chỉnh trên eval/graph/bench/dev_free/questions.yaml (không đụng multitype/):
 # tại 0.45, ranker tự quyết 50% câu tự do với độ chính xác 97.9% (chưa tính bằng chứng cạnh Neo4j).
@@ -59,8 +59,10 @@ _ORG_ASK = (
 )
 _LOC_ASK = (
     r"địa phương nào|tỉnh thành nào|tỉnh nào|thành phố nào|vùng nào|địa bàn nào|nơi nào|"
-    r"quê quán nào|quê hương|nơi sinh|sinh ra ở đâu|chào đời ở đâu|định cư ở|tọa lạc ở|đóng quân ở|nằm tại|nằm ở đâu"
+    r"quê quán nào|quê hương|nơi sinh|sinh ra ở đâu|chào đời ở đâu|định cư ở|tọa lạc ở|đóng quân ở|nằm tại|nằm ở đâu|địa chỉ"
 )
+_OVERVIEW_ONLY_RE = r"^\s*(?:là\s+(?:ai|gì|người nào|công ty nào)|thông tin về|giới thiệu về|kể về|tìm hiểu về)\s*[?!.]*$"
+_MIN_SCHEMA_NORM = 0.15
 _PERSON_ASK = (
     r"(?:những\s+)?ai\b|người nào|nhân vật nào|nhân sự nào|diễn viên nào|nghệ sĩ nào|tác giả nào|"
     r"cán bộ|học trò nào|hội viên|thành viên|tiền nhiệm|kế nhiệm|thuộc cấp|cấp trên|cấp dưới|"
@@ -87,9 +89,11 @@ class CandidatePlan:
     prob: float = 0.0
     features: dict = field(default_factory=dict)
     has_edge: bool | None = None
+    intent: str = "relation"
+    attribute: str | None = None
 
     def as_dict(self):
-        return {
+        out = {
             "chain": list(self.chain),
             "label": self.label,
             "source": self.source,
@@ -99,7 +103,11 @@ class CandidatePlan:
             "prob": round(self.prob, 4),
             "features": {k: round(v, 4) for k, v in self.features.items()},
             "has_edge": self.has_edge,
+            "intent": self.intent,
         }
+        if self.attribute is not None:
+            out["attribute"] = self.attribute
+        return out
 
 
 @dataclass(frozen=True)
@@ -128,6 +136,8 @@ def infer_answer_types(question, span=None):
     """Tập loại node đích gợi ý từ từ hỏi trong câu (đã che tên thực thể). Rỗng nếu không rõ."""
     text = _masked_text(question, span)
     accented = not vn_nlp.is_unaccented(question, (span,) if span else ())
+    if vn_nlp.search(_OVERVIEW_ONLY_RE, " ".join(text.split()), accented):
+        return frozenset()
     types = set()
     if vn_nlp.search(_LOC_ASK, text, accented):
         types.add("Location")
@@ -285,7 +295,8 @@ def _direction_signal(question, span, chain, ontology, unaccented, seg_hints=())
         return 0.0
     rel = ontology.relations[name]
     src_types, dst_types = set(rel["source"]["types"]), set(rel["target"]["types"])
-    if not (src_types & dst_types):
+    shared_types = src_types & dst_types
+    if not shared_types:
         return 0.0  # hai đầu khác loại: loại node thực thể và answer_type đã đủ phân biệt chiều
 
     opp = name if rev else "^" + name
@@ -312,16 +323,25 @@ def _direction_signal(question, span, chain, ontology, unaccented, seg_hints=())
             want_rev = b_hit > f_hit
             score += 0.30 if (want_rev == rev) else -0.30
 
-    if span is not None:
-        before = question[:span[0]]
-        after = question[span[1]:]
-        who_before = vn_nlp.search(_WHO_PAT, before, accented) is not None
-        who_after = vn_nlp.search(_WHO_PAT, after, accented) is not None
-        passive = vn_nlp.search(_PASSIVE_PAT, masked, accented) is not None
-        if who_before != who_after and score == 0.0:
-            if not vn_nlp.search(r"của\s*$", before.strip(), accented):
-                expect_rev = who_before ^ passive
-                score += 0.25 if (expect_rev == rev) else -0.25
+    if span is not None and score == 0.0:
+        ask_parts = []
+        if "Person" in shared_types:
+            ask_parts.append(_WHO_PAT)
+        if shared_types & {"Organization", "Company", "School"}:
+            ask_parts.append(_ORG_ASK)
+        if "Location" in shared_types:
+            ask_parts.append(_LOC_ASK)
+        if ask_parts:
+            ask_pat = "|".join(ask_parts)
+            before = question[:span[0]]
+            after = question[span[1]:]
+            ask_before = vn_nlp.search(ask_pat, before, accented) is not None
+            ask_after = vn_nlp.search(ask_pat, after, accented) is not None
+            passive = vn_nlp.search(_PASSIVE_PAT, masked, accented) is not None
+            if ask_before != ask_after:
+                if not vn_nlp.search(r"của\s*$", before.strip(), accented):
+                    expect_rev = ask_before ^ passive
+                    score += 0.25 if (expect_rev == rev) else -0.25
     return max(-0.5, min(0.5, score))
 
 
@@ -422,6 +442,11 @@ def _rerank_doc(candidate, ontology, compound_labels):
     Chuỗi ghép ngang hàng (cùng nơi làm việc, đồng hương...) diễn đạt gọn 1 mệnh đề để tránh lặp từ khóa làm thiên lệch cross-encoder;
     chuỗi 1 bước bổ sung vài từ gợi ý ngắn từ lexicon.yaml để cross-encoder bắt được cách diễn đạt tương đương.
     """
+    if candidate.intent == "overview":
+        return f"{ENTITY_PLACEHOLDER} → tổng quan về thực thể (xem thông tin và các quan hệ quanh {ENTITY_PLACEHOLDER})"
+    if candidate.intent == "attribute":
+        attr_label = nl.attribute_label(candidate.attribute) if candidate.attribute else "thuộc tính"
+        return f"{ENTITY_PLACEHOLDER} → thuộc tính {attr_label} của {ENTITY_PLACEHOLDER}"
     chain = tuple(candidate.chain)
     types = query.position_types(list(chain), ontology)
     nodes = [ENTITY_PLACEHOLDER]
@@ -584,6 +609,8 @@ def generate_candidates(question, ontology, start_types=None, span=None, rule_pl
     compound_labels = {tuple(c["steps"]): c["label"] for c in compounds}
 
     seen = {}
+    rule_chains = set()  # đường đi luật đã đề cử (kèm bộ lọc của nó)
+    rule_names = [s.lstrip("^") for s in (rule_plan.chain if rule_plan is not None else ())]
 
     def add(chain, source, filters=(), node_filters=()):
         if not chain or len(chain) > max_hops:
@@ -593,6 +620,13 @@ def generate_candidates(question, ontology, start_types=None, span=None, rule_pl
         if nl.check_chain(list(chain), ontology, start_types) is not None:
             return
         canon = tuple(nl.canonical_chain(list(chain), ontology))
+        if rule_switch.enabled("rk_cand_rule_dedup"):
+            if source.startswith("rules"):
+                rule_chains.add(canon)
+            elif canon in rule_chains:
+                return  # cùng đường đi, bản của luật đã có bộ lọc: bản không lọc chỉ làm biên bằng 0 và menu hướng E trùng dòng
+            elif rule_names and [s.lstrip("^") for s in canon] == rule_names:
+                filters, node_filters = rule_plan.filters, rule_plan.node_filters  # chỉ khác chiều: ràng buộc của câu hỏi vẫn giữ
         f_key = tuple(sorted((f["step"], f["attribute"], f["value"]) for f in (filters or ())))
         nf_key = tuple(sorted((f["step"], f["attribute"], f["value"]) for f in (node_filters or ())))
         key = (canon, f_key, nf_key)
@@ -606,17 +640,50 @@ def generate_candidates(question, ontology, start_types=None, span=None, rule_pl
             )
 
     # 1. Đề cử từ bộ luật (luật là nguồn ứng viên, không phải trọng tài duy nhất)
-    if rule_plan is not None and rule_plan.chain:
-        add(rule_plan.chain, "rules_primary", rule_plan.filters, rule_plan.node_filters)
-        for alt in rule_plan.alternatives or ():
-            if isinstance(alt, dict):
-                add(alt["chain"], "rules_alt", alt.get("filters") or (), alt.get("node_filters") or ())
-            else:
-                add(alt, "rules_alt")
-
-    # 2. Các bước ghép sẵn hợp kiểu (Pangu compound steps)
-    for comp in compounds:
-        add(comp["steps"], "compound")
+    if rule_plan is not None:
+        if rule_plan.chain:
+            add(rule_plan.chain, "rules_primary", rule_plan.filters, rule_plan.node_filters)
+            for alt in rule_plan.alternatives or ():
+                if isinstance(alt, dict):
+                    add(alt["chain"], "rules_alt", alt.get("filters") or (), alt.get("node_filters") or ())
+                else:
+                    add(alt, "rules_alt")
+        elif rule_plan.intent == "overview":
+            seen[("intent", "overview", None)] = CandidatePlan(
+                chain=(),
+                label="tổng quan về thực thể (xem các quan hệ quanh nó)",
+                source="rules_primary",
+                intent="overview",
+            )
+        elif rule_plan.intent == "attribute":
+            attr_label = nl.attribute_label(rule_plan.attribute) if rule_plan.attribute else "thuộc tính"
+            seen[("intent", "attribute", rule_plan.attribute)] = CandidatePlan(
+                chain=(),
+                label=f"thuộc tính {attr_label} của thực thể",
+                source="rules_primary",
+                intent="attribute",
+                attribute=rule_plan.attribute,
+            )
+    elif rule_switch.enabled("rk_cand_fallback_intent"):
+        accented = not vn_nlp.is_unaccented(question, (span,) if span else ())
+        masked_q = _masked_text(question, span)
+        if nl._has_term(nl.OVERVIEW, masked_q, accented):
+            seen[("intent", "overview", None)] = CandidatePlan(
+                chain=(),
+                label="tổng quan về thực thể (xem các quan hệ quanh nó)",
+                source="intent",
+                intent="overview",
+            )
+        elif not linking.seeds:
+            attr = nl._attribute(masked_q, accented)
+            if attr:
+                seen[("intent", "attribute", attr[0])] = CandidatePlan(
+                    chain=(),
+                    label=f"thuộc tính {attr[1]} của thực thể",
+                    source="intent",
+                    intent="attribute",
+                    attribute=attr[0],
+                )
 
     # 3. Các bước 1-hop từ top quan hệ của schema_linker + seeds
     top_rels = list(dict.fromkeys([
@@ -651,16 +718,17 @@ def generate_candidates(question, ontology, start_types=None, span=None, rule_pl
             mid_types = set(query.position_types([s1], ontology)[-1])
             for s2 in steps_pool:
                 r1, r2 = s1.lstrip("^"), s2.lstrip("^")
-                # Cho phép đi ngược lại cùng quan hệ (r -> ^r) chỉ khi bước trung gian là thực thể gom nhóm (Org/Loc/School/Event)
-                if r1 == r2:
-                    if s1 == s2 or s1.startswith("^") or not (mid_types & _PEER_TARGET_TYPES):
-                        continue
-                else:
-                    # Chỉ ghép hai quan hệ khác nhau thành chuỗi 2 bước khi chúng KHÔNG phải cặp dễ nhầm/cạnh tranh
-                    # và xuất hiện ở hai đoạn tách biệt thực sự trong câu
-                    pair = frozenset((r1, r2))
-                    if pair in competing_pairs or pair in semantic.CONFUSABLE_PAIRS or not _are_distinct_spans(r1, r2, rel_spans):
-                        continue
+                if rule_switch.enabled("rk_cand_2hop_filter"):
+                    # Cho phép đi ngược lại cùng quan hệ (r -> ^r) chỉ khi bước trung gian là thực thể gom nhóm (Org/Loc/School/Event)
+                    if r1 == r2:
+                        if s1 == s2 or s1.startswith("^") or not (mid_types & _PEER_TARGET_TYPES):
+                            continue
+                    else:
+                        # Chỉ ghép hai quan hệ khác nhau thành chuỗi 2 bước khi chúng KHÔNG phải cặp dễ nhầm/cạnh tranh
+                        # và xuất hiện ở hai đoạn tách biệt thực sự trong câu
+                        pair = frozenset((r1, r2))
+                        if pair in competing_pairs or pair in semantic.CONFUSABLE_PAIRS or not _are_distinct_spans(r1, r2, rel_spans):
+                            continue
                 add([s1, s2], "schema_2hop")
 
     return list(seen.values()), linking, compound_labels
@@ -689,13 +757,16 @@ def rank_candidates(question, ontology, start_types=None, span=None, rule_plan=N
     multihop_cue = _has_multihop_cue(question, span, linking)
     seg_hints, competing_pairs = _segment_info(question, span, ontology)
 
-    # Điểm chuẩn hóa của schema_linker theo từng quan hệ
-    max_link = max((score for _, score in linking.ranked), default=0.0) or 1.0
+    # Điểm chuẩn hóa của schema_linker theo từng quan hệ (sàn _MIN_SCHEMA_NORM tránh nâng điểm giả khi chỉ khớp loại node)
+    max_link = max(max((score for _, score in linking.ranked), default=0.0), _MIN_SCHEMA_NORM)
     rel_scores = {name: score / max_link for name, score in linking.ranked}
     seed_set = set(linking.seeds)
 
     # Nhúng dense cho câu hỏi và mô tả bước (nếu bật embedding / bge-m3)
-    docs = [_step_doc(c.chain, ontology, compound_labels) for c in candidates]
+    docs = [
+        _step_doc(c.chain, ontology, compound_labels) if c.intent == "relation" else c.label
+        for c in candidates
+    ]
     dense_scores = None
     if embed is not None:
         doc_vecs = embed(docs)
@@ -707,7 +778,7 @@ def rank_candidates(question, ontology, start_types=None, span=None, rule_plan=N
     edge_cache = {}
     if store is not None and node_id is not None and hasattr(store, "read"):
         from src.graph import engine
-        for step in {c.chain[0] for c in candidates}:
+        for step in {c.chain[0] for c in candidates if c.chain}:
             try:
                 edge_cache[step] = bool(engine.has_first_step_edges(store, [node_id], step, ontology, min_confidence))
             except Exception:
@@ -722,11 +793,33 @@ def rank_candidates(question, ontology, start_types=None, span=None, rule_plan=N
 
     scored = []
     for idx, cand in enumerate(candidates):
+        if cand.intent != "relation":
+            dense_feat = dense_scores[idx] if dense_scores is not None else 0.0
+            from_rule = rule_plan is not None and rule_plan.intent == cand.intent and (
+                cand.intent == "overview" or rule_plan.attribute == cand.attribute
+            )
+            rule_feat = (0.90 if not rule_risks else 0.45) if from_rule else 0.35
+            intent_feat = 0.85
+            if not rule_switch.enabled("rk_feat_rule"):
+                rule_feat = 0.0
+            total = 0.55 * rule_feat + intent_feat + (0.50 * dense_feat if dense_scores is not None else 0.0)
+            cand.score = total
+            cand.has_edge = None
+            cand.features = {
+                "rule": rule_feat, "schema": 0.0, "step_lex": 0.0,
+                "dense": dense_feat, "answer_type": 0.0, "grammar_dir": 0.0,
+                "hop": intent_feat, "graph": 0.0,
+            }
+            scored.append(cand)
+            continue
+
         rels = [s.lstrip("^") for s in cand.chain]
         unique_rels = list(dict.fromkeys(rels))
 
         # 1. Điểm từ bộ luật
-        if cand.chain == rule_primary:
+        if not rule_switch.enabled("rk_feat_rule"):
+            rule_feat = 0.0
+        elif cand.chain == rule_primary:
             rule_feat = 0.90 if not rule_risks else 0.45
         elif cand.chain in rule_alts:
             rule_feat = 0.40
@@ -734,47 +827,55 @@ def rank_candidates(question, ontology, start_types=None, span=None, rule_plan=N
             rule_feat = 0.0
 
         # 2. Điểm schema linking (trung bình điểm RRF + thưởng bao phủ seed)
-        schema_feat = sum(rel_scores.get(r, 0.0) for r in unique_rels) / len(unique_rels)
-        if seed_set:
-            cover = len(seed_set & set(unique_rels)) / len(seed_set)
-            schema_feat = 0.70 * schema_feat + 0.30 * cover
+        if rule_switch.enabled("rk_feat_schema"):
+            schema_feat = sum(rel_scores.get(r, 0.0) for r in unique_rels) / len(unique_rels)
+            if seed_set:
+                cover = len(seed_set & set(unique_rels)) / len(seed_set)
+                schema_feat = 0.70 * schema_feat + 0.30 * cover
+        else:
+            schema_feat = 0.0
 
         # 3. Khớp từ vựng với mô tả bước CÓ CHIỀU
         doc_tokens = _tokens(docs[idx], unaccented)
-        lex_feat = _jaccard_overlap(q_tokens, doc_tokens)
+        lex_feat = _jaccard_overlap(q_tokens, doc_tokens) if rule_switch.enabled("rk_feat_step_lex") else 0.0
 
         # 4. Dense cosine (nếu có bge-m3 / embedding)
         dense_feat = dense_scores[idx] if dense_scores is not None else 0.0
 
         # 5. Khớp loại node đáp án (answer_type)
         end_types = set(query.position_types(list(cand.chain), ontology)[-1])
-        if answer_types:
+        if rule_switch.enabled("rk_feat_answer_type") and answer_types:
             ans_feat = 0.35 if (end_types & answer_types) else -0.45
         else:
             ans_feat = 0.0
 
-        # 6. Tín hiệu ngữ pháp chiều cho quan hệ bất đối xứng cùng loại (Người-Người)
-        dir_feat = _direction_signal(question, span, cand.chain, ontology, unaccented, seg_hints)
+        # 6. Tín hiệu ngữ pháp chiều cho quan hệ bất đối xứng cùng loại (Người-Người, Công ty-Công ty, Địa điểm-Địa điểm)
+        dir_feat = _direction_signal(question, span, cand.chain, ontology, unaccented, seg_hints) if rule_switch.enabled("rk_feat_direction") else 0.0
 
         # 7. Ưu tiên số bước theo dấu hiệu câu
-        seeds_competing = any(seed_set <= cp for cp in semantic.CONFUSABLE_PAIRS) or (frozenset(seed_set) in competing_pairs)
-        if len(cand.chain) == 1:
-            hop_feat = -0.10 if (multihop_cue and len(seed_set) >= 2 and not seeds_competing) else 0.10
-        else:
-            # Đường đi 2 bước hợp lệ: thưởng rõ cho bước ghép có tên hoặc khi có 2 quan hệ riêng biệt (không phải cặp cạnh tranh)
-            if multihop_cue:
-                if tuple(cand.chain) in compound_labels or tuple(cand.chain) in seg_hints:
-                    hop_feat = 0.25
-                elif len(unique_rels) == 2 and all(r in seed_set for r in unique_rels) and not seeds_competing:
-                    hop_feat = 0.22
-                else:
-                    hop_feat = -0.05
+        if rule_switch.enabled("rk_feat_hop_prior"):
+            seeds_competing = any(seed_set <= cp for cp in semantic.CONFUSABLE_PAIRS) or (frozenset(seed_set) in competing_pairs)
+            if len(cand.chain) == 1:
+                hop_feat = -0.10 if (multihop_cue and len(seed_set) >= 2 and not seeds_competing) else 0.10
             else:
-                hop_feat = -0.20
+                # Đường đi 2 bước hợp lệ: thưởng rõ cho bước ghép có tên hoặc khi có 2 quan hệ riêng biệt (không phải cặp cạnh tranh)
+                if multihop_cue:
+                    if tuple(cand.chain) in compound_labels or tuple(cand.chain) in seg_hints:
+                        hop_feat = 0.25
+                    elif len(unique_rels) == 2 and all(r in seed_set for r in unique_rels) and not seeds_competing:
+                        hop_feat = 0.22
+                    else:
+                        hop_feat = -0.05
+                else:
+                    hop_feat = -0.25
+        else:
+            hop_feat = 0.0
 
         # 8. Bằng chứng cạnh trên đồ thị (nếu có Neo4j)
         has_edge = edge_cache.get(cand.chain[0])
-        if has_edge is True:
+        if not rule_switch.enabled("rk_feat_graph_edge"):
+            graph_feat = 0.0
+        elif has_edge is True:
             graph_feat = 0.30
         elif has_edge is False:
             graph_feat = -0.35
@@ -819,11 +920,126 @@ def rank_candidates(question, ontology, start_types=None, span=None, rule_plan=N
 def _has_unsafe_risk(question, span, risks):
     if any(r.startswith(nl.UNSAFE_RISKS) for r in (risks or ())):
         return True
-    if vn_nlp.ambiguous_tokens(question, (span,) if span else ()):
+    if rule_switch.enabled("nl_risk_ambiguous_syllables") and vn_nlp.ambiguous_tokens(question, (span,) if span else ()):
         tokens = {a["token"] for a in vn_nlp.ambiguous_tokens(question, (span,) if span else ())}
         if tokens & nl.RISKY_SYLLABLES:
             return True
     return False
+
+
+_SHOWN_ATTRIBUTES = frozenset({"age", "birth", "birth_place", "revenue", "wealth", "salary"})
+
+
+def _sync_gender_filters(question, plan, index, ontology, rule_plan, span):
+    """Đảm bảo lọc giới tính không bị rơi khi chọn chiều khác hoặc khi rule_parse thất bại."""
+    if plan.intent != "relation" or not plan.chain or plan.node_filters:
+        return
+    names = [s.lstrip("^") for s in plan.chain]
+    if rule_plan is not None and rule_plan.node_filters and rule_plan.chain:
+        if [s.lstrip("^") for s in rule_plan.chain] == names:
+            nf = [dict(f) for f in rule_plan.node_filters]
+            if query.check_node_filters(plan.chain, nf) is None:
+                plan.node_filters = nf
+                return
+    if index is None or not getattr(index, "has_gender", lambda: False)():
+        return
+    start, end = span if span is not None else (0, 0)
+    for seg in nl._segments(question, start, end, ontology, True):
+        for opt_idx, opt in enumerate(seg.options):
+            if [s.lstrip("^") for s in opt] == names:
+                nf = [dict(f) for f in seg.filters_of(opt_idx)]
+                if nf and query.check_node_filters(plan.chain, nf) is None:
+                    plan.node_filters = nf
+                    return
+
+
+def _finalize_plan(question, plan, index, ontology, rule_plan=None, span=None):
+    """Hàm chốt chung cho mọi nhánh của rank_parse:
+      1. Chặn chức vụ đã thôi (check_former_holder) và quan hệ bị phủ định (check_negated).
+      2. Đồng bộ bộ lọc cạnh (reconcile_filters) và bộ lọc giới tính (node_filters).
+      3. Giữ thuộc tính hiển thị (attribute) và ghi chú của luật (notes).
+      4. Loại phương án dự phòng trùng chuỗi chính hoặc bỏ bộ lọc.
+    """
+    plan = nl.check_negated(question, nl.check_former_holder(question, plan), ontology)
+    if index is not None and plan.intent == "relation" and plan.chain:
+        plan = nl.reconcile_filters(question, plan, index, ontology)
+    if rule_switch.enabled("rk_sync_gender_and_attr"):
+        _sync_gender_filters(question, plan, index, ontology, rule_plan, span)
+    if rule_switch.enabled("rk_sync_gender_and_attr") and plan.intent == "relation" and plan.attribute is None:
+        if rule_plan is not None and rule_plan.intent == "relation" and rule_plan.attribute is not None:
+            plan.attribute = rule_plan.attribute
+        else:
+            accented = not vn_nlp.is_unaccented(question, (span,) if span else ())
+            mask_spans = [span] if span is not None else []
+            if plan.filters and index is not None:
+                try:
+                    flt = nl._find_filter(question, span[0] if span else 0, span[1] if span else 0, index)
+                except nl.ParseError:
+                    flt = None
+                if flt:
+                    mask_spans.append((flt["start"], flt["end"]))
+            shown = nl._attribute(nl._mask(question, mask_spans), accented)
+            if shown and shown[0] in _SHOWN_ATTRIBUTES:
+                plan.attribute = shown[0]
+    if rule_plan is not None and rule_plan.notes:
+        for note in rule_plan.notes:
+            if note not in plan.notes:
+                plan.notes.append(note)
+    if plan.intent != "relation" or not plan.chain:
+        plan.alternatives = []
+        return plan
+    primary_canon = tuple(nl.canonical_chain(plan.chain, ontology))
+    has_filter = bool(plan.filters or plan.node_filters)
+    cleaned, seen_alts = [], set()
+    for alt in plan.alternatives or ():
+        if isinstance(alt, dict):
+            a_chain = list(alt["chain"])
+            a_flt = [dict(f) for f in (alt.get("filters") or ())]
+            a_nf = [dict(f) for f in (alt.get("node_filters") or ())]
+        else:
+            a_chain, a_flt, a_nf = list(alt), [], []
+        if not a_chain:
+            continue
+        a_canon = tuple(nl.canonical_chain(a_chain, ontology))
+        if a_canon == primary_canon:
+            continue
+        if rule_switch.enabled("rk_alt_selection") and has_filter and not (a_flt or a_nf):
+            continue
+        f_key = tuple(sorted((f["step"], f["attribute"], f["value"]) for f in a_flt))
+        nf_key = tuple(sorted((f["step"], f["attribute"], f["value"]) for f in a_nf))
+        key = (a_canon, f_key, nf_key)
+        if key in seen_alts:
+            continue
+        seen_alts.add(key)
+        cleaned.append({"chain": a_chain, "filters": a_flt, "node_filters": a_nf} if (a_flt or a_nf) else a_chain)
+    plan.alternatives = cleaned
+    return plan
+
+
+def _filter_keys(filters):
+    return sorted((f["step"], f["attribute"], resolve.fold(str(f["value"]))) for f in filters or ())
+
+
+def same_reading(plan, rule_plan, ontology):
+    """Kế hoạch cuối có đúng là cách đọc của luật không (cùng ý định, chuỗi, bộ lọc, thuộc tính)."""
+    if rule_plan is None or plan.intent != rule_plan.intent:
+        return False
+    if plan.intent == "attribute":
+        return plan.attribute == rule_plan.attribute
+    return (nl.canonical_chain(plan.chain, ontology) == nl.canonical_chain(rule_plan.chain, ontology)
+            and _filter_keys(plan.filters) == _filter_keys(rule_plan.filters)
+            and _filter_keys(plan.node_filters) == _filter_keys(rule_plan.node_filters))
+
+
+def _routed(plan, stage, rule_plan, ontology, **detail):
+    """Ghi Plan.route. Kế hoạch trùng cách đọc của luật thì mang theo các đoạn luật đã nhận ra (Plan.spans).
+
+    why: no_entity, no_candidates (LLM lập kế hoạch vì không có gì để xếp hạng); guard (xếp hạng bỏ bớt ý luật đã đọc rõ);
+    attribute_without_llm; low_margin, unsafe (vì sao chuyển LLM chọn); none_chosen (LLM không chọn ứng viên nào)."""
+    used = same_reading(plan, rule_plan, ontology)
+    plan.route = {"stage": stage, "rule_used": used, "rule_read": rule_plan is not None, **detail}
+    plan.spans = list(rule_plan.spans) if used else []
+    return plan
 
 
 def rank_parse(question, index, ontology, client=None, store=None, selector=nl.DEFAULT_SELECTOR,
@@ -835,15 +1051,15 @@ def rank_parse(question, index, ontology, client=None, store=None, selector=nl.D
     reranker: None tắt tầng 1.5; "env" lấy cấu hình RERANK_* (không cấu hình thì cũng tắt); hoặc một hàm
     (query, documents) -> list[float] | None.
 
-      1. Chạy bộ luật để lấy đề cử (kể cả khi có risks), hoặc tra thực thể qua find_entity_span nếu luật không ghép được.
-      2. Nếu luật nhận ra OutOfScope / overview / attribute chắc chắn -> xử lý ngay, 0 lượt gọi LLM.
-      3. Xếp hạng mọi đường đi ứng viên hợp kiểu (kèm bằng chứng cạnh nếu có store & node duy nhất).
+      1. Chạy bộ luật để lấy đề cử (kể cả khi có risks, hoặc intent overview/attribute), hoặc tra thực thể qua find_entity_span.
+      2. Nếu luật nhận ra OutOfScope -> dừng ngay, 0 lượt gọi LLM.
+      3. Xếp hạng mọi ứng viên hợp kiểu (chuỗi 1–2 bước lẫn intent overview/attribute, kèm bằng chứng cạnh nếu có Neo4j).
       4. Nếu margin >= margin_threshold và không có rủi ro phủ định/không dấu nguy hiểm -> tự quyết (0 lượt gọi LLM).
       4b. Biên thấp hoặc rủi ro, có reranker -> chấm lại top-K; biên mới >= rerank_margin_threshold và an toàn thì tự quyết.
-      5. Ngược lại (biên thấp): gọi hướng E `pick.choose_plan()` chọn trên top-K ứng viên (1 lượt gọi, logprobs không lệch).
-         Nếu LLM chọn NONE (không ứng viên nào hợp) -> lùi về `nl._parse_llm()` đầy đủ để không mất câu hỏi ngoài menu.
+      5. Không có LLM và biên thấp/có rủi ro -> từ chối tự quyết (ParseError kèm gợi ý) thay vì đoán top-1.
+      6. Có LLM: gọi hướng E `pick.choose_plan()` chọn trên top-K ứng viên; nếu trả NONE -> lùi về `nl._parse_llm()`.
+      7. Mọi nhánh trả Plan đều đi qua `_finalize_plan` chung.
     """
-    notes = []
     rule_plan = None
     rule_error = None
     try:
@@ -853,22 +1069,20 @@ def rank_parse(question, index, ontology, client=None, store=None, selector=nl.D
     except nl.ParseError as err:
         rule_error = str(err)
 
-    # Ý định tổng quan / thuộc tính chắc chắn từ luật: không cần qua xếp hạng chuỗi
-    if rule_plan is not None and rule_plan.intent in ("overview", "attribute") and not rule_plan.risks:
-        return rule_plan, []
-
     # Tìm thực thể xuất phát & span
     entity = None
     candidates = None
     span = None
     if rule_plan is not None:
         entity, candidates = rule_plan.entity, rule_plan.candidates
+        if candidates is None and entity and index is not None:
+            candidates = resolve.resolve(index, entity)[1]
         span = locate_entity(question, [entity])
-        if span is None:
+        if span is None and entity:
             pos = nl._folded(question).find(nl._folded(entity))
             if pos >= 0:
                 span = (pos, pos + len(entity))
-    else:
+    elif rule_switch.enabled("rk_fallback_entity_span"):
         hit = nl.find_entity_span(question, index)
         if hit:
             span = (hit[0], hit[1])
@@ -878,7 +1092,8 @@ def rank_parse(question, index, ontology, client=None, store=None, selector=nl.D
     if not entity or not candidates:
         if client is None:
             raise nl.ParseError(rule_error or "không tìm thấy thực thể nào của graph trong câu hỏi")
-        return nl._parse_llm(question, client, ontology, index, auto_llm, selector, subschema), [
+        plan = nl._parse_llm(question, client, ontology, index, auto_llm, selector, subschema)
+        return _routed(plan, "llm", rule_plan, ontology, why="no_entity"), [
             f"ranker: {rule_error or 'không thấy thực thể'}"
         ]
 
@@ -897,19 +1112,52 @@ def rank_parse(question, index, ontology, client=None, store=None, selector=nl.D
     if not ranked.candidates:
         if client is None:
             raise nl.ParseError(rule_error or "không sinh được đường đi ứng viên hợp kiểu nào")
-        return nl._parse_llm(question, client, ontology, index, auto_llm, selector, subschema), [
+        plan = nl._parse_llm(question, client, ontology, index, auto_llm, selector, subschema)
+        return _routed(plan, "llm", rule_plan, ontology, why="no_candidates"), [
             "ranker: không có đường đi ứng viên hợp kiểu"
         ]
 
-    unsafe = _is_unsafe(question, ontology, span, ranked.risks)
-    threshold = rerank_margin_threshold if ranked.reranked else margin_threshold
+    unsafe = _is_unsafe(question, ontology, span, ranked.risks) if rule_switch.enabled("rk_unsafe_gate") else False
+    threshold = (rerank_margin_threshold if ranked.reranked else margin_threshold) if rule_switch.enabled("rk_margin_gate") else 0.0
     trace = list(ranked.candidates[:RERANK_TOP_K])
 
     top1 = ranked.best
+    rule_chain = tuple(nl.canonical_chain(rule_plan.chain, ontology)) if rule_plan is not None and rule_plan.chain else None
+    sure = rule_chain is not None and not rule_plan.risks
+    # Ranker được đổi chuỗi của luật (luật chắc vẫn có thể đọc sai "đồng nghiệp"), nhưng không được BỎ BỚT phần câu hỏi mà luật
+    # đã đọc rõ: một bước ("cấp dưới của cấp trên") hay một bộ lọc.
+    if rule_switch.enabled("rk_sure_rule_guard") and sure and top1.chain != rule_chain and (
+            len(top1.chain) < len(rule_chain)
+            or (rule_plan.filters or rule_plan.node_filters) and not (top1.filters or top1.node_filters)):
+        rule_plan.ranked = trace
+        plan = _finalize_plan(question, rule_plan, index, ontology, rule_plan, span)
+        return _routed(plan, "rules", rule_plan, ontology,
+                       why="guard"), [
+            f"ranker đề xuất {' → '.join(top1.chain) or top1.intent}, bỏ bớt ý của câu hỏi: dùng kế hoạch của luật"
+        ]
+
+    def alternatives(chain, filtered, others):
+        """Phương án khác khi kết quả rỗng. KHÔNG bao giờ lùi về một đường bỏ bộ lọc: đó là trả lời một câu hỏi khác."""
+        if not chain:
+            return []
+        if not rule_switch.enabled("rk_alt_selection"):
+            return others
+        if sure and tuple(chain) == rule_chain:
+            return list(rule_plan.alternatives)
+        return [] if filtered else others
+
+    def as_alternative(chain, filters, node_filters):
+        if not filters and not node_filters:
+            return list(chain)
+        return {"chain": list(chain), "filters": [dict(f) for f in filters], "node_filters": [dict(f) for f in node_filters]}
+
     # 1) Biên đủ lớn và an toàn -> tự quyết KHÔNG gọi LLM
-    if (ranked.margin >= threshold and not unsafe) or client is None:
-        alts = [list(c.chain) for c in ranked.candidates[1:3]
-                if c.prob >= 0.22 and (top1.prob - c.prob) <= 0.18]
+    if ranked.margin >= threshold and not unsafe:
+        alts = alternatives(top1.chain, top1.filters or top1.node_filters, [
+            as_alternative(c.chain, c.filters, c.node_filters) for c in ranked.candidates[1:3]
+            if c.intent == "relation" and c.chain and (
+                not rule_switch.enabled("rk_alt_selection") or (c.prob >= 0.22 and (top1.prob - c.prob) <= 0.18)
+            )])
         plan = nl.Plan(
             entity=entity,
             chain=list(top1.chain),
@@ -918,39 +1166,75 @@ def rank_parse(question, index, ontology, client=None, store=None, selector=nl.D
             entity_types=sorted(start_types),
             candidates=candidates,
             alternatives=alts,
+            intent=top1.intent,
+            attribute=top1.attribute if top1.intent == "attribute" else None,
             filters=[dict(f) for f in top1.filters],
             node_filters=[dict(f) for f in top1.node_filters],
             explanation=(f"xếp hạng {'+ reranker ' if ranked.reranked else ''}tự quyết "
                          f"(biên {ranked.margin:.2f}, p={top1.prob:.2f})"),
-            notes=notes,
         )
-        return nl.check_negated(question, plan, ontology), []
+        plan = _finalize_plan(question, plan, index, ontology, rule_plan, span)
+        return _routed(plan, plan.parser, rule_plan, ontology, margin=ranked.margin, threshold=threshold,
+                       options=len(ranked.candidates)), []
+
+    # 1b) Không có LLM nhưng biên thấp hoặc có rủi ro -> không đoán bừa ứng viên đầu
+    if client is None:
+        # Câu hỏi thuộc tính có rủi ro mà luật đã nhận ra và vẫn đứng đầu: giữ hành vi của auto (trả kèm ghi chú kiểm lại)
+        if rule_switch.enabled("rk_attr_fallback_no_llm") and rule_plan is not None and rule_plan.intent == "attribute" and top1.intent == "attribute":
+            rule_plan.ranked = trace
+            if rule_plan.risks:
+                note = nl._risk_note(rule_plan)
+                if note not in rule_plan.notes:
+                    rule_plan.notes.append(note)
+            plan = _finalize_plan(question, rule_plan, index, ontology, rule_plan, span)
+            return _routed(plan, "rules", rule_plan, ontology, margin=ranked.margin, threshold=threshold,
+                           why="attribute_without_llm"), []
+        hints = "; ".join(c.label for c in trace[:3])
+        if unsafe:
+            reason = "; ".join(ranked.risks) or "phủ định hoặc từ không dấu nhiều nghĩa"
+            raise nl.ParseError(f"câu hỏi có rủi ro ngữ nghĩa ({reason}), không tự quyết khi chưa bật LLM; "
+                                f"các cách hiểu gần nhất: {hints}")
+        raise nl.ParseError(f"không đủ chắc để tự quyết khi chưa bật LLM (biên {ranked.margin:.2f} < {threshold:.2f}); "
+                            f"hãy diễn đạt rõ hơn hoặc bật LLM (gần nhất: {hints})")
 
     # 2) Biên thấp hoặc có rủi ro -> chuyển top-K ứng viên sang hướng E (choose_plan + logprobs)
     top_k = [c.as_dict() for c in trace]
     choice = pick.choose_plan(question, top_k, client, ontology=ontology)
     chosen = choice.get("chosen")
     if chosen is not None:
-        alts = [list(c["chain"]) for c, p in choice["ranked"][1:3]
-                if c is not chosen and p >= 0.18]
+        chosen_intent = chosen.get("intent") or "relation"
+        chosen_chain = list(chosen.get("chain") or [])
+        alts = alternatives(chosen_chain, chosen.get("filters") or chosen.get("node_filters"), [
+            as_alternative(c["chain"], c.get("filters") or (), c.get("node_filters") or ())
+            for c, p in choice["ranked"][1:3]
+            if c is not chosen and (c.get("intent") or "relation") == "relation" and c.get("chain") and p >= 0.18])
         plan = nl.Plan(
             entity=entity,
-            chain=list(chosen["chain"]),
+            chain=chosen_chain,
             parser="ranker_e",
             ranked=trace,
             entity_types=sorted(start_types),
             candidates=candidates,
             alternatives=alts,
+            intent=chosen_intent,
+            attribute=chosen.get("attribute") if chosen_intent == "attribute" else None,
             filters=[dict(f) for f in chosen.get("filters") or ()],
             node_filters=[dict(f) for f in chosen.get("node_filters") or ()],
             explanation=choice.get("reason") or f"hướng E chọn {choice['choice_id']} (biên {choice['margin']:.2f})",
-            notes=notes,
         )
-        return nl._from_llm(question, plan, index, ontology), [
+        plan = _finalize_plan(question, plan, index, ontology, rule_plan, span)
+        _routed(plan, "ranker_e", rule_plan, ontology, margin=ranked.margin, threshold=threshold,
+                options=len(top_k), why="unsafe" if unsafe else "low_margin")
+        return plan, [
             f"ranker biên thấp ({ranked.margin:.2f} < {threshold:.2f}) -> chuyển hướng E ({choice['choice_id']})"
         ]
 
     # 3) Hướng E báo NONE (không ứng viên nào phù hợp / ngoài phạm vi / thuộc tính) -> lùi về LLM đầy đủ
     plan = nl._parse_llm(question, client, ontology, index, auto_llm, selector, subschema)
     plan.ranked = trace
-    return plan, [f"ranker biên thấp ({ranked.margin:.2f}) -> hướng E chọn NONE -> chuyển {auto_llm}"]
+    plan = _finalize_plan(question, plan, index, ontology, rule_plan, span)
+    _routed(plan, "llm", rule_plan, ontology, margin=ranked.margin, threshold=threshold, options=len(top_k),
+            why="none_chosen")
+    return plan, [
+        f"ranker biên thấp ({ranked.margin:.2f}) -> hướng E chọn NONE -> chuyển {auto_llm}"
+    ]

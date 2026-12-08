@@ -293,7 +293,13 @@ def _decode_alternatives(data, expand):
 CHOICE_SYSTEM = """Bạn chọn ĐÚNG MỘT kế hoạch truy vấn khớp nghĩa nhất với câu hỏi tiếng Việt từ danh sách ứng viên P1, P2, ...
 Trả về JSON với khóa "choice" ĐỨNG ĐẦU TIÊN (để đo xác suất lựa chọn không bị lệch):
 {"choice": "P1", "reason": "<một câu ngắn>"}
-Nếu không ứng viên nào đúng nghĩa (hoặc câu hỏi ngoài phạm vi/phủ định), trả {"choice": "NONE", "reason": "..."}."""
+Nếu không ứng viên nào đúng nghĩa (hoặc câu hỏi ngoài phạm vi/phủ định), trả {"choice": "NONE", "reason": "..."}.
+
+Chú ý chiều quan hệ (xét thực thể xuất phát là CHỦ THỂ hay ĐỐI TƯỢNG của hành động, nhất là với "mà", "được/bị/do"):
+- "Diễn viên nào đã đóng vai Khuê?" -> Khuê là nhân vật được đóng: chọn "người đóng vai đó", KHÔNG chọn "nhân vật được đóng".
+- "Các nhân vật mà diễn viên X từng thể hiện?" -> X là diễn viên đóng vai: chọn "nhân vật được đóng", KHÔNG chọn "tác giả có tác phẩm được thể hiện".
+- "Ai là người sở hữu công ty X?" -> X bị sở hữu: chọn "chủ sở hữu", KHÔNG chọn "công ty hoặc tổ chức sở hữu".
+- "X phục vụ dưới ai?" -> tìm "cấp trên"; ngược lại "Ai phục vụ dưới X?" -> tìm "cấp dưới"."""
 
 
 def _choice_probs(token_logprobs, valid_ids):
@@ -341,11 +347,17 @@ def _choice_probs(token_logprobs, valid_ids):
 
 
 def describe_candidate(candidate, ontology=None):
-    """Mô tả tiếng Việt ngắn, rõ chiều của một kế hoạch ứng viên (dict có chain/label/entity/has_edge)."""
-    if candidate.get("label"):
+    """Mô tả tiếng Việt ngắn, rõ chiều của một kế hoạch ứng viên (dict có chain/label/entity/has_edge/filters/intent)."""
+    intent = candidate.get("intent") or "relation"
+    chain = candidate.get("chain") or []
+    if intent == "overview":
+        base = candidate.get("label") or "tổng quan về thực thể (xem các quan hệ quanh nó)"
+    elif intent == "attribute":
+        attr_label = nl.attribute_label(candidate.get("attribute")) if candidate.get("attribute") else "thuộc tính"
+        base = candidate.get("label") or f"thuộc tính {attr_label} của thực thể"
+    elif candidate.get("label"):
         base = candidate["label"]
     else:
-        chain = candidate.get("chain") or []
         if ontology is not None:
             by_step = {v["step"]: v["label"] for v in vocabulary(ontology)}
             base = " → ".join(by_step.get(s, nl.step_label(s)) for s in chain) or "(tổng quan)"
@@ -354,6 +366,14 @@ def describe_candidate(candidate, ontology=None):
     extras = []
     if candidate.get("entity"):
         extras.append(f'thực thể "{candidate["entity"]}"')
+    for f in candidate.get("filters") or ():
+        step = f.get("step", 0)
+        rel = chain[step].lstrip("^") if 0 <= step < len(chain) else None
+        lbl = edgefilter.label(f["attribute"], rel)
+        extras.append(f'{lbl}: "{f["value"]}"')
+    for f in candidate.get("node_filters") or ():
+        lbl = query.NODE_FILTER_ATTRIBUTES.get(f["attribute"], f["attribute"])
+        extras.append(f'{lbl}: {f["value"]}')
     if candidate.get("has_edge") is True:
         extras.append("có cạnh thật trên graph")
     elif candidate.get("has_edge") is False:

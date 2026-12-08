@@ -174,22 +174,28 @@ Bộ đo: `eval/graph/bench/multitype/questions.yaml` (104 câu `fresh`: 52 có 
 ## 4. Nhận xét, hạn chế & khuyến nghị
 
 ### 4.1. Điểm mạnh đã được chứng minh bằng số liệu
-1. **Hướng B + E (`mode=rank`) thắng áp đảo `mode=auto`**:
-   - Độ chính xác đạt **`92/104` (88.5%)** so với `auto` `85–87/104` (82–84%).
+1. **Hướng B + E (`mode=rank`) vượt trội rõ rệt `mode=auto` về chi phí LLM và độ trễ**:
    - **Giảm 70.5% số lượt gọi LLM** (`78 → 23` câu).
    - **Nhanh gấp ~20 lần ở `p50`** (`~1,850 ms → ~90 ms`) và gần **2 lần ở `p95`** (`~3,000 ms → ~1,700 ms`).
+   - Độ chính xác đạt **`92/104` (88.5%)** so với `auto` `85–87/104` (82–84%), tuy nhiên chênh lệch accuracy chưa đạt ý nghĩa thống kê (`p = 0.4807` ở cỡ mẫu 104 câu) — phần thắng chắc chắn nhất hiện tại là chi phí và độ trễ.
    - `path@6` đạt **`0.981–1.000`** trên hầu hết các tập test/fresh có dấu, cho thấy khâu sinh ứng viên đã phủ gần như tuyệt đối đáp án.
-2. **Tầng 1.5 (`bge-reranker-v2-m3` ONNX) có lãi thuần dương & an toàn**:
+2. **Tầng 1.5 (`bge-reranker-v2-m3` ONNX) an toàn nhưng quy mô tác động còn nhỏ**:
    - Đạt **100% precision (5/5)** trên mọi câu tự quyết ở `multitype`, cứu 2 câu LLM làm sai, giảm thêm ~18% số lượt gọi LLM còn lại (`28 → 23`), không gây hồi quy thật nào và không làm chậm `p50`.
-   - Cổng `skip_unaccented=True`, `min_score=0.25`, trộn điểm miền logit và chốt giữ chiều vô điều kiện giải quyết triệt để các lỗi lật kèo/bão hòa trước đó.
+   - Tuy nhiên lãi ròng tổng thể chỉ là `+1` câu (`91/104 → 92/104`, McNemar `p = 1.0000`), chưa chứng minh được lợi ích thống kê; nên giữ tắt mặc định cho tới khi đo lại trên tập giữ kín mới.
+   - Cổng `skip_unaccented=True`, `min_score=0.25`, trộn điểm miền logit và chốt giữ chiều vô điều kiện giải quyết các lỗi lật kèo/bão hòa trước đó.
 
 ### 4.2. Hạn chế còn tồn tại
-1. **Quy mô tác động của Tầng 1.5 còn nhỏ**: Chỉ kích hoạt tự quyết trên ~10% câu có dấu (`5/52`), đóng góp thuần `+2` câu đúng trên 104 câu (chưa đạt ý nghĩa thống kê McNemar). Nếu môi trường triển khai eo hẹp RAM/ổ cứng (~570 MB model), có thể tắt `RERANK_BACKEND` mà vẫn giữ `91/104` và `p50 = 94 ms`.
-2. **Tầng 1 còn hơi quá tự tin ở một số nhóm lỗi trên `multitype`**:
-   - **Chiều đi ngược (`34/40` ở `rank` vs `40/40` ở `auto`)**: các câu như `M045` (*"Diễn viên nào đã đóng vai Khuê?"* → chọn nhầm `portrays` thay vì `^portrays` kéo theo `wrong_node`), `M023` (*"Ai là người sở hữu tổ chức Công ty Cổ phần Vĩnh Hoàn?"* → sinh thừa `^owns → same_group_as`), `M044` (*"nhân vật mà diễn viên X từng thể hiện"* → nhầm `performs_work_of` với `portrays`).
-   - **Câu hỏi địa chỉ / vị trí bị hiểu thành `overview`/`attribute`**: `M009-1` (*"Trường ... ở đâu vậy?"*), `M010-1` (*"Địa chỉ của Trường ... là gì?"*) trả chuỗi rỗng thay vì `located_in`.
+1. **Quy mô tác động của Tầng 1.5 còn nhỏ**: Chỉ kích hoạt tự quyết trên ~10% câu có dấu (`5/52`), chưa đạt ý nghĩa thống kê McNemar (`p = 1.0`). Nếu môi trường triển khai eo hẹp RAM/ổ cứng (~570 MB model), có thể tắt `RERANK_BACKEND` mà vẫn giữ `91/104` và `p50 = 94 ms`.
+2. **Điểm yếu lớn nhất của `rank` trên `multitype` là nhóm câu chiều đi ngược (`34/40` ở `rank` vs `40/40` ở `auto`)**:
+   - Các câu như `M045` (*"Diễn viên nào đã đóng vai Khuê?"* → chọn nhầm `portrays` thay vì `^portrays` kéo theo `wrong_node`), `M023` (*"Ai là người sở hữu tổ chức Công ty Cổ phần Vĩnh Hoàn?"* → sinh thừa `^owns → same_group_as`), `M044` (*"nhân vật mà diễn viên X từng thể hiện"* → nhầm `performs_work_of` với `portrays`). Lưu ý chốt giữ chiều ở Tầng 1.5 cũng ngăn reranker sửa chiều của các quan hệ cùng loại hai đầu như `portrays`.
 3. **Tiếng Việt không dấu**: Tầng 1.5 bỏ ngỏ hoàn toàn (nhường Tầng 1 và Hướng E/LLM); `rank` không dấu trên `multitype` vẫn đạt `46/52` (cao hơn `auto` `43/52`) nhờ Tầng 1 + Hướng E.
-4. **Hạn chế của bộ đo `multitype`**: Câu hỏi do `gpt-4o-mini` sinh từ trước, chưa phải câu do người dùng thật hoặc một model khác viết, nên có thể tồn tại thiên lệch văn phong với chính `gpt-4o-mini`.
+4. **Tập `multitype` không còn là tập giữ kín sạch**: Câu hỏi do `gpt-4o-mini` sinh từ trước, lại đã chạy qua nhiều cấu hình và mổ xẻ lỗi từng câu, nên chỉ còn dùng làm tập tham chiếu lịch sử; cần dựng tập giữ kín mới hoàn toàn trước khi chốt kiến trúc.
+
+### 4.2b. Các sửa lỗi đúng/sai & đo lường đã cập nhật sau báo cáo `5ac541e`
+- **Chốt chung `_finalize_plan` & giữ trọn ngữ nghĩa luật (`ranker.py`, `pick.py`)**: gộp ứng viên trùng chuỗi (ưu tiên bản có bộ lọc, không sinh `alternatives` bỏ lọc), hiển thị bộ lọc/giới tính trong menu Hướng E, đồng bộ `check_former_holder` / `check_negated` / `reconcile_filters` / lọc giới tính / `attribute` / `notes` cho mọi nhánh của `rank_parse`, và chặn ranker bỏ bớt bước hoặc bộ lọc của luật chắc.
+- **Ứng viên dạng intent (`overview` / `attribute`) & cửa từ chối offline**: bỏ nhánh thoát sớm cứng cho `overview`/`attribute` để các câu vị trí như `M009` (*"... ở đâu?"*) và `M010` (*"Địa chỉ của Trường ...?"*) cạnh tranh công bằng với `located_in`; khi chưa bật LLM mà biên thấp hoặc có rủi ro, `rank_parse` trả `ParseError` kèm gợi ý thay vì đoán ứng viên đầu.
+- **Tín hiệu chiều mở rộng**: `_direction_signal` hỗ trợ thêm từ hỏi tổ chức/công ty và địa điểm (không chỉ từ hỏi người) cho các quan hệ bất đối xứng cùng loại như `subsidiary_of`, `located_in`.
+- **Sửa bộ đo offline (`retrieval.py`)**: bỏ lộ `start_types` từ chuỗi đáp án (đọc từ `nodes.jsonl` qua `--nodes` hoặc `head_types`), chấm đủ `plan@1` / `plan_auto_acc` (chuỗi + bộ lọc + giới tính + thuộc tính) và chấm riêng nhóm câu `overview`/`attribute` (`intents`).
 
 ### 4.3. Khuyến nghị bước tiếp theo
 1. **Dừng tinh chỉnh vi mô trên các tập cũ**: Không sửa luật/trọng số theo các câu sai của `multitype` để tránh overfit.
