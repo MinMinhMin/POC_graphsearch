@@ -106,5 +106,30 @@ class StarViewTest(unittest.TestCase):
         self.assertEqual(data.mentions(self.records, "tị"), 0)
 
 
+class InferredViewTest(unittest.TestCase):
+    def test_columns_groups_and_evidence_trail(self):
+        start = node("b", "Bình")
+        inferred = {
+            "direction": "down",
+            "graph": {"nodes": [start, node("fpt", "FPT", "Organization"), node("n", "Nam"), node("d", "Dũng")],
+                      "edges": [edge("e1", "works_for", "b", "fpt", role="Chủ tịch HĐQT"),
+                                edge("e2", "works_for", "n", "fpt", role="Tổng Giám đốc"),
+                                edge("e3", "works_for", "d", "fpt")]},
+            "rows": [{"node_id": "n", "name": "Nam", "label": "chức vụ thấp hơn", "confidence": 0.6,
+                      "via": [{"org_id": "fpt", "org": "FPT", "start_role": "Chủ tịch HĐQT", "role": "Tổng Giám đốc"}]},
+                     {"node_id": "d", "name": "Dũng", "label": "cùng tổ chức, chưa rõ chức vụ hiện tại", "confidence": 0.6,
+                      "via": [{"org_id": "fpt", "org": "FPT", "start_role": "Chủ tịch HĐQT", "role": None}]}]}
+        view = data.inferred_view(inferred, start)
+        self.assertEqual([c["head"] for c in view["columns"]], [None, "Tổ chức", "cấp dưới (suy ra)"])
+        self.assertEqual([g["head"] for g in view["columns"][2]["groups"]],
+                         ["chức vụ thấp hơn", "cùng tổ chức, chưa rõ chức vụ hiện tại"])
+        nam, dung = view["items"]
+        self.assertEqual((nam["edges"], nam["meta"]), (["e1", "e2"], ["Tổng Giám đốc · FPT"]))
+        self.assertEqual(dung["meta"], ["chưa rõ chức vụ · FPT"])
+        self.assertEqual({(l["from"], l["to"], l["forward"]) for l in view["links"]},
+                         {("0:b", "1:fpt", True), ("1:fpt", "2:n", False), ("1:fpt", "2:d", False)})
+        self.assertTrue(view["grouped"])
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -208,6 +208,51 @@ def star_view(start, records, asked=(), query="", first_types=(), last_relations
             "query": query, "grouped": True}
 
 
+def inferred_view(inferred, start):
+    """View của phần SUY cấp trên / cấp dưới qua tổ chức (engine.infer_hierarchy): cột 0 node được hỏi, cột 1 các tổ chức,
+    cột 2 những người suy ra, nhóm theo căn cứ ("chức vụ thấp hơn", "cùng tổ chức, chưa rõ chức vụ hiện tại"...).
+    Mỗi dòng mang hai cạnh làm bằng chứng: chức vụ của người được hỏi và của người đó ở cùng tổ chức."""
+    graph = inferred["graph"]
+    start_id = start["node_id"]
+    nodes = {n["node_id"]: _node(n) for n in graph["nodes"]}
+    nodes.setdefault(start_id, _node(start))
+    edges, touching = {}, {}
+    for edge in graph["edges"]:
+        edges[edge["id"]] = _edge(edge["relation_type"], edge["source_id"], edge["target_id"], edge["attributes"],
+                                  edge["provenance"], nodes, ())
+        for end in (edge["source_id"], edge["target_id"]):
+            touching.setdefault(end, []).append(edge)
+
+    def between(a, b):
+        return [e for e in touching.get(a, []) if {e["source_id"], e["target_id"]} == {a, b}]
+
+    orgs = list(dict.fromkeys(v["org_id"] for row in inferred["rows"] for v in row["via"]))
+    links, items, groups = [], [], {}
+    for org in orgs:
+        for edge in between(start_id, org):
+            links.append({"edge": edge["id"], "from": f"0:{start_id}", "to": f"1:{org}",
+                          "forward": edge["source_id"] == start_id})
+    for row in inferred["rows"]:
+        slot = f"2:{row['node_id']}"
+        groups.setdefault(row["label"], []).append({"slot": slot, "node": row["node_id"]})
+        trail, meta = [], []
+        for via in row["via"]:
+            trail += [e["id"] for e in between(start_id, via["org_id"])]
+            for edge in between(row["node_id"], via["org_id"]):
+                trail.append(edge["id"])
+                links.append({"edge": edge["id"], "from": f"1:{via['org_id']}", "to": slot,
+                              "forward": edge["source_id"] == via["org_id"]})
+            meta.append(f"{via['role'] or 'chưa rõ chức vụ'} · {via['org']}")
+        items.append({"slot": slot, "node": row["node_id"], "meta": meta, "confidence": row.get("confidence"),
+                      "edges": list(dict.fromkeys(trail)), "group": row["label"]})
+    columns = [{"head": None, "groups": [{"head": None, "slots": [{"slot": f"0:{start_id}", "node": start_id}]}]},
+               {"head": "Tổ chức", "groups": [{"head": None, "slots": [{"slot": f"1:{o}", "node": o} for o in orgs]}]},
+               {"head": "cấp dưới (suy ra)" if inferred["direction"] == "down" else "cấp trên (suy ra)",
+                "groups": [{"head": head, "slots": slots} for head, slots in groups.items()]}]
+    return {"nodes": nodes, "edges": edges, "columns": columns, "links": links, "items": items, "start": start_id,
+            "query": "", "grouped": True}
+
+
 def star_records(store, node_id, min_confidence=0.0, limit=STAR_LIMIT):
     """(dòng quan hệ quanh node, còn bị cắt không)."""
     rows = [dict(r) for r in store.read(STAR_CYPHER, {"node_id": node_id, "min_confidence": float(min_confidence),

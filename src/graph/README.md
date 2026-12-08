@@ -13,6 +13,8 @@ câu hỏi
                   ─> chốt của luật: người đã thôi chức, quan hệ bị phủ định, bộ lọc chức vụ
   └─ engine.answer: phân giải thực thể theo loại node (resolve.py), hỏi lại khi trùng tên
   └─ query.py: Cypher có tham số
+  └─ infer.py: câu một bước superior_of / ^superior_of còn được SUY cấp dưới / cấp trên qua chức vụ ở cùng tổ chức
+               (result["inferred"], tách khỏi kết quả theo cạnh)
 ```
 
 **Ranh giới bảo mật.** LLM chỉ trả về một `Plan` (thực thể, chuỗi quan hệ, bộ lọc). Cypher do `query.py` dựng, tên quan hệ được kiểm
@@ -34,6 +36,7 @@ theo ontology, giá trị đi qua tham số. Neo4j bản Community không có ph
 | `distill.py` | Log vết đã che tên cho hướng D, chỉ khi đặt `GRAPH_DISTILL_LOG` |
 | `resolve.py`, `engine.py` | Khớp tên, lọc ứng viên theo loại node hợp với chuỗi, hỏi lại khi còn nhiều người |
 | `retrieval.py` | Đo riêng phần truy hồi (ví dụ, quan hệ), không gọi LLM |
+| `infer.py` | Suy cấp trên / cấp dưới qua tổ chức: bậc chức vụ ở `lexicon.yaml` (`role_ranks`), bỏ chức đã thôi, chưa rõ chức vụ thì ghi riêng |
 
 ## Cấu hình
 

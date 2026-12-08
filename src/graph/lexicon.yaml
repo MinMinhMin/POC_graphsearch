@@ -184,7 +184,8 @@ type_heads:
 # người đứng trước: "X dưới quyền ai").
 person_terms:
 # "dưới quyền" / "phục vụ dưới" nói về chính người đứng trước nó: "X phục vụ dưới ai" tìm cấp trên của X, "ai dưới quyền X" tìm cấp dưới.
-- pattern: 'dưới quyền|dưới trướng|phục vụ dưới(?: quyền| trướng)?'
+# "làm việc dưới quyền" là một cụm: không tách thành works_for + superior_of.
+- pattern: '(?:làm việc |làm |công tác )?dưới (?:quyền|trướng)|phục vụ dưới(?: quyền| trướng)?'
   hops:
   - [superior_of, target, null]
   kind: noun_self
@@ -494,6 +495,26 @@ attributes:
 
 # Câu hỏi chung về thực thể ("X là ai").
 overview: là ai|là gì|là người nào|là công ty nào|liên quan|thông tin|giới thiệu|kể về|quan hệ của|quan hệ với|cho (?:tôi|mình|em) biết về|nói (?:cho (?:tôi|mình) )?về|tìm hiểu về
+
+# Bậc chức vụ trong MỘT tổ chức, để suy cấp trên / cấp dưới qua tổ chức khi graph thiếu cạnh superior_of (src/graph/infer.py).
+# Số nhỏ là cao hơn. So trên chữ thường của role ghi trên cạnh works_for / member_of; mẫu ĐẦU TIÊN khớp được dùng, nên mẫu
+# "phó ..." đứng trước mẫu gốc. role không khớp mẫu nào là "chưa rõ chức vụ": không so bậc, không đoán.
+# Chức của một đơn vị con ("trưởng khoa", "trưởng phòng X") không cho quyền trên cả tổ chức nên không có ở đây.
+role_ranks:
+- {rank: 2, pattern: 'phó chủ tịch'}
+- {rank: 1, pattern: 'chủ tịch'}
+- {rank: 2, pattern: 'phó hiệu trưởng'}
+- {rank: 1, pattern: 'hiệu trưởng'}
+- {rank: 3, pattern: 'phó tổng giám đốc|phó tgđ'}
+- {rank: 2, pattern: 'tổng giám đốc|tgđ|ceo|giám đốc điều hành'}
+- {rank: 4, pattern: 'phó giám đốc'}
+- {rank: 3, pattern: 'giám đốc|cto|cfo|coo|lãnh đạo cấp cao'}
+- {rank: 5, pattern: 'nhân viên|chuyên viên|kỹ sư|lập trình viên|thực tập sinh'}
+# Người giữ bậc này trở lên được coi là đứng đầu tổ chức: người cùng tổ chức chưa rõ chức vụ được liệt kê riêng, ghi rõ "chưa
+# rõ chức vụ" (không gộp vào cấp dưới chắc chắn).
+role_head_rank: 2
+# Chức vụ đã thôi: không dùng để suy (giống bộ lọc chức vụ, xem nl.check_former_holder).
+role_former: '(?<!\w)(?:cựu|nguyên)(?!\w)'
 
 # Nhãn thuộc tính lọc trên cạnh và trên node.
 edge_filters:

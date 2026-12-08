@@ -7,7 +7,7 @@ import datetime
 import json
 import re
 
-from src.graph import distill, edgefilter, latency, nl, query, resolve, rule_switch, schema_linker, semantic
+from src.graph import distill, edgefilter, infer, latency, nl, query, resolve, rule_switch, schema_linker, semantic
 from src.graph.store import identifier
 
 DEFAULT_LIMIT = 50
@@ -141,6 +141,29 @@ def run_chain(store, chain, node_id, ontology, limit=DEFAULT_LIMIT, paths=DEFAUL
 
 
 CONTEXT_LIMIT = 30  # số quan hệ quanh node xuất phát kèm theo khi chuỗi không có kết quả
+
+
+def infer_hierarchy(store, node_id, chain, limit=DEFAULT_LIMIT, min_confidence=0, exclude=()):
+    """Cấp dưới / cấp trên SUY qua tổ chức cho chuỗi một bước superior_of / ^superior_of (xem infer.py), hoặc None.
+
+    Trả {"direction", "rows", "graph", "truncated", "cypher", "params", "rule"}; rows rỗng khi không suy được ai.
+    exclude: node_id đã có trong kết quả theo cạnh superior_of."""
+    which = infer.direction(chain)
+    if which is None:
+        return None
+    _require_cypher(store)
+    params = {"node_id": node_id, "min_confidence": float(min_confidence), "limit": infer.MAX_PATHS}
+    cypher = infer.cypher(which)
+    records = store.read(cypher, params)
+    rows, kept = infer.classify(records, which, exclude)
+    shown = rows[:limit]
+    wanted = {r["node_id"] for r in shown}
+    graph = {"nodes": {}, "edges": {}}
+    for i in kept:
+        if records[i]["node_id"] in wanted:
+            _merge(graph, paths_to_graph([records[i]["path"]]))
+    return {"direction": which, "rows": shown, "graph": _finish(graph), "truncated": len(rows) > limit or
+            len(records) >= infer.MAX_PATHS, "cypher": cypher, "params": params, "rule": infer.rule_text(which)}
 
 
 def neighbourhood(store, node_id, limit=DEFAULT_LIMIT, min_confidence=0):
@@ -482,6 +505,17 @@ def _run_plan(out, plan, store, ontology, node_id, limit, paths, min_confidence=
             if hint:
                 out["notes"].append(hint)
         _hidden_notes(out, result)
+        final_chain = out["plan"]["chain"]
+        if not out["plan"].get("filters") and not out["plan"].get("node_filters") and infer.direction(final_chain):
+            inferred = infer_hierarchy(store, node_id, final_chain, limit, min_confidence,
+                                       exclude={r["node_id"] for r in result["rows"]})
+            if inferred and inferred["rows"]:
+                result["inferred"] = inferred
+                who = "cấp dưới" if inferred["direction"] == "down" else "cấp trên"
+                lead = ("Graph không có cạnh cấp trên/cấp dưới nào cho câu này; " if not result["rows"]
+                        else "Ngoài kết quả theo cạnh, ")
+                out["notes"].append(f"{lead}{len(inferred['rows'])} người được SUY là {who} qua chức vụ ở cùng tổ chức "
+                                    "(không phải cạnh trong dữ liệu, xem phần suy luận).")
         shown = result.get("shown")
         if shown and result["rows"]:
             if not shown["found"]:

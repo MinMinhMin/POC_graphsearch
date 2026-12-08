@@ -130,6 +130,11 @@ def load(path=PATH):
         pair = tuple(_relation(r, relations, f"confusable_notes[{i}]") for r in entry["pair"])
         confusable_notes.append((pair, entry["note"]))
     type_heads = {t: _compile(pattern, f"type_heads.{t}") for t, pattern in raw["type_heads"].items()}
+    role_ranks = []
+    for i, r in enumerate(raw["role_ranks"]):
+        if not isinstance(r.get("rank"), int) or r["rank"] < 1:
+            raise LexiconError(f"role_ranks[{i}]: rank phải là số nguyên >= 1")
+        role_ranks.append((r["rank"], _compile(r["pattern"], f"role_ranks[{i}]")))
 
     return {
         "relations": relations,
@@ -156,6 +161,9 @@ def load(path=PATH):
         "nlp": nlp,
         "confusable_notes": confusable_notes,
         "type_heads": type_heads,
+        "role_ranks": role_ranks,
+        "role_head_rank": int(raw["role_head_rank"]),
+        "role_former": _compile(raw["role_former"], "role_former"),
     }
 
 
@@ -183,6 +191,9 @@ TAGS = LEXICON["tags"]
 NLP = LEXICON["nlp"]
 CONFUSABLE_NOTES = LEXICON["confusable_notes"]
 TYPE_HEADS = LEXICON["type_heads"]
+ROLE_RANKS = LEXICON["role_ranks"]
+ROLE_HEAD_RANK = LEXICON["role_head_rank"]
+ROLE_FORMER = LEXICON["role_former"]
 
 
 def is_symmetric(name, ontology):

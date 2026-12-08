@@ -308,6 +308,13 @@ def cmd_nl(args):
         print(f"{row['node_id']}  {row['name']}  {row['node_type']}{extra}")
     print(f"{len(result['rows'])} kết quả" + (f" (còn nữa, đã cắt ở {args.limit}; thêm --limit để xem hết)"
                                              if result.get("truncated") else ""))
+    inferred = result.get("inferred")
+    if inferred:
+        print(f"\nSUY LUẬN (không phải cạnh trong dữ liệu): {inferred['rule']}")
+        for row in inferred["rows"]:
+            via = "; ".join(f"{v['org']}: {v['start_role'] or '?'} / {v['role'] or 'chưa rõ chức vụ'}" for v in row["via"])
+            print(f"{row['node_id']}  {row['name']}  [{row['label']}]  qua {via}  tin cậy {row['confidence']:.2f}")
+        print(f"{len(inferred['rows'])} người suy ra" + (" (còn nữa)" if inferred.get("truncated") else ""))
     print(format_timings(out["timings"]))
     return 0
 

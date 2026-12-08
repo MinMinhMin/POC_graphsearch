@@ -533,13 +533,16 @@ def show_answer(out):
                         + f'<div class="how">{esc(how)}</div>', unsafe_allow_html=True)
         notice([] if chosen_other else out["notes"] + plan.get("notes", []))
         show_homonyms(out)
+        inferred = result.get("inferred")
         if result["rows"]:
             if result.get("truncated"):
                 notice([f"Còn kết quả nữa: danh sách bị cắt ở {len(result['rows'])}. "
                         "Tăng “Số kết quả tối đa” ở thanh bên để xem thêm."], "empty")
             workspace.show(views.path_view(result, start, chain, ontology, filters), "ws-answer", open_node)
-        else:
+        elif not inferred:
             show_nearby(start, plan["chain"], result["types"], filters)
+        if inferred:
+            show_inferred(inferred, start)
     else:
         st.markdown(f'<div class="how">Câu hỏi không nêu quan hệ nào: hiện các quan hệ trực tiếp quanh '
                     f'<b>{esc(start["name"])}</b>. {esc(how)}</div>', unsafe_allow_html=True)
@@ -567,6 +570,14 @@ def show_answer(out):
             cypher_console(runnable_cypher(result.get("cypher"), result.get("params"), start)[0])
         with tabs[4]:
             st.markdown(timing_html(out["timings"]), unsafe_allow_html=True)
+
+
+def show_inferred(inferred, start):
+    """Cấp trên / cấp dưới SUY qua chức vụ ở cùng tổ chức (engine.infer_hierarchy): hiện tách khỏi kết quả theo cạnh."""
+    st.markdown("**Suy ra qua tổ chức**")
+    notice([inferred["rule"]] + (["Danh sách bị cắt; tăng “Số kết quả tối đa” để xem thêm."] if inferred.get("truncated")
+                                 else []), "empty")
+    workspace.show(views.inferred_view(inferred, start), "ws-inferred", open_node)
 
 
 def show_nearby(start, chain, types, filters):
