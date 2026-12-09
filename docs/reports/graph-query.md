@@ -16,7 +16,7 @@ Ngày 09/12/2026. Phạm vi: phần truy vấn (Graph Query), từ câu hỏi đ
 
 **Bốn bước:** câu hỏi → kế hoạch (thực thể, chuỗi quan hệ, bộ lọc) → Cypher có tham số, chỉ đọc → câu trả lời.
 
-![Sơ đồ luồng Graph Query](graph-query-flow.png)
+![Sơ đồ luồng Graph Query](../assets/graph-query-flow.png)
 
 ## 3. Chế độ Cân bằng làm gì
 

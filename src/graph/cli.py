@@ -43,7 +43,7 @@ def reason_kind(reason):
 
 
 def load_dir(store, input_dir, ontology_dir, reset=False, records="auto", report=None, connected_only=False, ledger=True):
-    """Nạp một lô (thư mục theo TASK_SPLIT mục 2) vào store.
+    """Nạp một lô (thư mục theo docs/contract.md mục 2) vào store.
 
     records: file bản ghi (branch_B.jsonl) để suy giới tính, năm sinh, câu giới thiệu của người đã gom (derive.py). "auto": dùng
     <lô>/branch_B.jsonl khi lô có persons.jsonl và file đó; None: giữ thuộc tính suy ra của lần nạp trước (nếu có).

@@ -21,7 +21,7 @@ def is_contract(attributes):
 def view(attributes):
     """Thuộc tính của node theo dạng phẳng mà tầng hỏi đáp đọc (gender, birth_year, description...).
 
-    Node người theo contract (TASK_SPLIT.md 2.10) có {"members": {node_id: attributes}, "derived": {...}}: lấy "derived"
+    Node người theo contract (docs/contract.md mục 2.10) có {"members": {node_id: attributes}, "derived": {...}}: lấy "derived"
     (src/graph/derive.py) làm thuộc tính, bỏ "members" (thuộc tính thô của từng lần nhắc, có thể vài chục KB). Node dạng cũ
     (realb, mockb: thuộc tính ghi thẳng) giữ nguyên. Khóa ghi thẳng thắng khóa suy ra nếu trùng.
     """

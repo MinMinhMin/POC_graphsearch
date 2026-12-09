@@ -14,7 +14,7 @@ Chuyển sang định dạng contract hiện hành mà không sửa contract/:
   - `method: model` -> `llm` (giá trị gần nhất contract cho phép); độ tin cậy, bằng chứng giữ nguyên.
 Thuộc tính node suy từ mô tả của chính bản ghi của người đó (bản ghi bị cờ name_description_mismatch thì bỏ): birth_year, gender
 (src/graph/gender.py, thiếu bằng chứng thì không có khóa), description (một hai câu đầu). Cạnh không bị lọc ở đây.
-Hợp đồng với nhóm khác: các điểm lệch contract xem docs/query-scope/real-data-audit-and-plan.md mục 3.4.
+Hợp đồng với nhóm khác: các điểm lệch contract xem docs/reports/graph-query-real-data.md mục 3.4.
 """
 import hashlib
 import json

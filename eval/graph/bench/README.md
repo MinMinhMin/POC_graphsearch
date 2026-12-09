@@ -34,7 +34,7 @@ Silver dùng cho kiểm thử hồi quy trên graph nhỏ, chạy nhanh. Mockb c
 mockb viết tay vẫn 120 câu, 80 nhóm (34 câu đổi tập đáp án; câu M12 có `limit: 25` vì hub lớn nhất còn 35 người, không còn vượt giới hạn 50); roles vẫn 159 câu, 55 nhóm;
 bộ sinh còn 315 câu, 105 nhóm và **mất `plays_for`, `participates_in`** do bước kiểm cách nói của LLM loại hai quan hệ này. **Mọi số đo ở phần Kết quả và Bộ sinh/chức vụ bên dưới là số trên mockb v1 (graph cũ):
 không so với số trên v2.** Câu hỏi v2 là câu mới trên graph mới, nhưng luật và prompt từng được chỉnh trên dev cũ và khung câu của roles không đổi, nên tập `test` v2 không sạch hoàn toàn: ghi rõ khi đo. Chưa chạy `test` v2 lần nào.
-Đối chiếu data thật và kế hoạch: `docs/query-scope/real-data-audit-and-plan.md`.
+Đối chiếu data thật và kế hoạch: `docs/reports/graph-query-real-data.md`.
 
 **Đáp án chưa người duyệt.** Mọi câu mang `review: claude-mock` cho tới khi có người chấm bằng `review.html`: node xuất phát, chuỗi quan hệ và tập node cuối do Claude ghi, dựa trên cạnh cũng do Claude gán (silver) hoặc do luật trích (mockb). Cần người đọc lại trước khi coi là gold.
 

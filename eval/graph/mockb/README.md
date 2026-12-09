@@ -34,7 +34,7 @@ Vì thế đáp án của bộ câu hỏi (`eval/graph/bench/mockb`) là "graph 
 Bản đầu (v1) dựng từ `branch_B` còn 111.335 bản ghi; nhóm data sau đó dọn 10.182 bản trùng hẳn (tên, mô tả, path), nên 315/796 bản ghi của v1 không còn tồn tại và
 187/216 "tên trùng" của v1 chỉ là bản sao của một bản ghi (số trong các bảng ở trên là v2; v1: 898 node, 976 quan hệ, hub Đội tuyển bóng đá quốc gia Việt Nam 57 người).
 `dedupe_mockb.py` đưa v1 về v2 mà **giữ nguyên tập người đã chọn**: bản ghi mất thì đổi sang bản còn sống cùng (tên, mô tả, path), node chung bản ghi gộp lại, cạnh trùng bỏ.
-`dedupe_map.jsonl` ghi 315 cặp id cũ → mới để đọc lại bộ câu hỏi và `baseline/` cũ. Chi tiết và đối chiếu với data thật: `docs/query-scope/real-data-audit-and-plan.md`.
+`dedupe_map.jsonl` ghi 315 cặp id cũ → mới để đọc lại bộ câu hỏi và `baseline/` cũ. Chi tiết và đối chiếu với data thật: `docs/reports/graph-query-real-data.md`.
 
 Số đo `baseline/` ghi trước ngày này là số trên v1, không so trực tiếp được với số trên v2.
 

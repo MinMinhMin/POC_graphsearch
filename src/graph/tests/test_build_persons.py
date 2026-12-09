@@ -1,4 +1,4 @@
-"""Dựng graph từ dữ liệu có người đã gom (TASK_SPLIT.md 2.10; docs/handoff/graph-query.md mục 4 và 7).
+"""Dựng graph từ dữ liệu có người đã gom (docs/contract.md mục 2.10; docs/handoff/graph-query.md mục 4 và 7).
 
 Sáu ca bàn giao yêu cầu: hai node người cùng bản ghi; hai bằng chứng cho một quan hệ đối xứng đổi chiều; cạnh tự nối sau khi gom;
 lô chỉ có bản gom mới; membership/persons thiếu hoặc lệch; fixtures như cũ. Thêm: thuộc tính suy ra (derive.py) và cách đọc phẳng

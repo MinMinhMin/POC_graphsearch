@@ -26,7 +26,7 @@ Các file `*.jsonl` không nằm trong git (sinh lại được từ `data/`); b
 - Người chỉ được nhắc tới (không có bản ghi riêng): không có node, thành node ngoài qua `mention_map` như tổ chức ở mockb.
 - Đầu cạnh `{"node_id": "record~pN"}` thành `{"mention_id", "name", "node_type"}` kèm dòng `mention_map`; `method: model` thành `llm`.
 - `records.jsonl` không ghi: bằng chứng của cạnh được kiểm trùng văn bản `branch_B` ngay trong bộ chuyển đổi.
-- Điểm lệch contract còn lại và việc nhờ nhóm khác: `docs/query-scope/real-data-audit-and-plan.md` mục 3.4.
+- Điểm lệch contract còn lại và việc nhờ nhóm khác: `docs/reports/graph-query-real-data.md` mục 3.4.
 
 ## Giới tính (`src/graph/gender.py`)
 

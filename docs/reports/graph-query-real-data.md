@@ -24,7 +24,7 @@ Ngày: 06/12/2026. Nhánh `feat/graph-query`. Số đo bằng script chạy trê
 - Đã bỏ 10.182 bản ghi, **không thêm bản nào, không đổi nội dung bản nào còn lại**. 10.180/10.182 bản bị bỏ có một bản còn sống trùng
   hẳn (tên, mô tả); 9.854 trùng cả `path`. Quy tắc chọn bản giữ lại chưa được ghi ở đâu; bản bị bỏ có id khác bản còn sống, nên **id cũ không dùng lại được**.
 - 9.856 bản bị bỏ có mô tả: dọn trùng làm số bản ghi có mô tả giảm 41%, nên con số "24.393 bản ghi có mô tả" trong
-  `graph-query-analysis.md` mục 3 đã cũ.
+  [graph-query-data-analysis.md](graph-query-data-analysis.md) mục 2 đã cũ.
 - Còn 297 tên (330 bản ghi dư) vẫn trùng tên với mô tả khác nhau: đây mới là trùng tên thật hoặc cùng người viết khác đi.
 
 ## 3. Data thật khác mock ở đâu
@@ -164,7 +164,7 @@ Chạy `dev` để chỉnh, `test` đúng một lần cho cả bốn chế độ
 
 ### Bước 5. Quy mô (làm sau cùng, tách khỏi độ đúng)
 
-Nạp đủ 110.993 node; đo thời gian tra tên, chỉ mục `NameKey`, truy vấn có hub; chưa có số nào cho cache lạnh (xem `graph-query-analysis.md` mục 2.4).
+Nạp đủ 110.993 node; đo thời gian tra tên, chỉ mục `NameKey`, truy vấn có hub; chưa có số nào cho cache lạnh.
 
 ## 6. Quyết định
 
@@ -223,8 +223,8 @@ Việc còn lại, theo thứ tự nên làm:
 
 ## 9. Chốt 5 điểm lệch giữa `src/graph` (realb) và contract của `feat/entity`, `feat/relation`
 
-Đối chiếu ngày 06/12/2026 sau khi merge `origin/feat/relation` (commit `61249c4`) vào `feat/graph-query`; tài liệu gốc: `TASK_SPLIT.md` mục 2.4,
-2.6, 2.9, 2.10, 2.11 và `docs/handoff/graph-query.md`. Đo trên máy này: sáu file trong `data/` khớp mã băm của bảng bàn giao;
+Đối chiếu ngày 06/12/2026 sau khi merge `origin/feat/relation` (commit `61249c4`) vào `feat/graph-query`; tài liệu gốc: [contract.md](../contract.md) mục 2.4,
+2.6, 2.9, 2.10, 2.11 và [handoff/graph-query.md](../handoff/graph-query.md). Đo trên máy này: sáu file trong `data/` khớp mã băm của bảng bàn giao;
 `python -m contract.check --dir data --ontology ontology --data data/branch_B.jsonl` cho **0 lỗi** (`nodes`, `id_map`, `edges`;
 `persons`, `membership` chưa có schema nên không được kiểm). Nghĩa là **dữ liệu đã đúng contract mới; phần lệch nằm ở `src/graph` và
 ở adapter `eval/graph/realb/make_realb.py`**. Muốn chạy thẳng `out/` và bỏ adapter thì phải xử lý đủ 5 điểm dưới đây.
@@ -234,15 +234,15 @@ Việc còn lại, theo thứ tự nên làm:
 | 1 | Đọc `id_map`, `nodes` theo định dạng mới | Một bản ghi nhiều node (`record~pN`); khóa `id_map` là (`record_id`, `node_id`); đầu cạnh `{"node_id"}`; `method: model` | Viết lại đầu cạnh thành `mention_id` + `mention_map`, đổi `model` thành `llm` để contract cũ nhận | **graph-query** | Sửa `build.py`: `apply_batch` xóa theo `source_ids` của cả lô (bàn giao 4.1a), khóa `id_map` (4.1b), đọc đầu `{"node_id"}`. Contract đã nhận cả ba, không cần nhóm khác |
 | 2 | Gom người | Node người là `person_id` = `node_id` nhỏ nhất (dạng `record~pN`) của các node thành viên; node thành viên không xuất; đổi đầu cạnh sang `person_id` SAU khi kiểm cạnh, sắp đầu đối xứng sau khi đổi (2.10) | `node_id` = `record_id` nhỏ nhất của người; người chỉ được nhắc thành node ngoài `m:` | **graph-query** | `build.py` đọc `membership.jsonl` + `persons.jsonl` (bàn giao 4.1c; `docs/handoff/graph-query-build.diff` áp được không xung đột, đã kiểm bằng `git apply --check`). Hệ quả: đổi toàn bộ `node_id` trong bộ câu hỏi realb, nên `rawgraph.py` phải đọc `persons`/`membership` và dựng lại `questions.yaml`, `fresh/` (đáp án giữ nghĩa, chỉ đổi id) |
 | 3 | Ontology | Dùng `ontology/relation_types.yaml` chung: 23 quan hệ (7 của POC + 16 người–người), loại node `Person` và `Other`; **`relative_of` và `confronts` có hướng** (source là bề trên / source đánh bại); `relative_of` ràng buộc "cần role" | Tự sinh `relation_types.yaml` riêng: chỉ `Person`, **`relative_of` và `confronts` đối xứng** | graph-query + **cần nhóm relation xác nhận** | Bỏ ontology riêng, đọc `ontology/`. Engine cần bước "hai chiều" cho quan hệ có hướng (`họ hàng của X`, `đối thủ của X` = cả xuôi lẫn ngược), chưa có trong `query.py`. Hỏi nhóm relation: chiều của 34 cạnh `relative_of` và 35 cạnh `confronts` có đáng tin không, và ràng buộc "cần role" trong khi mọi cạnh `attributes: {}` |
-| 4 | Thuộc tính suy ra của người | `attributes` của node người là `{"members": {node_id: attributes}}`; node thành viên chỉ có `type_status`, `extracted_by`, `mentions`, `record` (đếm trên `data/nodes.jsonl`: 49.866 node người, không có khóa nào khác). Không có giới tính, năm sinh, mô tả | Ghi thẳng `gender`, `gender_evidence`, `birth_year`, `description` vào `attributes` của node | **cần chốt giữa graph-query và entity** | Hai cách: (a) nhóm entity xuất các khóa này vào `nodes.jsonl` (họ có mô tả bản ghi); (b) graph-query suy lúc nạp (`gender.py`, `profile.py` đọc mô tả bản ghi qua `source_ids`) và ghi vào một khóa riêng, ví dụ `attributes.derived`, để không lẫn với `members`. Contract hiện chưa cho phép khóa nào ngoài `members`: cách nào cũng cần ghi vào `TASK_SPLIT.md` 2.10 |
-| 5 | Kiểm `graph.json` và file người đã gom | `contract.check` chưa hiểu node người đã gom (2.11 "Chưa sửa"); `persons`, `membership`, `suggestions` chưa có schema; chưa có `mention_map` (chưa cần) | Không dùng `graph.json` của người gom nên không vướng | **contract (nhóm relation/entity)** | Sửa `contract/check.py` theo 2.10 và thêm schema cho ba file. Cho tới lúc đó, lệnh kiểm trước khi merge của `feat/graph-query` (`TASK_SPLIT.md` mục 3) không đạt được với `out/graph.json`, và theo 2.11 không được đổi cách dựng graph để làm vừa lệnh kiểm |
+| 4 | Thuộc tính suy ra của người | `attributes` của node người là `{"members": {node_id: attributes}}`; node thành viên chỉ có `type_status`, `extracted_by`, `mentions`, `record` (đếm trên `data/nodes.jsonl`: 49.866 node người, không có khóa nào khác). Không có giới tính, năm sinh, mô tả | Ghi thẳng `gender`, `gender_evidence`, `birth_year`, `description` vào `attributes` của node | **cần chốt giữa graph-query và entity** | Hai cách: (a) nhóm entity xuất các khóa này vào `nodes.jsonl` (họ có mô tả bản ghi); (b) graph-query suy lúc nạp (`gender.py`, `profile.py` đọc mô tả bản ghi qua `source_ids`) và ghi vào một khóa riêng, ví dụ `attributes.derived`, để không lẫn với `members`. Contract hiện chưa cho phép khóa nào ngoài `members`: cách nào cũng cần ghi vào [contract.md](../contract.md) 2.10 |
+| 5 | Kiểm `graph.json` và file người đã gom | `contract.check` chưa hiểu node người đã gom (2.11 "Chưa sửa"); `persons`, `membership`, `suggestions` chưa có schema; chưa có `mention_map` (chưa cần) | Không dùng `graph.json` của người gom nên không vướng | **contract (nhóm relation/entity)** | Sửa `contract/check.py` theo 2.10 và thêm schema cho ba file. Cho tới lúc đó, lệnh kiểm trước khi merge của `feat/graph-query` ([contract.md](../contract.md) mục 3) không đạt được với `out/graph.json`, và theo 2.11 không được đổi cách dựng graph để làm vừa lệnh kiểm |
 
 Thứ tự làm: 1 và 2 cùng lúc (cùng một bản sửa `build.py`), rồi 3, rồi 4; điểm 5 chờ nhóm khác. Sau 1–3 thì `./run.sh load` đọc thẳng `data/`
 (hoặc `out/`) với `--ontology ontology`, và `make_realb.py` chỉ còn giữ cho việc suy thuộc tính ở điểm 4 nếu chọn cách (b).
 **Cập nhật 06/12/2026 tối:** điểm 1, 2, 3 đã làm (`build.py` đọc `membership`/`persons`, khóa `id_map` `record|node`, từ chối cạnh tự nối
 sau khi gom; ontology chung, `relative_of`/`confronts` hỏi hai chiều qua `ask_both_directions` trong `src/graph/lexicon.yaml`). Điểm 4
 làm theo cách (b): `src/graph/derive.py` suy lúc nạp, ghi vào `attributes.derived`, người đọc qua `profile.view`; **đây là lựa chọn của
-Claude, chưa được người dùng và nhóm entity xác nhận, và chưa ghi vào `TASK_SPLIT.md` 2.10**. Điểm 5 vẫn chờ nhóm khác. Kết quả bench trên dữ
+Claude, chưa được người dùng và nhóm entity xác nhận, và chưa ghi vào [contract.md](../contract.md) mục 2.10**. Điểm 5 vẫn chờ nhóm khác. Kết quả bench trên dữ
 liệu contract: `eval/graph/bench/README.md`, mục "Dữ liệu contract".
 Bản gốc (trước cập nhật): chưa làm điểm nào trong năm điểm này: phiên này chỉ đối chiếu và ghi lại. Quy mô (91.032 node khi nạp đủ, có node người mang
 `attributes` tới khoảng 46 KB) chưa đo trên Neo4j.

@@ -51,7 +51,7 @@ Biến môi trường (`.env`): `CLOUD_BASE_URL`, `CLOUD_API_KEY`, `CLOUD_MODEL`
 `GRAPH_SEGMENTER=pyvi|underthesea` (tùy chọn, phải tự cài; mặc định tách từ theo từ vựng).
 
 Chỉ cho `--mode rank`: `RERANK_BASE_URL`, `RERANK_MODEL`, `RERANK_API_KEY`, `RERANK_BACKEND=local` (tầng 1.5) và
-`GRAPH_DISTILL_LOG`. Cấu hình, giới hạn và số đo: `docs/query-scope/tier15-reranker.md`.
+`GRAPH_DISTILL_LOG`. Cấu hình, giới hạn và số đo: `docs/methods/graph-query-rerank.md`.
 
 Số đo để chọn các mặc định này: `eval/graph/bench/README.md`, mục "Bản nâng cấp 07/12/2026".
 

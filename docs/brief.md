@@ -121,7 +121,7 @@ Domain đang làm: People & Lifestyle, dữ liệu `data/branch_B.jsonl`. Hợp 
 | Sản phẩm | Vị trí | Trạng thái |
 |---|---|---|
 | D1 Ontology | [ontology/nodes.md](ontology/nodes.md), [ontology/relations.md](ontology/relations.md); máy đọc: `ontology/*.yaml` | có cho người, tổ chức, địa điểm; chưa quét mở các loại quan hệ ngoài danh sách |
-| D2 Phạm vi truy vấn | `queries/scenarios.yaml` (mẫu từ mục 2.3); tài liệu phạm vi truy vấn chưa viết | chưa làm, thuộc phần graph và truy vấn |
-| D3 Graph xuất ra | `python -m src.relation export` dựng `graph.json` từ file kết quả, không cần database; graph mẫu ở `fixtures/graph.json` | có, chưa qua graph database |
-| D4 Mã ingest | `src/entity/` (tách node, gom), `src/relation/` (quan hệ), `contract/` (kiểm, dựng graph); `src/graph/` và `docker-compose.yml` mới là chỗ giữ | tách node, gom, quan hệ xong; nạp vào graph database và Docker chưa làm |
-| D5 Báo cáo | [reports/](reports/) và [handoff/graph-query.md](handoff/graph-query.md) | có phần tách node, gom, quan hệ; chưa có phần graph và truy vấn |
+| D2 Phạm vi truy vấn | `queries/scenarios.yaml` (mẫu từ mục 2.3); [methods/graph-query.md](methods/graph-query.md) (các dạng câu và luồng xử lý), [reports/graph-query.md](reports/graph-query.md) (loại câu, giới hạn) | có; câu hỏi bị giới hạn ở quan hệ và thuộc tính có trong graph, chưa lọc theo thời gian |
+| D3 Graph xuất ra | `python -m src.relation export` dựng `graph.json` từ file kết quả, không cần database; `python -m src.graph export` xuất từ Neo4j; graph mẫu ở `fixtures/graph.json` | có |
+| D4 Mã ingest | `src/entity/` (tách node, gom), `src/relation/` (quan hệ), `contract/` (kiểm, dựng graph), `src/graph/` (nạp Neo4j, hỏi đáp), `src/ui/` (giao diện); chạy bằng `docker-compose.yml` hoặc `run.sh` | tách node, gom, quan hệ, nạp Neo4j và hỏi đáp xong; `run.sh` chọn Docker hoặc Podman |
+| D5 Báo cáo | [reports/](reports/), [handoff/graph-query.md](handoff/graph-query.md), [slides/graph-query.md](slides/graph-query.md) | có phần tách node, gom, quan hệ, chọn graph database, hỏi đáp; phần tổng hợp cuối (final) chưa viết |

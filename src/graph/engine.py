@@ -13,7 +13,7 @@ from src.graph.store import identifier
 DEFAULT_LIMIT = 50
 DEFAULT_PATHS = 5
 # Cạnh dưới ngưỡng này bị ẩn khỏi kết quả (và được đếm trong ghi chú). Cạnh thật do model trích có độ tin cậy từ 0,2: khoảng nửa số cạnh
-# dưới 0,5 mà tác giả đọc thử là sai (docs/query-scope/real-data-audit-and-plan.md mục 3.3). Cạnh của mock luôn từ 0,7 nên không bị ảnh hưởng.
+# dưới 0,5 mà tác giả đọc thử là sai (docs/reports/graph-query-real-data.md mục 3.3). Cạnh của mock luôn từ 0,7 nên không bị ảnh hưởng.
 DEFAULT_MIN_CONFIDENCE = 0.5
 
 NEIGHBOURHOOD_CYPHER = (

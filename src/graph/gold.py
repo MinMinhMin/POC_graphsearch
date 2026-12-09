@@ -3,7 +3,7 @@
   python -m src.graph.gold skeleton [--data data/branch_B.jsonl] [--out eval/graph/gold] [--force]
   python -m src.graph.gold promote  [--out eval/graph/gold]
 
-skeleton chọn bản ghi theo cụm (CLUSTERS), ghi records/nodes/id_map đúng định dạng TASK_SPLIT.md mục 2,
+skeleton chọn bản ghi theo cụm (CLUSTERS), ghi records/nodes/id_map đúng định dạng docs/contract.md mục 2,
 ontology riêng của bộ, drafts.jsonl (ứng viên cạnh do luật đề xuất, chưa phải nhãn) và scenarios.yaml khung.
 promote ghi edges.jsonl từ các dòng drafts.jsonl có "accept": true cộng mọi dòng của edges.manual.jsonl.
 Đáp án và cạnh do người đọc bản ghi quyết định; luật ở đây chỉ để đỡ công tìm câu.

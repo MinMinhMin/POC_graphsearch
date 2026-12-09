@@ -12,7 +12,7 @@ FIXTURES = ROOT / "fixtures"
 
 
 def normal(graph):
-    """So graph không phụ thuộc thứ tự và ontology_version (TASK_SPLIT.md mục 1)."""
+    """So graph không phụ thuộc thứ tự và ontology_version (docs/contract.md mục 1.2)."""
     nodes = sorted(({**n, "aliases": sorted(n["aliases"]), "source_ids": sorted(n["source_ids"])}
                     for n in graph["nodes"]), key=lambda n: n["node_id"])
     rels = sorted(({**r, "provenance": sorted(r["provenance"], key=build.canonical)}

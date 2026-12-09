@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Nạp dữ liệu thật (đúng contract TASK_SPLIT.md 2.10) vào Neo4j: một lệnh, từ thư mục data/ đến graph.
+"""Nạp dữ liệu thật (đúng contract docs/contract.md mục 2.10) vào Neo4j: một lệnh, từ thư mục data/ đến graph.
 
   python load_real_data.py                      # đọc data/ + ontology/, NẠP TIẾP vào Neo4j ở bolt://localhost:7687
   python load_real_data.py --reset              # xóa database trước khi nạp (nạp lại từ đầu)

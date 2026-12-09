@@ -2,7 +2,7 @@
 
 Bộ dữ liệu có đáp án do người ghi, dùng để đo truy vấn nhiều bước trên data thật khi chưa có `out/` của `feat/entity` và `feat/relation`. Sau này dùng lại để so với output của hai nhánh đó.
 
-Định dạng theo TASK_SPLIT.md mục 2 (cho phép theo mục 3: nhánh tự tạo bộ test trong `eval/<nhánh>/<tên bộ>/`). Sinh bằng `python -m src.graph.gold skeleton`.
+Định dạng theo docs/contract.md mục 2 (cho phép theo mục 3: nhánh tự tạo bộ test trong `eval/<nhánh>/<tên bộ>/`). Sinh bằng `python -m src.graph.gold skeleton`.
 
 Thư mục chứa bản ghi thật về người, giống `fixtures/`, nên repo phải để private.
 

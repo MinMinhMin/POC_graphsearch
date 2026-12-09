@@ -1,4 +1,4 @@
-"""Dựng graph từ các file của một lô nạp (TASK_SPLIT.md mục 2.9, 2.10).
+"""Dựng graph từ các file của một lô nạp (docs/contract.md mục 2.9, 2.10).
 
 Phần này không biết gì về database: nhận dữ liệu, trả graph và cạnh bị loại.
 Loại node, loại quan hệ đọc từ ontology, không viết cứng ở đây.
@@ -11,7 +11,7 @@ thành viên (`record~pN`) không xuất riêng; attributes là {"members": {nod
 (src/graph/derive.py). Cạnh được kiểm trên node_id TRƯỚC, đổi đầu sang person_id SAU; đổi xong mà hai đầu là một người thì loại;
 quan hệ đối xứng sắp hai đầu sau khi đổi. Lô không có membership/persons (fixtures, mockb, realb) dựng như cũ.
 
-Tổ chức và địa điểm (TASK_SPLIT.md 2.4, "Tổ chức và địa điểm đã gom") gom và đọc y như người, chỉ đổi tên file và khóa (GROUPS). Loại
+Tổ chức và địa điểm (docs/contract.md mục 2.4, "Tổ chức và địa điểm đã gom") gom và đọc y như người, chỉ đổi tên file và khóa (GROUPS). Loại
 không có file gom thì mỗi node đứng riêng. Chỉ người có thuộc tính suy ra.
 """
 from collections import Counter

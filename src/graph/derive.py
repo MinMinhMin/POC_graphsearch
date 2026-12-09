@@ -1,8 +1,8 @@
-"""Thuộc tính suy ra của người khi nạp dữ liệu contract (TASK_SPLIT.md 2.10): giới tính, năm sinh, câu giới thiệu.
+"""Thuộc tính suy ra của người khi nạp dữ liệu contract (docs/contract.md mục 2.10): giới tính, năm sinh, câu giới thiệu.
 
 Contract để `attributes` của node người là {"members": {node_id: attributes}}; không có khóa nào cho giới tính hay năm sinh, mà
 câu hỏi "con trai của X", "X sinh năm nào" cần chúng. Nhánh graph-query suy chúng lúc nạp (cách (b) ở
-docs/query-scope/real-data-audit-and-plan.md mục 9, điểm 4) và ghi vào một khóa riêng `attributes.derived`, không lẫn với
+docs/reports/graph-query-real-data.md mục 9, điểm 4) và ghi vào một khóa riêng `attributes.derived`, không lẫn với
 `members` của nhóm entity:
 
     {"members": {...}, "derived": {"gender": "nữ", "gender_evidence": [...], "birth_year": 1969, "description": "..."}}

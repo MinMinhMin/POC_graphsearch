@@ -2,7 +2,7 @@
 
 Chỉ áp dụng cho `--mode rank`. Các chế độ `auto`, `rules`, `llm`, `pick` không đổi.
 
-**Trạng thái: đã cài đặt và đo với model thật `BAAI/bge-reranker-v2-m3` ONNX INT8 trên CPU** (xem kết quả chi tiết tại `docs/query-scope/graph-query-architecture-and-eval.md`). Trên `multitype`, tầng 1.5 tự quyết 5/52 câu có dấu (đúng 5/5, lãi ròng +1 tổng thể, McNemar `p = 1,0`, chưa đủ cỡ mẫu để kết luận có ý nghĩa thống kê), nên chỉ bật khi cấu hình `RERANK_*`.
+**Trạng thái: đã cài đặt và đo với model thật `BAAI/bge-reranker-v2-m3` ONNX INT8 trên CPU** (số đo ở mục *Số đo* bên dưới; đối chiếu trên bộ 497 câu ở [báo cáo mục 4.6](../reports/graph-query.md#46-hai-thành-phần-đã-đánh-giá-riêng)). Trên `multitype`, tầng 1.5 tự quyết 5/52 câu có dấu (đúng 5/5, lãi ròng +1 tổng thể, McNemar `p = 1,0`, chưa đủ cỡ mẫu để kết luận có ý nghĩa thống kê), nên chỉ bật khi cấu hình `RERANK_*`.
 
 ## Luồng
 

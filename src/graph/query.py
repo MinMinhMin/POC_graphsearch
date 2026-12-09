@@ -1,4 +1,4 @@
-"""Sinh truy vấn multi-hop từ chuỗi quan hệ và chạy kịch bản (TASK_SPLIT.md mục 2.8).
+"""Sinh truy vấn multi-hop từ chuỗi quan hệ và chạy kịch bản (docs/contract.md mục 2.8).
 
 relation_chain: ["works_for", "^subsidiary_of", ...]; "^" là đi ngược chiều, quan hệ đối xứng
 đi được cả hai chiều. params có đúng một khóa chỉ node xuất phát: khóa "node_id" thì so đúng node_id,

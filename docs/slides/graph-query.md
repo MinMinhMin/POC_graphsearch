@@ -44,7 +44,7 @@ Ví dụ: *"Ai là chủ tịch tập đoàn Vingroup?"*
 
 "Đây là ý chính của chế độ Cân bằng. Phần lớn câu hỏi có cách hiểu rõ ràng, luật và bộ xếp hạng tự quyết được ngay. 'Đủ chắc' nghĩa là cách đọc đứng đầu hơn hẳn cách thứ hai và câu không có dấu hiệu đảo nghĩa, ví dụ phủ định. Chỉ khi chưa chắc mới hỏi LLM, và LLM được đưa sẵn các lựa chọn hợp lệ để chọn, không phải tự nghĩ ra. Tỉ lệ đúng ở tầng 3 thấp hơn vì đó là những câu khó nhất."
 
-**Hình:** chuỗi 4 ô từ trên xuống. Sơ đồ đầy đủ [graph-query-flow.png](graph-query-flow.png) để làm slide dự phòng khi có người hỏi sâu.
+**Hình:** chuỗi 4 ô từ trên xuống. Sơ đồ đầy đủ [graph-query-flow.png](../assets/graph-query-flow.png) để làm slide dự phòng khi có người hỏi sâu.
 
 ---
 

@@ -1,6 +1,6 @@
-# Bàn giao cho `feat/graph-query`: người đã gom và quan hệ giữa người
+# Bàn giao dữ liệu cho tầng graph: người đã gom và quan hệ giữa người
 
-Viết ngày 06/12/2026, đối chiếu với `feat/graph-query` commit `949180d` và dữ liệu của `feat/relation` (code ở commit `be971c9`). Quy tắc chính thức nằm ở `docs/contract.md` mục 2.4, 2.6, 2.9, 2.10; file này nói **phải làm gì** và **kiểm bằng cách nào**.
+Viết ngày 06/12/2026, khi bên tách node, gom và quan hệ giao dữ liệu thật cho tầng graph; rút gọn ngày 09/12/2026 sau khi phần sửa loader đã làm xong. Quy tắc chính thức nằm ở [contract.md](../contract.md) mục 2.4, 2.6, 2.9, 2.10; file này nói **phải làm gì** và **kiểm bằng cách nào**.
 
 ## 1. Dữ liệu hiện tại có hình dạng gì
 
@@ -11,19 +11,13 @@ Viết ngày 06/12/2026, đối chiếu với `feat/graph-query` commit `949180d
 | `out/edges.jsonl` | Cạnh nối hai **node** cùng đứng trong một bản ghi. Mỗi cặp người chỉ có một cạnh |
 | Graph phải dựng ra | **Mỗi người là một node**. Loader đổi đầu cạnh từ `node_id` sang `person_id` lúc dựng |
 
-Code `src/graph/` ở `949180d` chỉ đọc bốn file của định dạng cũ. Nạp dữ liệu này bằng code đó sẽ mất node và bị loại cạnh (mục 4).
+Quy tắc loader phải theo ở mục 4.
 
 ## 2. Lấy những gì
 
-**Từ git, nhánh `feat/relation`** (chưa vào `main`): `contract/`, `ontology/`, `docs/contract.md`, `docs/handoff/`, `docs/reports/node-extraction.md`, `docs/reports/grouping-person.md`, `docs/reports/relation.md`.
+**Từ git:** `contract/`, `ontology/`, [contract.md](../contract.md) và các báo cáo bên tách node, gom, quan hệ đã nằm trong `main`; không cần lấy thêm.
 
-```bash
-git fetch origin
-git checkout origin/feat/relation -- contract ontology docs/contract.md docs/handoff \
-    docs/reports/node-extraction.md docs/reports/grouping-person.md docs/reports/relation.md
-```
-
-`contract/` khác `main` ở những điểm code của bạn đụng tới: đầu quan hệ `{"node_id": …}`; `provenance.method` có thêm `model`; `id_map` nhiều dòng một bản ghi, có `role`, và `contract.ids.record_map`; `node_id` dạng `<record_id>~p<số>`; node `Other` được đứng ở đầu quan hệ nhận loại khác `Person`. `record_flags.csv`, `path_groups.csv` cũng đã đổi theo data bỏ bản chép. `fixtures/` không đổi.
+`contract/` khác bản trước ở những điểm code graph đụng tới: đầu quan hệ `{"node_id": …}`; `provenance.method` có thêm `model`; `id_map` nhiều dòng một bản ghi, có `role`, và `contract.ids.record_map`; `node_id` dạng `<record_id>~p<số>`; node `Other` được đứng ở đầu quan hệ nhận loại khác `Person`. `record_flags.csv`, `path_groups.csv` cũng đã đổi theo data bỏ bản chép. `fixtures/` không đổi.
 
 **Gửi tay (không nằm trong git).** Đặt đúng đường dẫn, rồi so mã băm:
 
@@ -36,7 +30,7 @@ git checkout origin/feat/relation -- contract ontology docs/contract.md docs/han
 | `out/persons.jsonl` | 29.905 | 8 MB | `b54d7a98cab3b7ac` |
 | `out/edges.jsonl` | 1.403 | 0,7 MB | `614bbbf89a78cbad` |
 
-`data/branch_B.jsonl` là bản **đã bỏ bản chép** (`docs/contract.md` 2.1), không phải file gốc 111.335 dòng. Tùy chọn: `out/suggestions.jsonl`, `out/reports/entity.json`, `out/reports/relation.json`. Chưa có `out/mention_map.jsonl` và không cần cho các cạnh này. Thư mục `data/`, `out/` chứa thông tin người thật.
+`data/branch_B.jsonl` là bản **đã bỏ bản chép** ([contract.md](../contract.md) mục 2.1), không phải file gốc 111.335 dòng. Tùy chọn: `out/suggestions.jsonl`, `out/reports/entity.json`, `out/reports/relation.json`. Chưa có `out/mention_map.jsonl` và không cần cho các cạnh này. Thư mục `data/`, `out/` chứa thông tin người thật.
 
 ## 3. Ví dụ từ đầu đến cuối: Phạm Thu Hương
 
@@ -77,50 +71,19 @@ Trong graph, node Phạm Thu Hương có đúng hai quan hệ:
 
 Cả 5 bản ghi đều thấy cùng hai quan hệ này vì chúng gắn vào **người**, không gắn vào từng node.
 
-## 4. Sửa `src/graph/build.py`
+## 4. Quy tắc nạp người đã gom
 
-### 4.1. Ba chỗ phải sửa
-
-**a. `apply_batch` xóa nhầm node.** Code ở `949180d`:
-
-```python
-for node in batch["nodes"]:
-    sources = set(node["source_ids"])
-    for node_id in [i for i, old in new["nodes"].items() if sources & set(old["source_ids"])]:
-        del new["nodes"][node_id]
-    new["nodes"][node["node_id"]] = node
-```
-
-Một bản ghi có hai node người thì hai node có cùng `source_ids`: thêm node thứ hai xóa mất node thứ nhất. Thử trên 3 bản ghi (34 node, 28 cạnh): chỉ còn 3 node, cả 28 cạnh bị loại. Vòng lặp này cũng quét lại mọi node cho từng node, ước chừng 11 phút với 110.993 node. Sửa: gom `source_ids` của cả lô, xóa một lần, rồi thêm.
-
-**b. `id_map` đang lấy khóa là `record_id`.** 5.991 bản ghi có nhiều dòng, nên dòng sau đè dòng trước. Khóa phải là (`record_id`, `node_id`); bảng record → node dùng `contract.ids.record_map`; cờ của bản ghi gộp từ mọi dòng.
-
-**c. Chưa đọc `membership.jsonl`, `persons.jsonl`.** Nếu bỏ qua, mỗi lần xuất hiện thành một node (110.993 node thay vì 91.032) và quan hệ của một người bị chia ra nhiều node (230 người đang ở trường hợp này). Quy tắc đúng ở `docs/contract.md` 2.10:
+Đã cài trong `src/graph/build.py` (kiểm bằng `src/graph/tests/test_build_persons.py`). Nếu loader đọc sai, thường thấy hai dấu hiệu ở mục 7: quá nhiều node, hoặc cạnh bị loại hàng loạt.
 
 1. Mỗi dòng `persons.jsonl` là một node `Person`; node thành viên không xuất riêng; `attributes` là `{"members": {node_id: attributes}}`.
 2. Kiểm cạnh trên `node_id` **trước**, đổi sang `person_id` **sau**.
 3. Đổi xong mà hai đầu là một người thì loại cạnh. (Dữ liệu hiện tại không có cạnh nào như vậy.)
 4. Quan hệ đối xứng: sắp hai đầu **sau khi** đổi.
 5. `membership.jsonl` và `persons.jsonl` trong một lô là bản đầy đủ, thay toàn bộ bản cũ. Thiếu một file hoặc không khớp nhau thì báo lỗi.
+6. `id_map` có khóa là (`record_id`, `node_id`), không phải `record_id` (5.991 bản ghi có nhiều dòng); bảng record → node dùng `contract.ids.record_map`.
+7. Hai node cùng bản ghi có chung `source_ids`; khi nạp thêm lô, không được xóa node chỉ vì trùng `source_ids` với node khác của cùng lô.
 
-### 4.2. Đoạn sửa tham khảo
-
-`docs/handoff/graph-query-build.diff` làm đủ ba chỗ trên. Đây là gợi ý, nhánh của bạn quyết định dùng hay viết lại.
-
-```bash
-git apply docs/handoff/graph-query-build.diff
-```
-
-Đã thử trên một bản sao của `949180d` ghép `contract/`, `ontology/` mới:
-
-- áp được, không xung đột;
-- 391 test trong `src/graph/tests` qua, trong đó 31 test cần Neo4j thật bị bỏ qua;
-- nạp `fixtures` rồi `fixtures/update` bằng backend `memory` ra đúng `fixtures/update/graph.json`, 7/7 kịch bản đạt;
-- nạp `out/` ra đúng các số ở mục 7.
-
-**Chưa thử trên Neo4j.** Thời gian `sync_graph` với khoảng 91 nghìn node chưa đo. Node người gom nhiều có `attributes` lớn (lớn nhất khoảng 46 KB, 65 node thành viên); `graph.json` khoảng 100 MB.
-
-Database hoặc file trạng thái đã nạp bằng code cũ phải nạp lại bằng `--reset` (khóa của `id_map` đã đổi).
+Database hoặc file trạng thái nạp bằng code cũ phải nạp lại với `--reset` (khóa của `id_map` đã đổi). Node người gom nhiều có `attributes` lớn (lớn nhất khoảng 46 KB, 65 node thành viên); `graph.json` khoảng 100 MB. Thời gian `sync_graph` với khoảng 91 nghìn node trên Neo4j chưa đo.
 
 ## 5. Phần hỏi đáp và giao diện
 
@@ -168,7 +131,7 @@ Chưa có nhãn người. Số dưới đây do một mô hình ngôn ngữ ch�
 | Độ phủ quan hệ | Ước chừng chỉ bắt được 42–51% số cặp có quan hệ. Không có cạnh **không** có nghĩa là không có quan hệ | cùng file |
 | Gom người (96 cặp đã gộp) | Đúng 87,8% (đọc lại: 91,1%). Gộp sai làm quan hệ của hai người dồn vào một node | `docs/reports/grouping-person.md` mục 6 |
 
-## 7. Kiểm sau khi sửa
+## 7. Kiểm sau khi nạp
 
 ```bash
 python3 -m unittest discover -s src/graph/tests -t .
@@ -190,8 +153,8 @@ Kết quả mong đợi khi nạp `out/`:
 
 | Thấy | Thường là do |
 |---|---|
-| Rất ít node, cạnh bị loại hàng loạt | `apply_batch` còn xóa từng node (4.1a) |
-| 110.993 node | chưa đọc `membership.jsonl`, `persons.jsonl` (4.1c) |
+| Rất ít node, cạnh bị loại hàng loạt | `apply_batch` xóa node cùng lô khi trùng `source_ids` (quy tắc 7, mục 4) |
+| 110.993 node | chưa đọc `membership.jsonl`, `persons.jsonl` (quy tắc 1, mục 4) |
 | Quan hệ đối xứng có `source_id` lớn hơn `target_id` | sắp hai đầu trước khi đổi sang `person_id` |
 | `contract.check` báo hàng chục nghìn lỗi ở `graph.json` | đã biết, chưa sửa phía `contract/` (mục 8) |
 
@@ -206,21 +169,20 @@ Nên thêm test cho các ca sau (`fixtures/` chưa có người đã gom nên kh
 
 ## 8. Phần chưa xong ở phía dữ liệu
 
-- `contract.check` chưa hiểu `graph.json` có người đã gom (`docs/contract.md` 2.11), nên lệnh kiểm trước khi merge của nhánh bạn (`docs/contract.md` mục 3) chưa thể đạt với `out/graph.json`.
-- Thay đổi `contract/`, `docs/contract.md` chưa qua PR vào `main`.
+- `contract.check` chưa hiểu `graph.json` có người đã gom (`docs/contract.md` 2.11), nên lệnh kiểm trước khi merge của phần graph ([contract.md](../contract.md) mục 3.3) chưa thể đạt với `out/graph.json`.
 - `fixtures/` chưa có `membership.jsonl`, `persons.jsonl`; hai file này và `suggestions.jsonl` chưa có schema.
 - Chưa có lệnh `entity link`, nên chưa có `mention_map.jsonl`.
 
-## 9. Thêm tổ chức và địa điểm (nhánh `spike/multi-type`, chưa vào `main`)
+## 9. Thêm tổ chức và địa điểm
 
-Phần này **chưa nằm** trong các mục trên. Nhánh `spike/multi-type` (từ `feat/relation`) thêm hai loại node và cạnh mới; khi nhánh vào `main`, loader cần làm tương tự mục 4 cho hai loại này. Số đo và kết quả: `docs/reports/multi-type.md`.
+Bên gom thêm hai loại node và cạnh mới; loader đã làm tương tự mục 4 cho hai loại này (`GROUPS` trong `src/graph/build.py`). Số đo và kết quả: [reports/multi-type.md](../reports/multi-type.md); cách làm: [methods/multi-type.md](../methods/multi-type.md).
 
 | Thay đổi | Cụ thể |
 |---|---|
 | Loại node | `Organization` (`<record_id>~o<số>`) và `Location` (`<record_id>~l<số>`), cạnh `Person` (`~p`) và `Other` |
 | File gom | mỗi loại một bộ bốn file, tên ở `docs/contract.md` mục 2.4 ("Tổ chức và địa điểm đã gom"); khóa `organization_id`, `location_id`; `Location` được gom bằng mô hình đã qua cổng đo. **`Organization` không được gom**: người dùng bỏ gom sau khi Codex chấm cặp gộp trên data thật chỉ đúng 57,5% (mục 3.1 và 4.5 của báo cáo). Bốn file của tổ chức vẫn có, nhưng mỗi node là một tổ chức (`organization_id` bằng `node_id`, `grouping_summary.organization.json` ghi `merged: false`). Đó là `out/multi`; trong **`out/multi-update` tổ chức đã được gom** (08/12, xem dưới bảng) |
 | Cạnh mới | người → địa điểm `born_in`, `lives_in`; địa điểm → địa điểm và tổ chức → địa điểm `located_in`; người → tổ chức `works_for`, `owns`, `member_of`; tổ chức → tổ chức `subsidiary_of`, `collaborates_with` (cạnh `collaborates_with` giữa người cũng có). Trên `out/multi`: 16.974 cạnh, trong đó 11.384 cạnh có tổ chức (người – tổ chức 7.884, tổ chức – tổ chức 623, tổ chức – địa điểm 2.877). Codex chấm (nhãn máy) trên lần chạy đầu, khi tổ chức còn gom: cạnh người – tổ chức đúng 97,5%, tổ chức – tổ chức 90,0%, tổ chức – địa điểm 95,0%; 4.459 cạnh của lần chạy sau (tổ chức tách riêng) chưa chấm; nhưng tổ chức – địa điểm **chỉ bắt được khoảng 5%** cặp có quan hệ (nên thiếu cạnh là bình thường), người – địa điểm đúng 65% (84% nếu “quê ở X” tính là sinh ra). `ontology/relation_types.yaml` thêm các loại này và cho vài loại cũ nhận cả tổ chức |
-| Đầu cạnh | vẫn `{"node_id": …}`; đổi sang mã nhóm bằng `membership.<loại>.jsonl` của loại đầu cạnh, rồi mới kiểm hai đầu có cùng nhóm không (như bước 3–4 của mục 4.2) |
+| Đầu cạnh | vẫn `{"node_id": …}`; đổi sang mã nhóm bằng `membership.<loại>.jsonl` của loại đầu cạnh, rồi mới kiểm hai đầu có cùng nhóm không (như quy tắc 2–4 ở mục 4) |
 
 Điều cần biết khi dựng graph và truy vấn:
 

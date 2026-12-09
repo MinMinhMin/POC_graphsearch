@@ -1,8 +1,10 @@
 # Graph query: logic từng luồng
 
-Tài liệu này đi theo đường một câu hỏi tiếng Việt chạy qua hệ thống, từ lúc nhận câu đến lúc trả kết quả. Mỗi luồng ghi rõ: vào bằng điều kiện gì, làm gì, ra bằng cửa nào, và vì sao thiết kế như vậy. Con số lấy từ benchmark 497 câu (chế độ Cân bằng, gpt-4o-mini) trong [graph-query-report.md](graph-query-report.md); ở đây không đo lại.
+Tài liệu này đi theo đường một câu hỏi tiếng Việt chạy qua hệ thống, từ lúc nhận câu đến lúc trả kết quả. Mỗi luồng ghi rõ: vào bằng điều kiện gì, làm gì, ra bằng cửa nào, và vì sao thiết kế như vậy. Con số lấy từ benchmark 497 câu (chế độ Cân bằng, gpt-4o-mini) trong [báo cáo](../reports/graph-query.md); ở đây không đo lại.
 
-Đọc kèm: [graph-query-flow.md](graph-query-flow.md) (sơ đồ), [graph-query-report.md](graph-query-report.md) (kết quả đo, điểm yếu).
+![Sơ đồ luồng Graph Query, chế độ Cân bằng](../assets/graph-query-flow.png)
+
+Điểm vào là `engine.answer` trong `src/graph/engine.py`; sơ đồ vẽ chế độ **Cân bằng**. Đọc kèm: [báo cáo kết quả đo và điểm yếu](../reports/graph-query.md), [tầng 1.5 reranker](graph-query-rerank.md), [kiến trúc mã nguồn](../../src/graph/README.md).
 
 ---
 
@@ -174,7 +176,7 @@ Tổng điểm qua softmax (nhiệt độ 0,30) thành xác suất. **Biên** = 
 
 **Vì sao:** ranker được quyền đổi chuỗi của luật (luật có thể đọc sai "đồng nghiệp"), nhưng không được trả lời một câu hỏi rộng hơn. "Ai là phó chủ tịch Vingroup?" mà bỏ bộ lọc thì thành "ai làm ở Vingroup", sai dù có kết quả.
 
-**Thực tế:** 0,8% câu đi nhánh này và 0/4 câu đúng trong benchmark. Đây là một điểm yếu đã biết (xem [graph-query-report.md](graph-query-report.md)).
+**Thực tế:** 0,8% câu đi nhánh này và 0/4 câu đúng trong benchmark. Đây là một điểm yếu đã biết (xem [báo cáo](../reports/graph-query.md)).
 
 ### 3.6 Tự quyết (tầng 2)
 
@@ -428,7 +430,7 @@ Các ví dụ dưới đây đi theo logic của code để minh họa. Tầng q
 
 ## 10. Giới hạn chính
 
-Chi tiết trong [graph-query-report.md](graph-query-report.md). Tóm tắt những điểm liên quan trực tiếp đến logic trên:
+Chi tiết trong [báo cáo](../reports/graph-query.md). Tóm tắt những điểm liên quan trực tiếp đến logic trên:
 
 - **Chốt chặn luật** (3.5) giữ đúng ý nhưng 0/4 câu đúng trong benchmark: luật chắc mà vẫn đọc sai thì không tầng nào sửa lại.
 - **LLM chọn** (3.9) chỉ đúng 64,5% trên các câu ranker không chắc. Khi menu không chứa cách đọc đúng, menu đầy đủ giúp được một phần.

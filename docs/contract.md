@@ -11,10 +11,11 @@ Ba phần việc, mỗi phần một nhánh: `feat/entity` (node), `feat/relatio
 ```
 .
 ├── README.md
-├── docs/                       # tài liệu (brief, contract, ontology, methods, reports, handoff)
+├── docs/                       # tài liệu (brief, contract, ontology, methods, reports, research, slides, handoff, assets)
 ├── .gitignore                  # data/  out/
 ├── requirements.txt            # [chung] thư viện Python của contract/
 ├── docker-compose.yml          # [graph-query]
+├── run.sh, load_real_data.py   # [graph-query] bật Neo4j, nạp dữ liệu, mở giao diện
 ├── data/branch_B.jsonl         # không commit
 ├── contract/                   # [chung]
 │   ├── schemas/                # JSON Schema cho các file ở mục 2
@@ -36,7 +37,8 @@ Ba phần việc, mỗi phần một nhánh: `feat/entity` (node), `feat/relatio
 │   └── update/                 # lô nạp thứ hai và graph mong đợi sau khi nạp
 ├── src/entity/                 # [entity]       mỗi thư mục src có requirements.txt riêng
 ├── src/relation/               # [relation]
-├── src/graph/                  # [graph-query]
+├── src/graph/                  # [graph-query] nạp Neo4j, hiểu câu hỏi, truy vấn
+├── src/ui/                     # [graph-query] giao diện Streamlit hỏi đáp
 ├── queries/scenarios.yaml      # [graph-query]
 ├── eval/<bước>/                # nhãn và dữ liệu test của từng bước
 ├── spikes/multitype/           # thử nghiệm bỏ đi, không phải mã sản phẩm
@@ -436,16 +438,16 @@ Bản ghi cờ `name_description_mismatch`: nên bỏ qua mô tả khi trích, v
 
 ### 3.3. `feat/graph-query`
 
-Đọc `fixtures/`, `out/nodes.jsonl`, `id_map.jsonl`, `membership.jsonl`, `persons.jsonl` (và bản theo loại), `out/mention_map.jsonl` (chưa có), `out/edges.jsonl`, `ontology/*.yaml`, và `data/branch_B.jsonl` bản đã bỏ chép cho `contract.check --data`. Hướng dẫn đọc dữ liệu hiện tại, chỗ cần sửa trong `src/graph/` và con số mong đợi: [handoff/graph-query.md](handoff/graph-query.md).
+Đọc `fixtures/`, `out/nodes.jsonl`, `id_map.jsonl`, `membership.jsonl`, `persons.jsonl` (và bản theo loại), `out/mention_map.jsonl` (chưa có), `out/edges.jsonl`, `ontology/*.yaml`, và `data/branch_B.jsonl` bản đã bỏ chép cho `contract.check --data`. Hướng dẫn đọc dữ liệu hiện tại, quy tắc nạp người đã gom và con số mong đợi: [handoff/graph-query.md](handoff/graph-query.md).
 
 | Đầu ra | Yêu cầu | Đề bài |
 |---|---|---|
-| `docs/reports/graph-db.md` | So sánh, chọn Graph Database; cấu trúc Node, Relationship, Attributes trong database | 2.2 |
+| [reports/graph-db.md](reports/graph-db.md) | So sánh, chọn Graph Database; cấu trúc Node, Relationship, Attributes trong database | 2.2 |
 | `src/graph/` | Lệnh `graph load`, `graph export`. Đọc loại node, loại quan hệ từ ontology, **không viết cứng**. Tạo mới, cập nhật; nạp lại cùng input không sinh trùng; gộp theo mục 2.10; gọi `validate.py` (truyền cả `flags` từ `id_map`); nạp `fixtures` rồi `fixtures/update` ra đúng `fixtures/update/graph.json` | 2.2, 2.4, D4 |
 | `docker-compose.yml` | Từ bản checkout sạch, một lệnh chạy database và pipeline | D4 |
 | `out/graph.json` | Đủ node, quan hệ, thuộc tính; nạp lại vào database trống cho cùng số lượng | D3 |
 | `out/rejected_edges.jsonl` | Mọi cạnh bị loại kèm lý do | 2.2 |
 | `queries/scenarios.yaml` | Các nhóm câu hỏi và kịch bản thực tế, có chuỗi quan hệ, truy vấn nhiều bước, đáp án mong đợi; trường hợp chưa hỗ trợ kèm nguyên nhân | 2.3 |
-| `docs/query-scope.md` | Nhóm câu hỏi, kịch bản, chuỗi quan hệ, khả năng multi-hop và giới hạn | 2.3, D2 |
-| `out/reports/graph.json`, `docs/reports/graph.md` | Số node, quan hệ nạp được; cạnh bị loại theo lý do; kết quả test nạp lại, cập nhật, export; lỗi nhất quán; kịch bản đạt trên tổng số; thời gian truy vấn theo số bước | 2.4, D5 |
+| [methods/graph-query.md](methods/graph-query.md), [reports/graph-query.md](reports/graph-query.md) | Nhóm câu hỏi, kịch bản, chuỗi quan hệ, khả năng multi-hop và giới hạn | 2.3, D2 |
+| `out/reports/graph.json`, `docs/reports/graph.md` (chưa viết; số nạp trên dữ liệu thật ở [reports/graph-query-real-data.md](reports/graph-query-real-data.md)) | Số node, quan hệ nạp được; cạnh bị loại theo lý do; kết quả test nạp lại, cập nhật, export; lỗi nhất quán; kịch bản đạt trên tổng số; thời gian truy vấn theo số bước | 2.4, D5 |
 | `docs/reports/final.md` | Demo ingest và truy vấn; ghép các báo cáo; hạn chế và hướng phát triển | 2.4, D5 |
