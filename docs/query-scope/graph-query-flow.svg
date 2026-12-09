@@ -1,0 +1,151 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080" font-family="'Noto Sans','DejaVu Sans',sans-serif"><defs><marker id="a8a97a8" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="13" markerHeight="13" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#8a97a8"/></marker><marker id="a1c3557" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="13" markerHeight="13" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#1c3557"/></marker><marker id="a2563a8" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="13" markerHeight="13" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#2563a8"/></marker><marker id="ac26a12" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="13" markerHeight="13" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#c26a12"/></marker><marker id="ab3392c" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="13" markerHeight="13" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#b3392c"/></marker><marker id="a23764a" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="13" markerHeight="13" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#23764a"/></marker></defs><rect width="1920" height="1080" fill="#ffffff"/><text x="32" y="56" font-size="38" fill="#1c3557" font-weight="800" text-anchor="start">Graph Query hoạt động thế nào</text>
+<text x="32" y="90" font-size="19" fill="#556273" font-weight="400" text-anchor="start">Câu hỏi tiếng Việt → kế hoạch truy vấn → Cypher có tham số trên Neo4j → câu trả lời kèm bằng chứng</text>
+<rect x="1228" y="34" width="30" height="22" rx="5" fill="#e9f2fc" stroke="#2563a8" stroke-width="2"/>
+<text x="1268" y="51" font-size="16" fill="#17202b" font-weight="400" text-anchor="start">Không gọi LLM</text>
+<rect x="1448" y="34" width="30" height="22" rx="5" fill="#fff2e2" stroke="#c26a12" stroke-width="2"/>
+<text x="1488" y="51" font-size="16" fill="#17202b" font-weight="400" text-anchor="start">Có gọi LLM</text>
+<rect x="1632" y="34" width="30" height="22" rx="5" fill="#fdecea" stroke="#b3392c" stroke-width="2"/>
+<text x="1672" y="51" font-size="16" fill="#17202b" font-weight="400" text-anchor="start">Dừng / hỏi lại</text>
+<rect x="1228" y="74" width="30" height="22" rx="5" fill="#ffffff" stroke="#2563a8" stroke-width="2" stroke-dasharray="8 5"/>
+<text x="1268" y="91" font-size="16" fill="#17202b" font-weight="400" text-anchor="start">Tùy chọn / có điều kiện</text>
+<rect x="1488" y="74" width="30" height="22" rx="5" fill="#e7f5ec" stroke="#23764a" stroke-width="2"/>
+<text x="1528" y="91" font-size="16" fill="#17202b" font-weight="400" text-anchor="start">Dữ liệu và kết quả</text>
+<rect x="32" y="190" width="840" height="778" rx="18" fill="#f7f9fc" stroke="#d5dde8" stroke-width="1.5"/>
+<rect x="1228" y="190" width="660" height="778" rx="18" fill="#f7f9fc" stroke="#d5dde8" stroke-width="1.5"/>
+<text x="56" y="222" font-size="22" fill="#1c3557" font-weight="800" text-anchor="start">①  HIỂU CÂU HỎI</text>
+<text x="332" y="222" font-size="16" fill="#556273" font-weight="400" text-anchor="start" data-maxx="860">đi từ trên xuống, tầng nào đủ chắc thì dừng</text>
+<text x="1252" y="222" font-size="22" fill="#1c3557" font-weight="800" text-anchor="start">②  CHẠY TRÊN GRAPH</text>
+<text x="1520" y="222" font-size="16" fill="#556273" font-weight="400" text-anchor="start">không gọi LLM</text>
+<rect x="56" y="114" width="500" height="58" rx="29" fill="#1c3557" stroke="#1c3557" stroke-width="2"/>
+<text x="306" y="138" font-size="15" fill="#c6d6ec" font-weight="600" text-anchor="middle">Câu hỏi tiếng Việt</text>
+<text x="306" y="161" font-size="19" fill="#ffffff" font-weight="700" text-anchor="middle" data-maxx="546">“Nguyễn Văn A làm việc ở đâu?”</text>
+<path d="M 306 172 L 306 238" fill="none" stroke="#1c3557" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#a1c3557)"/>
+<rect x="56" y="240" width="500" height="88" rx="12" fill="#e9f2fc" stroke="#2563a8" stroke-width="2"/>
+<text x="74" y="280.0" font-size="20" fill="#17202b" font-weight="700" text-anchor="start" data-maxx="548">Bộ luật đọc câu</text>
+<text x="74" y="309.0" font-size="16" fill="#556273" font-weight="400" text-anchor="start" data-maxx="548">Tìm tên thực thể có trong graph, đề xuất cách đọc</text>
+<path d="M 136 328 L 136 360" fill="none" stroke="#8a97a8" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#a8a97a8)"/>
+<rect x="56" y="362" width="500" height="88" rx="12" fill="#e9f2fc" stroke="#2563a8" stroke-width="2"/>
+<text x="74" y="391.0" font-size="20" fill="#17202b" font-weight="700" text-anchor="start" data-maxx="548">Xếp hạng cách đọc</text>
+<text x="74" y="420.0" font-size="16" fill="#556273" font-weight="400" text-anchor="start" data-maxx="548">Chấm mọi chuỗi quan hệ hợp kiểu,</text>
+<text x="74" y="441.0" font-size="16" fill="#556273" font-weight="400" text-anchor="start" data-maxx="548">có xét node đó thật sự có cạnh nào</text>
+<path d="M 136 450 L 136 482" fill="none" stroke="#8a97a8" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#a8a97a8)"/>
+<text x="148" y="473" font-size="14" fill="#556273" font-weight="400" text-anchor="start" font-style="italic">chưa chắc</text>
+<path d="M 556 406.0 L 846 406.0" fill="none" stroke="#2563a8" stroke-width="2.5" stroke-linejoin="round"/>
+<text x="701.0" y="396.0" font-size="15" fill="#2563a8" font-weight="700" text-anchor="middle" data-maxx="842">Cách đầu hơn hẳn</text>
+<text x="701.0" y="428.0" font-size="14" fill="#556273" font-weight="400" text-anchor="middle" data-maxx="842">(biên ≥ 0,45)</text>
+<rect x="56" y="484" width="500" height="88" rx="12" fill="#e9f2fc" stroke="#2563a8" stroke-width="2" stroke-dasharray="8 5"/>
+<text x="74" y="513.0" font-size="20" fill="#17202b" font-weight="700" text-anchor="start" data-maxx="548">Reranker (tùy chọn)</text>
+<text x="74" y="542.0" font-size="16" fill="#556273" font-weight="400" text-anchor="start" data-maxx="548">Model trên máy chấm lại 6 cách đầu</text>
+<text x="74" y="563.0" font-size="16" fill="#556273" font-weight="400" text-anchor="start" data-maxx="548">(chỉ khi có cấu hình, chỉ câu có dấu)</text>
+<path d="M 136 572 L 136 604" fill="none" stroke="#8a97a8" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#a8a97a8)"/>
+<text x="148" y="595" font-size="14" fill="#556273" font-weight="400" text-anchor="start" font-style="italic">chưa chắc</text>
+<path d="M 556 528.0 L 846 528.0" fill="none" stroke="#2563a8" stroke-width="2.5" stroke-linejoin="round"/>
+<text x="701.0" y="518.0" font-size="15" fill="#2563a8" font-weight="700" text-anchor="middle" data-maxx="842">Chấm lại xong đủ chắc</text>
+<text x="701.0" y="550.0" font-size="14" fill="#556273" font-weight="400" text-anchor="middle" data-maxx="842">(biên ≥ 0,60)</text>
+<rect x="56" y="606" width="500" height="88" rx="12" fill="#e9f2fc" stroke="#2563a8" stroke-width="2"/>
+<text x="74" y="646.0" font-size="20" fill="#17202b" font-weight="700" text-anchor="start" data-maxx="548">Câu ví dụ gần nhất (kNN)</text>
+<text x="74" y="675.0" font-size="16" fill="#556273" font-weight="400" text-anchor="start" data-maxx="548">So với ngân hàng câu đã biết (đã che tên)</text>
+<path d="M 136 694 L 136 726" fill="none" stroke="#8a97a8" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#a8a97a8)"/>
+<path d="M 556 650.0 L 846 650.0" fill="none" stroke="#2563a8" stroke-width="2.5" stroke-linejoin="round"/>
+<text x="701.0" y="640.0" font-size="15" fill="#2563a8" font-weight="700" text-anchor="middle" data-maxx="842">Các câu giống nhất đồng ý</text>
+<text x="701.0" y="672.0" font-size="14" fill="#556273" font-weight="400" text-anchor="middle" data-maxx="842">(≥ 90% phiếu)</text>
+<rect x="56" y="728" width="500" height="88" rx="12" fill="#fff2e2" stroke="#c26a12" stroke-width="2"/>
+<text x="74" y="757.0" font-size="20" fill="#17202b" font-weight="700" text-anchor="start" data-maxx="548">LLM chọn cách đọc</text>
+<text x="74" y="786.0" font-size="16" fill="#556273" font-weight="400" text-anchor="start" data-maxx="548">Chọn trong danh sách ứng viên;</text>
+<text x="74" y="807.0" font-size="16" fill="#556273" font-weight="400" text-anchor="start" data-maxx="548">không có thì mở danh sách đầy đủ</text>
+<path d="M 136 816 L 136 848" fill="none" stroke="#8a97a8" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#a8a97a8)"/>
+<text x="148" y="839" font-size="14" fill="#556273" font-weight="400" text-anchor="start" font-style="italic">chưa chắc</text>
+<path d="M 556 772.0 L 846 772.0" fill="none" stroke="#c26a12" stroke-width="2.5" stroke-linejoin="round"/>
+<text x="701.0" y="762.0" font-size="15" fill="#c26a12" font-weight="700" text-anchor="middle" data-maxx="842">LLM chọn được</text>
+<rect x="56" y="850" width="500" height="88" rx="12" fill="#fff2e2" stroke="#c26a12" stroke-width="2"/>
+<text x="74" y="890.0" font-size="20" fill="#17202b" font-weight="700" text-anchor="start" data-maxx="548">LLM tự lập kế hoạch</text>
+<text x="74" y="919.0" font-size="16" fill="#556273" font-weight="400" text-anchor="start" data-maxx="548">Phương án cuối (cả khi không tìm ra tên)</text>
+<path d="M 556 894.0 L 846 894.0" fill="none" stroke="#c26a12" stroke-width="2.5" stroke-linejoin="round"/>
+<text x="701.0" y="884.0" font-size="15" fill="#c26a12" font-weight="700" text-anchor="middle" data-maxx="842">Ra kế hoạch</text>
+<rect x="156" y="332" width="400" height="27" rx="8" fill="#fdecea" stroke="#b3392c" stroke-width="1.4"/>
+<text x="166" y="352" font-size="14" fill="#b3392c" font-weight="600" text-anchor="start" data-maxx="552">Ngoài phạm vi graph → từ chối, nói lý do</text>
+<rect x="156" y="698" width="400" height="27" rx="8" fill="#fdecea" stroke="#b3392c" stroke-width="1.4"/>
+<text x="166" y="718" font-size="14" fill="#b3392c" font-weight="600" text-anchor="start" data-maxx="552">Không bật LLM → từ chối, không đoán</text>
+<path d="M 846 406.0 L 846 894.0" fill="none" stroke="#1c3557" stroke-width="4" stroke-linejoin="round"/>
+<path d="M 846 470 L 900 470" fill="none" stroke="#1c3557" stroke-width="4" stroke-linejoin="round" marker-end="url(#a1c3557)"/>
+<rect x="904" y="330" width="292" height="290" rx="16" fill="#1c3557" stroke="#1c3557" stroke-width="2"/>
+<text x="1050" y="368" font-size="22" fill="#ffffff" font-weight="800" text-anchor="middle">KẾ HOẠCH</text>
+<text x="924" y="402" font-size="14" fill="#a9bfdd" font-weight="600" text-anchor="start">Thực thể</text>
+<text x="924" y="424" font-size="18" fill="#ffffff" font-weight="700" text-anchor="start" data-maxx="1190">Nguyễn Văn A</text>
+<text x="924" y="454" font-size="14" fill="#a9bfdd" font-weight="600" text-anchor="start">Chuỗi quan hệ</text>
+<text x="924" y="476" font-size="18" fill="#ffffff" font-weight="700" text-anchor="start" data-maxx="1190">works_for</text>
+<text x="924" y="506" font-size="14" fill="#a9bfdd" font-weight="600" text-anchor="start">Bộ lọc (nếu có)</text>
+<text x="924" y="528" font-size="18" fill="#ffffff" font-weight="700" text-anchor="start" data-maxx="1190">chức vụ, giới tính…</text>
+<line x1="924" y1="556" x2="1176" y2="556" stroke="#5a7399" stroke-width="1.2"/>
+<text x="1050" y="580" font-size="15" fill="#ffd9a8" font-weight="700" text-anchor="middle" data-maxx="1190">LLM không viết Cypher,</text>
+<text x="1050" y="601" font-size="15" fill="#ffd9a8" font-weight="700" text-anchor="middle" data-maxx="1190">chỉ giúp hiểu câu hỏi</text>
+<path d="M 922 724 L 922 874 A 128 22 0 0 0 1178 874 L 1178 724" fill="#e7f5ec" stroke="#23764a" stroke-width="2"/>
+<ellipse cx="1050" cy="724" rx="128" ry="22" fill="#d3ecdc" stroke="#23764a" stroke-width="2"/>
+<text x="1050" y="778" font-size="24" fill="#23764a" font-weight="800" text-anchor="middle">Neo4j</text>
+<text x="1050" y="806" font-size="17" fill="#17202b" font-weight="700" text-anchor="middle">12.452 node</text>
+<text x="1050" y="829" font-size="14" fill="#556273" font-weight="400" text-anchor="middle" data-maxx="1174">Người · Tổ chức · Địa điểm</text>
+<text x="1050" y="854" font-size="15" fill="#17202b" font-weight="600" text-anchor="middle" data-maxx="1174">14.418 quan hệ, 23 loại</text>
+<rect x="438" y="372" width="106" height="26" rx="13" fill="#e7f5ec" stroke="#23764a" stroke-width="1.4"/>
+<text x="491" y="390" font-size="14" fill="#23764a" font-weight="700" text-anchor="middle" data-maxx="542">hỏi Neo4j</text>
+<rect x="1252" y="240" width="366" height="92" rx="12" fill="#e9f2fc" stroke="#2563a8" stroke-width="2"/>
+<text x="1270" y="271.0" font-size="20" fill="#17202b" font-weight="700" text-anchor="start" data-maxx="1610">Tìm node xuất phát</text>
+<text x="1270" y="300.0" font-size="16" fill="#556273" font-weight="400" text-anchor="start" data-maxx="1610">Khớp tên (và cách viết khác),</text>
+<text x="1270" y="321.0" font-size="16" fill="#556273" font-weight="400" text-anchor="start" data-maxx="1610">ưu tiên đúng loại node</text>
+<rect x="1252" y="358" width="366" height="82" rx="12" fill="#e9f2fc" stroke="#2563a8" stroke-width="2" stroke-dasharray="8 5"/>
+<text x="1270" y="395.0" font-size="20" fill="#17202b" font-weight="700" text-anchor="start" data-maxx="1610">Hỏi thuộc tính của node?</text>
+<text x="1270" y="424.0" font-size="16" fill="#556273" font-weight="400" text-anchor="start" data-maxx="1610">Năm sinh, tuổi… đọc thẳng từ node</text>
+<rect x="1252" y="466" width="366" height="92" rx="12" fill="#e9f2fc" stroke="#2563a8" stroke-width="2"/>
+<text x="1270" y="497.0" font-size="20" fill="#17202b" font-weight="700" text-anchor="start" data-maxx="1610">Sinh Cypher có tham số</text>
+<text x="1270" y="526.0" font-size="16" fill="#556273" font-weight="400" text-anchor="start" data-maxx="1610">Từ kế hoạch, theo ontology;</text>
+<text x="1270" y="547.0" font-size="16" fill="#556273" font-weight="400" text-anchor="start" data-maxx="1610">chỉ đọc, bỏ cạnh tin cậy &lt; 0,5</text>
+<rect x="1252" y="584" width="366" height="92" rx="12" fill="#e7f5ec" stroke="#23764a" stroke-width="2"/>
+<text x="1270" y="615.0" font-size="20" fill="#17202b" font-weight="700" text-anchor="start" data-maxx="1610">Chạy truy vấn trên Neo4j</text>
+<text x="1270" y="644.0" font-size="16" fill="#556273" font-weight="400" text-anchor="start" data-maxx="1610">Lấy kết quả cùng đường đi</text>
+<text x="1270" y="665.0" font-size="16" fill="#556273" font-weight="400" text-anchor="start" data-maxx="1610">để làm bằng chứng</text>
+<rect x="1252" y="702" width="366" height="92" rx="12" fill="#e9f2fc" stroke="#2563a8" stroke-width="2" stroke-dasharray="8 5"/>
+<text x="1270" y="733.0" font-size="20" fill="#17202b" font-weight="700" text-anchor="start" data-maxx="1610">Hỏi cấp trên / cấp dưới?</text>
+<text x="1270" y="762.0" font-size="16" fill="#556273" font-weight="400" text-anchor="start" data-maxx="1610">Suy thêm qua chức vụ của hai</text>
+<text x="1270" y="783.0" font-size="16" fill="#556273" font-weight="400" text-anchor="start" data-maxx="1610">người ở cùng tổ chức</text>
+<path d="M 1312 332 L 1312 356" fill="none" stroke="#8a97a8" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#a8a97a8)"/>
+<path d="M 1312 440 L 1312 464" fill="none" stroke="#8a97a8" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#a8a97a8)"/>
+<path d="M 1312 558 L 1312 582" fill="none" stroke="#8a97a8" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#a8a97a8)"/>
+<path d="M 1312 676 L 1312 700" fill="none" stroke="#8a97a8" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#a8a97a8)"/>
+<path d="M 1312 794 L 1312 820" fill="none" stroke="#8a97a8" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#a8a97a8)"/>
+<rect x="1638" y="249" width="232" height="65" rx="8" fill="#fdecea" stroke="#b3392c" stroke-width="1.4"/>
+<text x="1648" y="269" font-size="14" fill="#b3392c" font-weight="600" text-anchor="start" data-maxx="1866">Trùng tên → hỏi lại</text>
+<text x="1648" y="287" font-size="14" fill="#b3392c" font-weight="600" text-anchor="start" data-maxx="1866">người dùng</text>
+<text x="1648" y="305" font-size="14" fill="#b3392c" font-weight="600" text-anchor="start" data-maxx="1866">Không thấy → nói rõ</text>
+<path d="M 1618 286 L 1636 286" fill="none" stroke="#b3392c" stroke-width="2" stroke-linejoin="round" marker-end="url(#ab3392c)"/>
+<rect x="1638" y="373" width="232" height="46" rx="8" fill="#e7f5ec" stroke="#23764a" stroke-width="1.4"/>
+<text x="1648" y="393" font-size="14" fill="#23764a" font-weight="600" text-anchor="start" data-maxx="1866">Đúng → trả luôn; không</text>
+<text x="1648" y="411" font-size="14" fill="#23764a" font-weight="600" text-anchor="start" data-maxx="1866">có dữ liệu thì nói rõ</text>
+<path d="M 1618 399 L 1636 399" fill="none" stroke="#23764a" stroke-width="2" stroke-linejoin="round" marker-end="url(#a23764a)"/>
+<rect x="1638" y="601" width="232" height="65" rx="8" fill="#ffffff" stroke="#556273" stroke-width="1.4"/>
+<text x="1648" y="621" font-size="14" fill="#556273" font-weight="600" text-anchor="start" data-maxx="1866">Rỗng → thử cách đọc</text>
+<text x="1648" y="639" font-size="14" fill="#556273" font-weight="600" text-anchor="start" data-maxx="1866">dự phòng; vẫn rỗng:</text>
+<text x="1648" y="657" font-size="14" fill="#556273" font-weight="600" text-anchor="start" data-maxx="1866">xem quan hệ quanh node</text>
+<path d="M 1618 630 L 1636 630" fill="none" stroke="#8a97a8" stroke-width="2" stroke-linejoin="round" marker-end="url(#a8a97a8)"/>
+<rect x="1638" y="726" width="232" height="46" rx="8" fill="#ffffff" stroke="#556273" stroke-width="1.4"/>
+<text x="1648" y="746" font-size="14" fill="#556273" font-weight="600" text-anchor="start" data-maxx="1866">Đúng → hiện riêng,</text>
+<text x="1648" y="764" font-size="14" fill="#556273" font-weight="600" text-anchor="start" data-maxx="1866">ghi rõ là SUY LUẬN</text>
+<path d="M 1618 748 L 1636 748" fill="none" stroke="#8a97a8" stroke-width="2" stroke-linejoin="round" marker-end="url(#a8a97a8)"/>
+<rect x="1638" y="482" width="232" height="65" rx="8" fill="#ffffff" stroke="#556273" stroke-width="1.4"/>
+<text x="1648" y="502" font-size="14" fill="#556273" font-weight="600" text-anchor="start" data-maxx="1866">Hỏi chung (“X là ai?”)</text>
+<text x="1648" y="520" font-size="14" fill="#556273" font-weight="600" text-anchor="start" data-maxx="1866">→ lấy mọi quan hệ</text>
+<text x="1648" y="538" font-size="14" fill="#556273" font-weight="600" text-anchor="start" data-maxx="1866">quanh node</text>
+<path d="M 1618 512 L 1636 512" fill="none" stroke="#8a97a8" stroke-width="2" stroke-linejoin="round" marker-end="url(#a8a97a8)"/>
+<path d="M 1196 470 L 1212 470 L 1212 286 L 1249 286" fill="none" stroke="#1c3557" stroke-width="4" stroke-linejoin="round" marker-end="url(#a1c3557)"/>
+<path d="M 1178 760 L 1206 760 L 1206 630 L 1249 630" fill="none" stroke="#23764a" stroke-width="3" stroke-linejoin="round" marker-end="url(#a23764a)"/>
+<rect x="1252" y="822" width="618" height="130" rx="14" fill="#e7f5ec" stroke="#23764a" stroke-width="2.5"/>
+<text x="1272" y="856" font-size="21" fill="#23764a" font-weight="800" text-anchor="start">③  TRẢ LỜI TRÊN GIAO DIỆN</text>
+<text x="1272" y="884" font-size="17" fill="#17202b" font-weight="400" text-anchor="start" data-maxx="1862">• Danh sách kết quả và đồ thị nút–cạnh</text>
+<text x="1272" y="909" font-size="17" fill="#17202b" font-weight="400" text-anchor="start" data-maxx="1862">• Nguồn trích của từng cạnh, câu Cypher đã chạy</text>
+<text x="1272" y="934" font-size="17" fill="#17202b" font-weight="400" text-anchor="start" data-maxx="1862">• Tầng nào đã hiểu câu hỏi và thời gian từng bước</text>
+<rect x="32" y="996" width="1164" height="62" rx="12" fill="#ffffff" stroke="#2563a8" stroke-width="2" stroke-dasharray="8 5"/>
+<text x="56" y="1022" font-size="18" fill="#2563a8" font-weight="800" text-anchor="start">↺  Học dần:</text>
+<text x="190" y="1022" font-size="17" fill="#17202b" font-weight="600" text-anchor="start" data-maxx="1186">LLM chọn chắc  +  truy vấn có kết quả  +  2 thực thể khác nhau cùng đồng ý</text>
+<text x="190" y="1046" font-size="16" fill="#556273" font-weight="400" text-anchor="start" data-maxx="1186">→ mẫu câu vào ngân hàng ví dụ; lần sau câu tương tự được tầng kNN trả lời, không gọi LLM</text>
+<path d="M 1400 952 L 1400 1027 L 1200 1027" fill="none" stroke="#2563a8" stroke-width="2.5" stroke-linejoin="round" stroke-dasharray="7 6" marker-end="url(#a2563a8)"/>
+<text x="1420" y="1012" font-size="15" fill="#1c3557" font-weight="800" text-anchor="start">Ba chế độ trên giao diện:</text>
+<text x="1420" y="1034" font-size="15" fill="#556273" font-weight="400" text-anchor="start" data-maxx="1900">Cân bằng (sơ đồ này) · Không dùng LLM</text>
+<text x="1420" y="1056" font-size="15" fill="#556273" font-weight="400" text-anchor="start" data-maxx="1900">Chỉ LLM (bỏ qua các tầng trên)</text></svg>

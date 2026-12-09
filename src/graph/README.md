@@ -66,10 +66,14 @@ Trước khi hỏi LLM, câu chưa chắc được tra ngân hàng câu ví dụ
   thực thể khác nhau cùng một cách đọc mới vào ngân hàng. Cùng mẫu câu mà ra hai chuỗi khác nhau thì khóa mẫu đó. Bộ đo gọi
   `engine.answer(learn=False)`. Xem hàng chờ: `python -m src.graph.qbank pending`.
 
-Đo 08/12. Cách nói ĐÃ CÓ trong ngân hàng nhưng bị nhiễu (300 câu viết tay, ranker một mình -> ranker + kNN, không LLM): bỏ dấu
-59 -> 77%, gõ sai một chữ 49 -> 66%, thêm từ đệm 44 -> 63%, không dấu kèm viết tắt 57 -> 74%, không câu nào sai thêm. Cách nói
-MỚI (bỏ chính câu đó khỏi ngân hàng): kNN chỉ tự quyết 0–4% số câu, gần như không giúp. Bộ độc lập, không LLM: multitype
-54 -> 58%, fresh_r3 72 -> 74%, dev_free 59 -> 60%, fresh_r2 và contract dev không đổi.
+Đo 08/12 qua `engine.answer` (có bằng chứng cạnh Neo4j), không LLM:
+
+- Cách nói ĐÃ CÓ trong ngân hàng nhưng bị nhiễu (286 câu viết tay, hỏi về thực thể có cạnh thật), không kNN -> có kNN: bỏ dấu
+  70 -> 81%, gõ sai một chữ 62 -> 76%, thêm từ đệm 56 -> 70%, không dấu kèm viết tắt 69 -> 80%, không câu nào sai thêm.
+- Cách nói MỚI (289 câu của dev_free, multitype, fresh_r2, fresh_r3, đều đã dùng để chỉnh hoặc đã mổ lỗi): 75,1 -> 75,8% không
+  LLM; có LLM thì 92,0% cả hai, số lượt gọi LLM 22 -> 21 trên 100 câu. Gần như không giúp.
+
+Số kNN ghi trong lời commit 945daeb (multitype 54 -> 58%...) đo thiếu bằng chứng cạnh, không phải luồng chạy thật: bỏ.
 
 - Không tìm thấy thực thể, hoặc không sinh được đường đi ứng viên hợp kiểu nào: LLM lập kế hoạch đầy đủ.
 - Biên giữa hai ứng viên đầu dưới ngưỡng, hoặc câu có rủi ro đảo nghĩa (phủ định, âm tiết không dấu nhiều nghĩa): hướng E cho
