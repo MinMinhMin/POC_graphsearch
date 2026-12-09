@@ -1,4 +1,4 @@
-"""Quy tắc ID dùng chung cho 3 nhánh (TASK_SPLIT.md mục 2.9)."""
+"""Quy tắc ID dùng chung cho 3 nhánh (docs/contract.md mục 2.9)."""
 import hashlib
 import re
 import unicodedata
@@ -22,7 +22,7 @@ _ENTITY_SUFFIX = re.compile(r"~[" + ENTITY_SHORTS + r"][1-9]\d*$")
 
 
 def person_node_id(record_id, number):
-    """Node của người thứ number tách ra từ một bản ghi (TASK_SPLIT.md mục 2.4)."""
+    """Node của người thứ number tách ra từ một bản ghi (docs/contract.md mục 2.4)."""
     return entity_node_id(record_id, "p", number)
 
 

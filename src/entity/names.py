@@ -1,4 +1,4 @@
-"""Dọn tên cho node (TASK_SPLIT.md mục 2.12). Không dùng cho đầu vào model và không quyết định loại."""
+"""Dọn tên cho node (docs/contract.md mục 2.12). Không dùng cho đầu vào model và không quyết định loại."""
 import csv
 import html
 import re

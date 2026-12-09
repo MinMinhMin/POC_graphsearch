@@ -1,15 +1,17 @@
-# TASK_SPLIT: Knowledge Graph POC, domain People & Lifestyle
+# Hợp đồng dữ liệu và thứ tự chạy pipeline
 
-Nguồn yêu cầu: `POC.md`. Nguồn dữ liệu: `branch_B.jsonl`. Domain Economy & Production và Society & Events do team khác làm.
+Domain People & Lifestyle, nguồn dữ liệu `data/branch_B.jsonl`; yêu cầu gốc ở [brief.md](brief.md). Domain Economy & Production và Society & Events do team khác làm.
 
-3 nhánh: `feat/entity` (node), `feat/relation` (quan hệ), `feat/graph-query` (graph và truy vấn).
+Ba phần việc, mỗi phần một nhánh: `feat/entity` (node), `feat/relation` (quan hệ), `feat/graph-query` (graph và truy vấn). Tài liệu này ghi định dạng file giữa các bước, quy tắc ID, kiểm cạnh và cách dựng graph; schema máy đọc nằm ở `contract/schemas/`, code ở `contract/`. Các chú thích "mục 2.x" trong code và schema trỏ vào mục 2 của tài liệu này.
 
-## 1. Cấu trúc repo `main` ban đầu
+## 1. Cấu trúc repo và thứ tự chạy
+
+### 1.1. Cấu trúc repo
 
 ```
 .
-├── POC.md
-├── TASK_SPLIT.md
+├── README.md
+├── docs/                       # tài liệu (brief, contract, ontology, methods, reports, handoff)
 ├── .gitignore                  # data/  out/
 ├── requirements.txt            # [chung] thư viện Python của contract/
 ├── docker-compose.yml          # [graph-query]
@@ -22,7 +24,9 @@ Nguồn yêu cầu: `POC.md`. Nguồn dữ liệu: `branch_B.jsonl`. Domain Econ
 │   ├── check.py                # kiểm cấu trúc và liên kết file (mục 2.11)
 │   ├── path_groups.csv         # nhóm attrs.path và loại node sơ bộ
 │   ├── record_flags.csv        # cờ lỗi và loại node theo từng bản ghi (mục 2.12)
+│   ├── duplicate_records.csv   # bản ghi chép đã bỏ (mục 2.1)
 │   ├── make_path_groups.py     # script sinh path_groups.csv
+│   ├── audit/                  # script và danh sách kiểm data, căn cứ của record_flags.csv
 │   └── tests/                  # test cho contract/, ontology và fixtures
 ├── ontology/
 │   ├── node_types.yaml         # [entity]   loại node của bản ghi trong data
@@ -34,8 +38,8 @@ Nguồn yêu cầu: `POC.md`. Nguồn dữ liệu: `branch_B.jsonl`. Domain Econ
 ├── src/relation/               # [relation]
 ├── src/graph/                  # [graph-query]
 ├── queries/scenarios.yaml      # [graph-query]
-├── eval/{entity,relation,graph}/   # nhãn và dữ liệu test của từng nhánh
-├── docs/{ontology,query-scope,report}/
+├── eval/<bước>/                # nhãn và dữ liệu test của từng bước
+├── spikes/multitype/           # thử nghiệm bỏ đi, không phải mã sản phẩm
 └── out/                        # file sinh ra, không commit
 ```
 
@@ -49,22 +53,9 @@ python3 -m contract.validate --help              # kiểm cạnh ở bước 2 v
 python3 -m contract.check --dir fixtures         # kiểm cấu trúc và liên kết file
 ```
 
-### Phải có trên `main` trước khi tách nhánh
-
-| Thành phần | Nội dung ban đầu |
-|---|---|
-| `contract/schemas/`, `ids.py`, `validate.py`, `merge.py`, `check.py` | Theo mục 2 |
-| `contract/path_groups.csv` | Sinh bằng script từ **toàn bộ** file. Cột: `level1, level2, record_count, with_description, node_type`. `node_type` là `Person` hoặc `Other` (mục 2.2), chỉ dùng để kiểm sơ bộ; chưa xác định được thì ghi `unknown` |
-| `contract/record_flags.csv` | Cờ lỗi dữ liệu và loại node cho từng bản ghi đã kiểm tra, theo mục 2.12 |
-| `ontology/node_types.yaml` | `Person` và `Other` |
-| `ontology/mention_types.yaml` | `Company`, `Event`, `Project` (ví dụ của `POC.md`), trừ loại đã có trong `node_types.yaml` |
-| `ontology/relation_types.yaml` | Chỉ 7 quan hệ ví dụ của `POC.md` (bảng ở 2.3 bên dưới) |
-| `fixtures/` | Cùng định dạng mục 2. Gồm các bản ghi "Phạm Nhật Vượng" lấy từ data, chuỗi ví dụ ở `POC.md` mục 2.3 và bản ghi giả (ID `fx-`) cho các trường hợp còn lại. Dùng để test và để nhánh này chạy được khi nhánh kia chưa xong |
-| `queries/scenarios.yaml` | Các câu hỏi và chuỗi quan hệ ví dụ trong `POC.md` mục 2.3 |
-
 Mỗi nhánh chỉ sửa thư mục và file của mình; thêm loại node, loại quan hệ, kịch bản truy vấn thì không cần sửa `contract/` hay `fixtures/`. Sửa `contract/`, `fixtures/`, hoặc đổi tên, bỏ một loại node hay loại quan hệ đã có trên `main` phải qua PR riêng vào `main`, hai nhánh còn lại duyệt.
 
-### Thứ tự chạy pipeline
+### 1.2. Thứ tự chạy pipeline
 
 | Bước | Lệnh | Đọc | Ghi vào `--out` |
 |---|---|---|---|
@@ -129,7 +120,7 @@ Ngoài ra có 3 bản ghi không có `path`.
 
 Hai file cùng định dạng. Trong `mention_types.yaml`, `path_groups` để trống và `record_count` bằng 0. Mọi `node_type` ghi trong `path_groups.csv` (trừ `unknown`) phải có trong `node_types.yaml`. Khi một loại đã vào `node_types.yaml`, `feat/relation` bỏ nó khỏi `mention_types.yaml`.
 
-Node tạo từ bản ghi chỉ có hai loại: `Person` (một người cụ thể) và `Other` (mọi thứ còn lại, **chưa phân loại**, sẽ chia sau). Khi kiểm cạnh, `Other` đứng được ở mọi đầu quan hệ nhận ít nhất một loại khác `Person` (ví dụ đích `Company` của `works_for`), và không bao giờ đứng được ở đầu chỉ nhận `Person`. Loại của đối tượng chỉ được nhắc đến (`mention_types.yaml`) không đổi.
+Node tạo từ bản ghi có các loại `Person` (một người cụ thể), `Organization`, `Location` và `Other` (mọi thứ còn lại, **chưa phân loại**, sẽ chia sau). `entity build` mặc định chỉ tách `Person`; `--types` thêm hai loại kia (mục 2.4). Khi kiểm cạnh, `Other` đứng được ở mọi đầu quan hệ nhận ít nhất một loại khác `Person` (ví dụ đích `Company` của `works_for`), và không bao giờ đứng được ở đầu chỉ nhận `Person`. Loại của đối tượng chỉ được nhắc đến (`mention_types.yaml`) không đổi.
 
 ```yaml
 - name: Person
@@ -160,7 +151,7 @@ Node tạo từ bản ghi chỉ có hai loại: `Person` (một người cụ th
   example_record_ids: []
 ```
 
-7 quan hệ ban đầu, lấy từ ví dụ trong `POC.md`:
+7 quan hệ ban đầu, lấy từ ví dụ trong `docs/brief.md`:
 
 | Quan hệ | Source → Target | Team trích xuất |
 |---|---|---|
@@ -172,7 +163,7 @@ Node tạo từ bản ghi chỉ có hai loại: `Person` (một người cụ th
 | `organizes` | Company → Event | Không, chỉ khai báo |
 | `hosts` | Project → Event | Không, chỉ khai báo |
 
-Danh sách đầy đủ và số lượng loại node, loại quan hệ **không chốt trước**: là kết quả của nhánh tương ứng sau khi quét toàn bộ data. Team trích xuất quan hệ có ít nhất một đầu là bản ghi trong data. Các nhóm quan hệ lấy theo `POC.md`; thêm nhóm mới phải có bằng chứng từ data.
+Danh sách đầy đủ và số lượng loại node, loại quan hệ **không chốt trước**: là kết quả của nhánh tương ứng sau khi quét toàn bộ data. Team trích xuất quan hệ có ít nhất một đầu là bản ghi trong data. Các nhóm quan hệ lấy theo `docs/brief.md`; thêm nhóm mới phải có bằng chứng từ data.
 
 ### 2.4. `out/nodes.jsonl` và `out/id_map.jsonl`
 
@@ -228,9 +219,9 @@ Bước gom tìm các node `Person` cùng chỉ một người. `nodes.jsonl` v�
 | `Organization` | `membership.organization.jsonl`, `organizations.jsonl`, `suggestions.organization.jsonl`, `grouping_summary.organization.json` | `organization_id` |
 | `Location` | `membership.location.jsonl`, `locations.jsonl`, `suggestions.location.jsonl`, `grouping_summary.location.json` | `location_id` |
 
-- Mã nhóm cũng là `node_id` nhỏ nhất của nhóm. Một loại chỉ có bốn file khi đã được gom; lệnh `group` chỉ chạy khi mô hình qua cổng đo, hoặc khi người dùng chấp nhận mô hình chưa qua cổng bằng `--accept-failed-gate`. `Organization` từng thuộc trường hợp sau (nhóm “tên khác nhau” đúng khoảng 92% trên test Wikipedia, thấp hơn mốc 95%), rồi người dùng bỏ gom vì Codex chấm trên data thật cho cặp gộp chỉ đúng 57,5% (`docs/report/multi-type.md` mục 3.1 và 4.5). Lệnh `group --type <loại> --no-merge` ghi đủ bốn file nhưng không gộp gì (mỗi node một nhóm, `grouping_summary.<loại>.json` ghi `merged: false`): `Organization` trên `out/multi` hiện ở dạng này, nên `organization_id` bằng `node_id` và không có tổ chức nào có hai node. Trên `out/multi-update` (08/12) `Organization` được gom lại bằng mô hình đã dạy thêm và qua cổng đo theo mức người dùng chọn (mỗi nhóm cặp đúng trên 85%, `docs/report/organization-grouping.md`). Loại không có file gom nào thì mỗi node của nó đứng riêng.
-- Tên địa điểm và tổ chức **không duy nhất**, và mô hình gom địa điểm còn để cùng một nơi ở nhiều nhóm (tên "Việt Nam" nằm ở 2.915 nhóm, tổ chức "Bộ Giáo dục và Đào tạo" ở 11 nhóm trên data hiện tại). Truy vấn theo tên phải lấy hợp mọi nhóm cùng tên, không giả định một tên là một nhóm. Số đo: `docs/report/multi-type.md`.
-- `edges.jsonl` có thêm cạnh người – địa điểm (`born_in`, `lives_in`), địa điểm – địa điểm và tổ chức – địa điểm (`located_in`), người – tổ chức (`works_for`, `owns`, `member_of`) và tổ chức – tổ chức (`subsidiary_of`, `collaborates_with`); Trên `out/multi` hiện có 16.974 cạnh (người – tổ chức 7.884, tổ chức – tổ chức 623, tổ chức – địa điểm 2.877); cạnh có tổ chức lặp theo từng bản ghi vì tổ chức chưa gom. Codex chấm cạnh có tổ chức của lần chạy đầu (tổ chức còn gom): đúng 97,5% (người – tổ chức), 90,0% (tổ chức – tổ chức), 95,0% (tổ chức – địa điểm), nhưng tổ chức – địa điểm chỉ bắt được khoảng 5% cặp có quan hệ; 4.459 cạnh của lần chạy sau chưa chấm; số ở `docs/report/multi-type.md` mục 5. Đầu cạnh vẫn là `{"node_id": …}`; đổi sang mã nhóm theo bảng trên (tra file `membership` của loại đầu cạnh) lúc dựng graph, giống người ở mục 2.10. Loader của `feat/graph-query` cần làm bước này cho tổ chức và địa điểm; hướng dẫn hiện chỉ viết cho người (`docs/handoff/graph-query.md`).
+- Mã nhóm cũng là `node_id` nhỏ nhất của nhóm. Một loại chỉ có bốn file khi đã được gom; lệnh `group` chỉ chạy khi mô hình qua cổng đo, hoặc khi người dùng chấp nhận mô hình chưa qua cổng bằng `--accept-failed-gate`. `Organization` từng thuộc trường hợp sau (nhóm “tên khác nhau” đúng khoảng 92% trên test Wikipedia, thấp hơn mốc 95%), rồi người dùng bỏ gom vì Codex chấm trên data thật cho cặp gộp chỉ đúng 57,5% (`docs/reports/multi-type.md` mục 3.1 và 4.5). Lệnh `group --type <loại> --no-merge` ghi đủ bốn file nhưng không gộp gì (mỗi node một nhóm, `grouping_summary.<loại>.json` ghi `merged: false`): `Organization` trên `out/multi` hiện ở dạng này, nên `organization_id` bằng `node_id` và không có tổ chức nào có hai node. Trên `out/multi-update` (08/12) `Organization` được gom lại bằng mô hình đã dạy thêm và qua cổng đo theo mức người dùng chọn (mỗi nhóm cặp đúng trên 85%, `docs/reports/grouping-organization.md`). Loại không có file gom nào thì mỗi node của nó đứng riêng.
+- Tên địa điểm và tổ chức **không duy nhất**, và mô hình gom địa điểm còn để cùng một nơi ở nhiều nhóm (tên "Việt Nam" nằm ở 2.915 nhóm, tổ chức "Bộ Giáo dục và Đào tạo" ở 11 nhóm trên data hiện tại). Truy vấn theo tên phải lấy hợp mọi nhóm cùng tên, không giả định một tên là một nhóm. Số đo: `docs/reports/multi-type.md`.
+- `edges.jsonl` có thêm cạnh người – địa điểm (`born_in`, `lives_in`), địa điểm – địa điểm và tổ chức – địa điểm (`located_in`), người – tổ chức (`works_for`, `owns`, `member_of`) và tổ chức – tổ chức (`subsidiary_of`, `collaborates_with`); Trên `out/multi` hiện có 16.974 cạnh (người – tổ chức 7.884, tổ chức – tổ chức 623, tổ chức – địa điểm 2.877); cạnh có tổ chức lặp theo từng bản ghi vì tổ chức chưa gom. Codex chấm cạnh có tổ chức của lần chạy đầu (tổ chức còn gom): đúng 97,5% (người – tổ chức), 90,0% (tổ chức – tổ chức), 95,0% (tổ chức – địa điểm), nhưng tổ chức – địa điểm chỉ bắt được khoảng 5% cặp có quan hệ; 4.459 cạnh của lần chạy sau chưa chấm; số ở `docs/reports/multi-type.md` mục 5. Đầu cạnh vẫn là `{"node_id": …}`; đổi sang mã nhóm theo bảng trên (tra file `membership` của loại đầu cạnh) lúc dựng graph, giống người ở mục 2.10. Loader của `feat/graph-query` cần làm bước này cho tổ chức và địa điểm; hướng dẫn hiện chỉ viết cho người (`docs/handoff/graph-query.md`).
 
 ### 2.5. `eval/relation/candidates.jsonl` (quan hệ ứng viên từ bước quét mở)
 
@@ -327,7 +318,7 @@ Kịch bản `supported` phải có `relation_chain` gồm các quan hệ có tr
 
 ### 2.10. Dựng graph từ cạnh được chấp nhận
 
-Quy ước của team (`POC.md` không quy định chi tiết). `merge.py` cài đặt phần gộp; `graph.json` trong `fixtures/` là kết quả mong đợi.
+Quy ước của team (`docs/brief.md` không quy định chi tiết). `merge.py` cài đặt phần gộp; `graph.json` trong `fixtures/` là kết quả mong đợi.
 
 | Đối tượng | Quy tắc |
 |---|---|
@@ -375,7 +366,7 @@ Kiểm các file có trong thư mục theo schema và liên kết giữa chúng:
 
 ### 2.12. `contract/record_flags.csv`
 
-Việc bỏ bản chép (2.1) là thay đổi duy nhất trên `branch_B.jsonl`. Lỗi dữ liệu và loại node đã kiểm tra theo từng bản ghi nằm ở file này; căn cứ và cách lọc ở `docs/report/branch_B_domain_audit.md`.
+Việc bỏ bản chép (2.1) là thay đổi duy nhất trên `branch_B.jsonl`. Lỗi dữ liệu và loại node đã kiểm tra theo từng bản ghi nằm ở file này; căn cứ và cách lọc ở `docs/reports/data-audit.md`.
 
 ```csv
 record_id,flags,node_type,reason
@@ -396,11 +387,11 @@ UTF-8, mỗi `record_id` một dòng, sắp theo `record_id`; nhiều cờ ngăn
 - Sửa file này theo quy tắc sửa `contract/` (mục 1). Không sinh lại tự động.
 - `contract.validate` ở bước 2 đọc file này (`--record-flags`): cột `node_type` của bản ghi thay loại của nhóm; bản ghi cờ `composite_name` là `Person`.
 
-## 3. Input và output từng nhánh
+## 3. Kiểm trước khi merge và đầu ra theo bước
 
-Khi phát triển, input do nhánh khác tạo được thay bằng file cùng tên trong `fixtures/`. Cần thêm trường hợp test thì nhánh tự tạo trong `eval/<nhánh>/<tên bộ>/`, cùng định dạng mục 2. Thư viện riêng khai trong `src/<nhánh>/requirements.txt`.
+Khi phát triển, input do bước khác tạo được thay bằng file cùng tên trong `fixtures/`. Cần thêm trường hợp test thì tạo trong `eval/<tên>/<tên bộ>/`, cùng định dạng mục 2. Thư viện riêng khai trong `src/<nhánh>/requirements.txt`.
 
-Trước khi merge vào `main`: chạy `python3 -m unittest discover -s contract/tests -t .` và các lệnh dưới đây. Không lệnh nào được thoát 1. Thoát 2 (chưa có file) chỉ chấp nhận khi nhánh chưa làm tới phần đó. Mỗi bộ test trong `eval/<nhánh>/<tên bộ>/` cũng kiểm bằng `contract.check --dir`.
+Trước khi merge vào `main`: chạy `python3 -m unittest discover -s contract/tests -t .` và các lệnh dưới đây. Không lệnh nào được thoát 1. Thoát 2 (chưa có file) chỉ chấp nhận khi nhánh chưa làm tới phần đó. Mỗi bộ test trong `eval/<tên>/<tên bộ>/` cũng kiểm bằng `contract.check --dir`.
 
 | Nhánh | Lệnh |
 |---|---|
@@ -408,69 +399,53 @@ Trước khi merge vào `main`: chạy `python3 -m unittest discover -s contract
 | `feat/relation` | `contract.validate` ở bước 2; `contract.check --dir out --data data/branch_B.jsonl`; `contract.check --dir ontology`; `contract.check --dir eval/relation` |
 | `feat/graph-query` | `contract.check --dir out --data data/branch_B.jsonl`; `contract.check --dir queries` |
 
+Cột "Đề bài" ở các bảng dưới là mục của [brief.md](brief.md); D1 đến D5 là năm sản phẩm bàn giao ở mục 3 của đề bài.
+
 ### 3.1. `feat/entity`
 
-| Input | Từ |
-|---|---|
-| `data/branch_B.jsonl`, `contract/path_groups.csv`, `contract/record_flags.csv` | `main` |
-| `out/edges.jsonl` (cho `entity link`) | `feat/relation` |
+Đọc `data/branch_B.jsonl`, `contract/path_groups.csv`, `contract/record_flags.csv`; `out/edges.jsonl` cho `entity link`, khi có lệnh này.
 
-| Output | Yêu cầu | POC.md |
+| Đầu ra | Yêu cầu | Đề bài |
 |---|---|---|
-| `ontology/node_types.yaml` | Hai loại `Person`, `Other` xác định từ toàn bộ 101.153 bản ghi; `record_count` là số node mỗi loại | 2.2, D1 |
+| `ontology/node_types.yaml` | Loại node xác định từ toàn bộ bản ghi; `record_count` là số node mỗi loại | 2.2, D1 |
 | `out/nodes.jsonl` | Mọi `node_type` có trong `node_types.yaml` | 2.2, D3 |
-| `out/id_map.jsonl` | Cả 101.153 bản ghi đều có mặt, mỗi bản ghi ít nhất một dòng (mục 2.4); dòng gộp có `reason`; gắn `flags` cho bản ghi lỗi, gồm mọi cờ đã khai ở 2.12 | 2.2, 2.4, D3 |
-| `out/membership.jsonl`, `persons.jsonl`, `suggestions.jsonl` | Mỗi node `Person` đúng một dòng `membership`; định dạng ở mục 2.4 | 2.2, D3 |
+| `out/id_map.jsonl` | Mọi bản ghi có mặt, mỗi bản ghi ít nhất một dòng (mục 2.4); dòng gộp có `reason`; gắn `flags` cho bản ghi lỗi, gồm mọi cờ đã khai ở 2.12 | 2.2, 2.4, D3 |
+| `out/membership.jsonl`, `persons.jsonl`, `suggestions.jsonl` (và bản theo loại) | Mỗi node của loại đã gom đúng một dòng `membership`; định dạng ở mục 2.4 | 2.2, D3 |
 | `out/mention_map.jsonl` | Mọi `target_id` tồn tại; không đủ căn cứ thì không gộp | 2.2 |
-| `src/entity/` | Lệnh `entity build`, `entity link`; chạy lại cùng input ra cùng output | 2.4, D4 |
+| `src/entity/` | Lệnh `entity build`, `entity group`, `entity link`; chạy lại cùng input ra cùng output | 2.4, D4 |
 | `docs/ontology/nodes.md` | Loại node, thuộc tính, ví dụ | D1 |
 | `eval/entity/labels.jsonl` | Nhãn tay, lấy mẫu ngẫu nhiên phủ mọi loại node | 2.4 |
-| `out/reports/entity.json`, `docs/report/entity.md` | Chỉ số: số bản ghi được ánh xạ; số node theo loại; độ đúng loại node; độ đúng khi gộp; độ đúng khi nối mention; số bản ghi gắn cờ; hạn chế | 2.4, D5 |
+| `out/reports/entity.json`, `docs/reports/node-extraction.md` | Số bản ghi được ánh xạ; số node theo loại; độ đúng loại node; độ đúng khi gộp; độ đúng khi nối mention; số bản ghi gắn cờ; hạn chế | 2.4, D5 |
 
 ### 3.2. `feat/relation`
 
-| Input | Từ |
-|---|---|
-| `data/branch_B.jsonl`, `contract/path_groups.csv`, `contract/record_flags.csv` | `main` |
-| `ontology/node_types.yaml` | `main` (bản ban đầu), sau đó bản của `feat/entity` |
-| `out/nodes.jsonl`, `id_map.jsonl`, `membership.jsonl` | `feat/entity` |
+Đọc `data/branch_B.jsonl`, `contract/path_groups.csv`, `contract/record_flags.csv`, `ontology/node_types.yaml`, và `out/nodes.jsonl`, `id_map.jsonl`, `membership.jsonl` của `feat/entity`.
 
 Bản ghi cờ `name_description_mismatch`: nên bỏ qua mô tả khi trích, vì bước 4 sẽ loại. Bản ghi cờ `composite_name`: tên là nguồn cạnh `works_for` hoặc `owns` khi đủ bằng chứng.
 
-| Output | Yêu cầu | POC.md |
+| Đầu ra | Yêu cầu | Đề bài |
 |---|---|---|
-| `eval/relation/candidates.jsonl` | Quét **mở** (không giới hạn danh sách quan hệ) trên toàn bộ 101.153 bản ghi: mô tả của 14.537 bản ghi, tên và `attrs` của tất cả | 2.1, 2.2 |
-| `ontology/relation_types.yaml` | Gom từ toàn bộ ứng viên; mỗi loại đủ trường ở 2.3, có `evidence_count` và ví dụ; không có hai loại trùng nghĩa; gồm quan hệ trong domain và giữa 3 domain. Merge bản đầu vào `main` ngay khi có, không đợi trích xong | 2.1, D1 |
+| `eval/relation/candidates.jsonl` | Quét **mở** (không giới hạn danh sách quan hệ) trên toàn bộ bản ghi: mô tả của các bản ghi có mô tả, tên và `attrs` của tất cả | 2.1, 2.2 |
+| `ontology/relation_types.yaml` | Gom từ toàn bộ ứng viên; mỗi loại đủ trường ở 2.3, có `evidence_count` và ví dụ; không có hai loại trùng nghĩa; gồm quan hệ trong domain và giữa 3 domain | 2.1, D1 |
 | `ontology/mention_types.yaml` | Mọi loại node của đầu quan hệ không có trong `node_types.yaml` | 2.1, D1 |
 | `out/edges.jsonl` | 100% qua `validate.py`; cạnh từ văn bản có `evidence` trích nguyên văn; cạnh từ metadata ghi rõ trường nguồn | 2.2, D3 |
 | `src/relation/` | Lệnh `relation extract`; trích bằng metadata và LLM khi phù hợp; kiểm bằng chứng | 2.2, D4 |
 | `docs/ontology/relations.md` | Nhóm, ý nghĩa, chiều, nghịch đảo, ràng buộc, điều kiện Source/Target, thuộc tính, mapping giữa các domain, ví dụ | 2.1, D1 |
 | `eval/relation/labels.jsonl` | Nhãn tay, lấy mẫu ngẫu nhiên phủ mọi loại quan hệ | 2.4 |
-| `out/reports/relation.json`, `docs/report/relation.md` | Chỉ số: số bản ghi đã quét; số ứng viên và số bị bỏ; số loại; số cạnh mỗi loại; precision, recall; số cạnh bị loại khi validate; chi phí LLM. Phân tích hạn chế của LLM: hallucination, sai, thiếu, trùng, chi phí | 2.2, 2.4, D5 |
+| `out/reports/relation.json`, `docs/reports/relation.md` | Số bản ghi đã quét; số ứng viên và số bị bỏ; số loại; số cạnh mỗi loại; precision, recall; số cạnh bị loại khi validate; chi phí LLM. Phân tích hạn chế của LLM: hallucination, sai, thiếu, trùng, chi phí | 2.2, 2.4, D5 |
 
 ### 3.3. `feat/graph-query`
 
-| Input | Từ |
-|---|---|
-| `fixtures/` | `main` |
-| `data/branch_B.jsonl` (bản đã bỏ chép, mục 2.1; dùng cho `contract.check --data`) | `feat/entity` |
-| `out/nodes.jsonl`, `id_map.jsonl`, `membership.jsonl`, `persons.jsonl` | `feat/entity` |
-| `out/mention_map.jsonl` | `feat/entity`, chưa có |
-| `out/edges.jsonl` | `feat/relation` |
-| `ontology/*.yaml` | `feat/entity`, `feat/relation` |
+Đọc `fixtures/`, `out/nodes.jsonl`, `id_map.jsonl`, `membership.jsonl`, `persons.jsonl` (và bản theo loại), `out/mention_map.jsonl` (chưa có), `out/edges.jsonl`, `ontology/*.yaml`, và `data/branch_B.jsonl` bản đã bỏ chép cho `contract.check --data`. Hướng dẫn đọc dữ liệu hiện tại, chỗ cần sửa trong `src/graph/` và con số mong đợi: [handoff/graph-query.md](handoff/graph-query.md).
 
-Các thay đổi `contract/` đi cùng định dạng này đang nằm ở `feat/relation`, chưa vào `main`. Hướng dẫn đọc dữ liệu hiện tại, chỗ cần sửa trong `src/graph/` và con số mong đợi: `docs/handoff/graph-query.md`.
-
-| Output | Yêu cầu | POC.md |
+| Đầu ra | Yêu cầu | Đề bài |
 |---|---|---|
-| `docs/report/graph_db.md` | So sánh, chọn Graph Database; cấu trúc Node, Relationship, Attributes trong database | 2.2 |
+| `docs/reports/graph-db.md` | So sánh, chọn Graph Database; cấu trúc Node, Relationship, Attributes trong database | 2.2 |
 | `src/graph/` | Lệnh `graph load`, `graph export`. Đọc loại node, loại quan hệ từ ontology, **không viết cứng**. Tạo mới, cập nhật; nạp lại cùng input không sinh trùng; gộp theo mục 2.10; gọi `validate.py` (truyền cả `flags` từ `id_map`); nạp `fixtures` rồi `fixtures/update` ra đúng `fixtures/update/graph.json` | 2.2, 2.4, D4 |
 | `docker-compose.yml` | Từ bản checkout sạch, một lệnh chạy database và pipeline | D4 |
 | `out/graph.json` | Đủ node, quan hệ, thuộc tính; nạp lại vào database trống cho cùng số lượng | D3 |
 | `out/rejected_edges.jsonl` | Mọi cạnh bị loại kèm lý do | 2.2 |
 | `queries/scenarios.yaml` | Các nhóm câu hỏi và kịch bản thực tế, có chuỗi quan hệ, truy vấn nhiều bước, đáp án mong đợi; trường hợp chưa hỗ trợ kèm nguyên nhân | 2.3 |
-| `docs/query-scope/query-scope.md` | Nhóm câu hỏi, kịch bản, chuỗi quan hệ, khả năng multi-hop và giới hạn | 2.3, D2 |
-| `out/reports/graph.json`, `docs/report/graph.md` | Chỉ số: số node, quan hệ nạp được; cạnh bị loại theo lý do; kết quả test nạp lại, cập nhật, export; lỗi nhất quán; kịch bản đạt trên tổng số; thời gian truy vấn theo số bước | 2.4, D5 |
-| `docs/report/final.md` | Demo ingest và truy vấn; ghép 3 báo cáo; hạn chế và hướng phát triển | 2.4, D5 |
-
-`D1`–`D5` là 5 sản phẩm bàn giao ở mục 3 của `POC.md`: Ontology Document, Query Scope Document, Exported Graph Data, Ingestion Source Code, Demo & Evaluation Report.
+| `docs/query-scope.md` | Nhóm câu hỏi, kịch bản, chuỗi quan hệ, khả năng multi-hop và giới hạn | 2.3, D2 |
+| `out/reports/graph.json`, `docs/reports/graph.md` | Số node, quan hệ nạp được; cạnh bị loại theo lý do; kết quả test nạp lại, cập nhật, export; lỗi nhất quán; kịch bản đạt trên tổng số; thời gian truy vấn theo số bước | 2.4, D5 |
+| `docs/reports/final.md` | Demo ingest và truy vấn; ghép các báo cáo; hạn chế và hướng phát triển | 2.4, D5 |

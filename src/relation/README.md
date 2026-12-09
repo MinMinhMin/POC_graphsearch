@@ -8,7 +8,7 @@ python3 -m venv .venv && .venv/bin/pip install -r src/relation/requirements.txt
 .venv/bin/python -m src.relation extract --no-api             # chỉ lọc trên máy, báo số cặp sẽ phải hỏi
 .venv/bin/python -m src.relation extract --update-ontology    # chạy đủ; cần TYPE_SAFE_API_KEY trong .env
 .venv/bin/python -m src.relation extract --types Person Organization Location --no-api   # thêm tổ chức, địa điểm
-.venv/bin/python -m src.relation export --out out/<tên> --ontology out/<tên>/ontology   # graph.json (TASK_SPLIT.md 2.7, 2.10), không cần database
+.venv/bin/python -m src.relation export --out out/<tên> --ontology out/<tên>/ontology   # graph.json (docs/contract.md 2.7, 2.10), không cần database
 .venv/bin/streamlit run src/entity/ui/app.py                  # trang "Quan hệ"
 ```
 
@@ -51,7 +51,7 @@ Mỗi cặp loại có một hồ sơ (`relations.PROFILES`): nhãn cho model tr
 | Tổ chức, Địa điểm | `located_in` | 1 | có (252 cặp mẫu, Codex): cạnh đúng 95,0%, **bắt được khoảng 5%** |
 | Địa điểm, Địa điểm | `located_in` | 2 | có (233 cặp mẫu, Codex): cạnh đúng 98,8%, bắt được khoảng 27% |
 
-Ba ngưỡng 0,5 / 0,8 / 0,9 giữ nguyên cho mọi hồ sơ, **chưa chỉnh** cho năm hồ sơ mới. Cả năm đã được Codex chấm (nhãn máy, không phải nhãn người); chi tiết và ước tính hạ ngưỡng ở [multi-type.md](../../docs/report/multi-type.md) mục 5. Trên `out/multi` cả sáu hồ sơ đã chạy: 143.010 cặp, 16.974 cạnh, 9.767.598 token (khoảng 0,410 USD). Ba hồ sơ có tổ chức chạy hai lần: lần đầu khi tổ chức còn gom, lần sau khi tổ chức tách riêng (`group --type Organization --no-merge`); số trong cột “Đã đo” là của lần đầu, và 4.459 cạnh chỉ có ở lần sau chưa được chấm. Bước tìm cặp xét thực thể sau gom, nên đổi cách gom thì phải chạy lại (cache dùng lại được phần nào trùng đoạn văn).
+Ba ngưỡng 0,5 / 0,8 / 0,9 giữ nguyên cho mọi hồ sơ, **chưa chỉnh** cho năm hồ sơ mới. Cả năm đã được Codex chấm (nhãn máy, không phải nhãn người); chi tiết và ước tính hạ ngưỡng ở [multi-type.md](../../docs/reports/multi-type.md) mục 5. Trên `out/multi` cả sáu hồ sơ đã chạy: 143.010 cặp, 16.974 cạnh, 9.767.598 token (khoảng 0,410 USD). Ba hồ sơ có tổ chức chạy hai lần: lần đầu khi tổ chức còn gom, lần sau khi tổ chức tách riêng (`group --type Organization --no-merge`); số trong cột “Đã đo” là của lần đầu, và 4.459 cạnh chỉ có ở lần sau chưa được chấm. Bước tìm cặp xét thực thể sau gom, nên đổi cách gom thì phải chạy lại (cache dùng lại được phần nào trùng đoạn văn).
 
 `provenance.confidence` là xác suất của đúng đáp án loại được chọn, không phải xác suất "có quan hệ" (số đó nằm ở `pairs.jsonl`, cột `gate`).
 
@@ -70,7 +70,7 @@ Tên trường đổi so với bản chỉ có người: `person_a`, `person_b`,
 ## Đo được gì, chưa đo gì
 
 - Đo trên 240 cặp mẫu, nhãn do Claude đọc một lượt (không phải nhãn người), ngưỡng chọn trên chính mẫu đó nên số lạc quan: 42 cạnh, 37 cạnh hai người đúng là có quan hệ, 35 đúng cả loại; tìm được 37 trong 65 cặp có quan hệ.
-- Chấm thử trên mẫu mới 400 cặp bằng Codex rồi đọc lại (vẫn không phải nhãn người): 85–88% cạnh đúng là có quan hệ, 83–84% đúng cả loại và chiều, bắt được 42–51% số cặp có quan hệ. Chi tiết ở `docs/report/relation.md`.
+- Chấm thử trên mẫu mới 400 cặp bằng Codex rồi đọc lại (vẫn không phải nhãn người): 85–88% cạnh đúng là có quan hệ, 83–84% đúng cả loại và chiều, bắt được 42–51% số cặp có quan hệ. Chi tiết ở `docs/reports/relation.md`.
 - Lần chạy toàn bộ ngày 06/12/2026: 7.004 cặp ứng viên, 2.948 qua lọc trên máy, 1.511 qua câu có/không, 1.403 cạnh, 966.100 token (khoảng 0,041 USD). Quy ra 1 triệu node người cùng mật độ cặp: khoảng 0,81 USD.
 - Jev cho điểm hơi khác giữa hai lần hỏi cùng một câu (trên mẫu: lệch trung bình 0,02, lớn nhất 0,11), nên cặp sát ngưỡng có thể đổi kết quả nếu xóa cache.
 - `role`, `start_date`, `end_date`: thử trên 100 cạnh người – tổ chức rút ngẫu nhiên, Codex chấm mù (07/12/2026, bắt được 10/10 câu cài sai): chức vụ đúng 55/57, ngày bắt đầu 8/8, ngày kết thúc 6/6; câu có nêu mà để trống: chức vụ 24, bắt đầu 2, kết thúc 1. Phần lớn chức vụ bị sót vì Jev chưa chắc tới 0,9 (ngưỡng lúc đó). Nhãn ở `eval/relation-attributes/`. Mẫu ngày tháng còn nhỏ, chưa có nhãn người.

@@ -1,5 +1,5 @@
-# [relation] 7 quan hệ ví dụ của POC.md, 16 quan hệ người – người và 4 quan hệ giữa người, tổ chức, địa điểm (member_of, born_in, lives_in, located_in; chưa kiểm chứng) feat/relation đang trích. Định dạng: TASK_SPLIT.md mục 2.3.
-# 16 loại người – người lấy từ docs/ontology/relations-draft.md (dựng từ mẫu 240 cặp, chưa quét mở toàn bộ).
+# [relation] 7 quan hệ ví dụ của docs/brief.md, 16 quan hệ người – người và 4 quan hệ giữa người, tổ chức, địa điểm (member_of, born_in, lives_in, located_in; chưa kiểm chứng) feat/relation đang trích. Định dạng: docs/contract.md mục 2.3.
+# 16 loại người – người lấy từ docs/ontology/relations.md (dựng từ mẫu 240 cặp, chưa quét mở toàn bộ).
 - name: works_for
   origin: poc
   group: null

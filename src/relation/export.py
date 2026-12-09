@@ -1,4 +1,4 @@
-"""Dựng graph.json (TASK_SPLIT.md 2.7) từ các file của một thư mục kết quả, theo quy tắc mục 2.10, không cần graph
+"""Dựng graph.json (docs/contract.md 2.7) từ các file của một thư mục kết quả, theo quy tắc mục 2.10, không cần graph
 database. Mỗi nhóm đã gom là một node; loại chưa gom thì mỗi node đứng riêng; cạnh bị loại ghi kèm lý do.
 
 `feat/graph-query` có bộ nạp riêng cho database (src/graph/); file này chỉ dùng để xuất và giao nộp từ kết quả tách,

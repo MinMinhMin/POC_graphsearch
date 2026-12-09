@@ -1,14 +1,14 @@
 # Kiểm tra lọc `branch_B.jsonl`: có lẫn với domain E và G không?
 
-> **Cập nhật (04/12/2026).** Cột `node_type` của `record_flags.csv` nay chỉ còn rỗng hoặc `Other`; các giá trị `Organization`, `Company`, `Event` được đề xuất trong báo cáo này đã gộp vào `Other` (TASK_SPLIT.md mục 2.2, 2.12). Lý do từng dòng vẫn ở cột `reason`.
+> **Cập nhật (04/12/2026).** Cột `node_type` của `record_flags.csv` nay chỉ còn rỗng hoặc `Other`; các giá trị `Organization`, `Company`, `Event` được đề xuất trong báo cáo này đã gộp vào `Other` (docs/contract.md mục 2.2, 2.12). Lý do từng dòng vẫn ở cột `reason`.
 
 Ngày kiểm tra: 03/12/2026. Dữ liệu: `branch_B.jsonl`, `branch_E.jsonl`, `branch_G.jsonl` trong `All_batch_POC` (`data/branch_B.jsonl` giống hệt từng byte với bản B ở đó). Không file data nào bị sửa.
 
-- Danh sách từng bản ghi bị gắn cờ: [branch_B_domain_audit.csv](branch_B_domain_audit.csv) (3.445 dòng)
-- Script lọc, chạy lại được: [branch_B_domain_audit.py](branch_B_domain_audit.py)
+- Danh sách từng bản ghi bị gắn cờ: [branch_b_domain_audit.csv](../../contract/audit/branch_b_domain_audit.csv) (3.445 dòng)
+- Script lọc, chạy lại được: [branch_b_domain_audit.py](../../contract/audit/branch_b_domain_audit.py)
 
 ```bash
-python3 docs/report/branch_B_domain_audit.py --batch-dir <thư mục chứa branch_B/E/G.jsonl>
+python3 contract/audit/branch_b_domain_audit.py --batch-dir <thư mục chứa branch_B/E/G.jsonl>
 ```
 
 ## 1. Kết luận
@@ -21,9 +21,9 @@ python3 docs/report/branch_B_domain_audit.py --batch-dir <thư mục chứa bran
 | Có lỗi dữ liệu thật không? | **Có, ít nhất 381 bản ghi**: mô tả nói về đối tượng khác, ghi chú biên tập lọt vào tên, ký tự Cyrillic, bản ghi thử. |
 | "Vụ án Việt Á điều tra kit test COVID 2022" | **Không phải dòng bị lỗi hay lẫn file.** Đây là bản ghi bị xếp sai loại: một vụ án có tên riêng nằm trong nhóm hoạt động công an của B, trong khi G cũng có vụ này. |
 
-**Nên làm:** gắn `node_type` và cờ lỗi, **không xóa dòng**, vì `TASK_SPLIT.md` yêu cầu `out/id_map.jsonl` đủ đúng 111.335 dòng.
+**Nên làm:** gắn `node_type` và cờ lỗi, **không xóa dòng**, vì `docs/contract.md` yêu cầu `out/id_map.jsonl` đủ đúng 111.335 dòng.
 
-Lưu ý khi đọc số: "lẫn domain" ở đây là đánh giá theo mô tả 3 domain trong `POC.md` (B: con người; E: doanh nghiệp, kinh doanh, sản xuất; G: sự kiện, chương trình, hoạt động xã hội). Data không có nhãn đúng/sai sẵn, nên phần phân loại là luật lọc cộng với đọc tay.
+Lưu ý khi đọc số: "lẫn domain" ở đây là đánh giá theo mô tả 3 domain trong `docs/brief.md` (B: con người; E: doanh nghiệp, kinh doanh, sản xuất; G: sự kiện, chương trình, hoạt động xã hội). Data không có nhãn đúng/sai sẵn, nên phần phân loại là luật lọc cộng với đọc tay.
 
 ## 2. Vụ Việt Á
 

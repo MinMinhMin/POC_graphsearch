@@ -1,6 +1,6 @@
-# Thiết kế: tách, gom và tìm quan hệ cho nhiều loại node (Person, Organization, Location)
+# Nhiều loại node: tách, gom và tìm quan hệ cho Person, Organization, Location
 
-Ngày: 06/12/2026. Trạng thái: **chủ repo đã duyệt hướng** ("triển khai cho tôi", 06/12/2026) sau khi xem kết quả thử ở `spikes/multitype/`. Chỗ ghi **[đề xuất]** là người viết tự chọn. Nhánh làm việc: `spike/multi-type` (từ `feat/relation`). Chưa commit.
+Mở rộng luồng người sang tổ chức và địa điểm, thiết kế ngày 06/12/2026 sau khi thử ở `spikes/multitype/`; làm trên nhánh `spike/multi-type`. Số đo: [multi-type.md](../reports/multi-type.md). Cách dựng dữ liệu dạy: [grouping-data.md](grouping-data.md).
 
 ## 1. Mục đích
 
@@ -34,21 +34,16 @@ Khóa nhóm trong các file là `person_id`, `organization_id`, `location_id`. �
 
 - Mỗi loại được chọn: mỗi chuỗi tên (chuẩn hóa) trong một bản ghi là một node của loại đó, đánh số riêng từng loại theo thứ tự xuất hiện. Chọn riêng Person thì kết quả **giống hệt từng byte** bản hiện tại.
 - **Luật duy nhất cho Organization và Location (tên kèm chú thích)**: nếu tên đứng trong tên dòng (`canonical_name`) và ngay sau nó là một cụm trong ngoặc, **tên node** là tên kèm cụm đó, ví dụ "Trường THCS Tân Hà (Lâm Hà, Lâm Đồng)". Vị trí tô (mention) vẫn chỉ là tên. Hệ quả: node chỉ có tên dòng (tên bằng tên dòng, không câu mô tả, không node cùng loại khác trên dòng) thuộc trạng thái `name_only`, **không đem so**, nên 85 trường "THCS Nguyễn Trãi" ở các tỉnh khác nhau không bị gộp. Wikipedia không dạy được ca này (52 nhóm cùng tên, 0 nhóm trường trùng). Cái giá: hai bản ghi cùng một trường mà chỉ có tên dòng sẽ không được gộp.
-- **Node chủ của bản ghi** [đề xuất]: giữ luật người như cũ (người trong tên dòng: 0 → `Other`; 1 → node đó; từ 2 → không có chủ). Chỉ khi tên dòng **không có người nào**, các loại khác tham gia: không có node nào trong tên → `Other`; đúng một → node đó là chủ; từ hai trở lên → `Other` là chủ.
+- **Node chủ của bản ghi:** giữ luật người như cũ (người trong tên dòng: 0 → `Other`; 1 → node đó; từ 2 → không có chủ). Chỉ khi tên dòng **không có người nào**, các loại khác tham gia: không có node nào trong tên → `Other`; đúng một → node đó là chủ; từ hai trở lên → `Other` là chủ.
 - Tên không đủ giống tên (danh xưng, đại từ) chỉ lọc cho Person như cũ.
 
 ## 5. Chia dữ liệu dạy và đo không lẫn
 
-Lần gom người trước chia theo **trang được nhắc** nên cùng một đoạn Wikipedia nhắc hai người ở hai tập khác nhau: **30,2% node kiểm thử dùng chung câu với tập dạy, 45,3% chung đoạn, 82,0% chung bài**. Với loại mới:
-
-1. Mỗi trang đích (thực thể) vào một tập theo băm tên trang, bỏ phần trong ngoặc (như cũ, để các trang cùng tên ở chung một tập).
-2. Mỗi **bài nguồn** cũng vào một tập theo băm tên bài.
-3. Chỉ giữ node có tập của thực thể **bằng** tập của bài nguồn. Từ đó hai tập khác nhau không có chung thực thể, bài, đoạn hay câu.
-4. Lệnh dựng dữ liệu **tự kiểm** và ghi vào `summary.json`: số node kiểm thử/kiểm định chung câu, đoạn, bài, thực thể với tập dạy; **khác 0 thì lệnh báo lỗi và không ghi dữ liệu**.
+Lần gom người trước chia theo **trang được nhắc** nên cùng một đoạn Wikipedia nhắc hai người ở hai tập khác nhau: **30,2% node kiểm thử dùng chung câu với tập dạy, 45,3% chung đoạn, 82,0% chung bài**. Với loại mới, tổ chức và địa điểm chia sao cho thực thể và bài nguồn rơi vào cùng một tập, bỏ câu trùng giữa val, test và train; lệnh dựng dữ liệu tự kiểm số node chung câu, đoạn, bài, thực thể với tập dạy và **báo lỗi, không ghi file nếu khác 0**. Cách làm từng bước: [grouping-data.md](grouping-data.md#3-chia-tập-sạch-tổ-chức-và-địa-điểm).
 
 Hệ quả: còn khoảng 2/3 số node so với chia cũ; báo cáo nêu số trước và sau.
 
-Chọn trang theo loại: lấy hộp thông tin (infobox) đầu tiên của bài; bài thuộc loại khi tên hộp nằm trong danh sách `src/entity/grouping/kind_templates.json` (khai tên hộp, không phải luật trên data của ta). Lấy 20% trang theo băm, tối đa 30 lần nhắc mỗi trang.
+Trang của mỗi loại được chọn theo hộp thông tin đầu bài, với danh sách hộp khai ở `src/entity/grouping/kind_templates.json` (khai tên hộp, không phải luật trên data của ta); lấy 20% trang theo băm, tối đa 30 lần nhắc mỗi trang. Chi tiết: [grouping-data.md](grouping-data.md).
 
 ## 6. Gom
 

@@ -1,8 +1,8 @@
-# Luồng 1 (`feat/entity`): tách node người, trước bước gộp
+# Tách node: phương pháp
 
-Ngày 04/12/2026. Luồng **mặc định dùng model NlpHUST** và là luồng đã sinh ra `out/` hiện tại. Mọi số liệu đo trên chính output này. Bước gộp người trùng đứng **sau** luồng này và chưa làm. Báo cáo ngắn: [entity.md](entity.md). Cách chạy: [README](../../src/entity/README.md).
+Luồng tách node từ `data/branch_B.jsonl`, trước bước gom. **Mặc định dùng model NlpHUST**; thiết kế ngày 04/12/2026 cho node người, sau đó mở rộng sang tổ chức và địa điểm ([multi-type.md](multi-type.md)). Số đo và so sánh model nằm ở [báo cáo](../reports/node-extraction.md); cách chạy ở [src/entity/README.md](../../src/entity/README.md); bước sau là [gom node](grouping.md).
 
-> **05/12/2026:** data đã bỏ 10.182 bản ghi chép (còn 101.153 bản ghi) và `out/` đã tách lại: **49.866 node `Person`**, 61.127 node `Other`. Các số dưới đây đo ngày 04/12/2026 trên data chưa lọc. Node của các bản ghi được giữ lại không đổi.
+> **05/12/2026:** data đã bỏ 10.182 bản ghi chép (còn 101.153 bản ghi) và `out/` đã tách lại: **49.866 node `Person`**, 61.127 node `Other`. Các số trong tài liệu này đo ngày 04/12/2026 trên data chưa lọc (111.335 bản ghi); node của các bản ghi được giữ lại không đổi.
 
 ## 1. Tóm tắt
 
@@ -14,10 +14,8 @@ Ngày 04/12/2026. Luồng **mặc định dùng model NlpHUST** và là luồng 
 | Node `Other` (bản ghi mà tên không có người) | 62.950 |
 | Bản ghi tách được ít nhất một người | 48.848 |
 | `contract.check` trên `out/` và `ontology/` | 0 lỗi |
-| Node người trỏ đúng người (LLM chấm 300 bản ghi ngẫu nhiên) | 89% |
-| Người tìm được (cùng mẫu) | 128 trên 131 |
 
-Hai số cuối là **đáp án của LLM, không phải nhãn người** (mục 9).
+Độ đúng do LLM chấm mù (89% node người trỏ đúng người) ở [báo cáo](../reports/node-extraction.md#3-llm-chấm-mù); đó là **đáp án của LLM, không phải nhãn người**.
 
 ## 2. Bài toán và phạm vi
 
@@ -25,25 +23,16 @@ Hai số cuối là **đáp án của LLM, không phải nhãn người** (mục
 
 Ví dụ: "Bà Trần Thị Mai 75 tuổi cầu lông Hồ Gươm" là một câu mô tả. Node cần có là người "Trần Thị Mai", không phải cả câu.
 
-| Trong luồng này | Để sau |
+| Trong luồng này | Ở bước khác |
 |---|---|
-| Tách tên người từ tên bản ghi và mô tả | **Gộp node người trùng** (chủ repo thiết kế) |
-| Một node cho mỗi tên người trong mỗi bản ghi | Quan hệ giữa người với người |
-| Bản ghi không có người giữ một node `Other` | Phân loại phần `Other` |
-| Model chạy trên máy | LLM, luật phân loại |
+| Tách tên người từ tên bản ghi và mô tả | Gom node người trùng: [grouping.md](grouping.md) |
+| Một node cho mỗi tên người trong mỗi bản ghi | Quan hệ giữa các node: [src/relation/README.md](../../src/relation/README.md) |
+| Bản ghi không có người giữ một node `Other` | Tổ chức, địa điểm: [multi-type.md](multi-type.md) |
+| Model chạy trên máy | LLM (chỉ để kiểm), luật phân loại: không dùng để tạo node |
 
 ## 3. Vì sao mặc định là NlpHUST
 
-Bốn cách đã được LLM chấm mù trên 300 bản ghi ngẫu nhiên (131 người). Chi tiết: [entity-llm-verify.md](entity-llm-verify.md).
-
-| Cách | Node người | Không phải người | Người tìm được | Thời gian toàn data | VRAM đỉnh |
-|---|--:|--:|--:|--:|--:|
-| **NlpHUST (mặc định)** | 161 | **11** | **128** | 156 giây | 1,5 GB |
-| GLiNER | 160 | 28 | 119 | 632 giây | 3,4 GB |
-| Kết hợp hai model | 183 | 35 | 127 | 787 giây | 3,4 GB |
-| Kết hợp, bật lọc vai trò | 164 | 16 | 127 | 787 giây | 3,4 GB |
-
-NlpHUST ít node rác nhất, tìm được nhiều người nhất trong mẫu, chạy nhanh nhất và đơn giản nhất. Mẫu nhỏ nên NlpHUST và bản kết hợp có lọc coi như gần ngang nhau.
+Bốn cách đã được LLM chấm mù trên 300 bản ghi ngẫu nhiên (131 người); bảng đầy đủ ở [báo cáo](../reports/node-extraction.md#32-kết-quả-trên-300-bản-ghi-ngẫu-nhiên-131-người). NlpHUST có ít node rác nhất (11 trên 161 node, so với 28 của GLiNER và 35 của bản kết hợp), tìm được nhiều người nhất (128 trên 131), chạy nhanh nhất (156 giây so với 632 giây của GLiNER, 787 giây của bản kết hợp), cần ít bộ nhớ nhất (VRAM đỉnh 1,5 GB) và đơn giản nhất. Mẫu nhỏ nên NlpHUST và bản kết hợp có lọc vai trò coi như gần ngang nhau.
 
 **Điểm phải giải quyết:** trang model của NlpHUST **không ghi giấy phép**. Cần người quyết trước khi bàn giao hoặc dùng ngoài nghiên cứu.
 
@@ -195,20 +184,9 @@ Tên không có người → node `Other` của trường (`subject`). Mô tả 
 
 ## 9. Độ đúng: đã biết gì, chưa biết gì
 
-**LLM chấm mù** (`python -m src.entity verify`): codex đọc đủ tên, mô tả, tên khác và nhãn phân nhóm của 400 bản ghi mẫu, không thấy kết quả model. Trên 300 bản ghi ngẫu nhiên, với NlpHUST:
+**LLM chấm mù** (`python -m src.entity verify`): codex đọc đủ tên, mô tả, tên khác và nhãn phân nhóm của 400 bản ghi mẫu, không thấy kết quả model. Với NlpHUST trên 300 bản ghi ngẫu nhiên: 89% node người trỏ đúng người (cận dưới 95%: 84,6%), 128 trên 131 người được tìm thấy, 295 trên 300 bản ghi đúng loại. Bảng đầy đủ, giới hạn của cách chấm: [báo cáo](../reports/node-extraction.md#3-llm-chấm-mù).
 
-| | |
-|---|--:|
-| Node người trỏ đúng người | 144 trên 161 (89%; cận dưới 95%: 84,6%) |
-| ↳ trong đó là node thứ hai của người đã có node trong cùng bản ghi | 16 |
-| Sai ranh giới | 6 |
-| Không phải người | 11 |
-| Người tìm được | 128 trên 131 (98%; cận dưới 94,2%) |
-| Đúng loại bản ghi (tên có người hay không) | 295 trên 300 |
-
-Giới hạn: hai model codex đồng ý gần hoàn toàn nhưng cùng họ, cùng câu hỏi; soát tay khoảng 30 bản ghi thấy hợp lý, có 2 ca tranh cãi; 131 người là mẫu nhỏ.
-
-**Nhãn người:** chưa bản ghi nào được gán, nên `eval/entity/labels.jsonl` mà `TASK_SPLIT.md` yêu cầu chưa có. Đáp án của LLM không được ghi vào file đó.
+**Nhãn người:** chưa bản ghi nào được gán, nên `eval/entity/labels.jsonl` mà [hợp đồng](../contract.md) yêu cầu chưa có. Đáp án của LLM không được ghi vào file đó.
 
 ## 10. Đầu vào cho bước gộp
 
@@ -253,13 +231,13 @@ Không dùng LLM để tạo node, không dùng luật phân loại theo `path`,
 
 `extract` và `build` mặc định dùng NlpHUST. UI: `.venv/bin/streamlit run src/entity/ui/app.py`.
 
-## 13. Việc tiếp theo
+## 13. Còn mở
 
-1. Thiết kế bước gộp người trùng.
-2. Quyết về giấy phép của NlpHUST.
-3. Sửa các kiểu sai ở mục 8 (đổi chữ Cyrillic giống Latin, lọc tên làng, dòng họ…), đo lại trên cùng mẫu.
-4. Quan hệ giữa người với người (`feat/relation`).
-5. Gán nhãn người khi cần số đo chính thức.
+1. Quyết về giấy phép của NlpHUST.
+2. Sửa các kiểu sai ở mục 8 (đổi chữ Cyrillic giống Latin, lọc tên làng, dòng họ…), đo lại trên cùng mẫu.
+3. Gán nhãn người khi cần số đo chính thức.
+
+Đã làm sau tài liệu này: gom người ([grouping.md](grouping.md)), quan hệ giữa người, tổ chức và địa điểm ([multi-type.md](multi-type.md)).
 
 ## Phụ lục: cách khác đã thử
 
@@ -270,3 +248,15 @@ Không dùng LLM để tạo node, không dùng luật phân loại theo `path`,
 | Kết hợp, bật lọc vai trò | thêm `--drop-gliner-roles` | 67.433 node người |
 
 Luật kết hợp ở [README](../../src/entity/README.md#bản-kết-hợp). Luật gộp chồng đoạn còn lỗi đã biết (làm mất "Hari Won" trong một bản ghi; tách đôi tên nối gạch như "Jenny-Mai Nuyen"). Các bản này nằm ở `out/models/` để so, không dùng làm output chính.
+
+### Thử nháp ba model (04/12/2026)
+
+Trước khi chọn model, ba model chạy trên 5.535 bản ghi lấy mẫu theo seed (16.605 lượt đọc), đầu vào chỉ gồm tên và câu đầu mô tả, không dùng `path`, luật hay LLM:
+
+| Model | Kiểu | VRAM đỉnh | RAM đỉnh | Thời gian | Giấy phép |
+|---|---|--:|--:|--:|---|
+| `urchade/gliner_multi-v2.1` | tìm đoạn theo nhãn tự đặt | 5.630 MB | 3.155 MB | 89 s | Apache-2.0 |
+| `NlpHUST/ner-vietnamese-electra-base` | nhận tên riêng tiếng Việt | 1.556 MB | 1.463 MB | 31 s | không ghi |
+| `MoritzLaurer/mDeBERTa-v3-base-xnli-multilingual-nli-2mil7` | xét câu "Đây là một người cụ thể." | 1.804 MB | 1.803 MB | 30 s | MIT |
+
+Đo trên các nhóm đối chiếu chia bằng luật (không phải đáp án đúng): NlpHUST đọc tên kèm mô tả nhận 96% nhóm "luật chắc là người" và gần như không nhận nhầm trường (0%), đồ vật (1%), hoạt động (0,5%), nhóm người (3,5%); GLiNER nhận nhầm 18% nhóm người; mDeBERTa với câu hỏi này nhận nhầm 34% đồ vật, 39% hoạt động, 87% nhóm người nên bị bỏ. VRAM của GLiNER sát trần 6 GB, cần giảm lô.

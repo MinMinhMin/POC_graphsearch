@@ -185,7 +185,8 @@ class FixtureConsistency(unittest.TestCase):
         self.assertGreaterEqual(checked, 3)
 
     def test_evidence_from_poc_is_verbatim(self):
-        poc = (ROOT / "POC.md").read_text(encoding="utf-8")
+        # nhãn "POC.md" của đề bài nằm trong provenance và mention_id của fixtures; đề bài nay ở docs/brief.md
+        poc = (ROOT / "docs/brief.md").read_text(encoding="utf-8")
         quoted = [e for e in self.edges if e["provenance"]["record_id"] == "POC.md"]
         self.assertTrue(quoted)
         for edge in quoted:

@@ -1,6 +1,6 @@
 # Bàn giao cho `feat/graph-query`: người đã gom và quan hệ giữa người
 
-Viết ngày 06/12/2026, đối chiếu với `feat/graph-query` commit `949180d` và dữ liệu của `feat/relation` (code ở commit `be971c9`). Quy tắc chính thức nằm ở `TASK_SPLIT.md` mục 2.4, 2.6, 2.9, 2.10; file này nói **phải làm gì** và **kiểm bằng cách nào**.
+Viết ngày 06/12/2026, đối chiếu với `feat/graph-query` commit `949180d` và dữ liệu của `feat/relation` (code ở commit `be971c9`). Quy tắc chính thức nằm ở `docs/contract.md` mục 2.4, 2.6, 2.9, 2.10; file này nói **phải làm gì** và **kiểm bằng cách nào**.
 
 ## 1. Dữ liệu hiện tại có hình dạng gì
 
@@ -15,12 +15,12 @@ Code `src/graph/` ở `949180d` chỉ đọc bốn file của định dạng cũ
 
 ## 2. Lấy những gì
 
-**Từ git, nhánh `feat/relation`** (chưa vào `main`): `contract/`, `ontology/`, `TASK_SPLIT.md`, `docs/handoff/`, `docs/report/entity.md`, `docs/report/person-grouping.md`, `docs/report/relation.md`.
+**Từ git, nhánh `feat/relation`** (chưa vào `main`): `contract/`, `ontology/`, `docs/contract.md`, `docs/handoff/`, `docs/reports/node-extraction.md`, `docs/reports/grouping-person.md`, `docs/reports/relation.md`.
 
 ```bash
 git fetch origin
-git checkout origin/feat/relation -- contract ontology TASK_SPLIT.md docs/handoff \
-    docs/report/entity.md docs/report/person-grouping.md docs/report/relation.md
+git checkout origin/feat/relation -- contract ontology docs/contract.md docs/handoff \
+    docs/reports/node-extraction.md docs/reports/grouping-person.md docs/reports/relation.md
 ```
 
 `contract/` khác `main` ở những điểm code của bạn đụng tới: đầu quan hệ `{"node_id": …}`; `provenance.method` có thêm `model`; `id_map` nhiều dòng một bản ghi, có `role`, và `contract.ids.record_map`; `node_id` dạng `<record_id>~p<số>`; node `Other` được đứng ở đầu quan hệ nhận loại khác `Person`. `record_flags.csv`, `path_groups.csv` cũng đã đổi theo data bỏ bản chép. `fixtures/` không đổi.
@@ -36,7 +36,7 @@ git checkout origin/feat/relation -- contract ontology TASK_SPLIT.md docs/handof
 | `out/persons.jsonl` | 29.905 | 8 MB | `b54d7a98cab3b7ac` |
 | `out/edges.jsonl` | 1.403 | 0,7 MB | `614bbbf89a78cbad` |
 
-`data/branch_B.jsonl` là bản **đã bỏ bản chép** (`TASK_SPLIT.md` 2.1), không phải file gốc 111.335 dòng. Tùy chọn: `out/suggestions.jsonl`, `out/reports/entity.json`, `out/reports/relation.json`. Chưa có `out/mention_map.jsonl` và không cần cho các cạnh này. Thư mục `data/`, `out/` chứa thông tin người thật.
+`data/branch_B.jsonl` là bản **đã bỏ bản chép** (`docs/contract.md` 2.1), không phải file gốc 111.335 dòng. Tùy chọn: `out/suggestions.jsonl`, `out/reports/entity.json`, `out/reports/relation.json`. Chưa có `out/mention_map.jsonl` và không cần cho các cạnh này. Thư mục `data/`, `out/` chứa thông tin người thật.
 
 ## 3. Ví dụ từ đầu đến cuối: Phạm Thu Hương
 
@@ -95,7 +95,7 @@ Một bản ghi có hai node người thì hai node có cùng `source_ids`: thê
 
 **b. `id_map` đang lấy khóa là `record_id`.** 5.991 bản ghi có nhiều dòng, nên dòng sau đè dòng trước. Khóa phải là (`record_id`, `node_id`); bảng record → node dùng `contract.ids.record_map`; cờ của bản ghi gộp từ mọi dòng.
 
-**c. Chưa đọc `membership.jsonl`, `persons.jsonl`.** Nếu bỏ qua, mỗi lần xuất hiện thành một node (110.993 node thay vì 91.032) và quan hệ của một người bị chia ra nhiều node (230 người đang ở trường hợp này). Quy tắc đúng ở `TASK_SPLIT.md` 2.10:
+**c. Chưa đọc `membership.jsonl`, `persons.jsonl`.** Nếu bỏ qua, mỗi lần xuất hiện thành một node (110.993 node thay vì 91.032) và quan hệ của một người bị chia ra nhiều node (230 người đang ở trường hợp này). Quy tắc đúng ở `docs/contract.md` 2.10:
 
 1. Mỗi dòng `persons.jsonl` là một node `Person`; node thành viên không xuất riêng; `attributes` là `{"members": {node_id: attributes}}`.
 2. Kiểm cạnh trên `node_id` **trước**, đổi sang `person_id` **sau**.
@@ -151,7 +151,7 @@ Trong `src/graph/nl.py`, `RELATION_LABELS`, `NOUNS`, `VERBS` mới biết `spous
 
 ### 5.2. Những thứ dữ liệu này **không** có
 
-- **7 quan hệ ví dụ của `POC.md`** (`works_for`, `owns`, …) có 0 cạnh; không có node `Company`, `Event`, `Project`. Cả 7 kịch bản `supported` (Q01–Q07) dùng chúng: chạy đạt trên `fixtures/`, trả rỗng trên `out/`. Muốn có kịch bản chạy trên dữ liệu thật thì cần viết thêm trên quan hệ giữa người.
+- **7 quan hệ ví dụ của `docs/brief.md`** (`works_for`, `owns`, …) có 0 cạnh; không có node `Company`, `Event`, `Project`. Cả 7 kịch bản `supported` (Q01–Q07) dùng chúng: chạy đạt trên `fixtures/`, trả rỗng trên `out/`. Muốn có kịch bản chạy trên dữ liệu thật thì cần viết thêm trên quan hệ giữa người.
 - **Thuộc tính cạnh.** Cạnh người – người trong `out/` có `attributes` rỗng, nên lọc theo chức vụ, vị trí không có gì để lọc; `relative_of` không nói là họ hàng kiểu gì. Cạnh người – tổ chức (`works_for`, `member_of`, `owns`, ở lần chạy nhiều loại node như `out/multi-update/`) có `role`, `start_date`, `end_date`, mỗi khóa có thể `null`; code đọc `attributes` không được giả định nó rỗng hoặc đủ giá trị. Trong `out/multi-update/` (08/12): 6.571 cạnh loại này, 5.007 có `role`, 455 có `start_date`, 337 có `end_date`; `role` chép nguyên chữ trong câu nên cùng một chức vụ có nhiều cách viết.
 - **Thuộc tính tuổi, năm sinh.** Node không có khóa nào như vậy. `attributes` của node người chỉ có `members`.
 - **Tên duy nhất.** 11.577 người dùng chung 4.632 tên. Giữ cách hiện tại (nhiều ứng viên thì để người dùng chọn). Để phân biệt, mỗi phần tử của `attributes.members` có `record.canonical_name`, `record.path`.
@@ -164,9 +164,9 @@ Chưa có nhãn người. Số dưới đây do một mô hình ngôn ngữ ch�
 
 | Phần | Kết quả | Chi tiết |
 |---|---|---|
-| Cạnh (80 cạnh mẫu) | 85–87,5% cặp đúng là có quan hệ; đúng cả loại và chiều 82,5–83,8%. `superior_of` yếu nhất (7/14) | `docs/report/relation.md` |
+| Cạnh (80 cạnh mẫu) | 85–87,5% cặp đúng là có quan hệ; đúng cả loại và chiều 82,5–83,8%. `superior_of` yếu nhất (7/14) | `docs/reports/relation.md` |
 | Độ phủ quan hệ | Ước chừng chỉ bắt được 42–51% số cặp có quan hệ. Không có cạnh **không** có nghĩa là không có quan hệ | cùng file |
-| Gom người (96 cặp đã gộp) | Đúng 87,8% (đọc lại: 91,1%). Gộp sai làm quan hệ của hai người dồn vào một node | `docs/report/person-grouping.md` mục 6 |
+| Gom người (96 cặp đã gộp) | Đúng 87,8% (đọc lại: 91,1%). Gộp sai làm quan hệ của hai người dồn vào một node | `docs/reports/grouping-person.md` mục 6 |
 
 ## 7. Kiểm sau khi sửa
 
@@ -206,26 +206,26 @@ Nên thêm test cho các ca sau (`fixtures/` chưa có người đã gom nên kh
 
 ## 8. Phần chưa xong ở phía dữ liệu
 
-- `contract.check` chưa hiểu `graph.json` có người đã gom (`TASK_SPLIT.md` 2.11), nên lệnh kiểm trước khi merge của nhánh bạn (`TASK_SPLIT.md` mục 3) chưa thể đạt với `out/graph.json`.
-- Thay đổi `contract/`, `TASK_SPLIT.md` chưa qua PR vào `main`.
+- `contract.check` chưa hiểu `graph.json` có người đã gom (`docs/contract.md` 2.11), nên lệnh kiểm trước khi merge của nhánh bạn (`docs/contract.md` mục 3) chưa thể đạt với `out/graph.json`.
+- Thay đổi `contract/`, `docs/contract.md` chưa qua PR vào `main`.
 - `fixtures/` chưa có `membership.jsonl`, `persons.jsonl`; hai file này và `suggestions.jsonl` chưa có schema.
 - Chưa có lệnh `entity link`, nên chưa có `mention_map.jsonl`.
 
 ## 9. Thêm tổ chức và địa điểm (nhánh `spike/multi-type`, chưa vào `main`)
 
-Phần này **chưa nằm** trong các mục trên. Nhánh `spike/multi-type` (từ `feat/relation`) thêm hai loại node và cạnh mới; khi nhánh vào `main`, loader cần làm tương tự mục 4 cho hai loại này. Số đo và kết quả: `docs/report/multi-type.md`.
+Phần này **chưa nằm** trong các mục trên. Nhánh `spike/multi-type` (từ `feat/relation`) thêm hai loại node và cạnh mới; khi nhánh vào `main`, loader cần làm tương tự mục 4 cho hai loại này. Số đo và kết quả: `docs/reports/multi-type.md`.
 
 | Thay đổi | Cụ thể |
 |---|---|
 | Loại node | `Organization` (`<record_id>~o<số>`) và `Location` (`<record_id>~l<số>`), cạnh `Person` (`~p`) và `Other` |
-| File gom | mỗi loại một bộ bốn file, tên ở `TASK_SPLIT.md` mục 2.4 ("Tổ chức và địa điểm đã gom"); khóa `organization_id`, `location_id`; `Location` được gom bằng mô hình đã qua cổng đo. **`Organization` không được gom**: người dùng bỏ gom sau khi Codex chấm cặp gộp trên data thật chỉ đúng 57,5% (mục 3.1 và 4.5 của báo cáo). Bốn file của tổ chức vẫn có, nhưng mỗi node là một tổ chức (`organization_id` bằng `node_id`, `grouping_summary.organization.json` ghi `merged: false`). Đó là `out/multi`; trong **`out/multi-update` tổ chức đã được gom** (08/12, xem dưới bảng) |
+| File gom | mỗi loại một bộ bốn file, tên ở `docs/contract.md` mục 2.4 ("Tổ chức và địa điểm đã gom"); khóa `organization_id`, `location_id`; `Location` được gom bằng mô hình đã qua cổng đo. **`Organization` không được gom**: người dùng bỏ gom sau khi Codex chấm cặp gộp trên data thật chỉ đúng 57,5% (mục 3.1 và 4.5 của báo cáo). Bốn file của tổ chức vẫn có, nhưng mỗi node là một tổ chức (`organization_id` bằng `node_id`, `grouping_summary.organization.json` ghi `merged: false`). Đó là `out/multi`; trong **`out/multi-update` tổ chức đã được gom** (08/12, xem dưới bảng) |
 | Cạnh mới | người → địa điểm `born_in`, `lives_in`; địa điểm → địa điểm và tổ chức → địa điểm `located_in`; người → tổ chức `works_for`, `owns`, `member_of`; tổ chức → tổ chức `subsidiary_of`, `collaborates_with` (cạnh `collaborates_with` giữa người cũng có). Trên `out/multi`: 16.974 cạnh, trong đó 11.384 cạnh có tổ chức (người – tổ chức 7.884, tổ chức – tổ chức 623, tổ chức – địa điểm 2.877). Codex chấm (nhãn máy) trên lần chạy đầu, khi tổ chức còn gom: cạnh người – tổ chức đúng 97,5%, tổ chức – tổ chức 90,0%, tổ chức – địa điểm 95,0%; 4.459 cạnh của lần chạy sau (tổ chức tách riêng) chưa chấm; nhưng tổ chức – địa điểm **chỉ bắt được khoảng 5%** cặp có quan hệ (nên thiếu cạnh là bình thường), người – địa điểm đúng 65% (84% nếu “quê ở X” tính là sinh ra). `ontology/relation_types.yaml` thêm các loại này và cho vài loại cũ nhận cả tổ chức |
 | Đầu cạnh | vẫn `{"node_id": …}`; đổi sang mã nhóm bằng `membership.<loại>.jsonl` của loại đầu cạnh, rồi mới kiểm hai đầu có cùng nhóm không (như bước 3–4 của mục 4.2) |
 
 Điều cần biết khi dựng graph và truy vấn:
 
-- **Một địa điểm có thể nằm ở nhiều nhóm.** Trên `out/multi` mô hình gom địa điểm ít gộp ("Việt Nam" nằm ở 2.915 nhóm). `out/multi-update` đã dạy lại (08/12): 10.683 nhóm, "Việt Nam" còn 674 nhóm với 85% node chung một nhóm; vài tỉnh vẫn vỡ nhiều (Vĩnh Phúc, Thái Bình), tên viết khác chưa nối ("VN" với "Việt Nam", "Sài Gòn" với "TP.HCM"). Ở cả hai bản, hỏi theo tên vẫn phải lấy hợp mọi nhóm cùng tên; đừng coi `location_id` là duy nhất cho một nơi. Chi tiết: `docs/report/location-grouping.md`.
-- **`out/multi-update`: tổ chức đã gom** (42.771 node thành 32.581 tổ chức; `docs/report/organization-grouping.md`). Đổi đầu cạnh sang `organization_id` bằng `membership.organization.jsonl`. Gom chưa trọn: một tổ chức thật vẫn có thể là nhiều nhóm ("VTV" và "Đài Truyền hình Việt Nam"), và có chỗ nối nhầm ("Quốc hội Việt Nam Cộng hòa" nằm trong "Quốc hội Việt Nam"). `edges.jsonl` ở đó đã chạy lại theo cách gom tổ chức và địa điểm hiện tại: 14.712 cạnh, mỗi cặp thực thể một cạnh (một câu bằng chứng, lấy từ dòng nêu hai bên gần nhau nhất). Dùng ontology ở `out/multi-update/ontology/`. Nạp đúng thì được 101.274 node (29.905 người, 32.581 tổ chức, 10.683 địa điểm, 28.105 `Other`) và 14.712 quan hệ.
+- **Một địa điểm có thể nằm ở nhiều nhóm.** Trên `out/multi` mô hình gom địa điểm ít gộp ("Việt Nam" nằm ở 2.915 nhóm). `out/multi-update` đã dạy lại (08/12): 10.683 nhóm, "Việt Nam" còn 674 nhóm với 85% node chung một nhóm; vài tỉnh vẫn vỡ nhiều (Vĩnh Phúc, Thái Bình), tên viết khác chưa nối ("VN" với "Việt Nam", "Sài Gòn" với "TP.HCM"). Ở cả hai bản, hỏi theo tên vẫn phải lấy hợp mọi nhóm cùng tên; đừng coi `location_id` là duy nhất cho một nơi. Chi tiết: `docs/reports/grouping-location.md`.
+- **`out/multi-update`: tổ chức đã gom** (42.771 node thành 32.581 tổ chức; `docs/reports/grouping-organization.md`). Đổi đầu cạnh sang `organization_id` bằng `membership.organization.jsonl`. Gom chưa trọn: một tổ chức thật vẫn có thể là nhiều nhóm ("VTV" và "Đài Truyền hình Việt Nam"), và có chỗ nối nhầm ("Quốc hội Việt Nam Cộng hòa" nằm trong "Quốc hội Việt Nam"). `edges.jsonl` ở đó đã chạy lại theo cách gom tổ chức và địa điểm hiện tại: 14.712 cạnh, mỗi cặp thực thể một cạnh (một câu bằng chứng, lấy từ dòng nêu hai bên gần nhau nhất). Dùng ontology ở `out/multi-update/ontology/`. Nạp đúng thì được 101.274 node (29.905 người, 32.581 tổ chức, 10.683 địa điểm, 28.105 `Other`) và 14.712 quan hệ.
 - **`out/multi`: tổ chức chưa được gom, một tổ chức thật có thể là nhiều node.** Mỗi lần nhắc ở mỗi bản ghi là một node ("Bộ Giáo dục và Đào tạo" có 86 node cùng tên). Hỏi theo tên thì lấy hợp mọi node cùng tên (tên trùng là khóa tốt nhất ở đây; viết khác nhau như "ĐH FPT" và "Trường Đại học FPT" vẫn là node khác nhau). Cạnh người – tổ chức lặp theo từng bản ghi: cùng một người và cùng một tổ chức ở hai bản ghi là hai cạnh tới hai node tổ chức. Lý do không gom: Codex chấm cặp gộp của mô hình trên data thật chỉ đúng 57,5% (cặp gộp tên khác nhau khoảng 38%), nên người dùng bỏ gom; có thể gom lại sau khi dạy lại mô hình.
 - Một số nhóm địa điểm gộp nhầm hai đơn vị hành chính cùng tên trong một bản ghi (thị trấn X với huyện X). Tỉ lệ ở mục 4 của báo cáo; cạnh `located_in` giữa hai đơn vị đó mất vì hai đầu cùng một nhóm.
 - Mọi con số đúng/sai trong báo cáo là máy chấm máy (Codex, Claude đọc lại), **không có nhãn người**.

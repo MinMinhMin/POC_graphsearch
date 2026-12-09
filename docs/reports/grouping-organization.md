@@ -41,7 +41,7 @@ Ba thứ quyết định chất lượng: mô hình đã học gì (mục 4), ng
 
 ### 4.1. Wikipedia tiếng Việt
 
-Đáp án có sẵn: các liên kết cùng trỏ tới một trang là cùng một tổ chức. Cách dựng chi tiết ở [multi-type-data.md](multi-type-data.md). Train, val, test không dùng chung thực thể, bài hay câu.
+Đáp án có sẵn: các liên kết cùng trỏ tới một trang là cùng một tổ chức. Cách dựng chi tiết ở [grouping-data.md](../methods/grouping-data.md). Train, val, test không dùng chung thực thể, bài hay câu.
 
 | Bộ | Cách dựng | Node (train / val / test) |
 |---|---|---:|

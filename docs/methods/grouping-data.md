@@ -1,6 +1,6 @@
 # Cách dựng dữ liệu dạy và đo bước gom cho từng loại node
 
-Tài liệu này ghi **dữ liệu dạy và đo của bước gom** được dựng thế nào cho từng loại node (Người, Tổ chức, Địa điểm), kèm ví dụ lấy từ file thật trong `data/`. Số đo của mô hình nằm ở [multi-type.md](multi-type.md); đây là phần "dữ liệu từ đâu ra, đáp án là gì, chia tập ra sao, dữ liệu không dạy được gì".
+Tài liệu này ghi **dữ liệu dạy và đo của bước gom** được dựng thế nào cho từng loại node (Người, Tổ chức, Địa điểm), kèm ví dụ lấy từ file thật trong `data/`. Số đo của mô hình nằm ở [multi-type.md](../reports/multi-type.md); đây là phần "dữ liệu từ đâu ra, đáp án là gì, chia tập ra sao, dữ liệu không dạy được gì".
 
 Dữ liệu này **chỉ dùng để dạy và đo**. Khi gom data của ta (`out/`), mô hình không dùng hộp thông tin, không dùng danh sách trang, không dùng từ khóa vai diễn.
 
@@ -44,7 +44,7 @@ Mỗi dòng trong `nodes.<tập>.jsonl` có: `node_id`, `record_id`, `name`, `ti
 
 **Node vai diễn.** Chỉ dữ liệu người có. Tên viết hoa đứng ngay sau từ chỉ vai ("đóng vai", "thủ vai", "vai", "hóa thân thành"…), không có liên kết và không phải tên một người đã biết, thành node với đáp án `vai:<tên viết thường>`, `role = true`. Mục đích là dạy mô hình rằng tên nhân vật không phải người thật dù trùng tên. 10.906 node vai, trong đó 10.545 không liên kết.
 
-**Chia tập.** Chỉ theo tên **thực thể**, nên một người ở train và một người ở test có thể cùng một bài, cùng một đoạn, thậm chí cùng một câu (mục 2.1 của [multi-type.md](multi-type.md)). Phần test sạch đo riêng ở `docs/report/person-grouping.md`. Mô hình người **chưa** dạy lại trên bản chia sạch.
+**Chia tập.** Chỉ theo tên **thực thể**, nên một người ở train và một người ở test có thể cùng một bài, cùng một đoạn, thậm chí cùng một câu (mục 2.1 của [multi-type.md](../reports/multi-type.md)). Phần test sạch đo riêng ở `docs/reports/grouping-person.md`. Mô hình người **chưa** dạy lại trên bản chia sạch.
 
 **Số liệu.** 521.418 node; train 417.133, val 52.474, test 51.811.
 
@@ -82,7 +82,7 @@ Cái giá: nhiều lần nhắc bị bỏ. Tổ chức bỏ 24.883 lần nhắc 
 **Hạn chế riêng.**
 
 - Ít cặp cùng tên khác thực thể (1.045). Mô hình học ít về cảnh "hai trường cùng tên ở hai tỉnh".
-- Quy tắc tên của ta: tên node tổ chức và địa điểm trùng tiêu đề bài thì giữ cả phần trong ngoặc ("Trường A (Hà Nội)"). Node chỉ có tiêu đề đó (`name_only`) không đem gom. Wikipedia không cho dữ liệu dạy phần này (xem mục 3.3 của [multi-type.md](multi-type.md)).
+- Quy tắc tên của ta: tên node tổ chức và địa điểm trùng tiêu đề bài thì giữ cả phần trong ngoặc ("Trường A (Hà Nội)"). Node chỉ có tiêu đề đó (`name_only`) không đem gom. Wikipedia không cho dữ liệu dạy phần này (xem mục 3.3 của [multi-type.md](../reports/multi-type.md)).
 
 ## 5. Địa điểm (`data/wiki-location`)
 

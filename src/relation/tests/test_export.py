@@ -1,4 +1,4 @@
-"""graph.json dựng thẳng từ các file của thư mục kết quả (TASK_SPLIT.md 2.7, 2.10), không cần graph database."""
+"""graph.json dựng thẳng từ các file của thư mục kết quả (docs/contract.md 2.7, 2.10), không cần graph database."""
 import contextlib
 import io
 import json
@@ -15,7 +15,7 @@ FIXTURES = Path(__file__).resolve().parents[3] / "fixtures"
 
 
 def comparable(graph):
-    """Bỏ ontology_version và thứ tự, đúng cách TASK_SPLIT.md so hai graph."""
+    """Bỏ ontology_version và thứ tự, đúng cách docs/contract.md so hai graph."""
     text = lambda value: json.dumps(value, sort_keys=True, ensure_ascii=False)
     relationships = [{**r, "provenance": sorted(r["provenance"], key=text)} for r in graph["relationships"]]
     return sorted(graph["nodes"], key=lambda n: n["node_id"]), sorted(relationships, key=text)

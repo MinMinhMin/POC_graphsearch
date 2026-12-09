@@ -1,4 +1,4 @@
-"""Kiểm cấu trúc và liên kết giữa các file của một thư mục (TASK_SPLIT.md mục 2.11).
+"""Kiểm cấu trúc và liên kết giữa các file của một thư mục (docs/contract.md mục 2.11).
 
   python3 -m contract.check --dir out --data data/branch_B.jsonl
   python3 -m contract.check --dir fixtures
@@ -221,7 +221,7 @@ class _Checker:
                     self.error("id_map.jsonl", f"{message.format(len(ids_found))}, ví dụ {sorted(ids_found)[:3]}")
 
     def record_flags(self, path, id_rows):
-        """Cờ khai trong record_flags.csv phải có trong id_map.jsonl (TASK_SPLIT.md mục 2.12)."""
+        """Cờ khai trong record_flags.csv phải có trong id_map.jsonl (docs/contract.md mục 2.12)."""
         name = "record_flags.csv"
         try:
             with open(path, encoding="utf-8-sig", newline="") as f:

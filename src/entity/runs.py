@@ -42,7 +42,7 @@ def name_problem(root, name):
 
 
 def _complete(record):
-    """Bản ghi đủ năm trường mà các bước sau đọc (TASK_SPLIT.md 2.1); trường đã có giữ nguyên."""
+    """Bản ghi đủ năm trường mà các bước sau đọc (docs/contract.md 2.1); trường đã có giữ nguyên."""
     return {**record, "description": record.get("description"), "attrs": record.get("attrs") or {},
             "aliases": record.get("aliases") or []}
 

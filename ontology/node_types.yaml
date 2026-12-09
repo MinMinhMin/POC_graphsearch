@@ -1,4 +1,4 @@
-# [entity] Loại node của bản ghi trong data. Định dạng: TASK_SPLIT.md mục 2.2.
+# [entity] Loại node của bản ghi trong data. Định dạng: docs/contract.md mục 2.2.
 # Người, tổ chức, địa điểm, và mọi thứ còn lại (chưa phân loại). Số đếm do `entity build --update-ontology` ghi.
 - name: Person
   origin: poc

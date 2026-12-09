@@ -1,6 +1,6 @@
 # Gom node người: báo cáo đo
 
-Thiết kế: [2026-12-05-person-grouping-design.md](../superpowers/specs/2026-12-05-person-grouping-design.md). Mọi số đo ngày 05/12/2026 trên RTX 4050 Laptop 6 GB.
+Phương pháp: [grouping.md](../methods/grouping.md). Mọi số đo ngày 05/12/2026 trên RTX 4050 Laptop 6 GB.
 
 **Tóm tắt:**
 - **Vòng 1** (mục 1–4): mô hình qua cổng trên tập test Wikipedia (độ đúng 98,7%, độ phủ 85,2%), nhưng khi gom `out/` thấy các kiểu gộp sai mà tập đó không bắt được (4.3).
@@ -355,7 +355,7 @@ Cách dạy như 3.1, thêm các điểm ở 5.3; xác suất đổi một đo�
 
 Theo cách chọn của vòng 1 (độ phủ cao hơn trên kiểm định) thì chọn `[M]`. Biến thể này đã qua cổng và gom `out/` một lần.
 
-**Sau đó đổi sang trung bình cả đoạn.** Đây là quyết định của người làm, **trái với mục 16 của thiết kế** (cách lấy vector chọn trên tập kiểm định) và đang **chờ chủ repo đồng ý**. Lý do: đọc `out/` thấy `[M]` gộp sai nhiều hơn hẳn ở một chỗ tập Wikipedia không thấy:
+**Sau đó đổi sang trung bình cả đoạn.** Đây là quyết định của người làm, **trái với mục 15 của [phương pháp](../methods/grouping.md#15-tham-số-để-người-làm-chọn)** (cách lấy vector chọn trên tập kiểm định) và đang **chờ chủ repo đồng ý**. Lý do: đọc `out/` thấy `[M]` gộp sai nhiều hơn hẳn ở một chỗ tập Wikipedia không thấy:
 
 | Dấu hiệu trên `out/` | Vòng 1 | Vòng 2, `[M]` | Vòng 2, trung bình |
 |---|---|---|---|

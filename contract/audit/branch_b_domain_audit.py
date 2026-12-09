@@ -2,9 +2,9 @@
 """Lọc branch_B.jsonl: tìm bản ghi lẫn / trùng với branch E, G và lỗi mô tả liên quan.
 
 Chạy từ gốc repo:
-    python3 docs/report/branch_B_domain_audit.py --batch-dir <thư mục chứa branch_B/E/G.jsonl>
+    python3 contract/audit/branch_b_domain_audit.py --batch-dir <thư mục chứa branch_B/E/G.jsonl>
 
-Chỉ đọc data, không sửa. Ghi docs/report/branch_B_domain_audit.csv và in số liệu.
+Chỉ đọc data, không sửa. Ghi contract/audit/branch_b_domain_audit.csv và in số liệu.
 Luật gồm hai loại: so khớp tự động giữa 3 batch, và danh sách đã duyệt tay
 (regex / ID) ở các hằng số bên dưới.
 """
@@ -267,7 +267,7 @@ LEVEL = {"cao": 0, "trung bình": 1, "thấp": 2}
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--batch-dir", default="data")
-    ap.add_argument("--out", default=str(Path(__file__).with_name("branch_B_domain_audit.csv")))
+    ap.add_argument("--out", default=str(Path(__file__).with_name("branch_b_domain_audit.csv")))
     args = ap.parse_args()
     D = {b: load(args.batch_dir, b) for b in "BEG"}
     B = D["B"]

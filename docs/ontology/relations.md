@@ -1,12 +1,12 @@
-# Quan hệ người – người: bản nháp để chốt
+# Quan hệ người – người
 
-Ngày: 05/12/2026. Trạng thái: **chưa duyệt từng loại**; từ 06/12/2026 cả 16 loại ở mục 3 đang được `python3 -m src.relation extract` dùng và đã khai trong `ontology/relation_types.yaml`. Theo yêu cầu ở `POC.md` mục 2.1.
+Dựng ngày 05/12/2026 theo yêu cầu ở [brief.md](../brief.md) mục 2.1. **Chưa duyệt từng loại**; cả 16 loại ở mục 3 đang được `python3 -m src.relation extract` dùng và đã khai trong `ontology/relation_types.yaml`. Quan hệ có tổ chức và địa điểm (`works_for`, `member_of`, `born_in`, `lives_in`, `located_in`…) nằm ở bảng hồ sơ theo cặp loại của [src/relation/README.md](../../src/relation/README.md); số đo ở [multi-type.md](../reports/multi-type.md).
 
 ## 1. Phạm vi
 
 - Chỉ quan hệ giữa `Person` và `Person` (domain People & Lifestyle), hai đầu là người sau khi gom (`person_id`).
 - Quan hệ được tìm giữa hai node trong cùng một dòng, rồi kế thừa lên người.
-- Danh sách dựng từ mẫu 240 cặp đọc tay (mục 7). Loại chiếm từ 1% số cặp trở lên (khoảng 70 cặp) có khoảng 90% khả năng đã xuất hiện trong mẫu; loại hiếm hơn có thể còn thiếu. **Chưa quét mở toàn bộ** (`TASK_SPLIT.md` 3.2).
+- Danh sách dựng từ mẫu 240 cặp đọc tay (mục 7). Loại chiếm từ 1% số cặp trở lên (khoảng 70 cặp) có khoảng 90% khả năng đã xuất hiện trong mẫu; loại hiếm hơn có thể còn thiếu. **Chưa quét mở toàn bộ** (`docs/contract.md` 3.2).
 
 ## 2. Quy ước chung
 
@@ -98,7 +98,7 @@ Chưa đưa vào, thêm khi đủ bằng chứng: chịu ảnh hưởng từ, đ
 
 ## 5. Quan hệ giữa các domain
 
-`POC.md` đòi mapping trong cùng domain và giữa 3 domain. Bản nháp này chỉ làm phần người – người. Đề xuất: giữ 7 quan hệ ví dụ đã khai trong `ontology/relation_types.yaml` làm phần khai báo liên domain, ghi rõ giai đoạn này không trích.
+`docs/brief.md` đòi mapping trong cùng domain và giữa 3 domain. Bản nháp này chỉ làm phần người – người. Đề xuất: giữ 7 quan hệ ví dụ đã khai trong `ontology/relation_types.yaml` làm phần khai báo liên domain, ghi rõ giai đoạn này không trích.
 
 | Source | Target | Quan hệ | Giai đoạn này |
 |---|---|---|---|
@@ -108,7 +108,7 @@ Chưa đưa vào, thêm khi đủ bằng chứng: chịu ảnh hưởng từ, đ
 | Company | Company, Project, Event | `subsidiary_of`, `develops`, `organizes` | chỉ khai báo (team khác) |
 | Project | Event | `hosts` | chỉ khai báo (team khác) |
 
-`TASK_SPLIT.md` 2.3 đang ghi `works_for`, `owns`, `participates_in` là team trích; bỏ thì phải sửa chỗ đó.
+`docs/contract.md` 2.3 đang ghi `works_for`, `owns`, `participates_in` là team trích; bỏ thì phải sửa chỗ đó.
 
 ## 6. Chỗ cần đổi trong `contract/`
 

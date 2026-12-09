@@ -1,6 +1,6 @@
 # Nhiều loại node (người, tổ chức, địa điểm): báo cáo đo
 
-Nhánh `spike/multi-type` (từ `feat/relation`, chưa commit). Thiết kế: [spec](../superpowers/specs/2026-12-06-multi-type-design.md); kế hoạch: [plan](../superpowers/plans/2026-12-06-multi-type.md). Chạy đủ 101.153 bản ghi, kết quả ở `out/multi/` (không đụng `out/`). Cách chạy: `src/entity/README.md` (mục “Nhiều loại node”), `src/relation/README.md`.
+Nhánh `spike/multi-type` (từ `feat/relation`). Phương pháp: [multi-type.md](../methods/multi-type.md). Chạy đủ 101.153 bản ghi, kết quả ở `out/multi/` (không đụng `out/`). Cách chạy: `src/entity/README.md` (mục “Nhiều loại node”), `src/relation/README.md`.
 
 **Chưa có nhãn người.** Mọi con số “đúng/sai” dưới đây do máy chấm: Codex chấm mù, Claude đọc lại các chỗ lệch. Claude cũng là bên viết ra luồng này, nên phần đọc lại không mù.
 
@@ -68,7 +68,7 @@ Mẫu: 80 node ngẫu nhiên mỗi loại trong bốn loại (320) cộng 10 câ
 | Test của `data/wiki` (người) | 30,19% | 45,33% | 81,98% | 0 |
 | Val của `data/wiki` (người) | 30,82% | 46,13% | 82,78% | 0 |
 
-Cách chia cũ chỉ tách theo **trang được liên kết tới** (thực thể): 0 thực thể chung, nhưng một bài có nhiều người thì người ở train và người ở test cùng một bài, nên cùng đoạn, cùng câu (câu nhắc hai người có thể được đánh dấu người này ở train và người kia ở test). Hạn chế này đã ghi ở `docs/report/person-grouping.md` (mục “Hạn chế của tập test”) cùng một phép đo trên phần test không chung câu với train: 99,3% đúng / 82,0% tìm ra (cả test: 98,9% / 83,3%), tức độ đúng và độ tìm ra không tụt rõ trên phần sạch. Phép đo đó không thay được việc chia sạch rồi dạy lại: mô hình người vẫn là mô hình đã học trên tập cũ.
+Cách chia cũ chỉ tách theo **trang được liên kết tới** (thực thể): 0 thực thể chung, nhưng một bài có nhiều người thì người ở train và người ở test cùng một bài, nên cùng đoạn, cùng câu (câu nhắc hai người có thể được đánh dấu người này ở train và người kia ở test). Hạn chế này đã ghi ở `docs/reports/grouping-person.md` (mục “Hạn chế của tập test”) cùng một phép đo trên phần test không chung câu với train: 99,3% đúng / 82,0% tìm ra (cả test: 98,9% / 83,3%), tức độ đúng và độ tìm ra không tụt rõ trên phần sạch. Phép đo đó không thay được việc chia sạch rồi dạy lại: mô hình người vẫn là mô hình đã học trên tập cũ.
 
 ### 2.2. Cách chia mới cho tổ chức và địa điểm
 
@@ -94,7 +94,7 @@ Cách chia cũ chỉ tách theo **trang được liên kết tới** (thực th�
 - Số lần nhắc bị bỏ vì khác tập lớn hơn số node giữ lại (24.883 so với 26.045 ở tổ chức; 118.367 so với 86.108 ở địa điểm), nên phân bố có thể lệch so với tập đầy đủ (bỏ nhiều node của bài có nhiều thực thể).
 - Chưa kiểm val và test có chung câu với nhau hay không (chỉ kiểm với train).
 - Nhãn đúng là “cùng trang Wikipedia”: tên cũ/mới, đơn vị hành chính cùng tên (thị trấn X, huyện X) dễ bị nhãn Wikipedia gộp hoặc tách theo cách khác với data của mình.
-- **Node vai diễn lẫn vào dữ liệu dạy.** Thiết kế là tổ chức và địa điểm không có node vai (“đóng vai X”), nhưng mã nhận vai của dữ liệu người vẫn chạy cho hai loại này: train tổ chức có 7.346/24.302 node vai (30,2%), test 125/861 (14,5%); train địa điểm 7.301/75.108 (9,7%), test 125/5.633 (2,2%). Đó là tên nhân vật phim (“Vince”, “James Bond”), không phải tổ chức hay địa điểm. Mã đã sửa (có test); dữ liệu và mô hình tổ chức, địa điểm trong báo cáo này vẫn là bản dựng trước khi sửa, có lẫn node vai. Chi tiết và ví dụ: [multi-type-data.md](multi-type-data.md) mục 6.
+- **Node vai diễn lẫn vào dữ liệu dạy.** Thiết kế là tổ chức và địa điểm không có node vai (“đóng vai X”), nhưng mã nhận vai của dữ liệu người vẫn chạy cho hai loại này: train tổ chức có 7.346/24.302 node vai (30,2%), test 125/861 (14,5%); train địa điểm 7.301/75.108 (9,7%), test 125/5.633 (2,2%). Đó là tên nhân vật phim (“Vince”, “James Bond”), không phải tổ chức hay địa điểm. Mã đã sửa (có test); dữ liệu và mô hình tổ chức, địa điểm trong báo cáo này vẫn là bản dựng trước khi sửa, có lẫn node vai. Chi tiết và ví dụ: [grouping-data.md](../methods/grouping-data.md) mục 6.
 
 ## 3. Mô hình gom và cổng đo
 
@@ -269,7 +269,7 @@ Cách làm giống mục 4.2: mẫu chính 136 mục gồm 90 cặp máy đã g�
 
 ## 5. Quan hệ: sáu hồ sơ cặp loại
 
-`python -m src.relation extract --out out/multi --ontology out/multi/ontology --types Person Organization Location --update-ontology`. Ba bước như bản người (model trên máy ≥ 0,5, Jev “có quan hệ trực tiếp không” ≥ 0,8, Jev chọn loại ≥ 0,9); mỗi cặp loại có một hồ sơ riêng (nhãn của model trên máy, câu hỏi, danh sách đáp án). Sáu cặp loại đều đã chạy. Người–người, người–địa điểm và địa điểm–địa điểm chạy một lần. Ba cặp có tổ chức chạy hai lần: lần đầu khi tổ chức còn được gom (mục 3.1), lần sau khi người dùng bỏ gom (2026-12-07); `edges.jsonl` và các số ở mục 5.1 là của lần sau. Lần sau dùng lại cache nên không hỏi lại Jev các câu đã có. Năm hồ sơ mới được Codex chấm trên kết quả **lần đầu** (mục 5.2 đến 5.6); các cạnh chỉ có ở lần sau chưa được chấm. Người–người dùng số đo cũ ở `docs/report/relation.md`.
+`python -m src.relation extract --out out/multi --ontology out/multi/ontology --types Person Organization Location --update-ontology`. Ba bước như bản người (model trên máy ≥ 0,5, Jev “có quan hệ trực tiếp không” ≥ 0,8, Jev chọn loại ≥ 0,9); mỗi cặp loại có một hồ sơ riêng (nhãn của model trên máy, câu hỏi, danh sách đáp án). Sáu cặp loại đều đã chạy. Người–người, người–địa điểm và địa điểm–địa điểm chạy một lần. Ba cặp có tổ chức chạy hai lần: lần đầu khi tổ chức còn được gom (mục 3.1), lần sau khi người dùng bỏ gom (2026-12-07); `edges.jsonl` và các số ở mục 5.1 là của lần sau. Lần sau dùng lại cache nên không hỏi lại Jev các câu đã có. Năm hồ sơ mới được Codex chấm trên kết quả **lần đầu** (mục 5.2 đến 5.6); các cạnh chỉ có ở lần sau chưa được chấm. Người–người dùng số đo cũ ở `docs/reports/relation.md`.
 
 ### 5.1. Số cặp, số cạnh, tiền (tổ chức chưa gom)
 
@@ -523,7 +523,7 @@ Tổ chức – Địa điểm (ước tính 37.113 cặp có quan hệ):
 - **Thuộc tính của quan hệ** (chức vụ, thời gian) chưa có trong `out/multi`; đã trích cho cạnh người – tổ chức ở `out/multi-update` (mục 9).
 - GLiNER và bản kết hợp chỉ tách người; tổ chức, địa điểm chỉ từ NlpHUST.
 - **UI chưa được nhìn bằng mắt**: không có trình duyệt trong môi trường này. Server Streamlit trả HTTP 200 và các bài test giao diện (AppTest) đạt, nhưng bố cục chưa xem.
-- Chưa chấm Codex cho cặp quan hệ người–người lần nữa (kết quả y hệt bản cũ, `docs/report/relation.md`).
+- Chưa chấm Codex cho cặp quan hệ người–người lần nữa (kết quả y hệt bản cũ, `docs/reports/relation.md`).
 - Quan hệ có chung một số nguồn lỗi với bước gom địa điểm (mục 4.3): hai đơn vị bị gộp thì cạnh giữa chúng mất, và cạnh nối tới một nhóm gộp nhầm nằm sai chỗ; chưa đo. Với tổ chức, nguồn lỗi này đã bỏ cùng việc gom.
 
 ## 7. Dữ liệu đã gửi ra ngoài
@@ -564,9 +564,9 @@ Các mục trên mô tả `out/multi` (06/12), vẫn giữ nguyên trên đĩa. 
 | Không tạo node `Other` khi node có loại đã mang đúng tên dòng | 188.536 node (`Other` 28.105, giảm 18.487); 12 file gom giống hệt từng byte |
 | Quan hệ | **14.712 cạnh** (sau khi gom tổ chức là 14.873; sau khi dạy lại gom địa điểm là 14.712). Trước khi gom tổ chức là 16.986 (thêm 12 `located_in` so với `out/multi`); giảm vì một cặp thực thể ở nhiều dòng chỉ còn một cạnh |
 | Chức vụ, thời gian cho cạnh người – tổ chức | 6.571 cạnh: 5.007 có `role`, 455 `start_date`, 337 `end_date` (chức vụ ghi khi Jev chắc từ 0,7, ngày từ 0,9). Máy chấm: 100 cạnh ở ngưỡng 0,9 chức vụ đúng 53/53, ngày 11/11, bỏ sót 28 chức vụ và 3 ngày; 200 chức vụ trong số được thêm khi hạ xuống 0,7 đúng 93,5% |
-| Gom tổ chức | **Đã gom** (08/12): 42.771 node thành 32.581 tổ chức. Người dùng chỉ giữ điều kiện mỗi nhóm cặp đúng trên 85%; lần chấm cổng thứ sáu đạt, nhóm yếu nhất 85,6% (nhãn máy). Chi tiết ở [organization-grouping.md](organization-grouping.md). Quan hệ đã chạy lại theo cách gom này |
-| Gom địa điểm | **Dạy lại và gom lại** (08/12): 67.794 node thành 10.683 địa điểm (trước 13.781). Chi tiết, kể cả các tên bị kém đi, ở [location-grouping.md](location-grouping.md) |
+| Gom tổ chức | **Đã gom** (08/12): 42.771 node thành 32.581 tổ chức. Người dùng chỉ giữ điều kiện mỗi nhóm cặp đúng trên 85%; lần chấm cổng thứ sáu đạt, nhóm yếu nhất 85,6% (nhãn máy). Chi tiết ở [grouping-organization.md](grouping-organization.md). Quan hệ đã chạy lại theo cách gom này |
+| Gom địa điểm | **Dạy lại và gom lại** (08/12): 67.794 node thành 10.683 địa điểm (trước 13.781). Chi tiết, kể cả các tên bị kém đi, ở [grouping-location.md](grouping-location.md) |
 | Tiền Jev | Tổng 0,516 USD, tính cả mọi lần chạy trên thư mục này, tức **3,22 USD cho 1 triệu node có loại** (160.431 node) |
 
-**Dữ liệu gửi ra ngoài thêm:** Jev nhận 11.392 câu hỏi chức vụ, thời gian (tên dòng, câu bằng chứng, hai tên, ứng viên), cộng lần thử 100 cạnh và 24 câu có/không phát sinh khi bỏ node `Other` trùng. Codex nhận khoảng 6.100 cặp tổ chức để đo và 9.589 cặp để gán nhãn dạy (gồm cả cặp đối chứng), cộng 220 mục kiểm chức vụ, thời gian; nội dung mỗi cặp như mô tả ở [organization-grouping.md](organization-grouping.md) mục 4.2.
+**Dữ liệu gửi ra ngoài thêm:** Jev nhận 11.392 câu hỏi chức vụ, thời gian (tên dòng, câu bằng chứng, hai tên, ứng viên), cộng lần thử 100 cạnh và 24 câu có/không phát sinh khi bỏ node `Other` trùng. Codex nhận khoảng 6.100 cặp tổ chức để đo và 9.589 cặp để gán nhãn dạy (gồm cả cặp đối chứng), cộng 220 mục kiểm chức vụ, thời gian; nội dung mỗi cặp như mô tả ở [grouping-organization.md](grouping-organization.md) mục 4.2.
 

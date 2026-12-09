@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "TASK_SPLIT.md 2.2 node_types.yaml và mention_types.yaml",
+  "title": "docs/contract.md 2.2 node_types.yaml và mention_types.yaml",
   "type": "array",
   "items": {
     "type": "object",

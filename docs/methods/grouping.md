@@ -1,6 +1,6 @@
-# Thiết kế: gom node người bằng bộ mã hóa đánh dấu tên, tinh chỉnh contrastive
+# Gom node: bộ mã hóa đánh dấu tên, tinh chỉnh contrastive
 
-Ngày: 05/12/2026. Trạng thái: **đã duyệt** (05/12/2026). Chỗ ghi **[đề xuất]** là người viết tự chọn, được duyệt cùng tài liệu. Nối tiếp [thiết kế tách node người](2026-12-04-person-entity-design.md).
+Phương pháp gom các node cùng chỉ một thực thể, thiết kế ngày 05/12/2026 cho node `Person`. Tổ chức và địa điểm dùng cùng luồng với mô hình, dữ liệu dạy và ngưỡng riêng ([multi-type.md](multi-type.md)). Nối tiếp [tách node](node-extraction.md); số đo ở [grouping-person.md](../reports/grouping-person.md).
 
 ## 1. Mục đích
 
@@ -14,7 +14,7 @@ Ba lo ngại thiết kế phải đáp ứng:
 | Lan truyền lỗi khi gộp sai | Node gốc không bị sửa; việc gộp là một bảng thành viên riêng, bỏ đi hoặc làm lại được |
 | Gộp bắc cầu (A giống B, B giống C, A khác C) | Gom cụm theo điểm **trung bình của mọi cặp** giữa hai nhóm |
 
-## 2. Chủ repo đã quyết (05/12/2026)
+## 2. Quyết định (05/12/2026)
 
 | Việc | Quyết định |
 |---|---|
@@ -87,7 +87,7 @@ Chủ repo đã chấm tay 41 trong 42 mục của bản thử cuối (và lưu 
 - Máy: RTX 4050 Laptop 6 GB, Python 3.12.3, `torch 2.15.0`, `transformers 5.22.2` (đã ghim). Đĩa còn khoảng 63 GB.
 - Cùng input, cùng mô hình thì output giống hệt từng byte.
 - Mô hình tải về: chỉ `safetensors`, không chạy mã từ xa, ghim revision. Dữ liệu tải về để trong thư mục riêng, chỉ đọc như dữ liệu.
-- Mô tả của bản ghi cờ `name_description_mismatch` đã bị bỏ từ bước tách node. Bản ghi `test_record` không gộp với bản ghi thật (TASK_SPLIT.md 2.12).
+- Mô tả của bản ghi cờ `name_description_mismatch` đã bị bỏ từ bước tách node. Bản ghi `test_record` không gộp với bản ghi thật (docs/contract.md 2.12).
 - Giấy phép: chữ trong Wikipedia theo CC BY-SA 4.0 và GFDL; `multilingual-e5-base` là MIT.
 
 ## 6. Các hướng đã cân nhắc
@@ -123,9 +123,11 @@ node Person trong out/nodes.jsonl
   → mục 9: người, bảng thành viên, gợi ý
 ```
 
+![Luồng gom node thực thể](../assets/grouping-pipeline.svg)
+
 Luồng không có luật nối tên, luật cấm theo họ tên hay năm sinh. Mô hình và hai ngưỡng quyết định; chỉ có hai trường hợp không đem so (8.5).
 
-### 8.1. Đầu vào của bộ mã hóa **[đề xuất]**
+### 8.1. Đầu vào của bộ mã hóa
 
 | Phần | Lấy từ |
 |---|---|
@@ -142,11 +144,11 @@ Mọi chỗ xuất hiện của tên trong câu được bọc `[M] … [/M]` th
 
 Không che tên, không che năm: đây là nội dung cần so. Không đưa `path` vào, vì dữ liệu dạy không có trường tương ứng.
 
-### 8.2. Bộ mã hóa **[đề xuất]**
+### 8.2. Bộ mã hóa
 
 `intfloat/multilingual-e5-base` (MIT, vector 768 chiều, tối đa 512 token), thêm hai token `[M]`, `[/M]`. Điểm của một cặp là độ giống cosine.
 
-### 8.3. Cặp ứng viên **[đề xuất]**
+### 8.3. Cặp ứng viên
 
 - Mỗi node lấy **50 hàng xóm gần nhất** theo vector, trong toàn bộ node đem so.
 - Thêm mọi cặp node cùng bản ghi.
@@ -155,7 +157,7 @@ Cách này thay cho "khối tên" của các bản thử: khối tên cần lu�
 
 Trên tập kiểm định, đo bao nhiêu % cặp cùng người lọt vào cặp ứng viên, với hai cách: như trên, và thêm "mọi cặp trùng `ids.normalize_name`". Chỉ thêm cách thứ hai khi nó tăng được từ 2 điểm phần trăm trở lên. Số 50 chỉnh trên tập kiểm định.
 
-### 8.4. Gom cụm **[đề xuất]**
+### 8.4. Gom cụm
 
 1. Lúc đầu mỗi node là một nhóm. Lần lượt gộp hai nhóm có điểm trung bình cao nhất, đến khi dưới **ngưỡng gộp**.
    - Chỉ xét hai nhóm có ít nhất một cặp ứng viên nối giữa chúng.
@@ -165,7 +167,7 @@ Trên tập kiểm định, đo bao nhiêu % cặp cùng người lọt vào c�
 
 Hai ngưỡng chọn trên tập kiểm định Wikipedia: ngưỡng gộp là mức thấp nhất vẫn đạt độ đúng yêu cầu (mục 13.3); ngưỡng gợi ý thấp hơn, ở mức cân bằng độ đúng và độ phủ tốt nhất. Không chỉnh ngưỡng theo từng ví dụ.
 
-### 8.5. Hai trường hợp không đem so **[đề xuất]**
+### 8.5. Hai trường hợp không đem so
 
 | Trường hợp | Cách nhận ra | Lý do |
 |---|---|---|
@@ -176,7 +178,7 @@ Các node này đứng một mình, không là ứng viên của ai.
 
 ## 9. Output
 
-`out/nodes.jsonl` và `out/id_map.jsonl` của bước tách node **không đổi**: đó là tầng "lần nhắc". Bước gom thêm tầng "người" bằng các file mới **[đề xuất]**:
+`out/nodes.jsonl` và `out/id_map.jsonl` của bước tách node **không đổi**: đó là tầng "lần nhắc". Bước gom thêm tầng "người" bằng các file mới:
 
 | File | Mỗi dòng |
 |---|---|
@@ -196,29 +198,29 @@ Các node này đứng một mình, không là ứng viên của ai.
 
 ## 10. Kế thừa quan hệ và đổi hợp đồng
 
-### 10.1. Quy tắc kế thừa **[đề xuất]**
+### 10.1. Quy tắc kế thừa
 
 - Quan hệ chỉ kế thừa qua `membership.jsonl`. Gợi ý không kế thừa.
 - Cùng khóa (loại, người nguồn, người đích, ngày bắt đầu) thành một quan hệ, giữ mọi bằng chứng; thuộc tính khác nhau vào `attributes.conflicts`.
 - Cạnh gốc không bị sửa. Muốn bỏ một lần gộp: làm lại `membership.jsonl` rồi nạp lại graph bằng `--reset`.
 - Cạnh thành tự nối sau khi gộp thì bị loại (luật kiểm cạnh sẵn có) và được đếm trong báo cáo: đó là dấu hiệu gộp sai.
 
-### 10.2. Chỗ cần đổi trong `contract/`
+### 10.2. Thay đổi trong `contract/`
 
-| Chỗ | Hiện tại | Đổi thành **[đề xuất]** |
+| Chỗ | Hiện tại | Đổi thành |
 |---|---|---|
 | Đầu quan hệ trỏ người được nhắc | `contract.check` chấp nhận ghi `node_id` vào ô `record_id` | Thêm dạng `{"node_id": ""}` vào `edge.schema.json`; `record_id` chỉ chứa mã bản ghi |
 | `ids.resolve_endpoint` | `record_id` ra node `subject`; `mention_id` qua `mention_map` | Sau đó đổi node người sang `person_id` theo `membership.jsonl` |
 | Node người trong `graph.json` | Mọi dòng `nodes.jsonl` | Node `Person` lấy từ `persons.jsonl`: `node_id` = `person_id`, `attributes` chỉ có `node_ids`. Node `Other` như cũ |
 | Kiểm `graph.json` | Đòi `node_id` bằng `record_id` nhỏ nhất, nên theo code hiện tại node `~p` không qua được | Dùng `ids.is_node_id_of` |
 | `contract.check` | Chưa biết file mới | Mỗi node `Person` đúng một dòng thành viên; `persons.jsonl` khớp bảng thành viên; gợi ý trỏ tới người có thật |
-| `TASK_SPLIT.md` 2.4, 2.6, 2.7, 2.9, 2.10 và `fixtures/` | Chưa có tầng người | Sửa theo |
+| `docs/contract.md` 2.4, 2.6, 2.7, 2.9, 2.10 và `fixtures/` | Chưa có tầng người | Sửa theo |
 
 `id_map` không đổi, vì việc gom không ghi vào đó.
 
 ## 11. Dữ liệu dạy từ Wikipedia tiếng Việt
 
-**Nguồn [đề xuất]:** `viwiki-latest-pages-articles.xml.bz2` từ dumps.wikimedia.org (1.172.940.880 byte, bản liệt kê ngày 01/12/2026); ghi lại ngày dump và mã kiểm. Phương án thay: [DaMuEL](https://arxiv.org/html/2306.09288v1) (CC BY-SA, có tiếng Việt, có nhãn loại `PER`), lớn hơn nhiều (trung bình 26 GB mỗi ngôn ngữ, thêm 12,8 GB Wikidata).
+**Nguồn:** `viwiki-latest-pages-articles.xml.bz2` từ dumps.wikimedia.org (1.172.940.880 byte, bản liệt kê ngày 01/12/2026); ghi lại ngày dump và mã kiểm. Phương án thay: [DaMuEL](https://arxiv.org/html/2306.09288v1) (CC BY-SA, có tiếng Việt, có nhãn loại `PER`), lớn hơn nhiều (trung bình 26 GB mỗi ngôn ngữ, thêm 12,8 GB Wikidata).
 
 **Trích:**
 
@@ -228,7 +230,7 @@ Các node này đứng một mình, không là ứng viên của ai.
 | Lần nhắc | Mỗi liên kết tới trang người (sau khi giải trang đổi hướng): chữ của liên kết, câu chứa nó, tiêu đề trang nguồn, trang đích |
 | Lần nhắc chính chủ | Tên in đậm và tiêu đề trong đoạn mở đầu của trang người; đây là nguồn cặp tên thật, nghệ danh |
 
-Một **đoạn văn** của trang nguồn được coi như một "dòng" **[đề xuất]**: các lần nhắc cùng một chuỗi tên trong đoạn tính một node; các người khác được liên kết trong đoạn là "Cùng dòng". Mỗi node được viết đúng dạng 8.1.
+Một **đoạn văn** của trang nguồn được coi như một "dòng": các lần nhắc cùng một chuỗi tên trong đoạn tính một node; các người khác được liên kết trong đoạn là "Cùng dòng". Mỗi node được viết đúng dạng 8.1.
 
 **Cặp:**
 
@@ -240,22 +242,24 @@ Một **đoạn văn** của trang nguồn được coi như một "dòng" **[đ
 | Khác người, cùng đoạn | Hai người khác nhau được liên kết trong một đoạn |
 | Khác người, vai và người thật | Lần nhắc vai so với lần nhắc thường của cùng trang đích |
 
-**Vai diễn [đề xuất].** Liên kết từ tên vai thường trỏ về trang nhân vật, nên để nguyên thì mô hình sẽ học gộp, trái quyết định ở mục 2. Liên kết đứng ngay sau "vai", "đóng vai", "thủ vai", "trong vai", "vào vai", "hóa thân (thành)" (không tính "vai trò") được coi là lần nhắc vai. Hai lần nhắc vai của hai người khác nhau là cặp khác người; của cùng một người thì không dùng làm cặp **[sửa sau cổng 3, chủ repo đồng ý 05/12/2026]** (trước đó mọi cặp hai vai đều bỏ). Tên viết hoa đứng ngay sau từ chỉ vai mà không có liên kết cũng là một lần nhắc vai, với người là chính cái tên đó; tên trùng một trang người thì bỏ vì có thể là diễn viên; tên chỉ một từ mà chữ ngay sau viết thường cũng bỏ vì thường là chức danh bị cắt ("Tiến sĩ") **[sửa sau cổng 3]**. Đây là **chỗ duy nhất dựa vào từ khóa**, chỉ dùng khi chuẩn bị dữ liệu dạy, không nằm trong luồng gom.
+**Vai diễn.** Liên kết từ tên vai thường trỏ về trang nhân vật, nên để nguyên thì mô hình sẽ học gộp, trái quyết định ở mục 2. Liên kết đứng ngay sau "vai", "đóng vai", "thủ vai", "trong vai", "vào vai", "hóa thân (thành)" (không tính "vai trò") được coi là lần nhắc vai. Hai lần nhắc vai của hai người khác nhau là cặp khác người; của cùng một người thì không dùng làm cặp (sửa sau cổng 3, 05/12/2026) (trước đó mọi cặp hai vai đều bỏ). Tên viết hoa đứng ngay sau từ chỉ vai mà không có liên kết cũng là một lần nhắc vai, với người là chính cái tên đó; tên trùng một trang người thì bỏ vì có thể là diễn viên; tên chỉ một từ mà chữ ngay sau viết thường cũng bỏ vì thường là chức danh bị cắt ("Tiến sĩ") (sửa sau cổng 3). Đây là **chỗ duy nhất dựa vào từ khóa**, chỉ dùng khi chuẩn bị dữ liệu dạy, không nằm trong luồng gom.
 
-**Làm giống dữ liệu của ta [đề xuất]:** sinh thêm biến thể để mô hình tự học, thay cho luật chuẩn hóa khi gom:
+**Làm giống dữ liệu của ta:** sinh thêm biến thể để mô hình tự học, thay cho luật chuẩn hóa khi gom:
 - bỏ bớt câu (node thiếu mô tả);
 - rút tên còn tên gọi (như "Nhàn");
 - thêm, bỏ kính ngữ; đổi vị trí dấu thanh ("hòa", "hoà"); đổi gạch nối, dấu chấm;
-- **dòng chỉ có tiêu đề** **[sửa sau cổng 3]**: lấy khúc ngắn nhất (tối đa 10 từ giữa hai tên, thêm nhiều nhất một từ mỗi bên) của một câu thật chứa hai tên của đoạn làm tiêu đề, cho giống tiêu đề ngắn của ta; những người được khúc đó nhắc tới bỏ câu của mình và chỉ còn tiêu đề đó cùng tên nhau (giống dòng của ta kiểu "Đám cưới A và B"). Đổi cả đoạn cùng lúc.
+- **dòng chỉ có tiêu đề** (sửa sau cổng 3): lấy khúc ngắn nhất (tối đa 10 từ giữa hai tên, thêm nhiều nhất một từ mỗi bên) của một câu thật chứa hai tên của đoạn làm tiêu đề, cho giống tiêu đề ngắn của ta; những người được khúc đó nhắc tới bỏ câu của mình và chỉ còn tiêu đề đó cùng tên nhau (giống dòng của ta kiểu "Đám cưới A và B"). Đổi cả đoạn cùng lúc.
 
-**Chia tập:** theo người, không theo lần nhắc; những người có cùng tiêu đề trang (bỏ phần trong ngoặc, chuẩn hóa) vào cùng một tập. Tỉ lệ dạy, kiểm định, kiểm thử khoảng 80/10/10. Khi đo gom cụm, lấy khoảng 60.000 node cho gần cỡ dữ liệu của ta, vì càng nhiều ứng viên càng dễ nhầm **[đề xuất]**.
+**Chia tập:** theo người, không theo lần nhắc; những người có cùng tiêu đề trang (bỏ phần trong ngoặc, chuẩn hóa) vào cùng một tập. Tỉ lệ dạy, kiểm định, kiểm thử khoảng 80/10/10. Khi đo gom cụm, lấy khoảng 60.000 node cho gần cỡ dữ liệu của ta, vì càng nhiều ứng viên càng dễ nhầm.
 
 ## 12. Mô hình và huấn luyện
 
+![Chia cặp dương và âm trong một lô huấn luyện](../assets/grouping-batch-pairs.svg)
+
 - Tinh chỉnh bộ mã hóa mục 8.2 để cặp cùng người gần nhau, cặp khác người xa nhau.
 - Mỗi lô phải có cặp khó (trùng tên, tên gần, cùng đoạn, vai và người thật), không chỉ cặp ngẫu nhiên.
-- **[sửa sau cổng 3]** Mỗi lô có thêm vài cặp hai tên của một người trong cùng đoạn ("A (B)"), để chung dòng không bị học thành khác người.
-- **[sửa sau cổng 3]** Mỗi lô có thêm vai của vài người khác nhau, và mỗi lần nhắc vai được mã hóa hai lần làm cặp dương: hàm mất mát chỉ đẩy ra từ những node có cặp dương, nên không có bản thứ hai thì hai vai khác người không bao giờ bị đẩy xa nhau.
+- (sửa sau cổng 3) Mỗi lô có thêm vài cặp hai tên của một người trong cùng đoạn ("A (B)"), để chung dòng không bị học thành khác người.
+- (sửa sau cổng 3) Mỗi lô có thêm vai của vài người khác nhau, và mỗi lần nhắc vai được mã hóa hai lần làm cặp dương: hàm mất mát chỉ đẩy ra từ những node có cặp dương, nên không có bản thứ hai thì hai vai khác người không bao giờ bị đẩy xa nhau.
 - Chạy trong 6 GB: số thực 16 bit, độ dài khoảng 256 token, lô nhỏ, tích lũy gradient. **Chưa đo** thời gian và bộ nhớ.
 - Lưu trọng số `safetensors` kèm: revision mô hình gốc, ngày dump, seed, tham số.
 - Trước khi tải: xác nhận `multilingual-e5-base` có file `model.safetensors` và ghim revision.
@@ -292,13 +296,13 @@ Chủ repo đã đồng ý:
 - C chỉ được dùng nếu ở độ đúng đó, độ phủ hơn cách tốt nhất trong A, B **ít nhất 10 điểm phần trăm**. Nếu không, dùng A hoặc B.
 - Không cách nào đạt 95%: dừng, báo số, không chạy tiếp.
 
-Thêm **[đề xuất]**: gộp nhầm vai không quá 5%.
+Thêm: gộp nhầm vai không quá 5%.
 
-**Thêm sau cổng 3 [chủ repo đồng ý đo 05/12/2026; mức 5% là đề xuất]:** ở ngưỡng gộp,
+**Thêm sau cổng 3 (05/12/2026):** ở ngưỡng gộp,
 - gộp nhầm hai vai của hai người khác nhau không quá 5%;
 - trên bản "dòng chỉ có tiêu đề" của tập đo, phần cặp cùng dòng khác người bị gộp không quá 5%.
 
-Ngưỡng gộp chọn trên tập kiểm định phải thỏa cả các điều kiện này. Lý do: ở cổng 2 phép đo không thấy hai lỗi này, còn trên `out/` thì có (xem [báo cáo](../../report/person-grouping.md)).
+Ngưỡng gộp chọn trên tập kiểm định phải thỏa cả các điều kiện này. Lý do: ở cổng 2 phép đo không thấy hai lỗi này, còn trên `out/` thì có (xem [báo cáo](../reports/grouping-person.md)).
 
 ### 13.4. Kiểm trên dữ liệu của ta
 
@@ -306,18 +310,7 @@ Ngưỡng gộp chọn trên tập kiểm định phải thỏa cả các điề
 - Độ đúng dưới 95% (không tính "không đủ thông tin"): nâng ngưỡng, lấy mẫu mới. Không thêm luật cho từng ca sai.
 - Ca theo dõi: số người của "Trần Nhân Tông", "Trấn Thành", "Trần Hưng Đạo", "Hồ Chí Minh"; các cặp phải tách như hai "Nguyễn Quốc Tuấn" (1952, 1977), "Nguyễn Khánh" và "Nguyễn Nam Khánh".
 
-## 14. Thứ tự làm
-
-| Bước | Việc | Xong khi |
-|---|---|---|
-| 0 | Bỏ bản chép trong data, tách node lại | **Xong 05/12/2026**: `contract.check` đạt, node của bản ghi được giữ không đổi |
-| 1 | Tải dump, trích lần nhắc, chia tập | Báo số người, số cặp mỗi loại; chủ repo xem mẫu 50 cặp (có cặp vai) để tin nhãn Wikipedia |
-| 2 | Đo A, B | Có bảng số mục 13.1 |
-| 3 | Tinh chỉnh C, đo | Qua hoặc không qua cổng 13.3 |
-| 4 | Chạy trên `out/`, ghi 4 file mục 9, chấm mẫu tay | Đạt 13.4 |
-| 5 | Đổi hợp đồng (mục 10.2) | `contract.check` và fixtures chạy đạt |
-
-## 15. Rủi ro và hạn chế
+## 14. Rủi ro và hạn chế
 
 | Rủi ro | Ghi chú |
 |---|---|
@@ -334,7 +327,7 @@ Ngưỡng gộp chọn trên tập kiểm định phải thỏa cả các điề
 | Node không phải người ("EPCO", nhóm "H.A.T") | Lỗi bước tách node |
 | Giấy phép CC BY-SA khi phát hành mô hình | Cần xem nghĩa vụ ghi nguồn, chia sẻ tương tự trước khi phát hành |
 
-## 16. Người làm tự quyết
+## 15. Tham số để người làm chọn
 
 Hàm loss contrastive; cách lấy vector của C (trung bình cả đoạn hay tại token đánh dấu), chọn trên tập kiểm định; kích thước lô, độ dài, số vòng, cách cắt đoạn quá dài mà vẫn giữ chỗ đánh dấu; tỉ lệ các biến thể; cách làm sạch wikitext và tách câu; cách giữ output giống hệt khi tính trên GPU; cách chia module và tên lệnh trong `src/entity/`; thư viện (thêm thì ghim phiên bản).
 

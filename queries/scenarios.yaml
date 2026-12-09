@@ -1,4 +1,4 @@
-# [graph-query] Câu hỏi và chuỗi quan hệ ví dụ của POC.md mục 2.3. Định dạng: TASK_SPLIT.md mục 2.8.
+# [graph-query] Câu hỏi và chuỗi quan hệ ví dụ của docs/brief.md mục 2.3. Định dạng: docs/contract.md mục 2.8.
 # "^" trước tên quan hệ nghĩa là đi ngược chiều. expected hiện là đáp án trên fixtures/graph.json.
 - id: Q01
   group: công việc, chức vụ

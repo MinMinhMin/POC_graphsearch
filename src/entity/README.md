@@ -1,6 +1,6 @@
 # entity: tách node người
 
-Đọc `canonical_name` và mô tả của từng bản ghi trong `data/branch_B.jsonl`, tách ra **từng người được nhắc**. Mỗi người là một node `Person` mang đúng cụm tên của họ. Thiết kế: [tách node người từ văn bản](../../docs/superpowers/specs/2026-12-04-person-entity-design.md).
+Đọc `canonical_name` và mô tả của từng bản ghi trong `data/branch_B.jsonl`, tách ra **từng người được nhắc**. Mỗi người là một node `Person` mang đúng cụm tên của họ. Thiết kế: [tách node người từ văn bản](../../docs/methods/node-extraction.md).
 
 Node được tạo bằng model local, **mặc định NlpHUST**; LLM chỉ dùng để kiểm (`verify`). Chưa có luật phân loại; mọi node là `tentative`. Việc gộp các lần nhắc thành người là bước riêng ([Gom node người](#gom-node-người)), không sửa node.
 
@@ -16,7 +16,7 @@ Mọi lệnh chạy từ gốc repo.
 | Khi tách cả tổ chức, địa điểm: tên dòng là chính một tổ chức hay địa điểm, ví dụ "Trường Tiểu học Định Bình (Yên Định, Thanh Hóa)" | node `Organization` đó là chủ của bản ghi, không có `Other`; huyện, tỉnh là `Location` được nhắc |
 
 - `node_id`: node của bản ghi là `record_id`; node người là `<record_id>~p<số>`.
-- `id_map.jsonl` có ít nhất một dòng mỗi bản ghi; `role` là `subject` hoặc `mentioned` (TASK_SPLIT.md mục 2.4).
+- `id_map.jsonl` có ít nhất một dòng mỗi bản ghi; `role` là `subject` hoặc `mentioned` (docs/contract.md mục 2.4).
 - Đoạn model trả về mà chỉ gồm đại từ, danh xưng hoặc chức danh trơn ("Ông", "cô", "Hoa hậu") không thành node.
 - Cùng một chuỗi tên lặp lại trong một bản ghi tính một node. Tên thật, hiệu của cùng một người vẫn là các node riêng cho tới khi có bước gộp.
 
@@ -49,7 +49,7 @@ Trên data hiện có: 111.335 -> 101.153 bản ghi (bỏ 10.182, trong đó 9.8
 | `nlphust` | `NlpHUST/ner-vietnamese-electra-base` | đoạn `PERSON` | trang model không ghi |
 | `gliner` | `urchade/gliner_multi-v2.1` | đoạn nhãn `tên người` (cạnh `địa điểm`, `tổ chức`), điểm ≥ 0,55 | Apache-2.0 |
 
-**Luồng mặc định dùng NlpHUST** (tách node người, trước bước gộp). `gliner` và `combined` (kết hợp cả hai) giữ lại để so; lý do chọn ở [entity-llm-verify.md](../../docs/report/entity-llm-verify.md).
+**Luồng mặc định dùng NlpHUST** (tách node người, trước bước gộp). `gliner` và `combined` (kết hợp cả hai) giữ lại để so; lý do chọn ở [node-extraction.md](../../docs/reports/node-extraction.md#3-llm-chấm-mù).
 
 ## Bản kết hợp
 
@@ -109,7 +109,7 @@ Tên được so sau khi bỏ chức danh, danh xưng ("Bà", "Cụ"), phần tr
 
 ## Gom node người
 
-Gom các node `Person` của `out/` thành "người". Thiết kế: [gom node người](../../docs/superpowers/specs/2026-12-05-person-grouping-design.md); số đo: [person-grouping.md](../../docs/report/person-grouping.md).
+Gom các node `Person` của `out/` thành "người". Thiết kế: [gom node người](../../docs/methods/grouping.md); số đo: [grouping-person.md](../../docs/reports/grouping-person.md).
 
 ```bash
 .venv/bin/python -m src.entity fetch-models --model encoder     # multilingual-e5-base, một lần
@@ -131,7 +131,7 @@ Gom các node `Person` của `out/` thành "người". Thiết kế: [gom node n
 
 ## Nhiều loại node: tổ chức và địa điểm
 
-Cùng luồng cho `Organization` và `Location`; mỗi loại có mô hình gom, dữ liệu dạy và báo cáo đo riêng. Danh sách loại nằm ở `src/entity/kinds.py` (tên, chữ cái trong `node_id`: `p`, `o`, `l`, nhãn của NlpHUST). Số đo và kết quả trên data: [multi-type.md](../../docs/report/multi-type.md). Cách dựng dữ liệu dạy từng loại (chọn trang, node, chia tập, ví dụ): [multi-type-data.md](../../docs/report/multi-type-data.md).
+Cùng luồng cho `Organization` và `Location`; mỗi loại có mô hình gom, dữ liệu dạy và báo cáo đo riêng. Danh sách loại nằm ở `src/entity/kinds.py` (tên, chữ cái trong `node_id`: `p`, `o`, `l`, nhãn của NlpHUST). Số đo và kết quả trên data: [multi-type.md](../../docs/reports/multi-type.md). Cách dựng dữ liệu dạy từng loại (chọn trang, node, chia tập, ví dụ): [grouping-data.md](../../docs/methods/grouping-data.md).
 
 ```bash
 .venv/bin/python -m src.entity build --types Person Organization Location --out out/multi   # NlpHUST; mặc định chỉ Person
@@ -146,13 +146,13 @@ Cùng luồng cho `Organization` và `Location`; mỗi loại có mô hình gom,
 
 - **Chia tập không lẫn.** Với tổ chức và địa điểm, thực thể (theo tên bài) và bài nguồn phải cùng một tập (train, val, test), và node nào có câu trùng một câu của train thì bị bỏ khỏi val và test. Lệnh `wiki` dừng, không ghi file nếu vẫn còn đoạn chung. Bản `data/wiki` của người chưa làm vậy (test dùng chung 30% câu với train); `wiki-audit` đo được con số này.
 - Mỗi loại ghi hai file kết quả riêng cạnh nhau trong thư mục ra: `organizations.jsonl` / `membership.organization.jsonl` / `suggestions.organization.jsonl` / `grouping_summary.organization.json` (địa điểm: `locations.jsonl`, `membership.location.jsonl`, …). Người vẫn là `persons.jsonl`, `membership.jsonl`.
-- Loại nào không qua cổng thì `group` từ chối chạy; không hạ ngưỡng, không thêm luật. Người dùng có thể **chấp nhận một mô hình chưa qua cổng** bằng `group --type <loại> --accept-failed-gate`: báo cáo đo không bị sửa, nhưng `grouping_summary.<loại>.json` ghi `gate: {passed: false, accepted_by_user: true, weakest: …}` và lệnh in dòng lưu ý. Người dùng từng chấp nhận cách này cho `Organization`, rồi bỏ gom sau khi Codex chấm cặp tổ chức trên data thật chỉ đúng 57,5%, thấp hơn nhiều test Wikipedia (mục 3.1 và 4.5 của [multi-type.md](../../docs/report/multi-type.md)).
+- Loại nào không qua cổng thì `group` từ chối chạy; không hạ ngưỡng, không thêm luật. Người dùng có thể **chấp nhận một mô hình chưa qua cổng** bằng `group --type <loại> --accept-failed-gate`: báo cáo đo không bị sửa, nhưng `grouping_summary.<loại>.json` ghi `gate: {passed: false, accepted_by_user: true, weakest: …}` và lệnh in dòng lưu ý. Người dùng từng chấp nhận cách này cho `Organization`, rồi bỏ gom sau khi Codex chấm cặp tổ chức trên data thật chỉ đúng 57,5%, thấp hơn nhiều test Wikipedia (mục 3.1 và 4.5 của [multi-type.md](../../docs/reports/multi-type.md)).
 - **Không gom (`group --type <loại> --no-merge`).** Không gộp gì và không cần mô hình hay báo cáo đo: mỗi node là một nhóm (mã nhóm là mã node), trạng thái `single` hoặc `name_only`, không có gợi ý. Vẫn ghi đủ bốn file để bước quan hệ và graph dùng như thường; `grouping_summary.<loại>.json` ghi `merged: false`. Không đi cùng `--model`, `--report`, `--accept-failed-gate`. Hiện `out/multi` dùng cách này cho `Organization`; gom lại bằng `--accept-failed-gate` cho kết quả giống hệt từng byte bản trước. Đổi cách gom thì phải chạy lại quan hệ: cặp được tìm theo nhóm, và giao diện báo kết quả quan hệ là “cũ” khi mã lần gom khác.
 - `node_id` của tổ chức: `<record_id>~o<số>`, địa điểm `~l<số>`; mã nhóm là node nhỏ nhất trong nhóm (`organization_id`, `location_id`).
 
 ### Đo trên data thật bằng cặp có nhãn
 
-Số đo trên Wikipedia không nói trước được độ đúng trên data của mình. Ba lệnh sau đo trên chính data (nhật ký: [organization-grouping.md](../../docs/report/organization-grouping.md)):
+Số đo trên Wikipedia không nói trước được độ đúng trên data của mình. Ba lệnh sau đo trên chính data (nhật ký: [grouping-organization.md](../../docs/reports/grouping-organization.md)):
 
 ```bash
 .venv/bin/python -m src.entity group-pairs --type Organization --out out/multi-update --to eval/grouping-organization   # rút cặp, hai phần "chọn ngưỡng" và "chấm cổng"
@@ -161,9 +161,9 @@ Số đo trên Wikipedia không nói trước được độ đúng trên data c
 ```
 
 - `group-grade` **gửi ra ngoài** (dịch vụ của Codex): tên, tên dòng, nhóm phân loại, tổ chức cùng dòng, mô tả ngắn và câu có tên của hai bên. Đáp án là nhãn máy, không phải nhãn người.
-- `group-calibrate` chọn ngưỡng sao cho mỗi nhóm cặp đúng trên 85% (`--goal`) và tìm được không ít cặp đúng hơn cách chỉ gộp tên trùng, rồi ghi ngưỡng và kết quả cổng vào báo cáo đo của mô hình (số Wikipedia giữ ở `wiki_*`). Cổng chỉ đạt khi có file `--gate`. `--threshold <số>` dùng đúng ngưỡng đã quyết thay vì tự chọn; `--precision-only` cho cả việc chọn ngưỡng lẫn cổng chỉ xét độ đúng từng nhóm, bỏ điều kiện về số cặp tìm ra (cả hai đang dùng cho tổ chức ở `out/multi-update`). `--lowest <số>` đặt ngưỡng thấp nhất được gom thử (mặc định 0,50); địa điểm dùng 0,75 vì gom tới mức thấp với 67.794 node dễ hết RAM. Địa điểm ở `out/multi-update` đã được dạy lại, xem [location-grouping.md](../../docs/report/location-grouping.md).
+- `group-calibrate` chọn ngưỡng sao cho mỗi nhóm cặp đúng trên 85% (`--goal`) và tìm được không ít cặp đúng hơn cách chỉ gộp tên trùng, rồi ghi ngưỡng và kết quả cổng vào báo cáo đo của mô hình (số Wikipedia giữ ở `wiki_*`). Cổng chỉ đạt khi có file `--gate`. `--threshold <số>` dùng đúng ngưỡng đã quyết thay vì tự chọn; `--precision-only` cho cả việc chọn ngưỡng lẫn cổng chỉ xét độ đúng từng nhóm, bỏ điều kiện về số cặp tìm ra (cả hai đang dùng cho tổ chức ở `out/multi-update`). `--lowest <số>` đặt ngưỡng thấp nhất được gom thử (mặc định 0,50); địa điểm dùng 0,75 vì gom tới mức thấp với 67.794 node dễ hết RAM. Địa điểm ở `out/multi-update` đã được dạy lại, xem [grouping-location.md](../../docs/reports/grouping-location.md).
 - `group-train --near leading` lấy "tên gần giống" theo hai chữ đầu thay vì chữ cuối.
-- Dạy thêm bằng cặp thật đã chấm: `group-pairs --train` rồi `group-train --pairs <file> --measured <file bộ đo>`. Node được dạy không được chung dòng, tên dòng, câu hay tên với bộ đo; `group-train` loại cặp dính và ghi số đã loại, `group-calibrate` từ chối đo nếu có lẫn (mục 4.3 của [organization-grouping.md](../../docs/report/organization-grouping.md)).
+- Dạy thêm bằng cặp thật đã chấm: `group-pairs --train` rồi `group-train --pairs <file> --measured <file bộ đo>`. Node được dạy không được chung dòng, tên dòng, câu hay tên với bộ đo; `group-train` loại cặp dính và ghi số đã loại, `group-calibrate` từ chối đo nếu có lẫn (mục 4.3 của [grouping-organization.md](../../docs/reports/grouping-organization.md)).
 
 ## UI
 
@@ -196,15 +196,6 @@ Công cụ kiểm tra (không thuộc luồng chính, đọc đúng dữ liệu 
 
 **Bộ nhớ:** gom địa điểm (67.794 node) cần khoảng 7 GB RAM, máy chủ giao diện giữ thêm 2–3 GB. Trên máy 16 GB đang mở nhiều chương trình, hệ điều hành có thể tắt tiến trình gom và trang báo "Lệnh không chạy được" (đã gặp 08/12). Khi đó khởi động lại giao diện, đóng bớt chương trình rồi gom tiếp; các loại đã ghi không phải làm lại.
 
-| Trang | Dùng để |
-|---|---|
-| Tìm node | chọn bản ghi, chọn một model hoặc bản kết hợp, chọn loại node cần tách (người; tổ chức và địa điểm chỉ NlpHUST tách được), xem từng node tách được, tô đậm trong văn bản, tải CSV từng loại; xem các bản ghi chưa xếp được loại (node khác) |
-| So sánh hai model | chạy cả hai trên toàn data, xem bản ghi khác nhau, độ đúng theo nhãn, xem trước rồi ghi `out/` (một model hoặc bản kết hợp); có ô chọn loại node ghi vào `out/` (để gom tổ chức, địa điểm), chỉ cho NlpHUST, tick sẵn các loại đang có và báo số node từng loại sẽ ghi; có nút chỉ chạy NlpHUST (không cần model kia). Phần so sánh và chấm điểm vẫn chỉ cho người |
-| Gán nhãn | liệt kê tên người của từng bản ghi |
-| Gom node | chọn một loại (người, tổ chức, địa điểm); chạy mô hình gom của loại đó trên node trong `out/` ra bản xem trước (người: `out/entity/grouping/preview/`; loại khác: `out/entity/grouping-<loại>/preview/`), tìm theo tên, xem node và câu của từng nhóm, bấm nút mới ghi bốn file kết quả của loại đó vào `out/`; chọn được "Không gom, mỗi node một nhóm" |
-| Chấm cặp | chấm tay mẫu cặp đã gom (cùng mẫu với `group-sample`), giấu điểm của máy; nhãn lưu ở `eval/entity/group_pairs.jsonl` |
-| Quan hệ | xem cạnh, bằng chứng, chức vụ và thời gian, cặp bị bỏ; chạy tìm quan hệ theo hai nấc: ước tính không tốn tiền, rồi chạy thật khi đã tick đồng ý gửi dữ liệu tới Jev |
-
 UI chỉ nghe ở `127.0.0.1`. Sửa code xong phải khởi động lại UI. Bước gom dùng mô hình và báo cáo đo ở nơi `run.json` ghi (thư mục không có `run.json` thì dùng của chính nó); mô hình chưa đạt mức yêu cầu thì nút chạy bị khóa.
 
 ## File sinh ra
@@ -227,8 +218,7 @@ Node người có `attributes.mentions` (trường, câu, vị trí, điểm) v�
 
 ```bash
 python3 -m unittest discover -s contract/tests -t .
-python3 -m unittest discover -s src/entity/tests -t .        # test UI bỏ qua nếu không có streamlit
-.venv/bin/python -m unittest discover -s src/entity/tests -t .
+.venv/bin/python -m unittest discover -s src/entity/tests -t .   # test UI bỏ qua nếu không có streamlit
 ```
 
-Bản phân loại cả bản ghi nằm ở commit `b212aca`; bản 10 loại, luật và LLM ở commit `85009d9`.
+Bản phân loại cả bản ghi nằm ở commit `b212aca`; bản 10 loại, luật và LLM ở commit `85009d9`. Thiết kế 10 loại node (đã thay thế) và các kế hoạch triển khai cũ nằm trong lịch sử git của `docs/superpowers/`.
