@@ -7,7 +7,7 @@ import streamlit as st
 from src.entity import build, explore, kinds
 from src.entity.ui import common
 
-FROM_FILE, FROM_UPLOAD, FROM_PASTE = "data/branch_B.jsonl", "Tải file lên", "Dán JSON"
+FROM_FILE, FROM_UPLOAD, FROM_PASTE = "Dữ liệu đang mở", "Tải file lên", "Dán JSON"
 ALL = "(tất cả)"
 RUN = "run_state"
 ROWS_SHOWN = 2000
@@ -15,7 +15,8 @@ ROWS_SHOWN = 2000
 
 def _pool(paths):
     """Bản ghi raw của nguồn đang chọn; None nếu người dùng chưa đưa dữ liệu."""
-    source = st.radio("Nguồn", (FROM_FILE, FROM_UPLOAD, FROM_PASTE), horizontal=True, key="source")
+    source = st.radio("Nguồn", (FROM_FILE, FROM_UPLOAD, FROM_PASTE), horizontal=True, key="source",
+                      format_func=lambda name: f"{name} ({paths.data.name})" if name == FROM_FILE else name)
     if source == FROM_FILE:
         if not paths.data.is_file():
             st.error(f"Không thấy {paths.data}; chép data vào đó hoặc chọn nguồn khác.")
@@ -147,9 +148,8 @@ def _results(state):
 
 def render(paths):
     st.title(common.MAIN)
-    st.caption("① Chọn dữ liệu → ② Chạy model, chọn loại node (người, tổ chức, địa điểm) → ③ Xem từng node tách được "
-               "→ ④ Tải danh sách. Tên được tìm trong tên bản ghi và trong mô tả. Chưa gộp node trùng giữa các bản "
-               "ghi, chưa dùng luật hay LLM.")
+    st.caption(f"Công cụ thử model: không ghi gì vào kết quả. Muốn chạy thật thì làm theo các bước, bắt đầu ở "
+               f"“{common.DATA}”. Tên được tìm trong tên bản ghi và trong mô tả; chưa gộp node trùng giữa các bản ghi.")
     records = _choose(paths)
     if records is not None:
         _run(paths, records)

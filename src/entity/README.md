@@ -169,10 +169,30 @@ Số đo trên Wikipedia không nói trước được độ đúng trên data c
 
 ```bash
 .venv/bin/streamlit run src/entity/ui/app.py      # http://127.0.0.1:8501
-ENTITY_OUT=out/multi-update ENTITY_ONTOLOGY=out/multi-update/ontology .venv/bin/streamlit run src/entity/ui/app.py
 ```
 
-Thanh bên có ô chọn **thư mục kết quả** (mọi thư mục có `nodes.jsonl` dưới `out/`); các trang đọc và ghi đúng thư mục đang chọn, và chữ "out/" trên trang nghĩa là thư mục đó. `ENTITY_OUT`, `ENTITY_ONTOLOGY` đặt thư mục mở đầu.
+Giao diện đi từ **một file raw** tới `graph.json`. Ở bước 1, tải file lên (hoặc dán JSON) và đặt tên: giao diện tạo `out/<tên>/`, chép dữ liệu vào `input.jsonl`, chép danh mục loại, và ghi vào `run.json` nơi lấy mô hình gom. Mọi bước sau tự đọc file của bước trước trong thư mục đó, không phải chọn lại file.
+
+| Bước | Việc | Ghi trong `out/<tên>/` |
+|---|---|---|
+| 1. Nạp dữ liệu | một file raw và tên thư mục | `input.jsonl`, `run.json`, `ontology/` |
+| 2. Tách node | NlpHUST; người, tổ chức, địa điểm | `nodes.jsonl`, `id_map.jsonl` |
+| 3. Gom node | một nút gom mọi loại; loại chưa có mô hình thì mỗi node một nhóm. Bên dưới vẫn chạy lại từng loại ra bản xem trước rồi mới ghi | `persons.jsonl`, `organizations.jsonl`, `locations.jsonl`, `membership*.jsonl` |
+| 4. Quan hệ | ước tính không tốn tiền, rồi chạy thật khi đã tick đồng ý gửi dữ liệu tới Jev | `edges.jsonl` |
+| 5. Xuất kết quả | ghép node đã gom và quan hệ, tải về | `graph.json`, `rejected_edges.jsonl` |
+
+Công cụ kiểm tra (không thuộc luồng chính, đọc đúng dữ liệu của thư mục đang chọn):
+
+| Trang | Dùng để |
+|---|---|
+| Tìm node | thử một model hoặc bản kết hợp trên vài bản ghi, tô đậm tên tách được, tải CSV; không ghi vào kết quả |
+| So sánh hai model | chạy cả hai trên toàn data, xem bản ghi khác nhau, độ đúng theo nhãn, ghi `out/` bằng model khác NlpHUST hoặc bản kết hợp, chạy `contract.check` |
+| Gán nhãn | liệt kê tên người của từng bản ghi |
+| Chấm cặp | chấm tay mẫu cặp đã gom (cùng mẫu với `group-sample`), giấu điểm của máy |
+
+Ô **Lần chạy** ở thanh bên liệt kê mọi thư mục dưới `out/` có `nodes.jsonl` hoặc `run.json`; tải lại trang vẫn ở lần chạy đang xem. Thư mục không tạo từ giao diện (như `out/multi-update`) vẫn dùng `data/branch_B.jsonl` và mô hình của chính nó; nút gom tất cả không bao giờ ghi đè kết quả gom đã có trong những thư mục đó. `ENTITY_OUT`, `ENTITY_ONTOLOGY`, `ENTITY_DATA` đặt giá trị mở đầu.
+
+`contract/check.py` chưa hiểu node đã gom: chạy trên thư mục có `graph.json` loại này sẽ báo lỗi ở phần `graph.json` (bộ nạp của `feat/graph-query` cho ra cùng graph).
 
 **Bộ nhớ:** gom địa điểm (67.794 node) cần khoảng 7 GB RAM, máy chủ giao diện giữ thêm 2–3 GB. Trên máy 16 GB đang mở nhiều chương trình, hệ điều hành có thể tắt tiến trình gom và trang báo "Lệnh không chạy được" (đã gặp 08/12). Khi đó khởi động lại giao diện, đóng bớt chương trình rồi gom tiếp; các loại đã ghi không phải làm lại.
 
@@ -185,7 +205,7 @@ Thanh bên có ô chọn **thư mục kết quả** (mọi thư mục có `nodes
 | Chấm cặp | chấm tay mẫu cặp đã gom (cùng mẫu với `group-sample`), giấu điểm của máy; nhãn lưu ở `eval/entity/group_pairs.jsonl` |
 | Quan hệ | xem cạnh, bằng chứng, chức vụ và thời gian, cặp bị bỏ; chạy tìm quan hệ theo hai nấc: ước tính không tốn tiền, rồi chạy thật khi đã tick đồng ý gửi dữ liệu tới Jev |
 
-UI chỉ nghe ở `127.0.0.1`. Sửa code xong phải khởi động lại UI. Trang “Gom node” dùng mô hình `out/entity/grouping-model` và báo cáo đo `out/entity/grouping/eval.json`; mô hình chưa đạt mức yêu cầu thì nút chạy bị khóa.
+UI chỉ nghe ở `127.0.0.1`. Sửa code xong phải khởi động lại UI. Bước gom dùng mô hình và báo cáo đo ở nơi `run.json` ghi (thư mục không có `run.json` thì dùng của chính nó); mô hình chưa đạt mức yêu cầu thì nút chạy bị khóa.
 
 ## File sinh ra
 

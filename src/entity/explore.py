@@ -8,7 +8,7 @@ from pathlib import Path
 
 from contract import ids
 from contract.make_path_groups import path_levels
-from src.entity import build, compare, extract, files, kinds, models, text
+from src.entity import build, compare, extract, files, kinds, models, runs, text
 
 ROOT = extract.ROOT
 PROBLEMS_SHOWN = 20
@@ -48,24 +48,35 @@ class Paths:
         return [*self.common_options(), "--ontology", str(self.ontology), "--path-groups", str(self.path_groups)]
 
 
+def output_root(found):
+    """Thư mục chứa các thư mục kết quả; lần chạy mới được tạo trong đó (thường là out/)."""
+    inside = (found.out / runs.RUN_FILE).is_file() or (found.out.parent / "nodes.jsonl").is_file()
+    return found.out.parent if inside else found.out
+
+
 def output_folders(found):
-    """Các thư mục kết quả chọn được trên UI: thư mục đang cấu hình, cùng thư mục chứa nó và các thư mục con có
-    nodes.jsonl (ví dụ out/, out/multi/). -> list Path đã sắp."""
-    base = found.out.parent if (found.out.parent / "nodes.jsonl").is_file() else found.out
+    """Các thư mục kết quả chọn được trên UI: thư mục đang cấu hình, cùng thư mục gốc và các thư mục con có
+    nodes.jsonl hoặc là một lần chạy tạo từ giao diện. -> list Path đã sắp."""
+    base = output_root(found)
     near = [base, *(path for path in base.iterdir() if path.is_dir())] if base.is_dir() else []
-    return sorted({found.out, *(path for path in near if (path / "nodes.jsonl").is_file())})
+    return sorted({found.out, *(path for path in near
+                                if (path / "nodes.jsonl").is_file() or (path / runs.RUN_FILE).is_file())})
 
 
 def switched(found, folder, environ=None):
     """Đường dẫn khi UI đọc thư mục kết quả folder: dùng danh mục loại nằm trong thư mục đó nếu có. ENTITY_ONTOLOGY
-    đặt tay vẫn được giữ cho đúng thư mục đã cấu hình."""
+    đặt tay vẫn được giữ cho đúng thư mục đã cấu hình. Lần chạy tạo từ giao diện dùng dữ liệu và nhãn của chính nó."""
     environ = os.environ if environ is None else environ
     folder = Path(folder)
     if folder == found.out and environ.get("ENTITY_ONTOLOGY"):
-        return found
-    beside = folder / "ontology"
-    fallback = found.ontology if folder == found.out else ROOT / "ontology"
-    return replace(found, out=folder, ontology=beside if beside.is_dir() else fallback)
+        chosen = found
+    else:
+        beside = folder / "ontology"
+        fallback = found.ontology if folder == found.out else ROOT / "ontology"
+        chosen = replace(found, out=folder, ontology=beside if beside.is_dir() else fallback)
+    if (folder / runs.RUN_FILE).is_file():
+        chosen = replace(chosen, data=folder / runs.INPUT_FILE, eval=folder / "eval")
+    return chosen
 
 
 # ---- data raw ----

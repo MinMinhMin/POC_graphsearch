@@ -4,5 +4,8 @@ address = "127.0.0.1"
 headless = true
 fileWatcherType = "none"   # trình theo dõi file của streamlit vấp khi duyệt module torch
 
+[theme]
+textColor = "#141414"      # chữ chú thích là màu này làm mờ: đậm hơn mới đủ tương phản 4,5:1
+
 [browser]
 gatherUsageStats = false

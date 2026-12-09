@@ -52,7 +52,7 @@ class UiCase(unittest.TestCase):
     def open(self, page=MAIN):
         from streamlit.testing.v1 import AppTest
         app = self.ok(AppTest.from_file(str(APP), default_timeout=60).run())
-        return app if page == MAIN else self.ok(app.radio(key="page").set_value(page).run())
+        return self.ok(app.radio(key="page").set_value(page).run())
 
     def click(self, app, key):
         return self.ok(app.button(key=key).click().run())

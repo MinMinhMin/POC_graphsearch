@@ -1,12 +1,12 @@
-"""Gom node: chọn một loại (người, tổ chức, địa điểm), chạy mô hình gom của loại đó trên node đã trích, xem trước kết quả,
-bấm nút mới ghi vào out/."""
+"""Bước 3, gom node: một nút gom mọi loại chưa gom; bên dưới, chọn từng loại (người, tổ chức, địa điểm) để chạy lại ra
+bản xem trước, xem kết quả, rồi bấm nút mới ghi vào out/."""
 import html
 import json
 import math
 
 import streamlit as st
 
-from src.entity import kinds
+from src.entity import kinds, runs
 from src.entity.grouping import browse, run
 from src.entity.ui import common
 
@@ -14,14 +14,76 @@ PREVIEW, CURRENT = "Bản xem trước", "Đang có trong out/"
 SHOWN = 50                  # số nhóm hiện trong bảng tìm
 PAGE = 20                   # số node mỗi trang của một nhóm
 NEAR = 20                   # số cặp gợi ý hiện cho một nhóm
-FLASH = "group_flash"
+FLASH, ALL_FLASH = "group_flash", "group_all_flash"
 WITH_MODEL, ALONE = "Dùng mô hình đã đo", "Không gom, mỗi node một nhóm"
 STATUS = {"single": "đứng một mình", "name_only": "chỉ có tên, không đem so", "test_record": "bản ghi thử, không đem so"}
 
 
 def _folders(paths, kind):
-    """(thư mục mô hình, báo cáo đo, thư mục xem trước) của một loại; cùng chỗ mặc định với lệnh group."""
-    return kinds.model_dir(paths.out, kind), kinds.eval_report(paths.out, kind), kinds.preview_dir(paths.out, kind)
+    """(thư mục mô hình, báo cáo đo, thư mục xem trước) của một loại. Mô hình lấy từ chỗ lần chạy đã ghi (không ghi thì
+    chính thư mục kết quả, như lệnh group); bản xem trước luôn nằm trong thư mục kết quả."""
+    source = runs.models_folder(paths.out)
+    return kinds.model_dir(source, kind), kinds.eval_report(source, kind), kinds.preview_dir(paths.out, kind)
+
+
+def _pending(paths):
+    """Loại có node mà chưa gom. Lần chạy tạo từ giao diện thì tính cả kết quả cũ hơn nodes.jsonl (ghi đè được vì
+    là kết quả của chính lần chạy này); thư mục khác không bao giờ bị ghi đè bằng nút gom tất cả."""
+    own = runs.read(paths.out) is not None
+    return [kind for kind in common.kinds_with_nodes(paths.out)
+            if not (paths.out / kinds.group_files(kind)[1]).is_file()
+            or (own and common.grouped_before_nodes(paths.out, kind))]
+
+
+def _usable(model, report):
+    try:
+        run.settings(model, report)
+    except run.GroupError:
+        return False
+    return True
+
+
+def _overview(paths, present):
+    """Mỗi loại còn bao nhiêu node sau khi gom."""
+    rows = []
+    for kind in present:
+        try:
+            found = json.loads((paths.out / kinds.group_files(kind)[3]).read_text("utf-8"))
+            rows.append({"Loại": kinds.KINDS[kind].title, "Node trước khi gom": found["nodes"],
+                         "Node sau khi gom": found["persons"]})
+        except (OSError, ValueError, KeyError):
+            continue
+    if rows:
+        st.dataframe(rows, hide_index=True)
+
+
+def _all(paths):
+    """Một nút gom hết: loại có mô hình đạt thì gom bằng mô hình, loại không có thì mỗi node một nhóm."""
+    present = common.kinds_with_nodes(paths.out)
+    if not present:
+        return
+    waiting = _pending(paths)
+    if not waiting:
+        done = st.session_state.pop(ALL_FLASH, "Đã gom đủ các loại.")
+        st.success(f"{done} Kết quả nằm trong {common.short(paths.out)}/.")
+        _overview(paths, present)
+        common.next_step(common.GROUP)
+        return
+    titles = [kinds.KINDS[kind].title for kind in waiting]
+    alone = [kind for kind in waiting if not _usable(*_folders(paths, kind)[:2])]
+    if alone:
+        names = ", ".join(kinds.KINDS[kind].local_entity for kind in alone)
+        st.caption(f"Chưa có mô hình dùng được cho {names}: loại đó sẽ để mỗi node một nhóm.")
+    if st.button(f"Gom tất cả loại chưa gom: {', '.join(titles)}", type="primary", key="group_all"):
+        for kind in waiting:
+            model, report, _ = _folders(paths, kind)
+            argv = ["group", "--out", str(paths.out), "--type", kind]
+            argv += ["--no-merge"] if kind in alone else ["--model", str(model), "--report", str(report),
+                                                          "--device", "auto"]
+            if common.run_command(argv, f"Đang gom {kinds.KINDS[kind].local_entity}…"):
+                return
+        st.session_state[ALL_FLASH] = f"Đã gom {', '.join(titles)}."
+        st.rerun()
 
 
 def _percent(value):
@@ -63,7 +125,7 @@ def _model(model, report, kind):
     """Cho biết mô hình có dùng được không; True thì được chạy."""
     noun = kinds.KINDS[kind].local_entity
     st.subheader("Mô hình")
-    st.caption(f"Dùng mô hình ở {model}, với ngưỡng gộp đã đo cho đúng mô hình đó; không chỉnh tay.")
+    st.caption(f"Dùng mô hình ở {common.short(model)}, với ngưỡng gộp đã đo cho đúng mô hình đó; không chỉnh tay.")
     try:
         run.settings(model, report)
     except run.GroupError as error:
@@ -91,20 +153,19 @@ def _run(paths, nodes, model, report, preview, usable, kind):
     noun = kinds.KINDS[kind].local_entity
     st.subheader("Chạy gom")
     if nodes is None and kind == kinds.PERSON:
-        st.info(f"Chưa có node người trong {paths.out}. Tách node ở trang “{common.COMPARE}” rồi bấm ghi vào out/.")
+        st.info(f"Chưa có node người trong {common.short(paths.out)}/: làm bước “{common.EXTRACT}” trước.")
     elif nodes is None:
-        st.info(f"Chưa có node {noun} trong {paths.out}. Ghi node có loại này vào out/ ở trang “{common.COMPARE}” "
-                f"(ô “Loại node ghi vào out/”), hoặc chạy `python3 -m src.entity build --types "
-                f"{' '.join(kinds.ORDER)}`.")
+        st.info(f"Chưa có node {noun} trong {common.short(paths.out)}/: tách loại này ở bước “{common.EXTRACT}” (hoặc "
+                f"chạy `python3 -m src.entity build --types {' '.join(kinds.ORDER)}`).")
     else:
-        st.caption(f"Đầu vào: {len(nodes.items)} node {noun} trong {paths.out}. Kết quả vào bản xem trước, chưa đổi "
+        st.caption(f"Đầu vào: {len(nodes.items)} node {noun} trong {common.short(paths.out)}/. Kết quả vào bản xem trước, chưa đổi "
                    "gì trong out/. Toàn bộ data chạy khoảng một phút trên GPU; trên CPU lâu hơn nhiều.")
     alone = st.radio("Cách gom", (WITH_MODEL, ALONE), horizontal=True, key=f"group_how_{kind}") == ALONE
     if alone:
         st.caption(f"Mỗi node {noun} thành một nhóm riêng, không gộp gì; không cần mô hình. Bước tìm quan hệ vẫn dùng "
                    "được kết quả này.")
     device = common.device_choice("group_device")
-    if st.button("Chạy gom", type="primary", key="group_run", disabled=nodes is None or not (usable or alone)):
+    if st.button("Chạy gom", key="group_run", disabled=nodes is None or not (usable or alone)):
         argv = ["group", "--out", str(paths.out), "--type", kind, "--to", str(preview)]
         argv += ["--no-merge"] if alone else ["--model", str(model), "--report", str(report), "--device", device]
         if not common.run_command(argv, "Đang gom…"):
@@ -146,13 +207,13 @@ def _numbers(result, folder, kind):
     made.append(("Tổng", after, before))
     st.dataframe([{"Loại node sau khi gom": kind, "Số node sau khi gom": now, "Lấy từ số node trước khi gom": old}
                   for kind, now, old in made], hide_index=True)
-    st.caption(f"Danh sách {after} node sau khi gom nằm ở {folder / kinds.group_files(kind)[0]}. File nodes.jsonl vẫn giữ các "
+    st.caption(f"Danh sách {after} node sau khi gom nằm ở {common.short(folder / kinds.group_files(kind)[0])}. File nodes.jsonl vẫn giữ các "
                f"node trước khi gom. Còn {summary['suggestions']} cặp gần giống nhưng máy không gộp.")
 
 
 def _node(nodes, result, node_id, kind):
     item, row = nodes.items[node_id], result.member[node_id]
-    note = STATUS.get(row["status"]) or f"điểm trong người này: {row['score']:.3f}"
+    note = STATUS.get(row["status"]) or f"điểm trong {kinds.KINDS[kind].local_entity} này: {row['score']:.3f}"
     lines = [f"<b>{html.escape(item.name)}</b> · tên dòng: {html.escape(item.title)} · {html.escape(note)}"]
     if nodes.paths.get(node_id):
         lines.append(f"Nhóm: {html.escape(nodes.paths[node_id])}")
@@ -217,8 +278,12 @@ def _results(paths, nodes, preview, kind):
 
 def render(paths):
     st.title(common.GROUP)
+    common.step_note(common.GROUP, "nodes.jsonl", f"persons.jsonl, organizations.jsonl, locations.jsonl trong "
+                                                  f"{common.short(paths.out)}/")
     st.caption("Gộp các node cùng chỉ một người, một tổ chức hoặc một địa điểm, kể cả ở nhiều dòng và viết tên khác "
                "nhau. Mỗi loại có mô hình riêng, dạy và đo riêng. Vai diễn không gộp với người thật.")
+    _all(paths)
+    st.subheader("Xem và chỉnh từng loại")
     kind = st.selectbox("Loại node cần gom", list(kinds.ORDER), format_func=lambda name: kinds.KINDS[name].title,
                         key="group_kind")
     model, report, preview = _folders(paths, kind)

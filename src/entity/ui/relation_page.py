@@ -21,6 +21,7 @@ STOPPED = {"local_low": "Model trên máy bỏ", "gate_low": "Jev bảo không c
 FIELDS = {"canonical_name": "tên dòng", "description": "mô tả", "attrs.description": "mô tả"}
 ESTIMATE, FLASH = "relation_estimated", "relation_flash"
 LIMIT_USD = 3.0             # mức chấp nhận cho 1 triệu node, tính cả tiền đã trả
+SMALL = 1000                # ít node hơn thì giá cho 1 triệu node chỉ là con số ngoại suy
 ATTRIBUTES = {"role": "Chức vụ", "start_date": "Ngày bắt đầu", "end_date": "Ngày kết thúc"}
 
 
@@ -297,7 +298,8 @@ def _cost(paths, chosen, summary):
         st.metric("Cạnh phải hỏi chức vụ, thời gian", filled["waiting"],
                   help="Chỉ đếm cạnh đã biết lúc này; cạnh mới có thêm sau khi Jev trả lời sẽ được hỏi tiếp.")
     if ratio > LIMIT_USD:
-        st.warning(f"Vượt mức khoảng {LIMIT_USD:g} USD cho 1 triệu node.")
+        small = f" Mới có {nodes} node nên con số này chưa đại diện cho cả bộ dữ liệu." if nodes < SMALL else ""
+        st.warning(f"Vượt mức khoảng {LIMIT_USD:g} USD cho 1 triệu node.{small}")
 
 
 def _launch(paths, fresh):
@@ -335,6 +337,7 @@ def _launch(paths, fresh):
 
 def render(paths):
     st.title(common.RELATION)
+    common.step_note(common.RELATION, "dữ liệu, node và kết quả gom", f"edges.jsonl trong {common.short(paths.out)}/")
     st.caption("Quan hệ giữa hai node đã gom (người, tổ chức, địa điểm). Mỗi cạnh giữ một câu bằng chứng chép nguyên "
                "văn từ dòng dữ liệu.")
     if FLASH in st.session_state:
@@ -343,16 +346,17 @@ def render(paths):
         result = common.relation(paths.out)
         _launch(paths, result is None)
         if result is None:
-            st.info(f"Chưa có kết quả. Chạy ở gốc repo: `{COMMAND}`. Lệnh gửi đoạn văn và hai tên của những cặp qua "
-                    "được bước lọc trên máy tới dịch vụ Jev, có tính tiền. Thêm `--no-api` để chỉ chạy bước lọc trên "
-                    "máy. Mặc định chỉ tìm giữa người; thêm `--types Person Organization Location` để tìm cả tổ chức và "
-                    "địa điểm (mỗi cặp loại tính tiền riêng).")
+            st.info("Chưa có quan hệ nào. Trong khung “Chạy tìm quan hệ”: bấm ước tính trước (miễn phí), rồi mới chạy "
+                    "thật (dịch vụ Jev tính tiền).")
+            st.caption(f"Chạy bằng lệnh cũng được: `{COMMAND}`.")
             return
         if browse.stale(result, [row for path in browse.membership_files(paths.out, result)
                                  for row in common.rows(path)]):
             st.warning(f"Kết quả này được tạo từ lần gom {'người ' if _people_only(result) else ''}khác lần đang có: "
                        f"chạy lại `{COMMAND}`.")
         waiting = result.summary["counts"]["waiting"]
+        if not waiting and not _filled(result).get("waiting"):
+            common.next_step(common.RELATION)
         if waiting:
             st.warning(f"Chưa chạy xong: còn {waiting} cặp chưa hỏi Jev, nên out/edges.jsonl chưa được ghi.")
         if _filled(result).get("waiting"):

@@ -12,7 +12,7 @@ from src.entity.grouping import run
 from src.entity.tests import support
 from src.entity.tests.test_group_encoder import tiny_model
 from src.entity.tests.test_group_run import MARKED, TRAINED
-from src.entity.tests.test_ui import COMPARE, GRADE, GROUP, UiCase
+from src.entity.tests.test_ui import GRADE, GROUP, UiCase
 
 MEASURED = {"at_merge": {"pairs": {"all": {"precision": 0.989, "recall": 0.833}}}}
 APART, TOGETHER = 1.01, -1.0                # ngưỡng làm không cặp nào gộp, và làm mọi node gộp một người
@@ -65,7 +65,7 @@ class Grouping(UiCase):
     def test_without_extracted_nodes_both_pages_say_what_to_do_first(self):
         app = self.open(GROUP)
         self.assertTrue(app.button(key="group_run").disabled)
-        self.assertIn(COMPARE, self.text(app))
+        self.assertIn("Tách node", self.text(app))
         self.assertIn(GROUP, self.text(self.open(GRADE)))
 
     def test_a_run_goes_to_a_preview_and_leaves_out_alone(self):

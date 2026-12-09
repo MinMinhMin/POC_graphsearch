@@ -8,6 +8,7 @@ python3 -m venv .venv && .venv/bin/pip install -r src/relation/requirements.txt
 .venv/bin/python -m src.relation extract --no-api             # chỉ lọc trên máy, báo số cặp sẽ phải hỏi
 .venv/bin/python -m src.relation extract --update-ontology    # chạy đủ; cần TYPE_SAFE_API_KEY trong .env
 .venv/bin/python -m src.relation extract --types Person Organization Location --no-api   # thêm tổ chức, địa điểm
+.venv/bin/python -m src.relation export --out out/<tên> --ontology out/<tên>/ontology   # graph.json (TASK_SPLIT.md 2.7, 2.10), không cần database
 .venv/bin/streamlit run src/entity/ui/app.py                  # trang "Quan hệ"
 ```
 

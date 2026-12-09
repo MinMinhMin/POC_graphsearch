@@ -3,7 +3,7 @@ import argparse
 import sys
 
 from src.entity import files, kinds
-from src.relation import jev, local, pairs, pipeline, relations
+from src.relation import export, jev, local, pairs, pipeline, relations
 
 
 def _extract(args):
@@ -53,6 +53,17 @@ def _extract(args):
     return 0
 
 
+def _export(args):
+    try:
+        found = export.write(args.out, args.ontology)
+    except (export.ExportError, OSError, ValueError, KeyError) as error:
+        print(f"lỗi: {error}", file=sys.stderr)
+        return 1
+    print(f"đã ghi {args.out}/graph.json: {found['nodes']} node, {found['relationships']} quan hệ; "
+          f"{found['rejected']} cạnh bị loại ở {args.out}/rejected_edges.jsonl")
+    return 0
+
+
 def _fetch_model(args):
     try:
         print(f"model lọc đã sẵn sàng: {local.fetch()}")
@@ -84,6 +95,10 @@ def parser():
                                       "(cache vẫn ở --out)")
     command.add_argument("--update-ontology", action="store_true", help="ghi số cạnh vào relation_types.yaml")
     command.set_defaults(run=_extract)
+    command = commands.add_parser("export", help="xuất node, quan hệ và thuộc tính ra out/graph.json")
+    command.add_argument("--out", default="out", help="thư mục kết quả đã tách node (gom và quan hệ nếu có)")
+    command.add_argument("--ontology", default="ontology")
+    command.set_defaults(run=_export)
     command = commands.add_parser("fetch-model", help="tải model lọc đã ghim revision (khoảng 1,3 GB)")
     command.set_defaults(run=_fetch_model)
     return top
