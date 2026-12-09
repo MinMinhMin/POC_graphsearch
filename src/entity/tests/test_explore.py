@@ -1,11 +1,35 @@
 import json
 import tempfile
 import unittest
+from pathlib import Path
 from unittest import mock
 
-from src.entity import build, explore, extract, files, models
+from src.entity import build, explore, extract, files, kinds, models
 from src.entity.tests import support
 from src.entity.tests.support import FakeBackend
+
+
+class Folders(unittest.TestCase):
+    def test_a_folder_brings_its_own_ontology_and_a_hand_set_one_stays_with_the_configured_folder(self):
+        with tempfile.TemporaryDirectory() as root:
+            root = Path(root)
+            (root / "out" / "multi" / "ontology").mkdir(parents=True)
+            configured = explore.Paths.from_env({"ENTITY_OUT": str(root / "out"), "ENTITY_ONTOLOGY": str(root / "hand")})
+            self.assertEqual(explore.switched(configured, root / "out", {"ENTITY_ONTOLOGY": "x"}).ontology,
+                             root / "hand")
+            moved = explore.switched(configured, root / "out" / "multi", {"ENTITY_ONTOLOGY": "x"})
+            self.assertEqual((moved.out, moved.ontology), (root / "out" / "multi", root / "out" / "multi" / "ontology"))
+            self.assertEqual(explore.switched(moved, root / "out", {}).ontology, explore.ROOT / "ontology")
+
+    def test_folders_with_nodes_are_listed_from_either_side(self):
+        with tempfile.TemporaryDirectory() as root:
+            root = Path(root)
+            for folder in (root / "out", root / "out" / "multi", root / "out" / "models" / "nlphust"):
+                folder.mkdir(parents=True, exist_ok=True)
+                (folder / "nodes.jsonl").write_text("", "utf-8")
+            for configured in (root / "out", root / "out" / "multi"):
+                found = explore.Paths.from_env({"ENTITY_OUT": str(configured)})
+                self.assertEqual(explore.output_folders(found), [root / "out", root / "out" / "multi"])
 
 
 class LoadRaw(unittest.TestCase):
@@ -98,6 +122,33 @@ class Subset(unittest.TestCase):
         self.assertEqual((rows["a1~p2"]["Tìm thấy ở"], rows["a1~p2"]["Câu"]), ("mô tả", "Ông là bạn của Lê Lợi."))
         self.assertEqual([row["Bản ghi"] for row in explore.other_rows(self.run_model()["nodes"])],
                          ["Trường THPT Ví Dụ", "Phơi đồ ngoài ban công"])
+
+    def test_more_kinds_are_built_from_the_same_model_run(self):
+        found, problem = explore.run_model(self.records, "nlphust", self.paths,
+                                           types=(kinds.PERSON, kinds.ORGANIZATION, kinds.LOCATION))
+        self.assertEqual(problem, "")
+        self.assertEqual(found["summary"]["nodes_by_type"], {"Person": 8, "Organization": 1, "Location": 0, "Other": 1})
+        self.assertEqual(FakeBackend.loads, ["nlphust"])
+        rows = explore.kind_rows(found["nodes"], kinds.ORGANIZATION)
+        self.assertEqual([(row["Tên tổ chức"], row["Tìm thấy ở"], row["Bản ghi"]) for row in rows],
+                         [("Trường THPT Ví Dụ", "tên bản ghi", "Trường THPT Ví Dụ")])
+        self.assertEqual(explore.kind_rows(found["nodes"], kinds.LOCATION), [])
+        self.assertEqual(explore.kind_rows(found["nodes"], kinds.PERSON), explore.person_rows(found["nodes"]))
+        self.assertEqual([row["Bản ghi"] for row in explore.other_rows(found["nodes"])], ["Phơi đồ ngoài ban công"])
+
+    def test_a_model_that_only_knows_people_refuses_other_kinds_before_running(self):
+        for name in ("gliner", "combined"):
+            with self.subTest(name):
+                found, problem = explore.run_model(self.records, name, self.paths,
+                                                   types=(kinds.PERSON, kinds.LOCATION))
+                self.assertIsNone(found)
+                self.assertIn("chỉ tách được người", problem)
+                self.assertIn("địa điểm", problem)
+        self.assertEqual(FakeBackend.loads, [])
+
+    def test_an_unknown_kind_is_refused(self):
+        with self.assertRaises(ValueError):
+            explore.run_model(self.records, "nlphust", self.paths, types=("Event",))
 
     def test_record_view_highlights_each_segment(self):
         nodes = self.run_model()["nodes"]

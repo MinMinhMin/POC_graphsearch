@@ -1,6 +1,7 @@
 """Tinh chỉnh bộ mã hóa node người (thiết kế gom node người, mục 11 và 12).
 
-nodes là danh sách (item, người, là vai) như wiki.read_nodes trả về. torch chỉ được import khi thật sự dạy.
+nodes là danh sách (item, người, là vai) như wiki.read_nodes trả về. Ngoài lô Wikipedia còn dạy được bằng cặp có nhãn
+trên data thật (pairs). torch chỉ được import khi thật sự dạy.
 """
 import json
 import math
@@ -16,16 +17,23 @@ from itertools import combinations
 from pathlib import Path
 
 from contract import ids
-from src.entity import names
-from src.entity.grouping import encoder, evaluate, inputs, metrics, rowtitle
+from src.entity import files, kinds, names
+from src.entity.grouping import encoder, evaluate, grade, inputs, metrics, realpairs, rowtitle
 
 RATES = {"drop": 0.4, "shorten": 0.1, "honorific": 0.1, "tone": 0.2, "punctuate": 0.05,   # xác suất mỗi biến thể
          "title": 0.5}                                          # "title" tính theo đoạn, các biến thể kia theo node
+PERSON_ONLY = ("shorten", "honorific")           # biến thể chỉ có nghĩa với tên người (tên gọi, chức danh)
 BATCH, EPOCHS, ACCUMULATE = 64, 2, 1
 LEARNING_RATE, TEMPERATURE, WARMUP, DECAY = 2e-5, 0.05, 0.1, 0.01
 SAME_NAME = 2           # số node lấy từ một người khác trùng tên (hai node thì lô có thêm một cặp cùng người)
 ROLES = 4               # số lần nhắc vai của các người khác nhau thêm vào mỗi lô
 ALIASES = 3             # số cặp hai tên của một người trên cùng một dòng thêm vào mỗi lô
+PAIR_CENTER, PAIR_TEMPERATURE = 0.7, 0.1          # cặp có nhãn: độ giống trên mức này coi như đoán "cùng một thứ"
+
+
+def rates_for(kind):
+    """Xác suất các biến thể cho một loại: người giữ đủ; loại khác tắt hai biến thể chỉ dành cho tên người."""
+    return dict(RATES) if kind == kinds.PERSON else {**RATES, **dict.fromkeys(PERSON_ONLY, 0.0)}
 
 
 # ---- biến thể (mục 11) ----
@@ -129,7 +137,12 @@ def varied(members, rng, rates=RATES):
 
 # ---- lô có cặp khó (mục 12) ----
 
-def batches(nodes, seed, size=BATCH):
+def _near_key(name, near):
+    """Khóa gom các "tên gần giống": tên người trùng chữ cuối (tên gọi); tên tổ chức hay nhầm vì trùng hai chữ đầu."""
+    return " ".join(name.split()[:2]) if near == "leading" else name.rpartition(" ")[2]
+
+
+def batches(nodes, seed, size=BATCH, near="last"):
     """Các lô chỉ số của một lượt. Mỗi người có ít nhất hai node thường góp một cặp, kèm các node khó của cặp đó:
     người khác trùng tên, người khác chung tên gọi, người khác cùng đoạn, và một lần nhắc vai của chính người đó.
     Mỗi lô thêm vai của vài người khác nhau, để vai với vai có cặp khác người, và vài cặp hai tên của một người trên
@@ -148,7 +161,7 @@ def batches(nodes, seed, size=BATCH):
             continue
         plain[person].append(index)
         by_name[name][person].append(index)
-        by_given[name.rpartition(" ")[2]][name] = None
+        by_given[_near_key(name, near)][name] = None
     by_name = {name: list(people.items()) for name, people in by_name.items()}
     by_given = {given: list(found) for given, found in by_given.items()}
 
@@ -168,10 +181,10 @@ def batches(nodes, seed, size=BATCH):
         homonym = other(by_name[name], lambda found: found[0] != person)
         if homonym:
             chosen += rng.sample(homonym[1], min(SAME_NAME, len(homonym[1])))
-        near = other(by_given[name.rpartition(" ")[2]],
-                     lambda found: found != name and any(who != person for who, _ in by_name[found]))
-        if near is not None:
-            chosen.append(rng.choice(rng.choice([found for who, found in by_name[near] if who != person])))
+        close = other(by_given[_near_key(name, near)],
+                      lambda found: found != name and any(who != person for who, _ in by_name[found]))
+        if close is not None:
+            chosen.append(rng.choice(rng.choice([found for who, found in by_name[close] if who != person])))
         for index in pair:
             beside = other(by_record[nodes[index][0].record_id], lambda found: nodes[found][1] != person)
             if beside is not None:
@@ -243,6 +256,48 @@ def loss(vectors, truth, temperature=TEMPERATURE, views=None):
     return -(logs.masked_fill(~positive, 0.0).sum(dim=1) / positive.sum(dim=1)).mean()
 
 
+# ---- cặp có nhãn trên data thật ----
+
+def labelled_pairs(rows, items, measured=()):
+    """[(item a, item b, cùng một thứ)] để dạy, từ cặp đã chấm [(loại, node a, node b, nhãn)].
+
+    Cặp đối chứng, đáp án "unsure", node không còn trong data và cặp dính tới bộ đo (measured: các node_id) thì bỏ, xem
+    realpairs.teachable. Node thuộc phần chấm cổng thì từ chối cả lần dạy."""
+    by_id = {item.node_id: item for item in items}
+    found = []
+    for _, first, second, label in realpairs.teachable(rows, items, measured):
+        pair = by_id[first], by_id[second]
+        if any(realpairs.part_of(item.record_id) != "calibration" for item in pair):
+            raise ValueError(f"cặp {first} – {second} thuộc phần chấm cổng, không được dùng để dạy")
+        found.append((*pair, label == "same"))
+    return found
+
+
+def pair_loss(left, right, same, center=PAIR_CENTER, temperature=PAIR_TEMPERATURE):
+    """Mất mát của các cặp có nhãn: left[i] và right[i] là vector đã chuẩn hóa của hai bên cặp i."""
+    import torch
+    scores = ((left * right).sum(dim=1) - center) / temperature
+    truth = torch.tensor(same, dtype=scores.dtype, device=scores.device)
+    return torch.nn.functional.binary_cross_entropy_with_logits(scores, truth)
+
+
+def _pair_batches(count, seed, size, repeat):
+    """Các lô chỉ số cặp của một lượt; mỗi cặp được dạy repeat lần."""
+    rng = random.Random(seed)
+    found = []
+    for _ in range(repeat):
+        order = rng.sample(range(count), count)
+        found += [order[start:start + size] for start in range(0, count, size)]
+    return found
+
+
+def _interleaved(wiki, real):
+    """[(là lô cặp có nhãn, lô)]: hai loại lô được rải đều xen nhau trong một lượt."""
+    placed = [((number + 0.5) / len(found), labelled, chosen)
+              for labelled, found in ((False, wiki), (True, real)) for number, chosen in enumerate(found)]
+    return [(labelled, chosen) for _, labelled, chosen in sorted(placed, key=lambda row: row[:2])]
+
+
 # ---- dạy ----
 
 def _marker_rows(model):
@@ -271,11 +326,16 @@ def _marker_rows(model):
 
 
 def train(nodes, base, out, pooling="mean", epochs=EPOCHS, batch=BATCH, lr=LEARNING_RATE, accumulate=ACCUMULATE,
-          temperature=TEMPERATURE, seed=1, device="auto", progress=print, about=None, checkpointing=True):
+          temperature=TEMPERATURE, seed=1, device="auto", progress=print, about=None, checkpointing=True, rates=None,
+          near="last", pairs=(), pair_repeat=1):
     """Tinh chỉnh mô hình ở thư mục base, ghi mô hình và train.json vào out. Trả nội dung train.json.
 
+    rates: xác suất các biến thể (rates_for); không nêu thì RATES của người.
+    pairs: cặp có nhãn (labelled_pairs), dạy bằng pair_loss trong các lô riêng xen giữa lô Wikipedia, mỗi lô số cặp
+    bằng nửa batch, mỗi cặp pair_repeat lần mỗi lượt. nodes rỗng thì chỉ dạy bằng cặp (dạy tiếp một mô hình ở base).
     checkpointing: tính lại phần giữa khi lan ngược; chậm hơn khoảng 30% nhưng một lô tốn VRAM bằng nửa."""
     import torch
+    rates = RATES if rates is None else rates
     torch.manual_seed(seed)
     model = encoder.Encoder("marked", base, device, pooling=pooling, half=False)
     on_gpu = str(model.device).startswith("cuda")
@@ -285,7 +345,10 @@ def train(nodes, base, out, pooling="mean", epochs=EPOCHS, batch=BATCH, lr=LEARN
     rows, restore = _marker_rows(model)
     trained = [found for found in model.net.parameters() if found.requires_grad] + [rows]
     optimizer = torch.optim.AdamW(trained, lr=lr, weight_decay=DECAY, fused=on_gpu)
-    plan = [batches(nodes, seed + epoch, batch) for epoch in range(epochs)]
+    pairs = list(pairs)
+    plan = [_interleaved(batches(nodes, seed + epoch, batch, near),
+                         _pair_batches(len(pairs), seed + epoch, max(1, batch // 2), pair_repeat))
+            for epoch in range(epochs)]
     steps = sum(len(found) for found in plan)
     updates = max(1, math.ceil(steps / accumulate))
     warmup = max(1, round(updates * WARMUP))
@@ -298,13 +361,21 @@ def train(nodes, base, out, pooling="mean", epochs=EPOCHS, batch=BATCH, lr=LEARN
         torch.cuda.reset_peak_memory_stats()
     began, done, recent, history, skipped, doubled = time.perf_counter(), 0, [], [], 0, 0
     for epoch, found in enumerate(plan):
-        for number, chosen in enumerate(found):
-            seen = views(nodes, chosen)
-            doubled += len(seen) - len(chosen)
-            prepared = model.prepare(varied([(nodes[i][0], nodes[i][2]) for i in seen], rng))
+        for number, (labelled, chosen) in enumerate(found):
+            if labelled:
+                members = [augment(pairs[i][side], False, rng, rates) for side in (0, 1) for i in chosen]
+            else:
+                seen = views(nodes, chosen)
+                doubled += len(seen) - len(chosen)
+                members = varied([(nodes[i][0], nodes[i][2]) for i in seen], rng, rates)
+            prepared = model.prepare(members)
             with torch.autocast("cuda", dtype=torch.float16, enabled=on_gpu):
                 vectors = model.vectors(prepared)
-            value = loss(vectors.float(), [(nodes[i][1], nodes[i][2]) for i in seen], temperature, seen)
+            if labelled:
+                value = pair_loss(vectors[:len(chosen)].float(), vectors[len(chosen):].float(),
+                                  [pairs[i][2] for i in chosen])
+            else:
+                value = loss(vectors.float(), [(nodes[i][1], nodes[i][2]) for i in seen], temperature, seen)
             scaler.scale(value / accumulate).backward()
             done += 1
             if done % accumulate == 0 or done == steps:
@@ -334,7 +405,10 @@ def train(nodes, base, out, pooling="mean", epochs=EPOCHS, batch=BATCH, lr=LEARN
     model.tokenizer.save_pretrained(out)
     summary = {"base": f"{encoder.REPO}@{encoder.REVISION}", "pooling": pooling, "seed": seed, "epochs": epochs,
                "batch": batch, "accumulate": accumulate, "lr": lr, "temperature": temperature,
-               "max_length": model.max_length, "rates": RATES, "frozen": "bảng embedding từ, trừ hàng [M] và [/M]",
+               "max_length": model.max_length, "rates": rates, **({} if near == "last" else {"near": near}),
+               **({"real_pairs": len(pairs), "real_same": sum(same for _, _, same in pairs), "pair_repeat": pair_repeat,
+                   "pair_center": PAIR_CENTER, "pair_temperature": PAIR_TEMPERATURE} if pairs else {}),
+               "frozen": "bảng embedding từ, trừ hàng [M] và [/M]",
                "checkpointing": checkpointing, "skipped": skipped, "role_views": doubled,
                "nodes": len(nodes), "steps": steps, "seconds": round(time.perf_counter() - began),
                "peak_vram_mb": torch.cuda.max_memory_reserved() // 2**20 if on_gpu else None,
@@ -343,19 +417,46 @@ def train(nodes, base, out, pooling="mean", epochs=EPOCHS, batch=BATCH, lr=LEARN
     return summary
 
 
+def places(args):
+    """(thư mục dữ liệu, thư mục ghi mô hình) của lệnh group-train: do người dùng nêu, không thì theo loại."""
+    return (Path(args.data) if args.data else kinds.wiki_dir(args.kind),
+            Path(args.out) if args.out else kinds.model_dir("out", args.kind))
+
+
 def main(args):
     os.environ.setdefault("PYTORCH_CUDA_ALLOC_CONF", "expandable_segments:True")    # đỡ phân mảnh VRAM
     try:
-        data = Path(args.data)
-        items, truth = evaluate.load(data / "nodes.train.jsonl", args.limit)
-        nodes = [(item, person, role) for item, (person, role) in zip(items, truth) if not item.status]
-        about = {"data": str(data), "dump": args.dump, "dump_sha1": args.dump_sha1}
-        summary = train(nodes, encoder.directory(), args.out, args.pooling, args.epochs, args.batch, args.lr,
-                        args.accumulate, args.temperature, args.seed, args.device,
-                        progress=lambda line: print(line, flush=True), about=about)
+        data, out = places(args)
+        if args.only_pairs and not args.pairs:
+            raise ValueError("--only-pairs cần --pairs")
+        if args.pairs and not args.measured:
+            raise ValueError("--pairs cần --measured (các file cặp của bộ đo) để kiểm lẫn dữ liệu trước khi dạy")
+        nodes = []
+        if not args.only_pairs:
+            items, truth = evaluate.load(data / "nodes.train.jsonl", args.limit)
+            nodes = [(item, person, role) for item, (person, role) in zip(items, truth) if not item.status]
+        about = {"data": None if args.only_pairs else str(data), "dump": args.dump, "dump_sha1": args.dump_sha1,
+                 "kind": args.kind, **({"started_from": str(args.base)} if args.base else {})}
+        pairs = []
+        if args.pairs:
+            real = Path(args.real)
+            found = inputs.items(files.read_rows(real / "nodes.jsonl"), files.read_rows(real / "id_map.jsonl"),
+                                 args.kind)
+            rows = grade.labelled(args.pairs)
+            pairs = labelled_pairs(rows, found, grade.nodes_of(args.measured))
+            if not pairs:
+                raise ValueError(f"không cặp nào trong {' '.join(args.pairs)} dạy được trên node của {real}")
+            about["dropped_leaking"] = len(realpairs.teachable(rows, found)) - len(pairs)
+            print(f"dạy {len(pairs)} cặp có nhãn; loại {about['dropped_leaking']} cặp dính tới bộ đo", flush=True)
+            about["pair_files"] = [str(path) for path in args.pairs]
+            about["measured_files"] = [str(path) for path in args.measured]
+        summary = train(nodes, Path(args.base) if args.base else encoder.directory(), out, args.pooling, args.epochs,
+                        args.batch, args.lr, args.accumulate, args.temperature, args.seed, args.device,
+                        progress=lambda line: print(line, flush=True), about=about, rates=rates_for(args.kind),
+                        near=args.near, pairs=pairs, pair_repeat=args.pair_repeat)
     except (encoder.EncoderError, OSError, ValueError, KeyError) as error:
         print(f"lỗi: {error!r}", file=sys.stderr)
         return 1
-    print(f"đã ghi {args.out}: {summary['steps']} lô, {summary['seconds']} giây, "
+    print(f"đã ghi {out}: {summary['steps']} lô, {summary['seconds']} giây, "
           f"đỉnh VRAM {summary['peak_vram_mb']} MB")
     return 0

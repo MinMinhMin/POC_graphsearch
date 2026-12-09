@@ -8,6 +8,9 @@ fileWatcherType = "none"   # trình theo dõi file của streamlit vấp khi duy
 [client]
 toolbarMode = "minimal"
 
+[theme]
+textColor = "#141414"      # chữ chú thích là màu này làm mờ: đậm hơn mới đủ tương phản 4,5:1
+
 [browser]
 gatherUsageStats = false
 

@@ -3,12 +3,12 @@ import html
 import json
 import os
 import random
-from dataclasses import dataclass, fields
+from dataclasses import dataclass, fields, replace
 from pathlib import Path
 
 from contract import ids
 from contract.make_path_groups import path_levels
-from src.entity import build, compare, extract, files, models, text
+from src.entity import build, compare, extract, files, kinds, models, runs, text
 
 ROOT = extract.ROOT
 PROBLEMS_SHOWN = 20
@@ -46,6 +46,37 @@ class Paths:
 
     def build_options(self):
         return [*self.common_options(), "--ontology", str(self.ontology), "--path-groups", str(self.path_groups)]
+
+
+def output_root(found):
+    """Thư mục chứa các thư mục kết quả; lần chạy mới được tạo trong đó (thường là out/)."""
+    inside = (found.out / runs.RUN_FILE).is_file() or (found.out.parent / "nodes.jsonl").is_file()
+    return found.out.parent if inside else found.out
+
+
+def output_folders(found):
+    """Các thư mục kết quả chọn được trên UI: thư mục đang cấu hình, cùng thư mục gốc và các thư mục con có
+    nodes.jsonl hoặc là một lần chạy tạo từ giao diện. -> list Path đã sắp."""
+    base = output_root(found)
+    near = [base, *(path for path in base.iterdir() if path.is_dir())] if base.is_dir() else []
+    return sorted({found.out, *(path for path in near
+                                if (path / "nodes.jsonl").is_file() or (path / runs.RUN_FILE).is_file())})
+
+
+def switched(found, folder, environ=None):
+    """Đường dẫn khi UI đọc thư mục kết quả folder: dùng danh mục loại nằm trong thư mục đó nếu có. ENTITY_ONTOLOGY
+    đặt tay vẫn được giữ cho đúng thư mục đã cấu hình. Lần chạy tạo từ giao diện dùng dữ liệu và nhãn của chính nó."""
+    environ = os.environ if environ is None else environ
+    folder = Path(folder)
+    if folder == found.out and environ.get("ENTITY_ONTOLOGY"):
+        chosen = found
+    else:
+        beside = folder / "ontology"
+        fallback = found.ontology if folder == found.out else ROOT / "ontology"
+        chosen = replace(found, out=folder, ontology=beside if beside.is_dir() else fallback)
+    if (folder / runs.RUN_FILE).is_file():
+        chosen = replace(chosen, data=folder / runs.INPUT_FILE, eval=folder / "eval")
+    return chosen
 
 
 # ---- data raw ----
@@ -154,11 +185,17 @@ def preview(records):
 
 # ---- chạy một lựa chọn trên tập con ----
 
-def run_model(records, choice, paths, device="auto", on_line=None, drop_gliner_roles=False):
+def run_model(records, choice, paths, device="auto", on_line=None, drop_gliner_roles=False, types=(kinds.PERSON,)):
     """Chạy model (hoặc cả hai, lần lượt) trong tiến trình riêng rồi dựng node, không đụng out/nodes.jsonl.
 
+    types: các loại node cần dựng (kinds.ORDER); chỉ NlpHUST tách được ngoài người.
     -> ({nodes, id_map, summary, stats: model -> số liệu, flags}, "") hoặc (None, lời nhắn lỗi).
     """
+    types = kinds.parse(types)
+    unsupported = [kinds.KINDS[kind].local_entity for kind in types if not models.supports(choice, kind)]
+    if unsupported:
+        return None, (f"{SHORT[choice]} chỉ tách được người, không tách được {', '.join(unsupported)}: chọn "
+                      f"{SHORT[models.DEFAULT]}.")
     directory = paths.out / "entity" / "ui"
     data = directory / "data.jsonl"
     files.write_files({data: files.jsonl(records)})
@@ -181,7 +218,7 @@ def run_model(records, choice, paths, device="auto", on_line=None, drop_gliner_r
         results[name] = found
         stats[name] = {**extract.read_stats(directory, name), "vram_after_mb": extract.gpu_used_mb()}
     nodes, id_map, summary = build.assemble(records, flags, results if choice == build.COMBINED else results[choice],
-                                            choice, drop_gliner_roles)
+                                            choice, drop_gliner_roles, types)
     return {"nodes": nodes, "id_map": id_map, "summary": summary, "stats": stats, "flags": flags}, ""
 
 
@@ -195,18 +232,23 @@ def _found_in(node):
     return ", ".join(dict.fromkeys(FIELD_TITLES[m["field"]] for m in node["attributes"].get("mentions", [])))
 
 
-def person_rows(nodes):
-    rows = []
+def kind_rows(nodes, kind):
+    """Một dòng mỗi node của loại kind (người, tổ chức hoặc địa điểm)."""
+    rows, noun = [], kinds.KINDS[kind].local_entity
     for node in nodes:
-        if node["node_type"] != build.PERSON:
+        if node["node_type"] != kind:
             continue
         mentions = node["attributes"]["mentions"]
         seen = node["attributes"].get("found_by") or [node["attributes"]["extracted_by"]]
-        rows.append({"Tên người": node["name"], "Model thấy": "cả hai" if len(seen) > 1 else SHORT[seen[0]],
+        rows.append({f"Tên {noun}": node["name"], "Model thấy": "cả hai" if len(seen) > 1 else SHORT[seen[0]],
                      "Tìm thấy ở": _found_in(node), "Bản ghi": _record_name(node),
                      "Câu": mentions[0]["text"][:200], "Độ chắc": max(m["score"] for m in mentions),
                      "node_id": node["node_id"]})
     return rows
+
+
+def person_rows(nodes):
+    return kind_rows(nodes, kinds.PERSON)
 
 
 def other_rows(nodes):

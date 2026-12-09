@@ -18,6 +18,25 @@ def row(node_id, flags=()):
     return {"record_id": node_id.split("~")[0], "node_id": node_id, "flags": list(flags)}
 
 
+class Kinds(unittest.TestCase):
+    def organization(self, record, number, name, mentions=(), title=None):
+        return dict(node(record, number, name, mentions, title, "Organization"), node_id=f"{record}~o{number}")
+
+    def test_items_of_a_kind_are_only_nodes_of_that_kind_and_companions_are_the_same_kind(self):
+        nodes = [self.organization("r", 1, "Công ty A"), self.organization("r", 2, "Công ty B"),
+                 node("r", 1, "Lê An")]
+        found = inputs.items(nodes, [], "Organization")
+        self.assertEqual([item.node_id for item in found], ["r~o1", "r~o2"])
+        self.assertEqual(found[0].others, ("Công ty B",))
+        self.assertEqual([item.node_id for item in inputs.items(nodes, [])], ["r~p1"])
+
+    def test_an_organization_that_is_only_its_record_title_is_not_compared(self):
+        title = "Trường THCS Tân Hà (Lâm Hà, Lâm Đồng)"
+        school = self.organization("s", 1, title, [mention(title, "Trường THCS Tân Hà", "canonical_name")], title)
+        (found,) = inputs.items([school], [], "Organization")
+        self.assertEqual(found.status, "name_only")
+
+
 class Render(unittest.TestCase):
     def test_name_title_companions_and_marked_sentence(self):
         sentence = "Sau này từ chức đi tu, theo Trần Nhân Tông lên Trúc Lâm."

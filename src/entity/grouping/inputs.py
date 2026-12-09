@@ -1,4 +1,4 @@
-"""Đầu vào của bộ mã hóa (thiết kế gom node người, mục 8.1 và 8.5)."""
+"""Đầu vào của bộ mã hóa (thiết kế gom node người, mục 8.1 và 8.5; mọi loại node theo thiết kế nhiều loại)."""
 from collections import defaultdict
 from dataclasses import dataclass
 
@@ -65,10 +65,10 @@ def status(name, title, others, sentences, flags):
     return "name_only" if bare else ""
 
 
-def items(nodes, id_rows):
-    """Item của mọi node Person, sắp theo node_id."""
+def items(nodes, id_rows, kind=PERSON):
+    """Item của mọi node thuộc một loại, sắp theo node_id. "Cùng dòng" chỉ kể node cùng loại."""
     flags = {row["node_id"]: row.get("flags") or () for row in id_rows}
-    people = sorted((node for node in nodes if node["node_type"] == PERSON), key=lambda node: node["node_id"])
+    people = sorted((node for node in nodes if node["node_type"] == kind), key=lambda node: node["node_id"])
     by_record = defaultdict(list)
     for node in people:
         by_record[node["source_ids"][0]].append(node)

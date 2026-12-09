@@ -1,0 +1,241 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1120" viewBox="0 0 1800 1120" role="img" aria-labelledby="title desc">
+  <title id="title">Luồng gom node thực thể</title>
+  <desc id="desc">Phần A: node tách từ dữ liệu được viết thành đoạn đầu vào, mã hóa thành vector bằng multilingual-e5-base đã finetune, rồi gom cụm average linkage. Phần B: mô hình học từ Wikipedia tiếng Việt bằng supervised contrastive loss; riêng tổ chức và địa điểm học thêm cặp trên data thật do Codex gán nhãn bằng BCE loss; ngưỡng gộp được chọn trên tập đo.</desc>
+  <style>
+    text { font-family: Inter, "Noto Sans", "DejaVu Sans", Arial, sans-serif; fill: #1c1c1c; font-size: 14px; }
+    .title { font-size: 28px; font-weight: 700; }
+    .section { font-size: 20px; font-weight: 700; }
+    .head { font-size: 18px; font-weight: 700; }
+    .headp { font-size: 20px; font-weight: 700; fill: #7b12a8; }
+    .headg { font-size: 20px; font-weight: 700; fill: #0b6e3f; }
+    .bold { font-weight: 700; }
+    .small { font-size: 12.5px; fill: #555; }
+    .mid { text-anchor: middle; }
+    .purple { fill: #7b12a8; }
+    .green { fill: #0b6e3f; }
+    .star { fill: #d9480f; font-weight: 700; }
+    .mono { font-family: "DejaVu Sans Mono", "Noto Sans Mono", Consolas, monospace; font-size: 13px; }
+    .num { font-size: 18px; font-weight: 700; text-anchor: middle; fill: #fff; }
+    .input { fill: #fff; stroke: #c2185b; stroke-width: 1.5; }
+    .model { fill: #f3e0ff; stroke: #9c27b0; stroke-width: 1.5; }
+    .panel { fill: #e6f5ec; stroke: #0b6e3f; stroke-width: 1.5; }
+    .out { fill: #fbf1c4; stroke: #b59a1f; stroke-width: 1.5; }
+    .loss { fill: #fdeaf3; stroke: #c2185b; stroke-width: 1.5; }
+    .codex { fill: #ffe4cc; stroke: #d9480f; stroke-width: 2.5; }
+    .line { fill: none; stroke: #231010; stroke-width: 3; marker-end: url(#arrow); }
+    .dash { fill: none; stroke: #d9480f; stroke-width: 2.5; stroke-dasharray: 9 6; marker-end: url(#arrow-orange); }
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#231010"/>
+    </marker>
+    <marker id="arrow-orange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#d9480f"/>
+    </marker>
+  </defs>
+  <rect width="1800" height="1120" fill="#ffffff"/>
+
+  <text class="title" x="30" y="42">Gom node thực thể trong hệ thống</text>
+  <text x="1770" y="40" text-anchor="end"><tspan class="star">★</tspan> khác hoặc thêm so với Arora và cộng sự (2024), arXiv 2406.15576</text>
+
+  <!-- ================= A ================= -->
+  <text class="section" x="30" y="84">A. Gom node trên dữ liệu: chạy riêng cho Người, Tổ chức <tspan class="star">★</tspan>, Địa điểm <tspan class="star">★</tspan> (ví dụ dưới là Người)</text>
+
+  <!-- input -->
+  <rect class="input" x="30" y="105" width="430" height="500"/>
+  <text class="head" x="48" y="134">Node đã tách từ dữ liệu (NlpHUST)</text>
+
+  <circle cx="63" cy="178" r="19" fill="#e60000"/><text class="num" x="63" y="184">1</text>
+  <text class="small" x="96" y="162">Dòng: Huyền Trang (Sao Mai)</text>
+  <text x="96" y="183">“Trần Thị Huyền Trang (sinh năm 1991),</text>
+  <text x="96" y="202">thường được biết đến với tên <tspan class="bold">Huyền Trang</tspan></text>
+  <text x="96" y="221">Sao Mai, là ca sĩ… dòng nhạc dân gian.”</text>
+
+  <circle cx="63" cy="290" r="19" fill="#e60000"/><text class="num" x="63" y="296">2</text>
+  <text class="small" x="96" y="274">Dòng: Huyền Trang (Sao Mai)</text>
+  <text x="96" y="295">“<tspan class="bold">Trần Thị Huyền Trang</tspan> (sinh năm 1991),</text>
+  <text x="96" y="314">thường được biết đến với tên Huyền Trang</text>
+  <text x="96" y="333">Sao Mai, là ca sĩ… dòng nhạc dân gian.”</text>
+
+  <circle cx="63" cy="402" r="19" fill="#e60000"/><text class="num" x="63" y="408">3</text>
+  <text class="small" x="96" y="386">Dòng: Ca sĩ Huyền Trang (Sao Mai dân gian)</text>
+  <text x="96" y="407">“Ca sĩ <tspan class="bold">Huyền Trang</tspan> là nữ nghệ sĩ theo đuổi</text>
+  <text x="96" y="426">dòng nhạc dân gian, từng đạt giải thưởng</text>
+  <text x="96" y="445">tại cuộc thi Sao Mai.”</text>
+
+  <circle cx="63" cy="514" r="19" fill="#e60000"/><text class="num" x="63" y="520">4</text>
+  <text class="small" x="96" y="498">Dòng: NSƯT Thanh Loan (chèo)</text>
+  <text x="96" y="519">“Thanh Loan… nổi tiếng với vai diễn</text>
+  <text x="96" y="538">‘<tspan class="bold">Ni cô Huyền Trang</tspan>’ trong phim</text>
+  <text x="96" y="557">Biệt động Sài Gòn.”</text>
+
+  <path class="line" d="M460,355 H492"/>
+
+  <!-- render input -->
+  <rect class="model" x="495" y="250" width="240" height="210"/>
+  <text class="headp mid" x="615" y="283">Viết đầu vào <tspan class="star">★</tspan></text>
+  <text x="512" y="320">[M] Huyền Trang [/M]</text>
+  <text x="512" y="344">| Tiêu đề: …</text>
+  <text x="512" y="368">| Cùng dòng: …</text>
+  <text x="512" y="392">| câu có đánh dấu tên</text>
+  <text class="small mid" x="615" y="425">★ thêm tiêu đề và tên cùng dòng</text>
+  <text class="small mid" x="615" y="445">tối đa 256 token</text>
+
+  <path class="line" d="M735,355 H762"/>
+
+  <!-- encoder -->
+  <rect class="model" x="765" y="250" width="240" height="210"/>
+  <text class="headp mid" x="885" y="290">Bộ mã hóa</text>
+  <text class="bold mid" x="885" y="325">multilingual-e5-base <tspan class="star">★</tspan></text>
+  <text class="mid" x="885" y="350">đã finetune (phần B)</text>
+  <text class="mid" x="885" y="385">mỗi loại một mô hình</text>
+  <text class="small mid" x="885" y="425">mean pooling → vector 768 chiều</text>
+
+  <path class="line" d="M1005,355 H1026"/>
+
+  <!-- embeddings -->
+  <g fill="#fbdcf6" stroke="#d63bc0" stroke-width="1.5">
+    <path d="M1030,325 h72 v20 h-72 z M1048,325 v20 M1066,325 v20 M1084,325 v20"/>
+    <path d="M1038,345 h72 v20 h-72 z M1056,345 v20 M1074,345 v20 M1092,345 v20"/>
+    <path d="M1046,365 h72 v20 h-72 z M1064,365 v20 M1082,365 v20 M1100,365 v20"/>
+  </g>
+  <text class="purple mid" x="1074" y="408">Vector</text>
+
+  <path class="line" d="M1112,355 H1138"/>
+
+  <!-- clustering -->
+  <rect class="panel" x="1140" y="105" width="390" height="500"/>
+  <text class="headg mid" x="1335" y="136">Gom cụm agglomerative</text>
+  <text class="headg mid" x="1335" y="160">(average linkage, cosine)</text>
+  <text class="mid" x="1335" y="188">Cặp ứng viên: 50 node gần nhất + cùng dòng</text>
+
+  <circle cx="1335" cy="335" r="125" fill="#a7d9c0" stroke="#0b6e3f" stroke-dasharray="7 5"/>
+  <ellipse cx="1305" cy="305" rx="78" ry="62" fill="#e5ff00" transform="rotate(25 1305 305)"/>
+  <circle cx="1278" cy="285" r="21" fill="#e60000"/><text class="num" x="1278" y="291">1</text>
+  <circle cx="1322" cy="285" r="21" fill="#e60000"/><text class="num" x="1322" y="291">2</text>
+  <circle cx="1312" cy="333" r="21" fill="#e60000"/><text class="num" x="1312" y="339">3</text>
+  <rect x="1358" y="378" width="54" height="54" fill="#00b7c3"/>
+  <circle cx="1385" cy="405" r="21" fill="#e60000"/><text class="num" x="1385" y="411">4</text>
+
+  <text class="mid" x="1335" y="492">1 – 2: 0,99 → gộp</text>
+  <text class="mid" x="1335" y="515">{1,2} – 3: 0,91 → gộp</text>
+  <text class="mid" x="1335" y="538">{1,2,3} – 4: 0,30 → để riêng</text>
+  <text class="bold green mid" x="1335" y="578">Gộp khi điểm trung bình ≥ ngưỡng (0,80)</text>
+
+  <path class="line" d="M1530,355 H1553"/>
+
+  <!-- output -->
+  <rect class="out" x="1555" y="105" width="220" height="500"/>
+  <text class="head mid" x="1665" y="136">Kết quả</text>
+
+  <rect x="1568" y="155" width="194" height="112" fill="#fff" stroke="#c7e000" stroke-width="4"/>
+  <text class="bold mid" x="1665" y="181">Nhóm “Huyền Trang”</text>
+  <text class="mid" x="1665" y="205">node 1, 2, 3</text>
+  <text class="small mid" x="1665" y="230">tên khác:</text>
+  <text class="small mid" x="1665" y="249">Trần Thị Huyền Trang</text>
+
+  <rect x="1568" y="283" width="194" height="82" fill="#fff" stroke="#00b7c3" stroke-width="4"/>
+  <text class="bold mid" x="1665" y="310">Nhóm khác</text>
+  <text class="mid" x="1665" y="332">“Ni cô Huyền Trang”</text>
+  <text class="small mid" x="1665" y="353">node 4 (vai diễn)</text>
+
+  <text class="bold mid" x="1665" y="400">Gợi ý</text>
+  <text class="mid" x="1665" y="422">điểm 0,68 – 0,80:</text>
+  <text class="mid" x="1665" y="442">chỉ ghi, không gộp</text>
+
+  <line x1="1572" y1="470" x2="1758" y2="470" stroke="#b59a1f"/>
+  <text class="bold mid" x="1665" y="500">Dừng ở đây <tspan class="star">★</tspan></text>
+  <text class="small mid" x="1665" y="523">không nối vào</text>
+  <text class="small mid" x="1665" y="541">kho tri thức như</text>
+  <text class="small mid" x="1665" y="559">bài báo (Wikipedia,</text>
+  <text class="small mid" x="1665" y="577">Wikidata)</text>
+
+  <!-- ================= B ================= -->
+  <line x1="30" y1="630" x2="1770" y2="630" stroke="#bbb" stroke-dasharray="4 6"/>
+  <text class="section" x="30" y="664">B. Dạy mô hình và chọn ngưỡng (làm trước, một lần)</text>
+
+  <!-- wiki -->
+  <rect class="input" x="30" y="685" width="350" height="180"/>
+  <text class="head" x="46" y="713">Wikipedia tiếng Việt <tspan class="star">★</tspan></text>
+  <text class="small" x="46" y="734">dump viwiki-20261201</text>
+  <text x="46" y="759">Liên kết tới cùng trang = cùng thực thể</text>
+  <text x="46" y="782">Cặp khó: trùng tên, tên gần, cùng đoạn,</text>
+  <text x="46" y="802">vai diễn</text>
+  <text class="small" x="46" y="830">Mẫu train: Người 417.133</text>
+  <text class="small" x="46" y="849">Tổ chức 81.689 · Địa điểm 75.108</text>
+
+  <!-- real data -->
+  <rect class="input" x="30" y="895" width="290" height="160"/>
+  <text class="head" x="46" y="923">Cặp node data thật <tspan class="star">★</tspan></text>
+  <text x="46" y="949">Rút các cặp gần nhau:</text>
+  <text x="46" y="969">cùng tên khác dòng, khác tên,</text>
+  <text x="46" y="989">cùng dòng</text>
+  <text class="bold" x="46" y="1016">Chỉ Tổ chức và Địa điểm</text>
+  <text class="small" x="46" y="1038">(Người chỉ học từ Wikipedia)</text>
+
+  <path class="line" d="M320,975 H346"/>
+
+  <!-- codex -->
+  <rect class="codex" x="348" y="915" width="160" height="120"/>
+  <text class="head mid" x="428" y="944">CODEX <tspan class="star">★</tspan></text>
+  <text class="mid" x="428" y="968">chấm mù, gán</text>
+  <text class="mid" x="428" y="988">nhãn cùng / khác</text>
+  <text class="small mid" x="428" y="1015">nhãn máy, chưa có</text>
+  <text class="small mid" x="428" y="1030">nhãn người</text>
+
+  <path class="line" d="M508,975 H533"/>
+
+  <!-- loss 1 -->
+  <rect class="loss" x="440" y="705" width="330" height="135"/>
+  <text class="head mid" x="605" y="733">Supervised contrastive <tspan class="star">★</tspan></text>
+  <text class="small mid" x="605" y="754">cả ba loại · τ = 0,05</text>
+  <text class="mono mid" x="605" y="783">−mean log softmax(z·z⁺ / τ)</text>
+  <text class="mid" x="605" y="813">cùng thực thể kéo gần,</text>
+  <text class="mid" x="605" y="831">khác thực thể đẩy xa</text>
+
+  <path class="line" d="M380,772 H437"/>
+
+  <!-- loss 2 -->
+  <rect class="loss" x="535" y="915" width="280" height="120" style="stroke:#d9480f;stroke-width:2.5"/>
+  <text class="head mid" x="675" y="944">BCE trên từng cặp <tspan class="star">★</tspan></text>
+  <text class="mono mid" x="675" y="972">p = σ((cos − 0,7) / 0,1)</text>
+  <text class="mid" x="675" y="997">BCE(p, nhãn của Codex)</text>
+  <text class="small mid" x="675" y="1022">Tổ chức 8.684 · Địa điểm 4.439 cặp</text>
+
+  <!-- training -->
+  <rect class="model" x="850" y="760" width="220" height="190"/>
+  <text class="headp mid" x="960" y="792">Finetune</text>
+  <text class="bold mid" x="960" y="816">multilingual-e5-base</text>
+  <text class="mid" x="960" y="846">lô Wikipedia và lô</text>
+  <text class="mid" x="960" y="866">cặp thật xen kẽ, trong</text>
+  <text class="mid" x="960" y="886">cùng một lần dạy</text>
+  <text class="small mid" x="960" y="916">AdamW · batch 64</text>
+  <text class="small mid" x="960" y="934">Người 2 epoch, còn lại 3</text>
+
+  <path class="line" d="M770,790 H847"/>
+  <path class="line" d="M815,975 H960 V953"/>
+
+  <!-- weights to encoder -->
+  <path class="line" d="M960,760 V463"/>
+  <text class="purple" x="972" y="615">trọng số đã dạy</text>
+
+  <!-- threshold -->
+  <rect class="panel" x="1140" y="700" width="390" height="280"/>
+  <text class="headg mid" x="1335" y="731">Chọn ngưỡng gộp</text>
+  <text class="bold" x="1160" y="767">Người: 0,80</text>
+  <text class="small" x="1160" y="787">tập validation Wikipedia, mức thấp nhất còn đúng ≥ 95%</text>
+  <text class="bold" x="1160" y="822">Tổ chức: 0,88 <tspan class="star">★</tspan></text>
+  <text class="small" x="1160" y="842">chốt sẵn, kiểm trên data thật: mỗi nhóm cặp &gt; 85%</text>
+  <text class="bold" x="1160" y="877">Địa điểm: 0,92 <tspan class="star">★</tspan></text>
+  <text class="small" x="1160" y="897">chọn trên data thật: mỗi nhóm cặp &gt; 85%</text>
+  <text class="small" x="1160" y="938">Cặp đo trên data thật cũng do Codex chấm</text>
+  <text class="small" x="1160" y="956">và không trùng cặp đã dùng để dạy.</text>
+
+  <path class="line" d="M1335,700 V608"/>
+  <text class="green" x="1347" y="660">ngưỡng</text>
+
+  <!-- codex labels used for measuring -->
+  <path class="dash" d="M428,1035 V1085 H1335 V983"/>
+  <text class="star" x="850" y="1076">cặp đo riêng cho Tổ chức, Địa điểm</text>
+</svg>

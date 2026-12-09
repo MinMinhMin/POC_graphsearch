@@ -1,4 +1,4 @@
-# [relation] Loại node chỉ được nhắc đến. Định dạng: TASK_SPLIT.md mục 2.2.
+# [relation] Loại node chỉ được nhắc đến. Định dạng: docs/contract.md mục 2.2.
 - name: Company
   origin: poc
   domain: Economy & Production

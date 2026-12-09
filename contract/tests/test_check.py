@@ -170,7 +170,7 @@ class EntityLinks(Workspace):
 
 
 class PersonNodes(Workspace):
-    """Nhiều node một bản ghi: node người tách ra có dạng <record_id>~p<số> (TASK_SPLIT.md mục 2.4)."""
+    """Nhiều node một bản ghi: node người tách ra có dạng <record_id>~p<số> (docs/contract.md mục 2.4)."""
     RECORD = "c6eef33a-2514-4af5-b1ac-bbf6aeabfc35"        # đầu quan hệ trỏ theo record_id trong fixtures
 
     def setUp(self):

@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "TASK_SPLIT.md 2.8 eval/entity/labels.jsonl, mỗi dòng",
+  "title": "docs/contract.md 2.8 eval/entity/labels.jsonl, mỗi dòng",
   "type": "object",
   "properties": {
     "record_id": {

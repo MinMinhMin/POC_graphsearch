@@ -1,10 +1,11 @@
 """Chạy cả hai model trên toàn data (lần lượt), xem chúng khác nhau ở đâu, rồi chọn bản ghi ra out/."""
 import json
+from collections import Counter
 
 import streamlit as st
 
 from contract.check import check_directory
-from src.entity import build, combine, compare, explore, gold, models
+from src.entity import build, combine, compare, explore, gold, kinds, models
 from src.entity.ui import common
 
 ERRORS_SHOWN = 50
@@ -21,6 +22,25 @@ def _run_both(paths, device):
                               "Đang dựng node…"):
             return
     st.success("Đã chạy xong cả hai model.")
+
+
+def _written(paths):
+    """Số liệu của nodes.jsonl đang có trong thư mục kết quả; chưa ghi lần nào thì None."""
+    summary = paths.out / "entity" / "summary.json"
+    return json.loads(summary.read_text(encoding="utf-8")) if summary.is_file() else None
+
+
+def _existing_kinds(paths):
+    return [kind for kind, count in ((_written(paths) or {}).get("nodes_by_type") or {}).items()
+            if count and kind in kinds.KINDS]
+
+
+def _run_default(paths, device):
+    """Chỉ NlpHUST (đủ cho cả ba loại node), dựng đúng các loại thư mục đang có."""
+    types = _existing_kinds(paths) or [kinds.PERSON]
+    if not common.run_command(["build", *paths.build_options(), "--model", models.DEFAULT, "--no-publish",
+                               "--device", device, "--types", *types], "Đang chạy NlpHUST và dựng node…"):
+        st.success("Đã chạy xong NlpHUST.")
 
 
 def _differences(paths, outputs):
@@ -71,10 +91,12 @@ def _scores(paths, outputs):
 def _preview(paths, name, planned):
     """Cho xem node sẽ được ghi (hoặc đang có trong out/) trước khi bấm ghi."""
     nodes = planned[0]
-    persons = sum(node["node_type"] == build.PERSON for node in nodes)
-    first, second = st.columns(2)
-    first.metric("Sẽ ghi: Người", str(persons))
-    second.metric("Sẽ ghi: Khác", str(len(nodes) - persons))
+    counts = Counter(node["node_type"] for node in nodes)
+    shown_kinds = [(kinds.KINDS[kind].title, counts[kind]) for kind in kinds.ORDER
+                   if kind == kinds.PERSON or counts[kind]]
+    shown_kinds.append(("Khác", counts[build.OTHER]))
+    for column, (title, count) in zip(st.columns(len(shown_kinds)), shown_kinds):
+        column.metric(f"Sẽ ghi: {title}", str(count))
     current = (common.rows(paths.out / "nodes.jsonl"), common.rows(paths.out / "id_map.jsonl"))
     source = WILL_WRITE
     if current[0]:
@@ -123,17 +145,26 @@ def _write(paths, outputs, device):
             options = ["--drop-gliner-roles"]
             st.caption(f"Đã bỏ {dropped} cụm trong bản xem trước.")
     _preview(paths, name, planned)
-    if st.button("Ghi nodes.jsonl và id_map.jsonl", type="primary", key="build"):
-        if not common.run_command(["build", *paths.build_options(), "--model", name, "--device", device, *options],
-                                  "Đang ghi…"):
+    written = _written(paths)
+    st.markdown("**Loại node ghi vào out/** (để gom theo từng loại ở trang “Gom node”)")
+    existing = _existing_kinds(paths)
+    types = common.kind_choice(name, "write_kind", "Node của loại tick thêm được dựng khi ghi, từ kết quả NlpHUST đã "
+                                                    "chạy.", ticked=tuple(existing) or (kinds.PERSON,))
+    present = [kind for kind in existing if kind not in types]
+    if present:
+        st.warning("out/ đang có node " + ", ".join(kinds.KINDS[kind].local_entity for kind in present) +
+                   ": ghi với lựa chọn này sẽ bỏ chúng khỏi nodes.jsonl, và kết quả gom của các loại đó không còn khớp.")
+    if types and st.button("Ghi nodes.jsonl và id_map.jsonl", type="primary", key="build"):
+        if not common.run_command(["build", *paths.build_options(), "--model", name, "--device", device,
+                                   "--types", *types, *options, *common.ontology_options(paths)], "Đang ghi…"):
             st.session_state[JUST_WRITTEN] = True
             st.rerun()                      # để phần xem trước đọc lại file vừa ghi
-    summary = paths.out / "entity" / "summary.json"
-    if not summary.is_file():
+    if written is None:
         return
-    written = json.loads(summary.read_text(encoding="utf-8"))
-    st.caption(f"out/ hiện có {written['person_nodes']} node người và {written['other_nodes']} node khác, theo "
-               f"{common.model_title(written['model'])}.")
+    more = [f"{written['nodes_by_type'][kind]} node {kinds.KINDS[kind].local_entity}" for kind in kinds.ORDER
+            if kind != kinds.PERSON and written.get("nodes_by_type", {}).get(kind)]
+    st.caption(f"out/ hiện có {', '.join([f'{written['person_nodes']} node người', *more])} và "
+               f"{written['other_nodes']} node khác, theo {common.model_title(written['model'])}.")
     if st.button("Chạy contract.check trên out/", key="check"):
         with st.spinner("Đang kiểm…"):
             errors = check_directory(paths.out, paths.ontology, paths.data, paths.record_flags).errors
@@ -148,8 +179,12 @@ def render(paths):
     st.title(common.COMPARE)
     st.caption(f"Chạy từng model trên toàn bộ {paths.data}. Có ba output riêng: NlpHUST, GLiNER và bản kết hợp.")
     device = common.device_choice("full_device")
-    if st.button("Chạy cả hai model trên toàn bộ data", type="primary", key="run_all"):
+    first, second = st.columns(2)
+    if first.button("Chạy cả hai model trên toàn bộ data", type="primary", key="run_all"):
         _run_both(paths, device)
+    if second.button(f"Chỉ chạy {explore.SHORT[models.DEFAULT]} trên toàn bộ data", key="run_default",
+                     help="Đủ để tách người, tổ chức, địa điểm; GLiNER chỉ cần khi muốn so hai model."):
+        _run_default(paths, device)
     if not paths.data.is_file():
         st.error(f"Không thấy {paths.data}.")
         return

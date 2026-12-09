@@ -1,7 +1,7 @@
-"""Cặp người ứng viên cho bước tìm quan hệ.
+"""Cặp ứng viên cho bước tìm quan hệ.
 
-Hai người khác nhau cùng có node trên một dòng là một cặp. Cặp thấy ở nhiều dòng chỉ được xét một lần, từ dòng nêu
-họ gần nhau nhất. Đoạn văn đưa model gồm tên dòng và tối đa ba câu mô tả có tên.
+Hai thực thể đã gom (người, tổ chức hoặc địa điểm) khác nhóm cùng có node trên một dòng là một cặp. Cặp thấy ở nhiều
+dòng chỉ được xét một lần, từ dòng nêu họ gần nhau nhất. Đoạn văn đưa model gồm tên dòng và tối đa ba câu mô tả có tên.
 """
 import re
 from collections import defaultdict
@@ -10,8 +10,10 @@ from itertools import combinations
 
 from contract.check import field_texts
 from contract.validate import DESCRIPTION_FIELDS, MISMATCH_FLAG
+from src.entity import kinds as node_kinds
+from src.entity.kinds import PERSON
+from src.relation import relations
 
-PERSON = "Person"
 NAME_FIELD = "canonical_name"
 TEST_FLAG = "test_record"
 SENTENCES = 3                                   # số câu mô tả tối đa trong đoạn văn
@@ -34,12 +36,15 @@ class Part:
 
 @dataclass(frozen=True)
 class Pair:
-    person_a: str           # người của dòng nếu có, không thì person_id nhỏ hơn
-    person_b: str
-    node_a: tuple           # node của mỗi người trên dòng được chọn
+    end_a: str              # id nhóm của đầu A: loại đứng trước; cùng loại thì đầu của dòng nếu có, không thì id nhỏ hơn
+    end_b: str
+    kind_a: str
+    kind_b: str
+    profile: str            # khóa của hồ sơ quan hệ, ví dụ "Person-Organization"
+    node_a: tuple           # node của mỗi đầu trên dòng được chọn
     node_b: tuple
     record_id: str
-    records: int            # số dòng có cả hai người
+    records: int            # số dòng có cả hai đầu
     shared: str             # một trong SHARED, của dòng được chọn
     title: str
     parts: tuple            # Part theo thứ tự trong đoạn văn
@@ -50,7 +55,7 @@ class Pair:
 
     @property
     def pair_id(self):
-        return "|".join(sorted((self.person_a, self.person_b)))
+        return "|".join(sorted((self.end_a, self.end_b)))
 
 
 def passage(pair):
@@ -137,10 +142,15 @@ def _assemble(entries, keys):
     return tuple(parts), text, {name: tuple(found) for name, found in zip(SIDES, spans)}
 
 
+def _order(entity):
+    """Khóa sắp thực thể (loại, id nhóm): loại theo node_kinds.ORDER, rồi id nhóm."""
+    return node_kinds.ORDER.index(entity[0]), entity[1]
+
+
 def _pair(record, people, found):
-    """Pair từ dòng gần nhất trong found: [(hạng, record_id, người x, người y)]."""
+    """Pair từ dòng gần nhất trong found: [(hạng, record_id, thực thể x, thực thể y)]; x đứng trước y theo _order."""
     rank, record_id, x, y = min(found)
-    if _has_subject(people[record_id][y]) and not _has_subject(people[record_id][x]):
+    if x[0] == y[0] and _has_subject(people[record_id][y]) and not _has_subject(people[record_id][x]):
         x, y = y, x
     first, second = people[record_id][x], people[record_id][y]
     entries = _entries(first, second)
@@ -151,35 +161,47 @@ def _pair(record, people, found):
     names = [[text[start:end] for start, end in spans[side]] for side in SIDES]
     if not all(names):
         return None
-    return Pair(x, y, tuple(node["node_id"] for node, _ in first), tuple(node["node_id"] for node, _ in second),
+    return Pair(x[1], y[1], x[0], y[0], relations.profile_for(x[0], y[0]).key,
+                tuple(node["node_id"] for node, _ in first), tuple(node["node_id"] for node, _ in second),
                 record_id, len(found), SHARED[rank], record.get(NAME_FIELD) or "", parts, text, spans,
                 *(min(side, key=lambda name: -len(name)) for side in names))
 
 
-def candidates(records, nodes, membership, id_rows):
-    """([Pair] sắp theo pair_id, số đếm). records: record_id -> bản ghi."""
-    person_of = {row["node_id"]: row["person_id"] for row in membership}
+def candidates(records, nodes, membership, id_rows, kinds=(PERSON,)):
+    """([Pair] sắp theo hai đầu, số đếm). records: record_id -> bản ghi.
+
+    membership: dòng của file gom mọi loại được chọn; mỗi dòng có node_id và khóa nhóm của loại (person_id,
+    organization_id, location_id). Node của loại không được chọn bị bỏ qua và không cần có trong membership.
+    """
+    chosen = set(kinds)
+    group_of = {row["node_id"]: row for row in membership}
     rows = {row["node_id"]: row for row in id_rows}
     people, skipped = defaultdict(lambda: defaultdict(list)), set()
     for node in nodes:
-        if node["node_type"] != PERSON:
+        kind = node["node_type"]
+        if kind not in chosen:
             continue
         node_id, record_id = node["node_id"], node["source_ids"][0]
-        if node_id not in person_of or node_id not in rows or record_id not in records:
-            raise PairError(f"node {node_id} không khớp membership.jsonl, id_map.jsonl hoặc data: chạy lại bước "
-                            "tách node và gom người")
+        group = group_of.get(node_id, {}).get(node_kinds.KINDS[kind].id_key)
+        if group is None:
+            raise PairError(f"node {node_id} chưa có trong kết quả gom {kind}: chạy lại bước tách node rồi "
+                            f"group --type {kind}")
+        if node_id not in rows or record_id not in records:
+            raise PairError(f"node {node_id} không khớp id_map.jsonl hoặc data: chạy lại bước tách node và gom")
         if TEST_FLAG in (rows[node_id].get("flags") or ()):
             skipped.add(record_id)
             continue
-        people[record_id][person_of[node_id]].append((node, rows[node_id]))
+        people[record_id][(kind, group)].append((node, rows[node_id]))
     seen = defaultdict(list)
     for record_id, found in people.items():
-        for x, y in combinations(sorted(found), 2):
+        for x, y in combinations(sorted(found, key=_order), 2):
             seen[(x, y)].append((SHARED.index(_shared(found[x], found[y])), record_id, x, y))
-    made = [_pair(records[min(found)[1]], people, found) for _, found in sorted(seen.items())]
+    made = [_pair(records[min(found)[1]], people, found)
+            for _, found in sorted(seen.items(), key=lambda item: tuple(map(_order, item[0])))]
     kept = [pair for pair in made if pair is not None]
-    counts = {"rows_with_two_people": sum(len(found) > 1 for found in people.values()), "rows_skipped": len(skipped),
-              "pairs": len(kept), "pairs_in_several_rows": sum(pair.records > 1 for pair in kept),
+    counts = {"rows_with_two_entities": sum(len(found) > 1 for found in people.values()),
+              "rows_skipped": len(skipped), "pairs": len(kept),
+              "pairs_in_several_rows": sum(pair.records > 1 for pair in kept),
               "pairs_without_text": len(made) - len(kept)}
     return kept, counts
 

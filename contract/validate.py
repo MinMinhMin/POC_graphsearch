@@ -1,4 +1,4 @@
-"""Quy tắc kiểm cạnh dùng chung (TASK_SPLIT.md mục 2.9).
+"""Quy tắc kiểm cạnh dùng chung (docs/contract.md mục 2.9).
 
 Bước 2 (loại node sơ bộ theo path_groups.csv):
   python3 -m contract.validate --ontology ontology --edges out/edges.jsonl \
@@ -21,7 +21,7 @@ from contract.make_path_groups import path_levels, read_jsonl, read_path_groups
 METHODS = {"metadata", "llm", "model", "manual"}
 ENDPOINT_IDS = ("record_id", "node_id", "mention_id")
 PERSON = "Person"
-UNCLASSIFIED = "Other"          # bản ghi không phải một người cụ thể, chưa phân loại (TASK_SPLIT.md mục 2.2)
+UNCLASSIFIED = "Other"          # bản ghi không node nào đã tách đại diện được, chưa phân loại (docs/contract.md mục 2.2)
 MISMATCH_FLAG = "name_description_mismatch"
 COMPOSITE_FLAG = "composite_name"
 RECORD_FLAGS = Path(__file__).resolve().parent / "record_flags.csv"
@@ -51,7 +51,7 @@ def load_ontology(directory):
 
 
 def preliminary_types(records, path_group_rows, record_flag_rows=()):
-    """record_id -> loại node sơ bộ theo nhóm attrs.path và record_flags.csv (TASK_SPLIT.md mục 2.12).
+    """record_id -> loại node sơ bộ theo nhóm attrs.path và record_flags.csv (docs/contract.md mục 2.12).
 
     Thứ tự ưu tiên: cột node_type của bản ghi, rồi cờ composite_name (là Person), rồi loại của nhóm.
     """

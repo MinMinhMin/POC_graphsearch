@@ -2,19 +2,22 @@
 import importlib.util
 import json
 import os
+import shutil
 import tempfile
 import tomllib
 import unittest
 from pathlib import Path
 from unittest import mock
 
+import yaml
+
 from src.entity import gold, models
 from src.entity.tests import support
 
 ROOT = Path(__file__).resolve().parents[3]
 APP = ROOT / "src" / "entity" / "ui" / "app.py"
-MAIN, COMPARE, LABELS = "Tìm người", "So sánh hai model", "Gán nhãn"
-GROUP, GRADE = "Gom người", "Chấm cặp"
+MAIN, COMPARE, LABELS = "Tìm node", "So sánh hai model", "Gán nhãn"
+GROUP, GRADE = "Gom node", "Chấm cặp"
 RELATION = "Quan hệ"
 MODEL_WORDS = ("NlpHUST", "GLiNER", "Chỉ NlpHUST thấy", "<mark>")
 CODES = ("E1", "E2", "E4", "type_level", "tầng", "mDeBERTa")
@@ -49,7 +52,7 @@ class UiCase(unittest.TestCase):
     def open(self, page=MAIN):
         from streamlit.testing.v1 import AppTest
         app = self.ok(AppTest.from_file(str(APP), default_timeout=60).run())
-        return app if page == MAIN else self.ok(app.radio(key="page").set_value(page).run())
+        return self.ok(app.radio(key="page").set_value(page).run())
 
     def click(self, app, key):
         return self.ok(app.button(key=key).click().run())
@@ -95,6 +98,117 @@ class Ui(UiCase):
         self.click(app, "run")
         self.assertIn("Bà Cụ Lan", set(self.table(app, "Tên người")["Tên người"]))
         self.assertFalse((self.ws.out / "nodes.jsonl").exists())
+
+    def test_other_kinds_can_be_chosen_and_each_gets_its_table(self):
+        app = self.open()
+        self.assertEqual([app.checkbox(key=f"kind_{kind}").value for kind in ("Person", "Organization", "Location")],
+                         [True, False, False])
+        self.ok(app.checkbox(key="kind_Organization").set_value(True).run())
+        app = self.click(app, "run")
+        shown = self.metrics(app)
+        self.assertEqual((shown["Node người"], shown["Node tổ chức"], shown["Node khác"]), ("8", "1", "1"))
+        self.assertNotIn("Node địa điểm", shown)
+        self.assertEqual(list(self.table(app, "Tên tổ chức")["Tên tổ chức"]), ["Trường THPT Ví Dụ"])
+        self.assertIn("Trấn Thành", set(self.table(app, "Tên người")["Tên người"]))
+        self.assertIn("Bản ghi chưa xếp được loại (node khác)", [found.label for found in app.expander])
+
+    def test_a_model_that_only_knows_people_switches_the_other_kinds_off(self):
+        app = self.open()
+        self.ok(app.checkbox(key="kind_Organization").set_value(True).run())
+        app = self.ok(app.radio(key="model").set_value("gliner").run())
+        box = app.checkbox(key="kind_Organization")
+        self.assertEqual((box.disabled, box.value, app.checkbox(key="kind_Person").disabled), (True, False, False))
+        self.assertIn("chỉ tách được người", self.text(app))
+        app = self.click(app, "run")
+        self.assertNotIn("Node tổ chức", self.metrics(app))
+        self.assertEqual(self.metrics(app)["Node người"], "6")
+
+    def test_at_least_one_kind_must_stay_chosen(self):
+        app = self.open()
+        app = self.ok(app.checkbox(key="kind_Person").set_value(False).run())
+        self.assertTrue(app.button(key="run").disabled)
+        self.assertIn("ít nhất một loại", self.text(app))
+
+    def test_typed_nodes_can_be_written_to_out_for_the_grouping(self):
+        app = self.compared()
+        self.ok(app.checkbox(key="write_kind_Organization").set_value(True).run())
+        self.click(app, "build")
+        found = {n["node_type"] for n in self.ws.rows("out/nodes.jsonl")}
+        self.assertEqual(found, {"Person", "Organization", "Other"})
+        self.assertIn("1 node tổ chức", self.text(app))
+        self.ok(app.radio(key="publish_model").set_value("gliner").run())
+        self.assertTrue(app.checkbox(key="write_kind_Organization").disabled)
+
+    def own_ontology(self):
+        """Thư mục kết quả có danh mục loại riêng, như out/multi-update/ontology."""
+        shutil.copytree(self.ws.ontology, self.ws.out / "ontology")
+        os.environ["ENTITY_ONTOLOGY"] = str(self.ws.out / "ontology")
+        return self.ws.out / "ontology" / "node_types.yaml"
+
+    def test_writing_records_node_counts_in_an_ontology_kept_inside_the_folder(self):
+        path = self.own_ontology()
+        self.click(self.compared(), "build")
+        counted = {t["name"]: t["record_count"] for t in yaml.safe_load(path.read_text("utf-8"))}
+        people = sum(n["node_type"] == "Person" for n in self.ws.rows("out/nodes.jsonl"))
+        self.assertEqual(counted["Person"], people)
+        self.assertGreater(people, 0)
+
+    def test_writing_leaves_a_shared_ontology_alone(self):
+        before = (self.ws.ontology / "node_types.yaml").read_bytes()
+        self.click(self.compared(), "build")
+        self.assertEqual((self.ws.ontology / "node_types.yaml").read_bytes(), before)
+
+    def test_writing_only_people_warns_when_out_has_other_kinds(self):
+        app = self.compared()
+        self.ok(app.checkbox(key="write_kind_Organization").set_value(True).run())
+        self.click(app, "build")
+        app = self.ok(app.checkbox(key="write_kind_Organization").set_value(False).run())
+        self.assertIn("sẽ bỏ", self.text(app))
+
+    def written_with_organizations(self, directory=None):
+        extra = [] if directory is None else ["--out", str(directory)]
+        code, text = self.ws.run("build", "--types", "Person", "Organization", *extra)
+        self.assertEqual(code, 0, text)
+
+    def test_the_sidebar_picks_which_result_folder_every_page_reads(self):
+        code, text = self.ws.run("build")
+        self.assertEqual(code, 0, text)
+        second = self.ws.out / "multi"
+        self.written_with_organizations(second)
+        app = self.open(COMPARE)
+        folder = app.selectbox(key="folder")
+        self.assertEqual((folder.value, len(folder.options)), (str(self.ws.out), 2))
+        self.assertFalse(app.checkbox(key="write_kind_Organization").value)
+        app = self.ok(app.selectbox(key="folder").set_value(str(second)).run())
+        self.assertIn(str(second), "\n".join(str(c.value) for c in app.sidebar.caption))
+        self.assertTrue(app.checkbox(key="write_kind_Organization").value)
+        self.assertEqual(self.metrics(app)["Sẽ ghi: Tổ chức"], "1")
+
+    def test_writing_keeps_the_node_kinds_already_in_the_folder_by_default(self):
+        self.written_with_organizations()
+        app = self.open(COMPARE)
+        chosen = [app.checkbox(key=f"write_kind_{kind}").value for kind in ("Person", "Organization", "Location")]
+        self.assertEqual(chosen, [True, True, False])
+        self.assertNotIn("sẽ bỏ", self.text(app))
+
+    def test_the_preview_counts_each_node_kind_on_its_own(self):
+        self.written_with_organizations()
+        app = self.open(COMPARE)
+        shown = self.metrics(app)
+        self.assertEqual((shown["Sẽ ghi: Người"], shown["Sẽ ghi: Tổ chức"], shown["Sẽ ghi: Khác"]), ("8", "1", "1"))
+        self.assertNotIn("Sẽ ghi: Địa điểm", shown)
+
+    def test_the_default_model_alone_can_be_run_on_all_data(self):
+        app = self.click(self.open(COMPARE), "run_default")
+        self.assertTrue((self.ws.out / "models" / "nlphust" / "nodes.jsonl").exists())
+        self.assertFalse((self.ws.out / "entity" / "person" / "gliner.jsonl").exists())
+        self.assertFalse((self.ws.out / "nodes.jsonl").exists())
+        self.assertEqual(self.metrics(app)["Sẽ ghi: Người"], "8")
+
+    def test_running_the_default_model_keeps_the_kinds_of_the_folder_in_the_preview(self):
+        self.written_with_organizations()
+        app = self.click(self.open(COMPARE), "run_default")
+        self.assertEqual(self.metrics(app)["Sẽ ghi: Tổ chức"], "1")
 
     def test_combined_choice_on_the_main_page(self):
         app = self.open()

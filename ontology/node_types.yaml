@@ -1,4 +1,4 @@
-# [entity] Loại node của bản ghi trong data. Định dạng: TASK_SPLIT.md mục 2.2.
+# [entity] Loại node của bản ghi trong data. Định dạng: docs/contract.md mục 2.2.
 # Người, tổ chức, địa điểm, và mọi thứ còn lại (chưa phân loại). Số đếm do `entity build --update-ontology` ghi.
 - name: Person
   origin: poc
@@ -193,7 +193,7 @@
 - name: Other
   origin: data
   domain: null
-  meaning: Mọi bản ghi không phải một người cụ thể; chưa phân loại, xử lý sau
+  meaning: Bản ghi mà không node nào đã tách đại diện được; chưa phân loại, xử lý sau
   attributes:
   - extracted_by
   - record

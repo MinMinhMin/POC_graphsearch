@@ -22,7 +22,7 @@
 -    Node trong lô thay node cũ có chung source_ids; id_map, mention_map mới thay dòng cũ cùng khóa.
 -    """
 -    new = {kind: dict(state[kind]) for kind in KINDS}
-+    """State mới sau khi nạp lô (TASK_SPLIT.md mục 2.10). Không sửa state cũ."""
++    """State mới sau khi nạp lô (docs/contract.md mục 2.10). Không sửa state cũ."""
 +    new = {kind: dict(state.get(kind, {})) for kind in KINDS}
 +    sources = {source for node in batch["nodes"] for source in node["source_ids"]}
 +    for node_id in [i for i, old in new["nodes"].items() if sources & set(old["source_ids"])]:

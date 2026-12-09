@@ -1,4 +1,4 @@
-# [graph-query] Kịch bản truy vấn. Định dạng: TASK_SPLIT.md mục 2.8. expected tính trên fixtures + fixtures/update.
+# [graph-query] Kịch bản truy vấn. Định dạng: docs/contract.md mục 2.8. expected tính trên fixtures + fixtures/update.
 # query sinh bằng src/graph/query.py từ relation_chain; chạy: python3 -m src.graph scenarios
 # "^" trước tên quan hệ nghĩa là đi ngược chiều; quan hệ đối xứng đi được cả hai chiều.
 - id: Q01

@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "TASK_SPLIT.md 2.6 out/mention_map.jsonl, mỗi dòng",
+  "title": "docs/contract.md 2.6 out/mention_map.jsonl, mỗi dòng",
   "type": "object",
   "properties": {
     "mention_id": {

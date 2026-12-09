@@ -1,4 +1,4 @@
-"""Quy tắc dựng graph từ các cạnh được chấp nhận (TASK_SPLIT.md mục 2.10)."""
+"""Quy tắc dựng graph từ các cạnh được chấp nhận (docs/contract.md mục 2.10)."""
 
 CONFLICTS = "conflicts"
 _EMPTY = (None, "")

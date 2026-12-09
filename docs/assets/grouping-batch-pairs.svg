@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" role="img" aria-labelledby="title desc">
+  <title id="title">Chia cặp dương và âm trong một lô huấn luyện</title>
+  <desc id="desc">Ba bước: bốc một thực thể X và hai lần nhắc của X làm cặp dương; bốc hard negative từ toàn bộ tập train theo bốn điều kiện; cho cả nhóm vào lô, node của các nhóm khác tự động là âm. Trong không gian vector, cặp dương được kéo gần, cặp âm bị đẩy ra.</desc>
+  <style>
+    text { font-family: Inter, "Noto Sans", "DejaVu Sans", Arial, sans-serif; fill: #1c1c1c; font-size: 21px; }
+    .title { font-size: 38px; font-weight: 700; }
+    .head { font-size: 25px; font-weight: 700; }
+    .bold { font-weight: 700; }
+    .sub { font-size: 21px; fill: #5a5a5a; }
+    .small { font-size: 17px; fill: #5a5a5a; }
+    .mid { text-anchor: middle; }
+    .end { text-anchor: end; }
+    .blue { fill: #1f5fd0; font-weight: 700; }
+    .red { fill: #cc1b26; font-weight: 700; }
+    .white { fill: #fff; font-weight: 700; }
+    .pull { stroke: #2f6fdb; stroke-width: 5; marker-start: url(#a-blue); marker-end: url(#a-blue); }
+    .push { stroke: #e5262f; stroke-width: 3.5; marker-end: url(#a-red); }
+  </style>
+  <defs>
+    <marker id="a-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="3.6" markerHeight="3.6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2f6fdb"/></marker>
+    <marker id="a-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.6" markerHeight="4.6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#e5262f"/></marker>
+  </defs>
+  <rect width="1600" height="900" fill="#ffffff"/>
+
+  <text class="title" x="60" y="68">Chia cặp dương và âm trong một lô huấn luyện</text>
+  <text class="sub" x="60" y="104">Mô hình gom người · supervised contrastive loss</text>
+
+  <!-- step 1 -->
+  <rect x="60" y="135" width="760" height="170" rx="14" fill="#eef5ff" stroke="#2f6fdb" stroke-width="2"/>
+  <text class="head" x="86" y="177">① Bốc ngẫu nhiên một thực thể X, lấy 2 lần nhắc</text>
+  <rect x="120" y="204" width="230" height="64" rx="10" fill="#2f6fdb"/>
+  <text class="white mid" x="235" y="244">X · lần nhắc 1</text>
+  <rect x="530" y="204" width="230" height="64" rx="10" fill="#2f6fdb"/>
+  <text class="white mid" x="645" y="244">X · lần nhắc 2</text>
+  <line class="pull" x1="360" y1="236" x2="520" y2="236"/>
+  <text class="blue mid" x="440" y="222">cặp DƯƠNG</text>
+
+  <!-- step 2 -->
+  <rect x="60" y="325" width="760" height="360" rx="14" fill="#fff0f1" stroke="#e5262f" stroke-width="2"/>
+  <text class="head" x="86" y="367">② Bốc hard negative từ toàn bộ tập train</text>
+  <text class="small" x="86" y="394">417.129 node · bốc ngẫu nhiên trong số thỏa điều kiện</text>
+
+  <g fill="#fff" stroke="#f2b8bc">
+    <rect x="86" y="412" width="708" height="52" rx="9"/>
+    <rect x="86" y="472" width="708" height="52" rx="9"/>
+    <rect x="86" y="532" width="708" height="52" rx="9"/>
+    <rect x="86" y="592" width="708" height="52" rx="9"/>
+  </g>
+  <g fill="#e5262f">
+    <circle cx="114" cy="438" r="9"/><circle cx="114" cy="498" r="9"/><circle cx="114" cy="558" r="9"/><circle cx="114" cy="618" r="9"/>
+  </g>
+  <text x="140" y="445">Người khác cùng tên với X</text><text class="red end" x="772" y="445">tối đa 2 node</text>
+  <text x="140" y="505">Tên khác có cùng chữ cuối</text><text class="red end" x="772" y="505">1 node</text>
+  <text x="140" y="565">Người khác trong cùng đoạn văn</text><text class="red end" x="772" y="565">1 node mỗi lần nhắc</text>
+  <text x="140" y="625">Lần nhắc vai diễn của chính X</text><text class="red end" x="772" y="625">1 node</text>
+  <text class="small" x="86" y="669">Không ai thỏa thì bỏ qua kiểu đó · trung bình 1,5 hard negative mỗi nhóm</text>
+
+  <!-- step 3 -->
+  <rect x="60" y="705" width="760" height="160" rx="14" fill="#f4f4f4" stroke="#777" stroke-width="2"/>
+  <text class="head" x="86" y="747">③ Cho cả nhóm vào lô (tối đa 64 node)</text>
+  <text x="86" y="784">Node của các nhóm khác tự động là <tspan class="bold">ÂM</tspan></text>
+  <text class="small" x="86" y="820">Mỗi lô còn thêm cặp dương: 3 cặp hai tên của một người,</text>
+  <text class="small" x="86" y="845">và 4 lần nhắc vai được nhân đôi</text>
+
+  <!-- link to space -->
+  <path d="M836,480 h28 v-16 l32,36 -32,36 v-16 h-28 z" fill="#555"/>
+
+  <!-- vector space -->
+  <rect x="912" y="135" width="628" height="730" rx="14" fill="#fafafa" stroke="#333" stroke-width="2"/>
+  <text class="head mid" x="1226" y="177">Không gian vector của lô</text>
+
+  <ellipse cx="1050" cy="425" rx="82" ry="108" fill="#d3e6ff"/>
+  <line class="pull" x1="1040" y1="397" x2="1060" y2="458"/>
+  <circle cx="1031" cy="371" r="24" fill="#2f6fdb"/><text class="white mid" x="1031" y="379">X</text>
+  <circle cx="1069" cy="484" r="24" fill="#2f6fdb"/><text class="white mid" x="1069" y="492">X</text>
+  <text class="blue mid" x="1050" y="293">Kéo gần</text>
+
+  <line class="push" x1="1124" y1="375" x2="1287" y2="276"/>
+  <line class="push" x1="1136" y1="413" x2="1360" y2="385"/>
+  <line class="push" x1="1134" y1="448" x2="1338" y2="506"/>
+  <line class="push" x1="1111" y1="501" x2="1210" y2="595"/>
+  <g fill="#e5262f">
+    <circle cx="1310" cy="262" r="19"/><circle cx="1386" cy="382" r="19"/><circle cx="1363" cy="513" r="19"/><circle cx="1228" cy="612" r="19"/>
+  </g>
+  <text class="mid" x="1310" y="230">cùng tên</text>
+  <text x="1414" y="389">chữ cuối</text>
+  <text x="1391" y="520">cùng đoạn</text>
+  <text class="mid" x="1228" y="661">vai của X</text>
+  <text class="red mid" x="1230" y="352">Đẩy ra</text>
+
+  <g fill="#a5a5a5">
+    <circle cx="1390" cy="630" r="11"/><circle cx="1434" cy="598" r="11"/><circle cx="1478" cy="652" r="11"/>
+    <circle cx="1420" cy="682" r="11"/><circle cx="1488" cy="590" r="11"/><circle cx="1455" cy="722" r="11"/>
+    <circle cx="1378" cy="712" r="11"/><circle cx="1500" cy="705" r="11"/>
+  </g>
+  <text class="sub end" x="1522" y="762">nhóm khác: cũng là âm</text>
+
+  <g>
+    <circle cx="952" cy="752" r="11" fill="#2f6fdb"/><text x="974" y="759">Dương: kéo gần</text>
+    <circle cx="952" cy="788" r="11" fill="#e5262f"/><text x="974" y="795">Hard negative: đẩy ra</text>
+    <circle cx="952" cy="824" r="11" fill="#a5a5a5"/><text x="974" y="831">Âm tự động: đẩy ra</text>
+  </g>
+  <text class="small end" x="1522" y="851">vị trí điểm chỉ để minh họa</text>
+</svg>

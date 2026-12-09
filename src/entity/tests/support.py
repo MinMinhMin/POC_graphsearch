@@ -1,6 +1,7 @@
 """Thư mục dữ liệu nhỏ và model giả dùng chung cho test của feat/entity."""
 import contextlib
 import csv
+import importlib
 import io
 import json
 from pathlib import Path
@@ -34,6 +35,15 @@ PEOPLE = {
 }
 
 
+# tổ chức và địa điểm mà NlpHUST giả nhận ra (GLiNER giả chỉ trả người)
+ORGANIZATIONS = ("Trường THPT Ví Dụ", "Công ty Mai Linh", "Trường THCS Tân Hà")
+LOCATIONS = ("Hà Nội", "Lâm Đồng", "Lâm Hà")
+
+
+def _found(text, names):
+    return [[text.index(n), text.index(n) + len(n), 0.9] for n in names if n in text]
+
+
 class FakeBackend:
     """Thay models.load: đánh dấu mọi tên đã biết trong đoạn văn, ghi lại đoạn đã được hỏi."""
     seen = []
@@ -46,18 +56,22 @@ class FakeBackend:
 
     def __call__(self, texts):
         FakeBackend.seen.extend(texts)
-        return [{"spans": [[text.index(p), text.index(p) + len(p), 0.9] for p in PEOPLE[self.name] if p in text]}
-                for text in texts]
+        found = [{"spans": _found(text, PEOPLE[self.name])} for text in texts]
+        if self.name == "nlphust":
+            for row, text in zip(found, texts):
+                row["typed"] = {"ORGANIZATION": _found(text, ORGANIZATIONS), "LOCATION": _found(text, LOCATIONS)}
+        return found
 
     def peak_mb(self):
         return None
 
 
-def in_process(argv, on_line=None):
+def in_process(argv, on_line=None, module="src.entity"):
     """Thay extract.spawn: chạy lệnh trong tiến trình này để model giả có hiệu lực."""
+    run = main if module == "src.entity" else importlib.import_module(f"{module}.__main__").main
     output = io.StringIO()
     with contextlib.redirect_stdout(output), contextlib.redirect_stderr(output):
-        code = main(argv)
+        code = run(argv)
     for line in output.getvalue().splitlines():
         (on_line or print)(line)
     return code
@@ -91,7 +105,7 @@ class Workspace:
                 writer.writerow([record_id, found, "", "test"])
         self.path_groups.write_text("level1,level2,record_count,with_description,node_type\n", encoding="utf-8")
         items = [{"name": name, "origin": "data", "domain": None, "meaning": "", "attributes": [],
-                  "path_groups": [], "record_count": 0, "example_record_ids": []} for name in ("Person", "Other")]
+                  "path_groups": [], "record_count": 0, "example_record_ids": []} for name in ("Person", "Organization", "Location", "Other")]
         (self.ontology / "node_types.yaml").write_text(
             "# chú thích đầu file\n" + yaml.safe_dump(items, allow_unicode=True, sort_keys=False), encoding="utf-8")
         (self.ontology / "mention_types.yaml").write_text("[]\n", encoding="utf-8")

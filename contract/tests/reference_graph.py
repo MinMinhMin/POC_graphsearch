@@ -1,4 +1,4 @@
-"""Dựng graph mong đợi từ các lô file theo TASK_SPLIT.md mục 2.10, dùng để kiểm fixtures."""
+"""Dựng graph mong đợi từ các lô file theo docs/contract.md mục 2.10, dùng để kiểm fixtures."""
 import json
 
 from contract import ids, merge, validate

@@ -14,7 +14,7 @@ from pathlib import Path
 import numpy as np
 
 from contract import ids
-from src.entity import files
+from src.entity import files, kinds
 from src.entity.grouping import cluster, encoder, inputs, metrics, rowtitle, wiki
 
 GOAL = 0.95                             # độ đúng cặp yêu cầu (13.3)
@@ -294,10 +294,13 @@ def revised(model, vectors, items, changed, progress=None):
     return found
 
 
-def missing_share(out):
-    """Phần node Person không có câu trong out/ của ta."""
+def missing_share(out, kind=kinds.PERSON):
+    """Phần node của một loại không có câu trong out/ của ta."""
     out = Path(out)
-    found = inputs.items(files.read_rows(out / "nodes.jsonl"), files.read_rows(out / "id_map.jsonl"))
+    found = inputs.items(files.read_rows(out / "nodes.jsonl"), files.read_rows(out / "id_map.jsonl"), kind)
+    if not found:
+        raise ValueError(f"chưa có node {kind} trong {out / 'nodes.jsonl'}: chạy python -m src.entity build --types "
+                         f"{kind}")
     return sum(not item.sentences for item in found) / len(found)
 
 
@@ -306,18 +309,20 @@ def _sizes(items):
             "not_compared": sum(bool(item.status) for item in items)}
 
 
-def run(data, modes, out, report, device="auto", limit=None, progress=print, trained=None):
-    """Mã hóa và đo từng cách; ghi report (JSON) sau mỗi cách. trained: thư mục mô hình đã dạy cho cách C."""
+def run(data, modes, out, report, device="auto", limit=None, progress=print, trained=None, kind=kinds.PERSON):
+    """Mã hóa và đo từng cách; ghi report (JSON) sau mỗi cách. trained: thư mục mô hình đã dạy cho cách C; kind: loại
+    node, để lấy phần node không có câu trong out/ của ta."""
     import torch
     if device == "auto":
         device = "cuda" if torch.cuda.is_available() else "cpu"
     val_items, val_truth = load(Path(data) / "nodes.val.jsonl", limit)
     test_items, test_truth = load(Path(data) / "nodes.test.jsonl", limit)
-    share = missing_share(out)
+    share = missing_share(out, kind)
     bare = without_sentences(test_items, share)
     truths = {"val": val_truth, "test": test_truth}
     titled = {"val": rowtitle.variant(val_items, val_truth), "test": rowtitle.variant(test_items, test_truth)}
-    result = {"encoder": f"{encoder.REPO}@{encoder.REVISION}", "limit": limit, "missing_share_out": share,
+    result = {"encoder": f"{encoder.REPO}@{encoder.REVISION}", "kind": kind, "limit": limit,
+              "missing_share_out": share,
               "val": _sizes(val_items), "test": _sizes(test_items), "test_without_sentences": _sizes(bare),
               "title_only": {name: {"nodes_changed": len(changed), "rows": len({items[i].record_id for i in changed})}
                              for name, (items, changed) in titled.items()},
@@ -363,10 +368,12 @@ def run(data, modes, out, report, device="auto", limit=None, progress=print, tra
 
 def main(args):
     try:
-        run(args.data, args.modes, args.out, args.report, args.device, args.limit,
-            progress=lambda line: print(line, flush=True), trained=args.trained)
+        report = args.report or kinds.eval_report(args.out, args.kind)
+        run(args.data or kinds.wiki_dir(args.kind), args.modes, args.out, report, args.device, args.limit,
+            progress=lambda line: print(line, flush=True), trained=args.trained or kinds.model_dir(args.out, args.kind),
+            kind=args.kind)
     except (encoder.EncoderError, OSError, ValueError, KeyError) as error:
         print(f"lỗi: {error!r}", file=sys.stderr)
         return 1
-    print(f"đã ghi {args.report}")
+    print(f"đã ghi {report}")
     return 0

@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "TASK_SPLIT.md 2.7 out/graph.json",
+  "title": "docs/contract.md 2.7 out/graph.json",
   "type": "object",
   "properties": {
     "ontology_version": {

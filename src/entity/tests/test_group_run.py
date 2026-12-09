@@ -8,6 +8,7 @@ from pathlib import Path
 
 import numpy as np
 
+from src.entity import kinds
 from src.entity.__main__ import main, parser
 from src.entity.grouping import run
 from src.entity.grouping.inputs import Item
@@ -75,10 +76,11 @@ MARKED = {"merge_threshold": 0.7, "suggest_threshold": 0.6, "neighbours": 50, "s
           "trained": TRAINED}
 
 
-def reported(root, passed=True, marked=MARKED, trained=TRAINED):
+def reported(root, passed=True, marked=MARKED, trained=TRAINED, weakest=None):
     (root / "model").mkdir(exist_ok=True)
     (root / "model" / "train.json").write_text(json.dumps(trained), "utf-8")
-    (root / "report.json").write_text(json.dumps({"gate": {"passed": passed}, "modes": {"marked": marked}}), "utf-8")
+    gate = {"passed": passed} | ({"weakest": weakest} if weakest else {})
+    (root / "report.json").write_text(json.dumps({"gate": gate, "modes": {"marked": marked}}), "utf-8")
     return root / "model", root / "report.json"
 
 
@@ -97,6 +99,30 @@ class Settings(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder, self.assertRaises(run.GroupError):
             model, report = reported(Path(folder))
             run.settings(model, Path(folder) / "không có.json")
+
+
+class AcceptedFailure(unittest.TestCase):
+    """Người dùng có thể chấp nhận một mô hình chưa qua cổng; chỉ chấp nhận cổng, không bỏ kiểm gì khác."""
+
+    def test_the_gate_failure_is_accepted_only_when_asked_and_is_recorded(self):
+        weakest = ["different_name", 0.919]
+        with tempfile.TemporaryDirectory() as folder:
+            model, report = reported(Path(folder), passed=False, weakest=weakest)
+            with self.assertRaises(run.GroupError):
+                run.settings(model, report)
+            found = run.settings(model, report, accept_failed_gate=True)
+            self.assertEqual((found["merge"], found["pooling"]), (0.7, "mean"))
+            self.assertEqual(found["gate"], {"passed": False, "accepted_by_user": True, "weakest": weakest})
+
+    def test_a_passed_gate_records_nothing_extra(self):
+        with tempfile.TemporaryDirectory() as folder:
+            found = run.settings(*reported(Path(folder)), accept_failed_gate=True)
+            self.assertNotIn("gate", found)
+
+    def test_another_model_or_no_threshold_is_still_refused(self):
+        for changed in ({"trained": TRAINED | {"seed": 2}}, {"marked": MARKED | {"merge_threshold": None}}):
+            with tempfile.TemporaryDirectory() as folder, self.assertRaises(run.GroupError):
+                run.settings(*reported(Path(folder), passed=False, **changed), accept_failed_gate=True)
 
 
 def node(node_id, name, record, title=None, sentence=None, node_type="Person"):
@@ -140,6 +166,118 @@ class Command(unittest.TestCase):
             self.assertEqual(summary["thresholds"], {"merge": 0.99, "suggest": 0.0})
 
 
+class OtherKinds(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        self.out = self.root / "out"
+        self.out.mkdir()
+        schools = [dict(node(f"s{i}", name, f"r{i}", sentence=f"{name} dạy"), node_id=f"r{i}~o1", node_type="Organization")
+                   for i, name in enumerate(("Lê Quý Đôn", "Lê Quý Đôn", "Chu Văn An"), 1)]
+        people = [node("n1", "An", "r9", sentence="An hát")]
+        (self.out / "nodes.jsonl").write_text("".join(json.dumps(n) + "\n" for n in schools + people), "utf-8")
+        (self.out / "id_map.jsonl").write_text("", "utf-8")
+
+    def command(self, *extra):
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            return main(["group", "--type", "Organization", "--out", str(self.out), "--device", "cpu", *extra])
+
+    def prepared(self):
+        model, report = kinds.model_dir(self.out, "Organization"), kinds.eval_report(self.out, "Organization")
+        model.mkdir(parents=True)
+        tiny_model(model)
+        (model / "train.json").write_text(json.dumps(TRAINED), "utf-8")
+        marked = MARKED | {"merge_threshold": 0.99, "suggest_threshold": 0.0}
+        report.write_text(json.dumps({"gate": {"passed": True}, "modes": {"marked": marked}}), "utf-8")
+
+    def test_the_organizations_are_written_with_their_own_names_and_keys(self):
+        self.prepared()
+        written = []
+        for _ in range(2):
+            self.assertEqual(self.command(), 0)                       # mô hình và báo cáo lấy theo --out và loại
+            written.append([(self.out / name).read_bytes() for name in kinds.group_files("Organization")])
+        self.assertEqual(written[0], written[1])
+        rows = lambda name: [json.loads(line) for line in (self.out / name).read_text("utf-8").splitlines()]
+        members = rows("membership.organization.jsonl")
+        self.assertEqual([row["node_id"] for row in members], ["r1~o1", "r2~o1", "r3~o1"])
+        self.assertEqual({row["organization_id"] for row in members}, {"r1~o1", "r3~o1"})
+        self.assertEqual(sorted(n for found in rows("organizations.jsonl") for n in found["node_ids"]),
+                         ["r1~o1", "r2~o1", "r3~o1"])
+        summary = json.loads((self.out / "grouping_summary.organization.json").read_text("utf-8"))
+        self.assertEqual((summary["kind"], summary["nodes"], summary["persons"]), ("Organization", 3, 2))
+        self.assertFalse((self.out / "persons.jsonl").exists())
+
+    def test_a_kind_with_no_nodes_says_how_to_build_them_and_writes_nothing(self):
+        self.prepared()
+        preview = self.root / "xem"
+        with contextlib.redirect_stderr(io.StringIO()) as error, contextlib.redirect_stdout(io.StringIO()):
+            code = main(["group", "--type", "Location", "--out", str(self.out), "--to", str(preview), "--device", "cpu",
+                         "--model", str(kinds.model_dir(self.out, "Organization")),
+                         "--report", str(kinds.eval_report(self.out, "Organization"))])
+        self.assertEqual(code, 1)
+        self.assertIn("build --types", error.getvalue())
+        self.assertFalse(preview.exists())
+
+    def test_a_model_that_did_not_pass_the_gate_writes_nothing(self):
+        self.prepared()
+        report = kinds.eval_report(self.out, "Organization")
+        report.write_text(json.dumps({"gate": {"passed": False}, "modes": {"marked": MARKED}}), "utf-8")
+        self.assertEqual(self.command(), 1)
+        self.assertFalse((self.out / "organizations.jsonl").exists())
+
+    def test_the_user_can_accept_a_failed_gate_and_the_summary_says_so(self):
+        self.prepared()
+        report = kinds.eval_report(self.out, "Organization")
+        marked = MARKED | {"merge_threshold": 0.99, "suggest_threshold": 0.0}
+        report.write_text(json.dumps({"gate": {"passed": False, "weakest": ["different_name", 0.919]},
+                                      "modes": {"marked": marked}}), "utf-8")
+        self.assertEqual(self.command("--accept-failed-gate"), 0)
+        summary = json.loads((self.out / "grouping_summary.organization.json").read_text("utf-8"))
+        self.assertEqual(summary["gate"], {"passed": False, "accepted_by_user": True,
+                                           "weakest": ["different_name", 0.919]})
+        self.assertEqual(json.loads(report.read_text("utf-8"))["gate"]["passed"], False)    # báo cáo đo không bị sửa
+
+    def test_without_merging_every_node_stays_alone_and_no_model_is_needed(self):
+        self.assertEqual(self.command("--no-merge"), 0)                  # chưa có mô hình hay báo cáo đo nào
+        rows = lambda name: [json.loads(line) for line in (self.out / name).read_text("utf-8").splitlines()]
+        members = rows("membership.organization.jsonl")
+        self.assertEqual([(row["node_id"], row["organization_id"], row["status"], row["score"]) for row in members],
+                         [(f"r{i}~o1", f"r{i}~o1", "single", None) for i in (1, 2, 3)])
+        self.assertEqual([found["node_ids"] for found in rows("organizations.jsonl")],
+                         [["r1~o1"], ["r2~o1"], ["r3~o1"]])
+        self.assertEqual(rows("suggestions.organization.jsonl"), [])
+        summary = json.loads((self.out / "grouping_summary.organization.json").read_text("utf-8"))
+        self.assertEqual((summary["kind"], summary["merged"], summary["nodes"], summary["persons"],
+                          summary["persons_with_two_nodes"]), ("Organization", False, 3, 3, 0))
+        self.assertEqual(summary["thresholds"], {"merge": None, "suggest": None})
+        self.assertNotIn("gate", summary)
+
+    def test_without_merging_a_node_that_is_never_compared_keeps_its_status(self):
+        title = dict(node("t", "Trường X", "r7"), node_id="r7~o1", node_type="Organization")      # chỉ có tên dòng
+        with (self.out / "nodes.jsonl").open("a", encoding="utf-8") as handle:
+            handle.write(json.dumps(title) + "\n")
+        self.assertEqual(self.command("--no-merge"), 0)
+        members = [json.loads(line) for line in (self.out / "membership.organization.jsonl").read_text("utf-8").splitlines()]
+        self.assertEqual({row["node_id"]: row["status"] for row in members}["r7~o1"], "name_only")
+
+    def test_not_merging_cannot_be_combined_with_a_model_or_an_accepted_gate(self):
+        self.assertFalse(parser().parse_args(["group"]).no_merge)
+        for extra in (("--model", "m"), ("--report", "r"), ("--accept-failed-gate",)):
+            with contextlib.redirect_stderr(io.StringIO()) as error:
+                self.assertEqual(main(["group", "--type", "Organization", "--out", str(self.out), "--no-merge", *extra]), 1)
+            self.assertIn("--no-merge", error.getvalue())
+            self.assertFalse((self.out / "organizations.jsonl").exists())
+
+    def test_assemble_keys_rows_by_the_given_id_key(self):
+        items = [item("a", "An"), item("b", "An")]
+        sources = {"a": ["r-a"], "b": ["r-b"]}
+        pairs = np.array([[0, 1]], dtype=np.int64)
+        groups, members, near = run.assemble(items, sources, turned(0, 1), pairs, cos(15), cos(45), "location_id")
+        self.assertEqual((groups[0]["location_id"], members[0]["location_id"]), ("a", "a"))
+        self.assertNotIn("person_id", groups[0])
+
+
 class Elsewhere(unittest.TestCase):
     def test_results_can_go_to_another_directory_without_touching_out(self):
         with tempfile.TemporaryDirectory() as folder:
@@ -162,9 +300,10 @@ class Elsewhere(unittest.TestCase):
 
 class Paths(unittest.TestCase):
     def test_measurements_stay_out_of_the_report_folder_the_contract_checks(self):
-        measured = parser().parse_args(["group-eval"]).report
-        self.assertEqual(parser().parse_args(["group"]).report, measured)
-        self.assertNotEqual(Path(measured).parent.name, "reports")      # contract.check đòi mọi reports/*.json theo khuôn
+        for kind in kinds.ORDER:
+            measured = kinds.eval_report("out", kind)
+            self.assertNotEqual(measured.parent.name, "reports")      # contract.check đòi mọi reports/*.json theo khuôn
+        self.assertEqual(parser().parse_args(["group"]).type, "Person")
 
 
 if __name__ == "__main__":
